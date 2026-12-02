@@ -288,6 +288,15 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     P.querySelector(".vpk-b").addEventListener("click", function () { close(); if (o.onBack) o.onBack(); });
     P.querySelector(".vpk-ok").addEventListener("click", function () { close(); o.onOk(sel); });
   }
+  /* Rullavalitsimen arvot (puhelin): vuosimalli, mittarilukema, moottorin tilavuus ja teho. Hinta kirjoitetaan numeroina. */
+  function wheelSteps(k) {
+    var out = [], x;
+    if (k === "ymin") { var ys = DATA.cars.map(function (c) { return c.year; }).filter(Boolean), y1 = Math.max.apply(null, ys), y0 = Math.min.apply(null, ys); for (x = y1; x >= y0; x--) out.push([x, String(x)]); return out; }
+    if (k === "kmin") { for (x = 0; x <= 300000; x += (x < 50000 ? 5000 : x < 150000 ? 10000 : 25000)) out.push([x, fmt(x) + " km"]); return out; }
+    if (k === "dmin") { for (x = 10; x <= 80; x++) out.push([x / 10, (x / 10).toFixed(1).replace(".", ",") + " l"]); return out; }
+    if (k === "hpmin") { for (x = 50; x <= 800; x += (x < 300 ? 10 : 25)) out.push([x, x + " hv"]); return out; }
+    return null;
+  }
   function list() {
     if (MODE !== "featured") pane("l");
     LDATA = DATA; LSIG = JSON.stringify(F);
@@ -378,7 +387,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     Array.prototype.forEach.call(root.querySelectorAll(".vrf[data-r]"), function (b) {
       b.addEventListener("click", function () {
         var r = b.getAttribute("data-r").split(",");
-        window.VeloRange({ title: r[2], unit: r[3], dec: r[3] === "l", min: F[r[0]], max: F[r[1]], onOk: function (a, c) { F[r[0]] = a; F[r[1]] = c; list(); } });
+        window.VeloRange({ title: r[2], unit: r[3], dec: r[3] === "l", min: F[r[0]], max: F[r[1]], steps: wheelSteps(r[0]), onOk: function (a, c) { F[r[0]] = a; F[r[1]] = c; list(); } });
       });
     });
     var xg = root.querySelector("#xl-good"); if (xg) xg.addEventListener("change", function (e) { F.good = e.target.checked; keep(); list(); });
@@ -1125,10 +1134,14 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   function show(v, dec) { v = clean(v, dec); if (!v) return ""; if (dec) return v; return fmt(+v); }
   window.VeloRange = function (o) {
     var old = document.querySelector(".vrs"); if (old) old.remove();
+    /* Puhelimella rullat (kuten Nettiautossa), jos kentälle on annettu askelet */
+    var wheel = !!(o.steps && o.steps.length && window.innerWidth < 700), IH = 40;
     var w = document.createElement("div"); w.className = "vrs";
     w.innerHTML = '<div class="vrs-bg"></div><div class="vrs-sh" role="dialog" aria-label="' + o.title + '"><div class="vrs-hd"><b>' + o.title + '</b><button type="button" class="vrs-ok">OK</button></div>' +
       '<div class="vrs-row"><input class="vrs-a" inputmode="' + (o.dec ? "decimal" : "numeric") + '" ' + (o.dec ? "" : 'pattern="[0-9]*" ') + 'placeholder="Minimi" aria-label="Minimi" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"><span class="vrs-d">–</span><input class="vrs-b" inputmode="' + (o.dec ? "decimal" : "numeric") + '" ' + (o.dec ? "" : 'pattern="[0-9]*" ') + 'placeholder="Maksimi" aria-label="Maksimi" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"><span class="vrs-u">' + (o.unit || "") + '</span></div>' +
+      (wheel ? '<div class="vrs-wh"><div class="vrs-wc"><span class="vrs-wl">Minimi</span><div class="vw vw-a"></div></div><div class="vrs-wc"><span class="vrs-wl">Maksimi</span><div class="vw vw-b"></div></div></div>' : "") +
       '<button type="button" class="vrs-clr">Tyhjennä</button></div>';
+    if (wheel) w.classList.add("wheel");
     document.body.appendChild(w);
     /* Sivu ei saa liikkua paneelin ollessa auki: lukitaan vieritys ja palautetaan sama kohta suljettaessa */
     var sy = window.scrollY, bs = document.body.style, prev = [bs.position, bs.top, bs.left, bs.right, bs.width];
@@ -1136,12 +1149,26 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     function unlock() { bs.position = prev[0]; bs.top = prev[1]; bs.left = prev[2]; bs.right = prev[3]; bs.width = prev[4]; window.scrollTo(0, sy); }
     var a = w.querySelector(".vrs-a"), b = w.querySelector(".vrs-b"), sh = w.querySelector(".vrs-sh");
     a.value = show(o.min, o.dec); b.value = show(o.max, o.dec);
+    var WA = null, WB = null;
+    function mkWheel(el, ph, cur) {
+      var items = [[null, ph]].concat(o.steps);
+      el.innerHTML = items.map(function (it) { return '<div class="vw-i">' + it[1] + "</div>"; }).join("");
+      var idx = 0, c = cur === "" || cur == null ? null : +String(cur).replace(",", ".");
+      if (c != null) { if (!isNaN(c)) { var best = 1e18; items.forEach(function (it, i) { if (it[0] == null) return; var d = Math.abs(it[0] - c); if (d < best) { best = d; idx = i; } }); } }
+      function mark() { var i = Math.round(el.scrollTop / IH); Array.prototype.forEach.call(el.children, function (n, j) { n.classList.toggle("on", j === i); }); }
+      el.addEventListener("scroll", function () { requestAnimationFrame(mark); }, { passive: true });
+      Array.prototype.forEach.call(el.children, function (n, j) { n.addEventListener("click", function () { el.scrollTo({ top: j * IH, behavior: "smooth" }); }); });
+      requestAnimationFrame(function () { el.scrollTop = idx * IH; mark(); });
+      return function () { var i = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollTop / IH))); return items[i][0]; };
+    }
+    if (wheel) { WA = mkWheel(w.querySelector(".vw-a"), "Minimi", o.min); WB = mkWheel(w.querySelector(".vw-b"), "Maksimi", o.max); }
     [a, b].forEach(function (i) { i.addEventListener("input", function () { var p = i.value.length - i.selectionStart; i.value = show(i.value, o.dec); var q = Math.max(0, i.value.length - p); try { i.setSelectionRange(q, q); } catch (e) {} }); });
     function vp() { var v = window.visualViewport; if (!v) return; if (window.innerWidth >= 700) { sh.style.bottom = ""; return; } var off = window.innerHeight - (v.height + v.offsetTop); sh.style.bottom = Math.max(0, off) + "px"; }
     if (window.visualViewport) { window.visualViewport.addEventListener("resize", vp); window.visualViewport.addEventListener("scroll", vp); }
     function done(ok) {
       if (window.visualViewport) { window.visualViewport.removeEventListener("resize", vp); window.visualViewport.removeEventListener("scroll", vp); }
       document.removeEventListener("keydown", key, true);
+      if (wheel) { var va = WA(), vb = WB(); a.value = va == null ? "" : String(va).replace(".", ","); b.value = vb == null ? "" : String(vb).replace(".", ","); }
       var x = clean(a.value, o.dec).replace(",", "."), y = clean(b.value, o.dec).replace(",", ".");
       if (x) { if (y) { if (+x > +y) { var t = x; x = y; y = t; } } }
       if (document.activeElement) document.activeElement.blur();
@@ -1153,9 +1180,9 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     document.addEventListener("keydown", key, true);
     w.querySelector(".vrs-ok").addEventListener("click", function () { done(true); });
     w.querySelector(".vrs-bg").addEventListener("click", function () { done(true); });
-    w.querySelector(".vrs-clr").addEventListener("click", function () { a.value = ""; b.value = ""; a.focus(); });
-    if (window.VeloPwGuard) window.VeloPwGuard(a);
-    try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); }
+    w.querySelector(".vrs-clr").addEventListener("click", function () { a.value = ""; b.value = ""; if (wheel) { Array.prototype.forEach.call(w.querySelectorAll(".vw"), function (el) { el.scrollTo({ top: 0, behavior: "smooth" }); }); return; } a.focus(); });
+    if (!wheel) { if (window.VeloPwGuard) window.VeloPwGuard(a);
+    try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); } }
     requestAnimationFrame(function () { w.classList.add("in"); vp(); });
   };
 })();

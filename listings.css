@@ -685,3 +685,14 @@ html.v-scrl .xl a.car{pointer-events:none}
 .vpk.single .vpk-r.on::after{content:"";width:9px;height:16px;border:solid #D7192A;border-width:0 3px 3px 0;transform:rotate(45deg);margin:-6px 14px 0 0}
 .vpk-gap{padding:0;height:8px}
 @media (max-width:767px){.xl:not(#xh-feat) .xl-lp > .bar .moref{padding-right:48px;gap:10px}}
+/* Rullavalitsin (puhelin): kaksi rullaa, keskellä korostettu valinta */
+.vrs.wheel .vrs-row{display:none}
+.vrs-wh{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 0 6px}
+.vrs-wc{position:relative;text-align:center}
+.vrs-wc{font-size:14px}.vrs-wl{display:block;font-size:14px;line-height:1.2;color:#6B737D;margin-bottom:4px}
+.vw{position:relative;height:200px;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;padding:80px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.vw::-webkit-scrollbar{display:none}
+.vrs-wc::after{content:"";position:absolute;left:0;right:0;top:calc(4px + 1.2em + 80px);height:40px;border-radius:10px;background:rgba(21,24,28,.06);pointer-events:none}
+.vw-i{height:40px;line-height:40px;scroll-snap-align:center;font-size:18px;color:#9AA3AD;cursor:pointer;white-space:nowrap}
+.vw-i.on{color:#15181C;font-weight:600;font-size:20px}
+.vrs-ok{color:#D7192A!important}
