@@ -762,3 +762,4 @@ html.v-scrl .xl a.car{pointer-events:none}
 /* Etusivu: väliotsikot Tekniset tiedot ja Muut asetukset piiloon, välit säilyvät */
 .xl.xl-hb .bar .sech[data-s="tek"],.xl.xl-hb .bar .sech[data-s="muut"]{color:transparent!important;-webkit-user-select:none;user-select:none}
 .xl.xl-hb .bar .sech[data-s="tek"],.xl.xl-hb .bar .sech[data-s="muut"]{padding:0!important;height:12px;font-size:0!important;line-height:0!important}
+.xl.xl-hb .bar .sech[data-s="hs"]{padding:0!important;height:12px;font-size:0!important;line-height:0!important;color:transparent!important}
