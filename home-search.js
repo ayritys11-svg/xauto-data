@@ -34,7 +34,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   function hasStrict(v,q){ q=String(q||"").trim().toLowerCase(); return !q || String(v||"").toLowerCase().indexOf(q)>=0; }
   function combo(id,ph){
     var w=el("div","vcb"), i=el("input"), d=el("datalist"), x=el("button","vx");
-    i.id=id; i.setAttribute("data-list",id+"s"); i.autocomplete="off"; i.placeholder=ph; i.setAttribute("aria-label",ph); d.id=id+"s";
+    i.id=id; i.setAttribute("data-list",id+"s"); i.type="search"; i.autocomplete="off"; i.setAttribute("autocorrect","off"); i.spellcheck=false; i.setAttribute("data-1p-ignore",""); i.setAttribute("data-lpignore","true"); i.setAttribute("data-bwignore",""); i.setAttribute("data-form-type","other"); i.placeholder=ph; i.setAttribute("aria-label",ph); d.id=id+"s";
     x.type="button"; x.setAttribute("aria-label","Tyhjennä"); x.textContent="×"; x.hidden=true;
     w.appendChild(i); w.appendChild(x); w.appendChild(d);
     i.addEventListener("input",function(){ x.hidden=!i.value; });

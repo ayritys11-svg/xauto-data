@@ -41,3 +41,5 @@
 /* Korimallien valokuvat */
 .xh .type img.tyimg{width:96px;height:48px;object-fit:contain;mix-blend-mode:multiply;display:block}
 .xh .type[aria-pressed="true"] img.tyimg{filter:drop-shadow(0 0 0 var(--accent))}
+.xh input[type="search"]{-webkit-appearance:none;appearance:none}
+.xh input[type="search"]::-webkit-search-cancel-button,.xh input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;display:none}
