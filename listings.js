@@ -272,7 +272,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></svg>';
   function favBtn(c) { var on = isFav(c.id); return '<button type="button" class="fav" data-fav="' + esc(c.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Poista suosikeista" : "Tallenna suosikiksi") + '" title="' + (on ? "Poista suosikeista" : "Tallenna suosikiksi") + '">' + STAR + "</button>"; }
   function card(c) {
-    return '<a class="car" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' + '<div class="phw">' + photo(c, null) + favBtn(c).replace('class="fav"', 'class="fav fav-ph"') + "</div>" + (cardEng(c) ? '<h3 data-n="' + esc(cardName(c)) + '" data-e="' + esc(cardEng(c)) + '">' : '<h3>') + esc(cardTitle(c)) + '</h3><p class="spec">' + [c.year, fmt(c.km) + " km", c.fuel].filter(Boolean).map(esc).join("\u00a0· ") + "</p>" +
+    return '<a class="car" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' + '<div class="phw">' + photo(c, null) + favBtn(c).replace('class="fav"', 'class="fav fav-ph"') + "</div>" + (cardEng(c) ? '<h3 data-n="' + esc(cardName(c)) + '" data-e="' + esc(cardEng(c)) + '">' : '<h3>') + '<span class="tt">' + esc(cardTitle(c)) + '</span></h3><p class="spec">' + [c.year, fmt(c.km) + " km", c.fuel].filter(Boolean).map(esc).join("\u00a0· ") + "</p>" +
       '<div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + "</b>" + favBtn(c) + "</div>" + (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) +
       (c.fleet != null ? '<div class="row arvo"><span>Sama malli Suomessa</span><b' + (isRare(c) ? ' class="rc"' : "") + ">" + fleetTxt(c) + "</b></div>" : "") +
       '<div class="row arvo"><span>Arvo Suomessa</span><b>' + arvoFi(c) + "</b></div>" + conf(c) + "</a>";
@@ -320,12 +320,13 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   function fitTitle(h) {
     var n = h.getAttribute("data-n"), e = h.getAttribute("data-e");
     if (!h.clientWidth) return;
-    h.classList.add("fit"); h.textContent = n + " " + e;
+    var T = h.querySelector(".tt") || h;
+    h.classList.add("fit"); T.textContent = n + " " + e;
     var max = parseFloat(getComputedStyle(h).lineHeight) * 2 + 2;
-    if (h.scrollHeight > max) {
+    if (T.scrollHeight > max) {
       var lo = 0, hi = n.length;
-      while (lo < hi) { var k = Math.ceil((lo + hi) / 2); h.textContent = n.slice(0, k).replace(/[\s,.-]+$/, "") + "… " + e; if (h.scrollHeight > max) hi = k - 1; else lo = k; }
-      h.textContent = n.slice(0, lo).replace(/[\s,.-]+$/, "") + "… " + e;
+      while (lo < hi) { var k = Math.ceil((lo + hi) / 2); T.textContent = n.slice(0, k).replace(/[\s,.-]+$/, "") + "… " + e; if (T.scrollHeight > max) hi = k - 1; else lo = k; }
+      T.textContent = n.slice(0, lo).replace(/[\s,.-]+$/, "") + "… " + e;
     }
   }
   var TRO = window.ResizeObserver ? new ResizeObserver(function (L) { L.forEach(function (x) { fitTitle(x.target); }); }) : null;
