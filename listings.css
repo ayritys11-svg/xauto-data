@@ -755,3 +755,4 @@ html.v-scrl .xl a.car{pointer-events:none}
 .xl.xl-hb .bar [data-k="body"]{display:none!important}
 .xl.xl-hb .bar [data-k="fuel"]{display:none!important}
 .xl.xl-hb .bar [data-k="gear"]{display:none!important}
+.xl.xl-hb .bar [data-k="dmin"]{display:none!important}
