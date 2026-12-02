@@ -749,3 +749,5 @@ html.v-scrl .xl a.car{pointer-events:none}
 .vq .vq-f,.vq .vq-go{display:none!important}
 .vq .vq-card[hidden]{display:none!important}
 .vq .vq-card{display:block!important;padding:4px 22px 18px}
+/* Etusivu: Mallitarkennus pois hakuvalikosta */
+.xl.xl-hb .bar [data-k="trim"]{display:none!important}
