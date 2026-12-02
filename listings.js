@@ -132,7 +132,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   function doorsOf(c) { var d = sv(c, "Ovet"); return d ? String(d) : ""; }
   function modelName(c) { return /^\d/.test(c.model || "") ? c.make + " " + c.model : c.model || ""; }
   function driveFi(d) { return ({ AWD: "Neliveto", "4WD": "Neliveto", FWD: "Etuveto", RWD: "Takaveto" })[d] || ""; }
-  function locFi(c) { return ({ NY: "New York", NJ: "New Jersey" })[c.state] || c.state || ""; }
+  function locFi(c) { var k = String(c.country || "").toUpperCase(); if (!k) k = /^(ON|QC|BC|AB|MB|SK|NS|NB)$/.test(c.state || "") ? "CA" : (c.state ? "US" : ""); return ({ US: "Yhdysvallat", CA: "Kanada", JP: "Japani", CN: "Kiina", DE: "Saksa", SE: "Ruotsi", GB: "Iso-Britannia", UK: "Iso-Britannia", NL: "Alankomaat", BE: "Belgia", FR: "Ranska", IT: "Italia", ES: "Espanja", AT: "Itävalta", DK: "Tanska", NO: "Norja", PL: "Puola", EE: "Viro", KR: "Etelä-Korea", AE: "Arabiemiirikunnat" })[k] || k; }
   function colorFi(s) {
     s = String(s || "").toLowerCase(); if (!s || /unspec|unknown|other/.test(s)) return "";
     var T = [["black", "Musta"], ["white", "Valkoinen"], ["pearl", "Valkoinen"], ["gray", "Harmaa"], ["grey", "Harmaa"], ["silver", "Hopea"], ["blue", "Sininen"], ["navy", "Sininen"], ["red", "Punainen"], ["green", "Vihreä"], ["brown", "Ruskea"], ["beige", "Beige"], ["yellow", "Keltainen"], ["orange", "Oranssi"], ["purple", "Violetti"], ["gold", "Kulta"]];
@@ -191,8 +191,8 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     var v = cars.filter(function (c) { return pass(c); });
     v.sort(S[F.sort] || S.save);
     function dl(id, o, keep) { var ks = keep ? o : Object.keys(o).sort(function (a, b) { return a.localeCompare(b, "fi"); }); return '<datalist id="' + id + '">' + ks.map(function (k) { return '<option value="' + esc(k) + '">'; }).join("") + "</datalist>"; }
-    function cb(k, ph, o) { return '<div class="cb"><input id="xl-' + k + '" data-f="' + k + '" ' + (Object.keys(o).length ? 'data-list="xl-' + k + 's" ' : "") + (/^(fuel|gear|drive)$/.test(k) ? 'readonly data-ro inputmode="none" ' : "") + 'type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + (F[k] ? '<button type="button" class="x" data-k="' + k + '" aria-label="Tyhjennä">×</button>' : "") + dl("xl-" + k + "s", o) + "</div>"; }
-    function nb(k, ph, steps) { return '<div class="cb n"><input id="xl-' + k + '" data-f="' + k + '" data-list="xl-' + k + 's" inputmode="decimal" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + dl("xl-" + k + "s", steps, true) + "</div>"; }
+    function cb(k, ph, o) { return '<div class="cb" data-k="' + k + '"><input id="xl-' + k + '" data-f="' + k + '" ' + (Object.keys(o).length ? 'data-list="xl-' + k + 's" ' : "") + (/^(fuel|gear|drive)$/.test(k) ? 'readonly data-ro inputmode="none" ' : "") + 'type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + (F[k] ? '<button type="button" class="x" data-k="' + k + '" aria-label="Tyhjennä">×</button>' : "") + dl("xl-" + k + "s", o) + "</div>"; }
+    function nb(k, ph, steps) { return '<div class="cb n" data-k="' + k + '"><input id="xl-' + k + '" data-f="' + k + '" data-list="xl-' + k + 's" inputmode="decimal" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + dl("xl-" + k + "s", steps, true) + "</div>"; }
     function rg(a, b) { return '<div class="rg">' + a + b + "</div>"; }
     // Vaihteluväli (min – max): napautus avaa alapaneelin numeronäppäimistöllä
     function rtxt(a, b, u) { var f = function (v) { var n = num(v); return n == null ? "" : (u === "l" ? String(n).replace(".", ",") : u === "" ? String(n) : fmt(n)); }; a = f(a); b = f(b); if (!a) { if (!b) return ""; } return (a || "…") + " – " + (b || "…") + (u ? " " + u : ""); }
@@ -201,7 +201,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       var sv = function (v) { if (!v) return ""; return dec ? String(v).replace(".", ",") : fmt(+v); };
       var inp = function (k, ph) { return '<input class="rgn" data-rk="' + k + '" data-dec="' + (dec ? 1 : 0) + '" inputmode="' + (dec ? "decimal" : "numeric") + '" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + esc(label) + " " + ph.toLowerCase() + '" value="' + esc(sv(F[k])) + '">'; };
       /* Puhelimella painike avaa alapaneelin; tietokoneen sivupalkissa näkyvät suoraan Minimi – Maksimi -kentät */
-      return '<div class="rgw"><button type="button" class="vrf' + (t ? " set" : "") + '" data-r="' + k1 + "," + k2 + "," + esc(label) + "," + u + '"><span>' + esc(t ? label + ": " + t : label) + "</span></button>" +
+      return '<div class="rgw" data-k="' + k1 + '"><button type="button" class="vrf' + (t ? " set" : "") + '" data-r="' + k1 + "," + k2 + "," + esc(label) + "," + u + '"><span>' + esc(t ? label + ": " + t : label) + "</span></button>" +
         '<div class="rgi"><span class="rgl">' + esc(label) + (u ? " (" + u + ")" : "") + '</span><div class="rgr">' + inp(k1, "Minimi") + '<span class="rgd">–</span>' + inp(k2, "Maksimi") + "</div></div></div>";
     }
     var st = function (a, b, d, f) { var o = []; for (var x = a; x <= b + 1e-9; x += d) o.push(f ? f(x) : String(x)); return o; };
@@ -227,7 +227,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       '<label class="tg"><input type="checkbox" id="xl-good"' + (F.good ? " checked" : "") + "> Vain Suomen hintaa halvemmat (" + good + ")</label>" +
       '<label class="tg"><input type="checkbox" id="xl-rare"' + (F.rare ? " checked" : "") + "> Vain harvinaiset (" + rareN + ")</label>" +
       '<label class="tg" id="xl-favl"' + (FAV.length || F.fav ? "" : " hidden") + '><input type="checkbox" id="xl-fav"' + (F.fav ? " checked" : "") + '><span id="xl-favn"> Vain suosikit (' + favN + ")</span></label>" +
-      '<button type="button" class="moref" id="xl-more" aria-expanded="' + OPEN + '">' + (OPEN ? "Näytä vähemmän suodattimia" : "Näytä lisää suodattimia") + (nExtra ? " (" + nExtra + " valittu)" : "") + "</button>" +
+      '<button type="button" class="moref" id="xl-more" aria-expanded="' + OPEN + '"><span class="mm">' + (OPEN ? "Näytä vähemmän suodattimia" : "Näytä lisää suodattimia") + '</span><span class="md"><span class="mi" aria-hidden="true"></span>' + (OPEN ? "Vähemmän hakuehtoja" : "Kaikki hakuehdot") + '</span>' + (nExtra ? " (" + nExtra + " valittu)" : "") + "</button>" +
       '<button type="button" class="hae" id="xl-hae">Hae (' + v.length + (v.length === 1 ? " auto" : " autoa") + ")</button>" +
       "</div>" +
       '<div class="sortbox"><label for="xl-sort">Järjestys</label><select id="xl-sort" aria-label="Järjestys">' + SORTOPTS + '</select>' + "</div>" +

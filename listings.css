@@ -490,3 +490,38 @@ html.v-scrl .xl a.car{pointer-events:none}
  .xl .xl-lp > .bar input.rgn:focus{border-color:#15181C;outline:none}
  .xl .xl-lp > .bar input.rgn::placeholder{color:var(--muted)}
 }
+/* Tietokone: Nettiauto-tyylinen sivupalkki. Rivit erotinviivoin, perusehdot näkyvissä,
+   "Kaikki hakuehdot" pidentää palkkia ja tuo loput ehdot alle. */
+@media (min-width:1024px){
+ .xl:not(#xh-feat) .xl-lp > .bar{gap:0!important;padding:6px 18px 18px!important;border:1px solid var(--line);box-shadow:none}
+ .xl:not(#xh-feat) .xl-lp > .bar .cb,.xl:not(#xh-feat) .xl-lp > .bar .rgw{border-bottom:1px solid var(--line)}
+ .xl:not(#xh-feat) .xl-lp > .bar .cb input{height:52px;border:0!important;border-radius:0;background-color:transparent;padding:0 58px 0 2px;font-size:16px;font-weight:600}
+ .xl:not(#xh-feat) .xl-lp > .bar .cb input::placeholder{color:var(--fg);font-weight:600;opacity:1}
+ .xl:not(#xh-feat) .xl-lp > .bar .cb .x{right:24px}
+ .xl:not(#xh-feat) .xl-lp > .bar .rgw{padding:12px 0 14px}
+ .xl:not(#xh-feat) .xl-lp > .bar .rgi{border-top:0!important;padding-top:0!important;margin-top:0!important}
+ .xl:not(#xh-feat) .xl-lp > .bar .rgl{display:block;font-weight:700;font-size:16px;margin:0 0 8px;color:var(--fg)}
+ /* Järjestys: perusehdot ylhäällä, lisäehdot niiden alla, sitten valintaruudut ja painikkeet */
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k]{order:20}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="q"]{order:1}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="make"]{order:2}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="model"]{order:3}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="body"]{order:4}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="fuel"]{order:5}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="gear"]{order:6}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="ymin"]{order:7}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="kmin"]{order:8}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="pmin"]{order:9}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="loc"]{order:10}
+ .xl:not(#xh-feat) .xl-lp > .bar label.tg{order:30;min-height:44px!important;font-size:15px}
+ .xl:not(#xh-feat) .xl-lp > .bar label.tg:first-of-type{margin-top:10px}
+ .xl:not(#xh-feat) .xl-lp > .bar .moref{order:40}
+ .xl:not(#xh-feat) .xl-lp > .bar .hae{order:50;margin-top:12px!important}
+ /* Lisäehdot piiloon kunnes "Kaikki hakuehdot" avataan */
+ .xl:not(#xh-feat) .xl-lp > .bar:not(.open) :is([data-k="trim"],[data-k="drive"],[data-k="color"],[data-k="dmin"],[data-k="hpmin"],[data-k="smin"],[data-k="doors"],[data-k="steer"],[data-k="co2max"],[data-k="cmax"],[data-k="emax"],[data-k="rmin"]){display:none!important}
+ .xl:not(#xh-feat) .xl-lp > .bar .moref{display:flex!important;align-items:center;gap:10px;height:auto;padding:12px 0 4px;border:0;border-radius:0;background:none;color:var(--fg);font-size:16px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+ .xl:not(#xh-feat) .xl-lp > .bar .moref .mm{display:none}
+ .xl:not(#xh-feat) .xl-lp > .bar .moref .md{display:inline-flex;align-items:center;gap:10px}
+ .xl:not(#xh-feat) .xl-lp > .bar .moref .mi{display:inline-block;width:18px;height:2px;background:currentColor;box-shadow:0 -6px 0 currentColor,0 6px 0 currentColor;margin:0 2px}
+}
+.xl .bar .moref .md{display:none}
