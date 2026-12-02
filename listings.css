@@ -736,3 +736,5 @@ html.v-scrl .xl a.car{pointer-events:none}
 /* Etusivun korimallikuvakkeet: ei harmaata taustaa painettaessa/hiiren alla, valinta näkyy heti */
 .xh .search .types .type,.xh .search .types .type:hover,.xh .search .types .type:active,.xh .search .types .type:focus{background:transparent!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:none!important}
 .xh .search .types .type[aria-pressed="true"],.xh .search .types .type[aria-pressed="true"]:hover{background:#fff!important}
+/* Etusivu: "Valitse N autosta" -laatikko pois */
+.xh .hero .count{display:none!important}
