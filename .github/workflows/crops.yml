@@ -9,10 +9,13 @@ on:
     paths: ["tools/crops.py", ".github/workflows/crops.yml"]
 permissions:
   contents: write
+concurrency:
+  group: kuvien-rajaus
+  cancel-in-progress: true
 jobs:
   crop:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,8 +26,11 @@ jobs:
           sudo apt-get install -y -qq tesseract-ocr > /dev/null
           pip install -q pillow pytesseract
       - name: Etsi kuvista reunoille lisätyt tekstit ja laske rajaukset
+        env:
+          CROP_MAX_SECONDS: "6600"
         run: python3 tools/crops.py
       - name: Tallenna
+        if: always()
         run: |
           git config user.name "xauto-bot"
           git config user.email "xauto-bot@users.noreply.github.com"

@@ -53,8 +53,13 @@ def analyse(raw):
     s = 1000.0 / W if W > 1000 else 1.0
     sm = im.resize((int(W * s), int(H * s))) if s != 1.0 else im
     w, h = sm.size
+    # Tekstiä etsitään vain reunoilta (nopea): ala-, ylä- ja sivukaistale erikseen, koordinaatit takaisin koko kuvaan
+    ws = []
+    for (x0, y0, x1, y1) in ((0, int(h * (1 - BOT)), w, h), (0, 0, w, int(h * TOP)), (0, 0, int(w * SIDE), h), (int(w * (1 - SIDE)), 0, w, h)):
+        for (wx, wy, ww, wh, tx) in words(sm.crop((x0, y0, x1, y1))):
+            ws.append((wx + x0, wy + y0, ww, wh, tx))
     # Kohina pois: liian pienet "sanat" (lehdet, ritilät, rekisterikilpien kirjaimet kaukana) eivät ole lisättyä tekstiä
-    ws = [x for x in words(sm) if x[3] >= max(9, 0.02 * h)]
+    ws = [x for x in ws if x[3] >= max(9, 0.02 * h)]
     t = b = l = r = 0.0
     bot = [x for x in ws if x[1] > h * (1 - BOT)]
     top = [x for x in ws if x[1] + x[3] < h * TOP]
@@ -133,13 +138,26 @@ def main():
         return u, v
 
     t0 = time.time()
-    with ThreadPoolExecutor(max_workers=int(os.environ.get("CROP_WORKERS", "4"))) as ex:
-        for u, v in ex.map(one, urls):
-            if v is not None:
-                crops[u] = v
+    budget = float(os.environ.get("CROP_MAX_SECONDS", "6000"))
     live = set(c.get("img") for c in cars)
-    crops = {u: v for u, v in crops.items() if u in live}  # poistuneet autot pois
-    json.dump(crops, open(OUT, "w", encoding="utf-8"), separators=(",", ":"))
+
+    def save():
+        out = {u: v for u, v in crops.items() if u in live}  # poistuneet autot pois
+        tmp = OUT + ".tmp"
+        json.dump(out, open(tmp, "w", encoding="utf-8"), separators=(",", ":"))
+        os.replace(tmp, OUT)
+
+    # Erissä: tallennus 100 kuvan välein ja aikaraja, jotta keskeytynytkään ajo ei hukkaa tehtyä työtä (seuraava ajo jatkaa)
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("CROP_WORKERS", "4"))) as ex:
+        for i in range(0, len(urls), 100):
+            if time.time() - t0 > budget:
+                print("Aikaraja täynnä, loput seuraavalla ajolla", flush=True)
+                break
+            for u, v in ex.map(one, urls[i:i + 100]):
+                if v is not None:
+                    crops[u] = v
+            save()
+    save()
     n = sum(1 for v in crops.values() if v)
     print(f"Valmis {time.time() - t0:.0f} s: {len(crops)} kuvaa, rajattu {n}", flush=True)
 
