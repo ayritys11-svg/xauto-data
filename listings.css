@@ -739,3 +739,9 @@ html.v-scrl .xl a.car{pointer-events:none}
 /* Etusivu: "Valitse N autosta" -laatikko pois */
 .xh .hero .count{display:none!important}
 .xh .hero .origins{display:none!important}
+/* Pikahaku: Myynnissä nyt ja Huutokauppa erillisinä painikkeina */
+.vq .vq-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;padding:0;background:none;border-radius:0;min-width:0}
+.vq .vq-t{min-height:56px;border-radius:12px;border:2px solid #15181C;background:#fff;color:#15181C;font-size:15px;box-shadow:0 2px 6px rgba(21,24,28,.08)}
+.vq .vq-t.on{background:#15181C;color:#fff;border-color:#15181C}
+.vq .vq-t:active{transform:scale(.98)}
+@media (min-width:768px){.vq .vq-tabs{max-width:560px}}
