@@ -756,3 +756,5 @@ html.v-scrl .xl a.car{pointer-events:none}
 .xl.xl-hb .bar [data-k="fuel"]{display:none!important}
 .xl.xl-hb .bar [data-k="gear"]{display:none!important}
 .xl.xl-hb .bar [data-k="dmin"]{display:none!important}
+/* Etusivu: Lisää…-rivi ja sen lisäehdot pois */
+.xl.xl-hb .bar .moref,.xl.xl-hb .bar .tech,.xl.xl-hb .bar [data-k="drive"]{display:none!important}
