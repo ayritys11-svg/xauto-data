@@ -211,7 +211,45 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     var bs = document.querySelectorAll(".xh .search .type"), sel = pkSplit(F.body).map(function (x) { return x.toLowerCase(); });
     Array.prototype.forEach.call(bs, function (b) { var t = b.textContent.trim().toLowerCase(); if (t === "viisto") t = "viistoperä"; var on = sel.some(function (x) { return x === t || x.indexOf(t) === 0; }); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   }
+  /* Etusivu: pikahaku heti "Auto ulkomailta" -osion alla. Välilehti (USA / tulossa), Merkki ja Malli, iso Etsi auto -painike. */
+  var VQ = null;
+  function quickSync() {
+    if (!VQ) return;
+    var mk = pkSplit(F.make), md = pkSplit(F.model);
+    VQ.querySelector('[data-q="mk"] .vq-v').textContent = mk.length ? mk.join(", ") : "Valitse merkki…";
+    VQ.querySelector('[data-q="md"] .vq-v').textContent = md.length ? md.join(", ") : (mk.length ? "Kaikki mallit" : "Valitse ensin merkki");
+    VQ.querySelector('[data-q="mk"]').classList.toggle("set", mk.length > 0);
+    VQ.querySelector('[data-q="md"]').classList.toggle("set", md.length > 0);
+    VQ.querySelector('[data-q="md"]').disabled = !mk.length;
+    var b = VQ.querySelector(".vq-go"), n = LASTV ? LASTV.length : 0;
+    b.textContent = mk.length ? "Etsi autot (" + n + ")" : "Etsi auto";
+  }
+  function quickSearch() {
+    if (VQ) return;
+    var hero = document.querySelector(".xh .hero"); if (!hero) return;
+    var q = document.createElement("section"); q.className = "vq"; q.setAttribute("aria-label", "Pikahaku");
+    q.innerHTML = '<div class="vq-tabs" role="tablist"><button type="button" role="tab" class="vq-t on" aria-selected="true">Autot USA:sta</button><button type="button" role="tab" class="vq-t" aria-selected="false" data-soon>Muut maat <span class="vq-b">Tulossa</span></button></div>' +
+      '<div class="vq-card"><p class="vq-soon" hidden>Autot Euroopasta, Japanista ja Kiinasta ovat tulossa. Siihen asti voit hakea autoja USA:sta, tai pyytää tarjouksen mistä tahansa maasta.</p>' +
+      '<button type="button" class="vq-f" data-q="mk"><span class="vq-l">Merkki</span><span class="vq-v">Valitse merkki…</span></button>' +
+      '<button type="button" class="vq-f" data-q="md"><span class="vq-l">Malli</span><span class="vq-v">Valitse ensin merkki</span></button>' +
+      '<button type="button" class="vq-go">Etsi auto</button></div>';
+    hero.parentNode.insertBefore(q, hero.nextSibling);
+    VQ = q;
+    q.querySelector('[data-q="mk"]').addEventListener("click", function () { pkMake(); });
+    q.querySelector('[data-q="md"]').addEventListener("click", function () { var mk = pkSplit(F.make); if (mk.length) pkModels(mk, true); });
+    q.querySelector(".vq-go").addEventListener("click", function () { location.href = homeUrl(); });
+    Array.prototype.forEach.call(q.querySelectorAll(".vq-t"), function (t) {
+      t.addEventListener("click", function () {
+        Array.prototype.forEach.call(q.querySelectorAll(".vq-t"), function (x) { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+        var soon = t.hasAttribute("data-soon");
+        q.querySelector(".vq-soon").hidden = !soon;
+        Array.prototype.forEach.call(q.querySelectorAll(".vq-f,.vq-go"), function (x) { x.hidden = soon; });
+      });
+    });
+    quickSync();
+  }
   function homeBar() {
+    quickSearch();
     if (HB) return;
     var box = document.querySelector(".xh .search"); if (!box) return;
     var w = document.createElement("div"); w.className = "xl xl-hb"; w.innerHTML = '<div class="xl-lp"></div>';
@@ -396,7 +434,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       (DATA.mock ? '<div class="note">Testidata: nämä neljä autoa ovat esimerkkejä hakuohjelman testaamiseen.</div>' : "")  + BARH + '<div class="sortbox"><label for="xl-sort">Järjestys</label><select id="xl-sort" aria-label="Järjestys">' + SORTOPTS + '</select>' + "</div>" +
       '<p class="cnt">' + (v.length < cars.length ? "Näytetään " + v.length + " / " + cars.length + ' autoa · <button type="button" id="xl-clear" class="clr">Tyhjennä suodattimet</button>' : v.length + " autoa") + " · päivitetty " + new Date(DATA.updated).toLocaleDateString("fi-FI") + "</p>" +
       (v.length ? '<div class="grid">' + v.slice(0, SHOWN).map(card).join("") + "</div>" + moreBtn(v) : '<div class="empty">' + (F.fav ? (FAV.length ? "Suosikeistasi yksikään ei vastaa valittuja ehtoja." : "Sinulla ei ole vielä suosikkeja. Tallenna auto suosikiksi painamalla autokortin tähteä.") : "Valituilla ehdoilla ei löytynyt autoja.") + "</div>");
-    LASTV = v; LASTO = O; bindMore(); barSpan(); pkBind(); if (MODE === "featured") syncTypes();
+    LASTV = v; LASTO = O; bindMore(); barSpan(); pkBind(); if (MODE === "featured") { syncTypes(); quickSync(); }
     var xs = RT.querySelector("#xl-sort"); if (xs) { xs.value = F.sort; xs.addEventListener("change", function (e) { F.sort = e.target.value; keep(); list(); }); }
     Array.prototype.forEach.call(RT.querySelectorAll("input[data-f]"), function (el) {
       var k = el.dataset.f;

@@ -709,3 +709,27 @@ html.v-scrl .xl a.car{pointer-events:none}
 /* Suurennus: kaikki kuvat yhdellä radalla (leveys asetetaan kuvamäärän mukaan) */
 .xl-lb-track.xl-lb-all{width:auto}
 .xl-lb-all .xl-lb-slide img{backface-visibility:hidden}
+/* Etusivun pikahaku "Auto ulkomailta" -osion alla */
+.vq{margin:14px 0 0;font-family:var(--font-body,'Inter',system-ui,sans-serif)}
+.vq-tabs{display:flex;gap:6px;padding:6px;border-radius:999px;background:#15181C;margin:0 0 12px}
+.vq .vq-t{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 14px;border-radius:999px;color:#fff;font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;text-align:center;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vq .vq-t.on{background:#fff;color:#15181C}
+.vq-b{display:inline-block;padding:3px 8px;border-radius:6px;background:#D7192A;color:#fff;font-size:11px;letter-spacing:.08em}
+.vq-card{background:#fff;border-radius:16px;padding:8px 22px 22px;box-shadow:0 10px 30px rgba(21,24,28,.10);border:1px solid #E3E6EA}
+.vq .vq-f{all:unset;box-sizing:border-box;display:block;width:100%;padding:16px 36px 16px 0;border-bottom:1px solid #DADFE5;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315181C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 4px center/22px;-webkit-tap-highlight-color:transparent}
+.vq-f[disabled]{cursor:default;opacity:.55}
+.vq-f[hidden],.vq-go[hidden]{display:none!important}
+.vq-l{display:block;font-size:16px;color:#5B636D;margin-bottom:4px}
+.vq-v{display:block;font-size:20px;color:#15181C;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vq-f.set .vq-v{font-weight:600}
+.vq .vq-go{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:22px;height:60px;border-radius:10px;background:#D7192A;color:#fff;text-align:center;line-height:60px;font-family:var(--font-head,inherit);font-size:20px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.vq .vq-go:hover{background:#B01422}
+.vq-soon{margin:14px 0 4px;font-size:17px;line-height:1.5;color:#15181C}
+@media (min-width:768px){
+ .vq-card{display:grid;grid-template-columns:1fr 1fr auto;gap:0 24px;align-items:end;padding:10px 24px 22px}
+ .vq-card .vq-soon{grid-column:1/-1}
+ .vq .vq-go{margin-top:0;width:auto;padding:0 40px}
+ .vq-tabs{display:inline-flex;min-width:560px}
+ /* Valintasivu tietokoneella keskellä ruutua ikkunana */
+ .vpk{inset:6vh auto auto 50%;width:460px;height:82vh;transform:translateX(-50%);border-radius:16px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(10,12,15,.45),0 20px 60px rgba(0,0,0,.3)}
+}
