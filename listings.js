@@ -38,7 +38,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     if (tag && isRare(c)) tag = tag + " · HARVINAINEN";
     /* Korttikuva valmiiksi rajattuna kuvapalvelussa: tasavärinen reunus (esim. valkoinen kehys auton ympärillä) leikataan pois
        ja kuva täyttää kortin heti ilman viivettä. Jos palvelu ei vastaa, näytetään alkuperäinen kuva. */
-    var img = c.img ? '<img src="' + esc(cardImg(c.img)) + '" data-o="' + esc(c.img) + '" alt="' + esc(c.title) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\')" onerror="xlImgErr(this)">' : CAR;
+    var img = c.img ? '<img src="' + esc(cardImg(c.img, true)) + '"' + (cropOf(c.img) !== undefined ? " data-cr" : "") + ' data-o="' + esc(c.img) + '" alt="' + esc(c.title) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\')" onerror="xlImgErr(this)">' : CAR;
     return '<div class="ph">' + img + (tag ? '<span class="tag">' + esc(tag) + "</span>" : "") + "</div>";
   }
   window.__xlCar = CAR;
@@ -92,7 +92,24 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
         (g[1].length > N ? '<details class="more"><summary>Näytä kaikki (' + g[1].length + ")</summary><ul>" + g[1].slice(N).map(li).join("") + "</ul></details>" : "") + "</div>";
     }).join("") + '<p class="eqn">Lisävarusteet myyjän ilmoituksesta. Varmistetaan ennen ostoa.</p></div>';
   }
-  function cardImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&trim=12&w=480&h=360&fit=contain&cbg=ffffff&output=jpg&q=80"; }
+  function cardImg(u, cr) {
+    /* Korttikuva: jos kuvalle on laskettu oma rajaus (autoliikkeen teksti, logo tai numero reunassa), rajataan se pois */
+    var v = cr ? cropOf(u) : undefined;
+    if (v) return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&cx=" + v[0] + "&cy=" + v[1] + "&cw=" + v[2] + "&ch=" + v[3] + "&precrop=true&w=480&h=360&fit=cover&output=jpg&q=80";
+    return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&trim=12&w=480&h=360&fit=contain&cbg=ffffff&output=jpg&q=80";
+  }
+  /* Kuvakohtaiset rajaukset (data/crops.json, lasketaan GitHubissa tekstintunnistuksella). Puuttuva = yleinen reunarajaus. */
+  var CROPS = null;
+  function cropOf(u) { return CROPS && Object.prototype.hasOwnProperty.call(CROPS, u) ? CROPS[u] : undefined; }
+  try {
+    fetch(base + "data/crops.json?t=" + Math.floor(Date.now() / 3600000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return; CROPS = j;
+      Array.prototype.forEach.call(document.querySelectorAll(".xl .car .ph img[data-o]"), function (im) {
+        var u = im.getAttribute("data-o"); if (cropOf(u) === undefined) return;
+        im.setAttribute("data-cr", ""); im.src = cardImg(u, true);
+      });
+    }).catch(function () {});
+  } catch (e) {}
   /* Pieni esikatselukuva (kuvapalvelu pienentää ja pakkaa): pikkukuvat ja pääkuvan heti näkyvä esiversio */
   function thumbImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=220&h=165&fit=cover&output=jpg&q=70"; }
   window.xlImgErr = function (im) {

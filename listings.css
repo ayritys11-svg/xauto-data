@@ -703,3 +703,5 @@ html.v-scrl .xl a.car{pointer-events:none}
 /* Autokorttien kuvat (Autot-sivu ja etusivu): rajataan reunoilta pois autoliikkeiden logot, osoitteet ja puhelinnumerot.
    Alareunasta jää pois noin 14 %, yläreunasta 3 % ja sivuilta noin 9 %. */
 .xl .car .ph img{position:absolute;left:0;top:-4%;width:100%!important;height:121%!important;max-width:none;object-fit:cover;object-position:center}
+/* Kuvalle on laskettu oma rajaus (tai todettu ettei tekstiä ole): ei yleistä reunarajausta */
+.xl .car .ph img[data-cr]{top:0;height:100%!important}
