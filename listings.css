@@ -452,3 +452,4 @@ html.v-scrl .xl a.car{pointer-events:none}
 /* Hakukentät: ei salasanaehdotuksia; search-tyypin oma tyhjennysruksi ja ulkoasu pois */
 .xl input[type="search"],.vrs input[type="search"]{-webkit-appearance:none;appearance:none}
 .xl input[type="search"]::-webkit-search-cancel-button,.xl input[type="search"]::-webkit-search-decoration,.vrs input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.xl input[readonly][data-list]{cursor:pointer;caret-color:transparent;-webkit-user-select:none;user-select:none}
