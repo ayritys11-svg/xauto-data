@@ -81,7 +81,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   };
   var wrap=el("div","vmore"), inner=el("div","vmore-in"), grid=el("div","vmore-grid");
   var YR=rbtn("ymin","ymax","Vuosimalli",""), KM=rbtn("kmin","kmax","Mittarilukema","km"), DS=rbtn("dmin","dmax","Moottorin tilavuus","l",true), HP=rbtn("hpmin","hpmax","Teho","hv");
-  [X.q,X.gear,X.drive,YR,KM,HP,DS,X.loc,X.color,X.doors,X.steer,X.smin,X.co2max,X.cmax,X.emax,X.rmin].forEach(function(o){ grid.appendChild(o.w); });
+  [X.q,X.drive,YR,KM,HP,DS,X.loc,X.color,X.doors,X.steer,X.smin,X.co2max,X.cmax,X.emax,X.rmin].forEach(function(o){ grid.appendChild(o.w); });
   var chks=el("div","vchks"); chks.appendChild(X.good.w); chks.appendChild(X.rare.w);
   inner.appendChild(grid); inner.appendChild(chks); wrap.appendChild(inner); fields.parentNode.insertBefore(wrap,fields.nextSibling);
   wrap.setAttribute("aria-hidden","true");
