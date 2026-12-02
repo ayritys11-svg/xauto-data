@@ -738,3 +738,4 @@ html.v-scrl .xl a.car{pointer-events:none}
 .xh .search .types .type[aria-pressed="true"],.xh .search .types .type[aria-pressed="true"]:hover{background:#fff!important}
 /* Etusivu: "Valitse N autosta" -laatikko pois */
 .xh .hero .count{display:none!important}
+.xh .hero .origins{display:none!important}
