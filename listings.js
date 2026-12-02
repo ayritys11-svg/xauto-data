@@ -257,7 +257,8 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     HB = w.firstChild;
     box.addEventListener("click", function (e) {
       if (!e.target.closest) return; if (!e.target.closest(".type")) return;
-      setTimeout(function () { F.body = Array.prototype.filter.call(box.querySelectorAll(".type"), function (b) { return b.getAttribute("aria-pressed") === "true"; }).map(function (b) { var t = b.textContent.trim(); return t === "Viisto" ? "Viistoperä" : t; }).join(", "); list(); }, 0);
+      /* Valinnan reunus piirretään ensin, raskaampi laskenta vasta seuraavassa ruudussa (napautus tuntuu heti) */
+      requestAnimationFrame(function () { setTimeout(function () { F.body = Array.prototype.filter.call(box.querySelectorAll(".type"), function (b) { return b.getAttribute("aria-pressed") === "true"; }).map(function (b) { var t = b.textContent.trim(); return t === "Viisto" ? "Viistoperä" : t; }).join(", "); list(); }, 0); });
     });
   }
   function pkMobile() { return window.matchMedia("(max-width: 767px)").matches; }

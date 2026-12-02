@@ -733,3 +733,6 @@ html.v-scrl .xl a.car{pointer-events:none}
  /* Valintasivu tietokoneella keskellä ruutua ikkunana */
  .vpk{inset:6vh auto auto 50%;width:460px;height:82vh;transform:translateX(-50%);border-radius:16px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(10,12,15,.45),0 20px 60px rgba(0,0,0,.3)}
 }
+/* Etusivun korimallikuvakkeet: ei harmaata taustaa painettaessa/hiiren alla, valinta näkyy heti */
+.xh .search .types .type,.xh .search .types .type:hover,.xh .search .types .type:active,.xh .search .types .type:focus{background:transparent!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:none!important}
+.xh .search .types .type[aria-pressed="true"],.xh .search .types .type[aria-pressed="true"]:hover{background:#fff!important}

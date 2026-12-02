@@ -124,7 +124,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   });
   box.addEventListener("input",function(e){ if(e.target===MK.i){models()} count(); });
   box.addEventListener("change",count);
-  box.addEventListener("click",function(e){ if(e.target.closest(".type")){ setTimeout(count,0); } });
+  box.addEventListener("click",function(e){ if(e.target.closest(".type")){ requestAnimationFrame(function(){ setTimeout(count,0); }); } });
   function url(){
     var u=new URLSearchParams(), set=function(k,v){ if(v){u.set(k,v)} };
     set("make",MK.get()); set("model",MD.get()); Object.keys(R).forEach(function(k){ set(k,R[k]); });
