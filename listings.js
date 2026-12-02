@@ -695,14 +695,27 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     c._xp.catch(function () { c._xp = null; });
     return c._xp;
   }
-  function pre(e) {
-    var a = e.target.closest ? e.target.closest("a.car") : null; if (!a) return; if (!DATA) return;
+  /* Ennakkolataus: kosketuksella heti; hiirellä vasta kun osoitin pysähtyy kortin päälle (ei vierittäessä, ettei sivu nyi) */
+  function preCar(a) {
+    if (!a) return; if (!DATA) return;
     var id = decodeURIComponent((a.getAttribute("href") || "").split("#")[1] || ""); if (!id) return;
     var c = DATA.cars.filter(function (x) { return x.id === id; })[0]; if (!c) return; if (!c.px) return; if (c._x) return;
     loadX(c).then(function () { var u = urls(c)[0]; if (u) { var im = new Image(); im.referrerPolicy = "no-referrer"; im.src = u; } }, function () {});
   }
-  HOST.addEventListener("touchstart", pre, { passive: true });
-  HOST.addEventListener("mouseover", pre);
+  function carOf(e) { return e.target.closest ? e.target.closest("a.car") : null; }
+  var hovT = 0, lastWheel = 0;
+  HOST.addEventListener("touchstart", function (e) { preCar(carOf(e)); }, { passive: true });
+  HOST.addEventListener("mousedown", function (e) { preCar(carOf(e)); });
+  var scrT = 0;
+  window.addEventListener("wheel", function () {
+    lastWheel = Date.now(); clearTimeout(hovT);
+    if (!scrT) document.documentElement.classList.add("v-scrl");
+    clearTimeout(scrT); scrT = setTimeout(function () { scrT = 0; document.documentElement.classList.remove("v-scrl"); }, 180);
+  }, { passive: true });
+  HOST.addEventListener("mouseover", function (e) {
+    var a = carOf(e); clearTimeout(hovT); if (!a) return;
+    hovT = setTimeout(function () { if (Date.now() - lastWheel > 300) preCar(a); }, 250);
+  });
   function route() {
     if (!DATA) return;
     var id = decodeURIComponent(location.hash.slice(1));
