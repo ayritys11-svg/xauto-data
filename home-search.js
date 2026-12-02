@@ -77,7 +77,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     cmax:pick("Keskikulutus max",steps(6,16,1,function(v){return v+" l/100 km"})),
     emax:pick("Sähkönkulutus max",steps(16,26,2,function(v){return v+" kWh/100 km"})),
     rmin:pick("Toimintamatka vähintään",steps(300,600,50,function(v){return v+" km"})),
-    good:chk("vh-good","Vain Suomen hintaa halvemmat"), rare:chk("vh-rare","Vain harvinaiset Suomessa")
+    good:chk("vh-good","Vain Suomen hintaa halvemmat"), rare:chk("vh-rare","Vain harvinaiset")
   };
   var wrap=el("div","vmore"), inner=el("div","vmore-in"), grid=el("div","vmore-grid");
   var YR=rbtn("ymin","ymax","Vuosimalli",""), KM=rbtn("kmin","kmax","Mittarilukema","km"), DS=rbtn("dmin","dmax","Moottorin tilavuus","l",true), HP=rbtn("hpmin","hpmax","Teho","hv");
@@ -109,7 +109,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     var n=CARS.length ? (window.VeloAPI ? window.VeloAPI.count(CARS,state()) : CARS.filter(ok).length) : 0;
     go.textContent="Hae autoja"+(CARS.length ? " ("+n+")" : "");
     if(window.VeloAPI){ if(CARS.length){ var O=window.VeloAPI.opts(CARS,state()); ["trim","fuel","gear","drive","loc","color","doors","steer"].forEach(function(k){ fill(X[k].d,Object.keys(O[k])); });
-      X.good.sp.textContent=X.good.lab+" ("+O._good+")"; X.rare.sp.textContent="Vain harvinaiset (alle "+fmt(O._rareN)+" Suomessa) ("+O._rare+")"; } }
+      X.good.sp.textContent=X.good.lab+" ("+O._good+")"; X.rare.sp.textContent="Vain harvinaiset ("+O._rare+")"; } }
   }
   function models(){ var o={}; CARS.forEach(function(c){ if(hasStrict(c.make,MK.get())){ o[mn(c)]=1; } }); fill(MD.d,Object.keys(o)); }
   window.veloLoad(BASE,function(j){ if(!j){return}
