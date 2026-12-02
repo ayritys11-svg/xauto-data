@@ -150,7 +150,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   function words(c, q) { q = String(q || "").trim().toLowerCase(); if (!q) return true; var h = hay(c); return q.split(/\s+/).every(function (w) { return h.indexOf(w) >= 0; }); }
   function inR(v, lo, hi) { lo = num(lo); hi = num(hi); if (lo == null) { if (hi == null) return true; } if (v == null) return true; /* puuttuva tieto ei piilota autoa */ if (lo != null) { if (v < lo) return false; } if (hi != null) { if (v > hi) return false; } return true; }
   function pass(c, skip) {
-    var t = function (k, val) { return k === skip || !val || match(val, F[k]); }; /* puuttuva tieto ei piilota autoa */
+    var t = function (k, val) { return k === skip || !val || match(val, F[k], k); }; /* puuttuva tieto ei piilota autoa */
     return words(c, F.q) && t("make", c.make) && t("model", modelName(c)) && t("trim", c.trim) && t("body", c.body) && t("fuel", c.fuel) && t("gear", gear(c.transmission)) && t("drive", driveFi(c.drivetrain)) && t("loc", locFi(c)) && t("color", colorFi(c.color)) && t("doors", doorsOf(c)) && t("steer", steerOf(c)) &&
       inR(c.total && c.total.mid, F.pmin, F.pmax) && inR(c.year, F.ymin, F.ymax) && inR(c.km, F.kmin, F.kmax) && inR(displ(c), F.dmin, F.dmax) &&
       inR(c.hp ? hvHp(c.hp) : null, F.hpmin, F.hpmax) && inR(sv(c, "CO₂ (EPA)"), null, F.co2max) && inR(sv(c, "Istumapaikat"), F.smin, null) && inR(fuelCons(c), null, F.cmax) && inR(massKg(c), null, F.mmax) && inR(evCons(c), null, F.emax) && inR(sv(c, "Toimintamatka (EPA)"), F.rmin, null) &&
@@ -178,6 +178,90 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     b.addEventListener("click", showMore);
     if ("IntersectionObserver" in window) { moreIO = new IntersectionObserver(function (en) { if (en[0].isIntersecting) showMore(); }, { rootMargin: "2500px 0px" }); moreIO.observe(b); }
   }
+  /* Puhelin: "Merkki & Malli" on yksi rivi, joka avaa koko ruudun valintasivun (Nettiauton tapaan):
+     ensin merkit (haku, Kaikki, Suosituimmat, aakkosryhmät, kytkimet, aakkoshakemisto), OK:n jälkeen valittujen merkkien mallit. */
+  var LASTO = null;
+  function pkMobile() { return window.matchMedia("(max-width: 767px)").matches; }
+  function pkSplit(v) { return String(v || "").split(/[|,]/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function pkBind() {
+    var w = root.querySelector('.bar .cb[data-k="make"]'); if (!w) return;
+    var mk = pkSplit(F.make), md = pkSplit(F.model);
+    var b = document.createElement("button"); b.type = "button"; b.className = "pk-open" + (mk.length ? " set" : "");
+    b.innerHTML = '<span>' + (mk.length ? esc(mk.join(", ") + (md.length ? " · " + md.join(", ") : "")) : "Merkki &amp; Malli") + "</span>";
+    b.setAttribute("aria-label", "Merkki ja malli");
+    b.addEventListener("click", function (e) { if (!pkMobile()) return; e.preventDefault(); e.stopPropagation(); pkMake(); });
+    w.appendChild(b);
+  }
+  function pkMake(cur) {
+    var cnt = {}; Object.keys((LASTO && LASTO.make) || {}).forEach(function (n) { cnt[n] = LASTO.make[n]; });
+    picker({ title: "Merkki", cnt: cnt, sel: cur || pkSplit(F.make), top: true, onPick: function (sel) { pkModels(sel); }, onOk: function (sel) {
+      if (!sel.length) { pkApply("", ""); return; }
+      pkModels(sel);
+    } });
+  }
+  function pkModels(sel) {
+      var old = F.make; F.make = sel.join(", ");
+      var mc = {}; DATA.cars.forEach(function (c) { if (!pass(c, "model")) return; var m = modelName(c); if (m) mc[m] = (mc[m] || 0) + 1; });
+      F.make = old;
+      var keep = pkSplit(F.model).filter(function (m) { return m in mc; });
+      picker({ title: sel.length === 1 ? sel[0] : "Malli", cnt: mc, sel: keep, top: false, flat: true, allLabel: "Kaikki mallit",
+        onOk: function (ms) { pkApply(sel.join(", "), ms.join(", ")); }, onBack: function () { pkMake(sel); } });
+  }
+  function pkApply(mk, md) { var y = window.scrollY; F.make = mk; F.model = md; list(); window.scrollTo(0, y); }
+  function picker(o) {
+    var cnt = o.cnt, sel = o.sel.slice();
+    sel.forEach(function (x) { if (!(x in cnt)) cnt[x] = 0; });
+    var names = Object.keys(cnt).sort(function (a, b) { return a.localeCompare(b, "fi"); });
+    var top = names.slice().sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 10).sort(function (a, b) { return a.localeCompare(b, "fi"); });
+    function isSel(n) { return sel.some(function (x) { return x.toLowerCase() === n.toLowerCase(); }); }
+    function row(n) { return '<div class="vpk-r" data-n="' + esc(n.toLowerCase()) + '"><button type="button" class="vpk-n" data-v="' + esc(n) + '">' + esc(n) + (cnt[n] ? ' <small>(' + cnt[n] + ')</small>' : "") + '</button><input type="checkbox" class="vpk-sw" value="' + esc(n) + '" aria-label="' + esc(n) + '"' + (isSel(n) ? " checked" : "") + '></div>'; }
+    var groups = {}, letters = [];
+    names.forEach(function (n) { var L = n.charAt(0).toUpperCase(); if (!/[A-ZÅÄÖ]/.test(L)) L = "#"; if (!groups[L]) { groups[L] = []; letters.push(L); } groups[L].push(n); });
+    var html = '<div class="vpk" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '">' +
+      '<div class="vpk-h"><button type="button" class="vpk-b" aria-label="Takaisin"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>' + esc(o.title) + '</b><button type="button" class="vpk-ok">OK</button></div>' +
+      '<div class="vpk-s"><input type="search" placeholder="Haku" aria-label="Haku" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>' +
+      '<div class="vpk-l"><button type="button" class="vpk-all">' + esc(o.allLabel || "Kaikki") + '<svg class="vpk-ck" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' +
+      (o.top ? (names.length > 12 ? '<div class="vpk-g vpk-top">Suosituimmat</div><div class="vpk-top">' + top.map(row).join("") + "</div>" : "") : "") +
+      (o.flat ? '<div class="vpk-g vpk-gap" data-l="*"></div>' + names.map(row).join("") : letters.map(function (L) { return '<div class="vpk-g" data-l="' + L + '">' + L + "</div>" + groups[L].map(row).join(""); }).join("")) +
+      '<p class="vpk-none" hidden>Ei osumia.</p></div>' +
+      (!o.flat && letters.length > 6 ? '<nav class="vpk-ix" aria-label="Aakkoset">' + letters.map(function (L) { return '<button type="button" data-l="' + L + '">' + L + "</button>"; }).join("") + "</nav>" : "") +
+      "</div>";
+    var t = document.createElement("div"); t.innerHTML = html; var P = t.firstChild; document.body.appendChild(P);
+    var de = document.documentElement; if (!de.dataset.pkOv) de.dataset.pkOv = de.style.overflow || "-"; de.style.overflow = "hidden";
+    var L = P.querySelector(".vpk-l"), all = P.querySelector(".vpk-all"), S = P.querySelector(".vpk-s input");
+    function sync() { all.classList.toggle("on", !sel.length); }
+    sync();
+    P.addEventListener("change", function (e) {
+      var c = e.target; if (!c.classList.contains("vpk-sw")) return;
+      var n = c.value; sel = sel.filter(function (x) { return x.toLowerCase() !== n.toLowerCase(); }); if (c.checked) sel.push(n);
+      Array.prototype.forEach.call(P.querySelectorAll(".vpk-sw"), function (x) { if (x.value === n) x.checked = c.checked; });
+      sync();
+    });
+    all.addEventListener("click", function () { sel = []; Array.prototype.forEach.call(P.querySelectorAll(".vpk-sw"), function (x) { x.checked = false; }); sync(); });
+    /* Nimen painallus: merkkisivulla merkki valitaan ja sen mallit aukeavat heti; mallisivulla nimi vaihtaa kytkintä */
+    L.addEventListener("click", function (e) {
+      var nb = e.target.closest ? e.target.closest(".vpk-n") : null; if (!nb) return;
+      var n = nb.dataset.v;
+      if (o.onPick) { if (!isSel(n)) sel.push(n); close(); o.onPick(sel); return; }
+      var sw = nb.parentNode.querySelector(".vpk-sw"); sw.checked = !sw.checked; sw.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    S.addEventListener("input", function () {
+      var q = S.value.trim().toLowerCase(), any = false;
+      P.classList.toggle("q", !!q);
+      Array.prototype.forEach.call(L.querySelectorAll(".vpk-g[data-l]"), function (g) {
+        var n = g.nextElementSibling, vis = false;
+        while (n) { if (!n.classList.contains("vpk-r")) break; var ok = !q || n.dataset.n.indexOf(q) >= 0; n.hidden = !ok; if (ok) vis = true; n = n.nextElementSibling; }
+        g.hidden = !vis; if (vis) any = true;
+      });
+      P.querySelector(".vpk-none").hidden = any;
+    });
+    Array.prototype.forEach.call(P.querySelectorAll(".vpk-ix button"), function (b) {
+      b.addEventListener("click", function () { var g = L.querySelector('.vpk-g[data-l="' + b.dataset.l + '"]'); if (g) L.scrollTop = g.offsetTop - L.offsetTop; });
+    });
+    function close() { P.remove(); if (!document.querySelector(".vpk")) { var v = de.dataset.pkOv; de.style.overflow = v === "-" ? "" : v; delete de.dataset.pkOv; } }
+    P.querySelector(".vpk-b").addEventListener("click", function () { close(); if (o.onBack) o.onBack(); });
+    P.querySelector(".vpk-ok").addEventListener("click", function () { close(); o.onOk(sel); });
+  }
   function list() {
     if (MODE !== "featured") pane("l");
     LDATA = DATA; LSIG = JSON.stringify(F);
@@ -186,7 +270,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     // vaihtoehdot rajautuvat muiden valintojen mukaan (esim. merkki → mallit)
     var O = {}; ["make", "model", "trim", "body", "fuel", "gear", "drive", "loc", "color", "doors", "steer"].forEach(function (k) { O[k] = {}; });
     var val = { make: function (c) { return c.make; }, model: modelName, trim: function (c) { return c.trim; }, body: function (c) { return c.body; }, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf };
-    Object.keys(O).forEach(function (k) { cars.forEach(function (c) { var x = val[k](c); if (x) { if (pass(c, k)) O[k][x] = 1; } }); });
+    Object.keys(O).forEach(function (k) { cars.forEach(function (c) { var x = val[k](c); if (x) { if (pass(c, k)) O[k][x] = (O[k][x] || 0) + 1; } }); });
     ["Musta", "Valkoinen", "Harmaa", "Hopea", "Sininen", "Punainen", "Vihreä", "Ruskea", "Beige", "Keltainen", "Oranssi"].forEach(function (k) { O.color[k] = 1; }); /* värit aina valittavissa */
     O.steer["Vasemmalta ohjattava"] = 1; O.steer["Oikealta ohjattava"] = 1; // molemmat aina valittavissa (Japanin autot oikealta ohjattavia)
     var v = cars.filter(function (c) { return pass(c); });
@@ -235,7 +319,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       '<div class="sortbox"><label for="xl-sort">Järjestys</label><select id="xl-sort" aria-label="Järjestys">' + SORTOPTS + '</select>' + "</div>" +
       '<p class="cnt">' + (v.length < cars.length ? "Näytetään " + v.length + " / " + cars.length + ' autoa · <button type="button" id="xl-clear" class="clr">Tyhjennä suodattimet</button>' : v.length + " autoa") + " · päivitetty " + new Date(DATA.updated).toLocaleDateString("fi-FI") + "</p>" +
       (v.length ? '<div class="grid">' + v.slice(0, SHOWN).map(card).join("") + "</div>" + moreBtn(v) : '<div class="empty">' + (F.fav ? (FAV.length ? "Suosikeistasi yksikään ei vastaa valittuja ehtoja." : "Sinulla ei ole vielä suosikkeja. Tallenna auto suosikiksi painamalla autokortin tähteä.") : "Valituilla ehdoilla ei löytynyt autoja.") + "</div>");
-    LASTV = v; bindMore(); barSpan();
+    LASTV = v; LASTO = O; bindMore(); barSpan(); pkBind();
     root.querySelector("#xl-sort").value = F.sort;
     root.querySelector("#xl-sort").addEventListener("change", function (e) { F.sort = e.target.value; keep(); list(); });
     Array.prototype.forEach.call(root.querySelectorAll("input[data-f]"), function (el) {
@@ -292,7 +376,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       var save = F; F = Object.assign({}, f);
       try {
         var O = {}, val = { trim: function (c) { return c.trim; }, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf };
-        Object.keys(val).forEach(function (k) { O[k] = {}; cars.forEach(function (c) { var x = val[k](c); if (x) { if (pass(c, k)) O[k][x] = 1; } }); });
+        Object.keys(val).forEach(function (k) { O[k] = {}; cars.forEach(function (c) { var x = val[k](c); if (x) { if (pass(c, k)) O[k][x] = (O[k][x] || 0) + 1; } }); });
         ["Musta", "Valkoinen", "Harmaa", "Hopea", "Sininen", "Punainen", "Vihreä", "Ruskea", "Beige", "Keltainen", "Oranssi"].forEach(function (k) { O.color[k] = 1; });
         O.steer["Vasemmalta ohjattava"] = 1; O.steer["Oikealta ohjattava"] = 1;
         var good = 0, rare = 0; cars.forEach(function (c) { if (pass(c, "good")) { if (ok(c)) good++; } if (pass(c, "rare")) { if (isRare(c)) rare++; } });
@@ -318,7 +402,16 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     }
   }
   var bsT = 0; window.addEventListener("resize", function () { clearTimeout(bsT); bsT = setTimeout(barSpan, 150); });
-  function match(val, q) { q = String(q || "").trim().toLowerCase(); if (!q) return true; var v = String(val || "").toLowerCase(); return q.split("|").some(function (x) { x = x.trim(); return !x || v.indexOf(x) >= 0; }); }
+  /* Merkki ja malli: listasta valittu nimi osuu vain täsmälleen samaan (Cherokee ei tuo Grand Cherokeeta);
+     kirjoitettu osa nimestä haetaan edelleen osumana mihin tahansa kohtaan. */
+  var EXACT = {};
+  function exactSet(k) {
+    if (EXACT[k]) return EXACT[k];
+    var f = k === "make" ? function (c) { return c.make; } : k === "model" ? modelName : null; if (!f) return null;
+    var o = {}; ((DATA && DATA.cars) || []).forEach(function (c) { var x = f(c); if (x) o[String(x).toLowerCase()] = 1; });
+    if (DATA && DATA.cars && DATA.cars.length) EXACT[k] = o; return o;
+  }
+  function match(val, q, k) { q = String(q || "").trim().toLowerCase(); if (!q) return true; var v = String(val || "").toLowerCase(); var ex = k ? exactSet(k) : null; return q.split(/[|,]/).some(function (x) { x = x.trim(); if (!x) return true; if (x === v) return true; if (ex) { if (ex[x]) return false; } return v.indexOf(x) >= 0; }); }
   function ok(c) { return c.saving != null && c.saving > 0; }
   function keep() { try { localStorage.setItem("xl-sort", F.sort); } catch (e) {} }
   // Suosikit: tallennetaan tähän selaimeen (localStorage). Jos tallennus ei toimi, suosikit pysyvät muistissa tämän käynnin ajan.
