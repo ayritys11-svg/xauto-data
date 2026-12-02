@@ -696,3 +696,10 @@ html.v-scrl .xl a.car{pointer-events:none}
 .vw-i{height:40px;line-height:40px;scroll-snap-align:center;font-size:18px;color:#9AA3AD;cursor:pointer;white-space:nowrap}
 .vw-i.on{color:#15181C;font-weight:600;font-size:20px}
 .vrs-ok{color:#D7192A!important}
+/* Etusivu: puhelimella sama hakuvalikko kuin Autot-sivulla (tietokoneella etusivun oma haku) */
+.xl.xl-hb{width:auto!important;margin:8px -2px 0!important;transform:none!important;padding:0!important;max-width:none!important}
+@media (min-width:768px){.xl.xl-hb{display:none!important}}
+@media (max-width:767px){.xh .search .fields,.xh .search .vmore,.xh .search .sbar{display:none!important}}
+/* Autokorttien kuvat (Autot-sivu ja etusivu): rajataan reunoilta pois autoliikkeiden logot, osoitteet ja puhelinnumerot.
+   Alareunasta jää pois noin 14 %, yläreunasta 3 % ja sivuilta noin 9 %. */
+.xl .car .ph img{position:absolute;left:0;top:-4%;width:100%!important;height:121%!important;max-width:none;object-fit:cover;object-position:center}
