@@ -52,26 +52,38 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   var MK=combo("vh-make","Merkki"), MD=combo("vh-model","Malli");
   sel[0].parentNode.replaceChild(MK.w,sel[0]); sel[1].parentNode.replaceChild(MD.w,sel[1]);
   /* vaihteluvälit avautuvat alapaneeliin (Minimi – Maksimi, numeronäppäimistö) */
-  var R={pmin:"",pmax:"",ymin:"",ymax:"",kmin:"",kmax:""};
-  function rlabel(a,b,u,lab){ var f=function(v){ return v ? (u==="€" ? fmt(+v) : (u==="km" ? fmt(+v) : String(v))) : ""; }; a=f(a); b=f(b); if(!a){ if(!b){ return lab; } } return lab+": "+(a||"…")+" – "+(b||"…")+(u ? " "+u : ""); }
-  function rbtn(k1,k2,lab,u){
+  var R={pmin:"",pmax:"",ymin:"",ymax:"",kmin:"",kmax:"",dmin:"",dmax:"",hpmin:"",hpmax:""};
+  function rlabel(a,b,u,lab){ var f=function(v){ return v ? (u==="€" ? fmt(+v) : (u==="km" ? fmt(+v) : String(v).replace(".",","))) : ""; }; a=f(a); b=f(b); if(!a){ if(!b){ return lab; } } return lab+": "+(a||"…")+" – "+(b||"…")+(u ? " "+u : ""); }
+  function rbtn(k1,k2,lab,u,dec){
     var bt=el("button","vrf"); bt.type="button";
     function upd(){ var t=rlabel(R[k1],R[k2],u,lab); bt.textContent=t; bt.classList.toggle("set",t!==lab); }
-    bt.addEventListener("click",function(){ if(!window.VeloRange){return} window.VeloRange({title:lab,unit:u,min:R[k1],max:R[k2],onOk:function(a,b){ R[k1]=a; R[k2]=b; upd(); count(); }}); });
+    bt.addEventListener("click",function(){ if(!window.VeloRange){return} window.VeloRange({title:lab,unit:u,dec:!!dec,min:R[k1],max:R[k2],onOk:function(a,b){ R[k1]=a; R[k2]=b; upd(); count(); }}); });
     upd(); return {w:bt,upd:upd};
   }
   var PR=rbtn("pmin","pmax","Hinta","€"); sel[2].parentNode.replaceChild(PR.w,sel[2]);
 
-  /* lisähakuehdot */
+  /* lisähakuehdot: samat suodattimet kuin Autot-sivulla */
+  function txt(id,ph){ var i=el("input"); i.id=id; i.type="search"; i.autocomplete="off"; i.setAttribute("autocorrect","off"); i.spellcheck=false; i.setAttribute("data-1p-ignore",""); i.setAttribute("data-lpignore","true"); i.setAttribute("data-bwignore",""); i.setAttribute("data-form-type","other"); i.placeholder=ph; i.setAttribute("aria-label",ph); var w=el("div","vcb"); w.appendChild(i); return {w:w,i:i,get:function(){return i.value.trim()},clear:function(){i.value=""}}; }
+  function ro(c){ c.i.readOnly=true; c.i.setAttribute("data-ro",""); c.i.setAttribute("inputmode","none"); return c; }
+  function chk(id,lab){ var l=el("label","vchk"), i=el("input"), sp=el("span"); i.type="checkbox"; i.id=id; sp.textContent=lab; l.appendChild(i); l.appendChild(sp); return {w:l,i:i,sp:sp,lab:lab,get:function(){return i.checked ? "1" : ""},clear:function(){i.checked=false}}; }
   var X={
-    fuel:combo("vh-fuel","Käyttövoima"), gear:combo("vh-gear","Vaihteisto"), drive:combo("vh-drive","Veto"),
-
-    hpmin:pick("Teho vähintään",steps(150,600,50,function(v){return v+" hv"}))
+    q:txt("vh-q","Hakusana"),
+    trim:combo("vh-trim","Mallitarkennus"),
+    fuel:ro(combo("vh-fuel","Käyttövoima")), gear:ro(combo("vh-gear","Vaihteisto")), drive:ro(combo("vh-drive","Veto")),
+    loc:combo("vh-loc","Sijainti"), color:combo("vh-color","Väri"),
+    co2max:pick("CO₂-päästöt max",steps(100,400,50,function(v){return v+" g/km"})),
+    smin:pick("Henkilömäärä vähintään",[[2,"2"],[4,"4"],[5,"5"],[7,"7"]]),
+    doors:ro(combo("vh-doors","Ovien lukumäärä")), steer:ro(combo("vh-steer","Ohjauslaite")),
+    cmax:pick("Keskikulutus max",steps(6,16,1,function(v){return v+" l/100 km"})),
+    emax:pick("Sähkönkulutus max",steps(16,26,2,function(v){return v+" kWh/100 km"})),
+    rmin:pick("Toimintamatka vähintään",steps(300,600,50,function(v){return v+" km"})),
+    good:chk("vh-good","Vain Suomen hintaa halvemmat"), rare:chk("vh-rare","Vain harvinaiset Suomessa")
   };
   var wrap=el("div","vmore"), inner=el("div","vmore-in"), grid=el("div","vmore-grid");
-  var YR=rbtn("ymin","ymax","Vuosimalli","");
-  ["fuel","gear","drive"].forEach(function(k){ grid.appendChild(X[k].w); }); grid.appendChild(YR.w); var KM=rbtn("kmin","kmax","Mittarilukema","km"); grid.appendChild(KM.w); grid.appendChild(X.hpmin.w);
-  inner.appendChild(grid); wrap.appendChild(inner); fields.parentNode.insertBefore(wrap,fields.nextSibling);
+  var YR=rbtn("ymin","ymax","Vuosimalli",""), KM=rbtn("kmin","kmax","Mittarilukema","km"), DS=rbtn("dmin","dmax","Moottorin tilavuus","l",true), HP=rbtn("hpmin","hpmax","Teho","hv");
+  [X.q,X.trim,X.fuel,X.gear,X.drive,YR,KM,HP,DS,X.loc,X.color,X.doors,X.steer,X.smin,X.co2max,X.cmax,X.emax,X.rmin].forEach(function(o){ grid.appendChild(o.w); });
+  var chks=el("div","vchks"); chks.appendChild(X.good.w); chks.appendChild(X.rare.w);
+  inner.appendChild(grid); inner.appendChild(chks); wrap.appendChild(inner); fields.parentNode.insertBefore(wrap,fields.nextSibling);
   wrap.setAttribute("aria-hidden","true");
 
   var btn=box.querySelectorAll(".sbar button"), clr=btn[0], more=btn[1], go=btn[2];
@@ -90,14 +102,20 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     if(!hasStrict(c.make,MK.get())){return false} if(!hasStrict(mn(c),MD.get())){return false}
     if(!has(c.fuel,X.fuel.get())){return false} if(!has(gear(c.transmission),X.gear.get())){return false} if(!has(drive(c.drivetrain),X.drive.get())){return false}
     var mid=c.total ? c.total.mid : null;
-    return inR(mid,R.pmin,R.pmax) ? (inR(c.year,R.ymin,R.ymax) ? (inR(c.km,R.kmin,R.kmax) ? inR(c.hp||null,X.hpmin.get(),0) : false) : false) : false;
+    return inR(mid,R.pmin,R.pmax) ? (inR(c.year,R.ymin,R.ymax) ? (inR(c.km,R.kmin,R.kmax) ? inR(c.hp||null,R.hpmin,R.hpmax) : false) : false) : false;
   }
-  function count(){ go.textContent="Hae autoja"+(CARS.length ? " ("+CARS.filter(ok).length+")" : ""); }
+  function state(){ var f={sort:"save"}; f.make=MK.get(); f.model=MD.get(); Object.keys(R).forEach(function(k){ if(R[k]){f[k]=R[k]} }); Object.keys(X).forEach(function(k){ var v=X[k].get(); if(v){ f[k]=(k==="good"||k==="rare") ? true : v; } }); var t=types(); if(t.length){f.body=t.join("|")} return f; }
+  function count(){
+    var n=CARS.length ? (window.VeloAPI ? window.VeloAPI.count(CARS,state()) : CARS.filter(ok).length) : 0;
+    go.textContent="Hae autoja"+(CARS.length ? " ("+n+")" : "");
+    if(window.VeloAPI){ if(CARS.length){ var O=window.VeloAPI.opts(CARS,state()); ["trim","fuel","gear","drive","loc","color","doors","steer"].forEach(function(k){ fill(X[k].d,Object.keys(O[k])); });
+      X.good.sp.textContent=X.good.lab+" ("+O._good+")"; X.rare.sp.textContent="Vain harvinaiset (alle "+fmt(O._rareN)+" Suomessa) ("+O._rare+")"; } }
+  }
   function models(){ var o={}; CARS.forEach(function(c){ if(hasStrict(c.make,MK.get())){ o[mn(c)]=1; } }); fill(MD.d,Object.keys(o)); }
   window.veloLoad(BASE,function(j){ if(!j){return}
-    CARS=j.cars||[]; var m={},f={},g={},d={};
-    CARS.forEach(function(c){ m[c.make]=1; if(c.fuel){f[c.fuel]=1} var a=gear(c.transmission); if(a){g[a]=1} var b=drive(c.drivetrain); if(b){d[b]=1} });
-    fill(MK.d,Object.keys(m)); fill(X.fuel.d,Object.keys(f)); fill(X.gear.d,Object.keys(g)); fill(X.drive.d,Object.keys(d)); models(); count();
+    CARS=j.cars||[]; var m={};
+    CARS.forEach(function(c){ m[c.make]=1; });
+    fill(MK.d,Object.keys(m)); models(); count();
   });
   box.addEventListener("input",function(e){ if(e.target===MK.i){models()} count(); });
   box.addEventListener("change",count);
@@ -111,7 +129,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   }
   go.addEventListener("click",function(){ location.href=url(); });
   box.addEventListener("keydown",function(e){ if(e.key==="Enter"){ if(e.target.tagName==="INPUT"){ location.href=url(); } } });
-  clr.addEventListener("click",function(){ MK.clear(); MD.clear(); Object.keys(R).forEach(function(k){R[k]=""}); PR.upd(); YR.upd(); KM.upd(); Object.keys(X).forEach(function(k){X[k].clear()}); models(); setTimeout(count,0); });
+  clr.addEventListener("click",function(){ MK.clear(); MD.clear(); Object.keys(R).forEach(function(k){R[k]=""}); PR.upd(); YR.upd(); KM.upd(); DS.upd(); HP.upd(); Object.keys(X).forEach(function(k){X[k].clear()}); models(); setTimeout(count,0); });
 })();
 
 /* Etusivu valmis: näytetään hero vasta kun haku on rakennettu (ei vanhan asettelun välähdystä) */

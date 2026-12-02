@@ -262,6 +262,22 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   function fleetTxt(c) { return c.fleet === 0 ? "ei yhtään" : fmt(c.fleet) + " kpl"; }
   // Haku: kirjoitettu teksti osuu, jos se löytyy nimestä (kirjainkoolla ei väliä)
   // "|" erottaa vaihtoehdot (esim. etusivun korityypit: Sedan|Coupé)
+  /* Etusivun hakulomake käyttää samoja suodattimia ja samaa logiikkaa kuin Autot-sivu */
+  if (!window.VeloAPI) window.VeloAPI = {
+    count: function (cars, f) { var save = F; F = Object.assign({}, f); try { return cars.filter(function (c) { return pass(c); }).length; } finally { F = save; } },
+    opts: function (cars, f) {
+      var save = F; F = Object.assign({}, f);
+      try {
+        var O = {}, val = { trim: function (c) { return c.trim; }, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf };
+        Object.keys(val).forEach(function (k) { O[k] = {}; cars.forEach(function (c) { var x = val[k](c); if (x) { if (pass(c, k)) O[k][x] = 1; } }); });
+        ["Musta", "Valkoinen", "Harmaa", "Hopea", "Sininen", "Punainen", "Vihreä", "Ruskea", "Beige", "Keltainen", "Oranssi"].forEach(function (k) { O.color[k] = 1; });
+        O.steer["Vasemmalta ohjattava"] = 1; O.steer["Oikealta ohjattava"] = 1;
+        var good = 0, rare = 0; cars.forEach(function (c) { if (pass(c, "good")) { if (ok(c)) good++; } if (pass(c, "rare")) { if (isRare(c)) rare++; } });
+        O._good = good; O._rare = rare; O._rareN = RARE;
+        return O;
+      } finally { F = save; }
+    }
+  };
   function match(val, q) { q = String(q || "").trim().toLowerCase(); if (!q) return true; var v = String(val || "").toLowerCase(); return q.split("|").some(function (x) { x = x.trim(); return !x || v.indexOf(x) >= 0; }); }
   function ok(c) { return c.saving != null && c.saving > 0; }
   function keep() { try { localStorage.setItem("xl-sort", F.sort); } catch (e) {} }
@@ -668,7 +684,8 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       var u = new URLSearchParams(location.search);
       TXT.concat(NUM).forEach(function (k) { var x = u.get(k); if (x) F[k] = x; });
       if (u.get("open") === "1") OPEN = true;
-      if (u.get("fav") === "1") F.fav = true; /* valikon Suosikit-linkki: /autot/?fav=1 */
+      if (u.get("fav") === "1") F.fav = true;
+      if (u.get("good") === "1") F.good = true; if (u.get("rare") === "1") F.rare = true; /* etusivun valintaruudut */ /* valikon Suosikit-linkki: /autot/?fav=1 */
       /* Haku etusivulta ei avaa kaikkia hakuehtoja: valittujen määrä näkyy "Näytä lisää suodattimia (1 valittu)" -painikkeessa */
     } catch (e) {}
   })();

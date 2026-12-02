@@ -45,3 +45,13 @@
 .xh input[type="search"]::-webkit-search-cancel-button,.xh input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;display:none}
 /* Teeman search-kenttätyyli (content-box) ei saa leventää kenttiä päällekkäin */
 .xh input[type="search"],.xh .vcb input{box-sizing:border-box!important;max-width:100%}
+/* Lisähakuehdot: kaikki Autot-sivun suodattimet; tietokoneella 4 saraketta, puhelimella 2 */
+.xh .vmore-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.xh .vmore-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.xh .vmore-grid{grid-template-columns:minmax(0,1fr)}}
+.xh .vmore-grid #vh-q{height:48px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 12px;width:100%;font:inherit;font-size:16px;color:var(--fg)}
+.xh .vmore:not(.open) .vchks{visibility:hidden;transition:visibility 0s .45s}
+.xh .vchks{display:flex;flex-wrap:wrap;gap:10px 24px;padding-top:14px}
+.xh .vchk{display:inline-flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;min-height:44px}
+.xh .vchk input{width:22px;height:22px;accent-color:#15181C;margin:0;flex:none}
+.xh .vcb input[readonly]{cursor:default;caret-color:transparent}
