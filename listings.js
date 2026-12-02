@@ -178,58 +178,84 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     b.addEventListener("click", showMore);
     if ("IntersectionObserver" in window) { moreIO = new IntersectionObserver(function (en) { if (en[0].isIntersecting) showMore(); }, { rootMargin: "2500px 0px" }); moreIO.observe(b); }
   }
-  /* Puhelin: "Merkki & Malli" on yksi rivi, joka avaa koko ruudun valintasivun (Nettiauton tapaan):
-     ensin merkit (haku, Kaikki, Suosituimmat, aakkosryhmät, kytkimet, aakkoshakemisto), OK:n jälkeen valittujen merkkien mallit. */
+  /* Puhelin: hakuehdot toimivat Nettiauton tapaan. Jokainen rivi näyttää nimen vasemmalla ja valinnan oikealla,
+     ja painallus avaa koko ruudun valintasivun (takaisin, otsikko, OK; "Ei väliä" ja kytkimet).
+     Merkki & Malli: merkin nimen painallus avaa sen mallit; valinnan jälkeen rivit Merkki ja Malli erikseen. */
   var LASTO = null;
   function pkMobile() { return window.matchMedia("(max-width: 767px)").matches; }
   function pkSplit(v) { return String(v || "").split(/[|,]/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  var PKL = { trim: "Mallitarkennus", body: "Korimalli", fuel: "Käyttövoima", gear: "Vaihteisto", drive: "Vetotapa", loc: "Sijainti", color: "Väri", doors: "Ovien lukumäärä", steer: "Ohjauslaite",
+    co2max: "CO₂-päästöt", smin: "Henkilömäärä", cmax: "Polttoaineen kulutus", emax: "Sähkönkulutus", rmin: "Toimintamatka", mmax: "Omamassa" };
+  var PKU = { co2max: ["enintään ", " g/km"], smin: ["vähintään ", " henkeä"], cmax: ["enintään ", " l/100 km"], emax: ["enintään ", " kWh/100 km"], rmin: ["vähintään ", " km"], mmax: ["enintään ", " kg"] };
+  function pkRow(label, value, set) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "pk-open" + (set ? " set" : "");
+    b.innerHTML = '<span class="pk-l">' + esc(label) + '</span><span class="pk-v">' + esc(value || "") + "</span>";
+    return b;
+  }
+  function pkOn(b, fn) { b.addEventListener("click", function (e) { if (!pkMobile()) return; e.preventDefault(); e.stopPropagation(); fn(); }); }
   function pkBind() {
-    var w = root.querySelector('.bar .cb[data-k="make"]'); if (!w) return;
+    var bar = root.querySelector(".bar"); if (!bar) return;
     var mk = pkSplit(F.make), md = pkSplit(F.model);
-    var b = document.createElement("button"); b.type = "button"; b.className = "pk-open" + (mk.length ? " set" : "");
-    b.innerHTML = '<span>' + (mk.length ? esc(mk.join(", ") + (md.length ? " · " + md.join(", ") : "")) : "Merkki &amp; Malli") + "</span>";
-    b.setAttribute("aria-label", "Merkki ja malli");
-    b.addEventListener("click", function (e) { if (!pkMobile()) return; e.preventDefault(); e.stopPropagation(); pkMake(); });
-    w.appendChild(b);
+    bar.classList.toggle("has-make", mk.length > 0);
+    var w = bar.querySelector('.cb[data-k="make"]');
+    if (w) { var b = pkRow(mk.length ? "Merkki" : "Merkki & Malli", mk.join(", "), mk.length > 0); pkOn(b, function () { pkMake(); }); w.appendChild(b); }
+    var wm = bar.querySelector('.cb[data-k="model"]');
+    if (wm) { if (mk.length) { var bm = pkRow("Malli", md.length ? md.join(", ") : "Kaikki", md.length > 0); pkOn(bm, function () { pkModels(mk, true); }); wm.appendChild(bm); } }
+    Object.keys(PKL).forEach(function (k) {
+      var c = bar.querySelector('.cb[data-k="' + k + '"]'); if (!c) return;
+      var num = !!PKU[k], v = F[k] || "", shown = num ? (v ? PKU[k][0] + v + PKU[k][1] : "") : pkSplit(v).join(", ");
+      if (k === "loc") { if (!shown) shown = "Kaikki"; }
+      var b = pkRow(PKL[k], shown, !!v); pkOn(b, function () { pkField(k, num); }); c.appendChild(b);
+    });
+  }
+  function pkField(k, num) {
+    var cnt = {}, order = null;
+    if (num) { var d = document.getElementById("xl-" + k + "s"); order = d ? Array.prototype.map.call(d.options, function (x) { return x.value; }) : []; order.forEach(function (x) { cnt[x] = 0; }); }
+    else { var src = (LASTO && LASTO[k]) || {}; Object.keys(src).forEach(function (n) { cnt[n] = src[n]; }); }
+    picker({ title: PKL[k], cnt: cnt, order: order, sel: num ? (F[k] ? [String(F[k])] : []) : pkSplit(F[k]), allLabel: "Ei väliä", single: num,
+      noCount: num || k === "color" || k === "steer", fmt: num ? function (x) { return PKU[k][0] + x + PKU[k][1]; } : null,
+      onOk: function (sel) { var y = window.scrollY; F[k] = sel.join(", "); list(); window.scrollTo(0, y); } });
   }
   function pkMake(cur) {
     var cnt = {}; Object.keys((LASTO && LASTO.make) || {}).forEach(function (n) { cnt[n] = LASTO.make[n]; });
-    picker({ title: "Merkki", cnt: cnt, sel: cur || pkSplit(F.make), top: true, onPick: function (sel) { pkModels(sel); }, onOk: function (sel) {
+    picker({ title: "Merkki", cnt: cnt, sel: cur || pkSplit(F.make), top: true, search: true, onPick: function (sel) { pkModels(sel); }, onOk: function (sel) {
       if (!sel.length) { pkApply("", ""); return; }
       pkModels(sel);
     } });
   }
-  function pkModels(sel) {
-      var old = F.make; F.make = sel.join(", ");
-      var mc = {}; DATA.cars.forEach(function (c) { if (!pass(c, "model")) return; var m = modelName(c); if (m) mc[m] = (mc[m] || 0) + 1; });
-      F.make = old;
-      var keep = pkSplit(F.model).filter(function (m) { return m in mc; });
-      picker({ title: sel.length === 1 ? sel[0] : "Malli", cnt: mc, sel: keep, top: false, flat: true, allLabel: "Kaikki mallit",
-        onOk: function (ms) { pkApply(sel.join(", "), ms.join(", ")); }, onBack: function () { pkMake(sel); } });
+  function pkModels(sel, direct) {
+    var old = F.make; F.make = sel.join(", ");
+    var mc = {}; DATA.cars.forEach(function (c) { if (!pass(c, "model")) return; var m = modelName(c); if (m) mc[m] = (mc[m] || 0) + 1; });
+    F.make = old;
+    var keep = pkSplit(F.model).filter(function (m) { return m in mc; });
+    picker({ title: sel.length === 1 ? sel[0] : "Malli", cnt: mc, sel: keep, flat: true, allLabel: "Kaikki mallit",
+      onOk: function (ms) { pkApply(sel.join(", "), ms.join(", ")); }, onBack: direct ? null : function () { pkMake(sel); } });
   }
   function pkApply(mk, md) { var y = window.scrollY; F.make = mk; F.model = md; list(); window.scrollTo(0, y); }
   function picker(o) {
     var cnt = o.cnt, sel = o.sel.slice();
     sel.forEach(function (x) { if (!(x in cnt)) cnt[x] = 0; });
-    var names = Object.keys(cnt).sort(function (a, b) { return a.localeCompare(b, "fi"); });
+    var names = o.order ? o.order.slice() : Object.keys(cnt).sort(function (a, b) { return a.localeCompare(b, "fi"); });
+    var flat = o.flat || !!o.order || names.length <= 20, search = o.search || names.length > 15;
     var top = names.slice().sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 10).sort(function (a, b) { return a.localeCompare(b, "fi"); });
     function isSel(n) { return sel.some(function (x) { return x.toLowerCase() === n.toLowerCase(); }); }
-    function row(n) { return '<div class="vpk-r" data-n="' + esc(n.toLowerCase()) + '"><button type="button" class="vpk-n" data-v="' + esc(n) + '">' + esc(n) + (cnt[n] ? ' <small>(' + cnt[n] + ')</small>' : "") + '</button><input type="checkbox" class="vpk-sw" value="' + esc(n) + '" aria-label="' + esc(n) + '"' + (isSel(n) ? " checked" : "") + '></div>'; }
+    function row(n) { return '<div class="vpk-r' + (isSel(n) ? " on" : "") + '" data-n="' + esc(n.toLowerCase()) + '"><button type="button" class="vpk-n" data-v="' + esc(n) + '">' + esc(o.fmt ? o.fmt(n) : n) + (cnt[n] && !o.noCount ? ' <small>(' + cnt[n] + ')</small>' : "") + '</button><input type="checkbox" class="vpk-sw" value="' + esc(n) + '" aria-label="' + esc(n) + '"' + (isSel(n) ? " checked" : "") + '></div>'; }
     var groups = {}, letters = [];
-    names.forEach(function (n) { var L = n.charAt(0).toUpperCase(); if (!/[A-ZÅÄÖ]/.test(L)) L = "#"; if (!groups[L]) { groups[L] = []; letters.push(L); } groups[L].push(n); });
-    var html = '<div class="vpk" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '">' +
+    if (!flat) names.forEach(function (n) { var L = n.charAt(0).toUpperCase(); if (!/[A-ZÅÄÖ]/.test(L)) L = "#"; if (!groups[L]) { groups[L] = []; letters.push(L); } groups[L].push(n); });
+    var ck = '<svg class="vpk-ck" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    var html = '<div class="vpk' + (o.single ? " single" : "") + '" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '">' +
       '<div class="vpk-h"><button type="button" class="vpk-b" aria-label="Takaisin"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>' + esc(o.title) + '</b><button type="button" class="vpk-ok">OK</button></div>' +
-      '<div class="vpk-s"><input type="search" placeholder="Haku" aria-label="Haku" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>' +
-      '<div class="vpk-l"><button type="button" class="vpk-all">' + esc(o.allLabel || "Kaikki") + '<svg class="vpk-ck" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' +
+      (search ? '<div class="vpk-s"><input type="search" placeholder="Haku" aria-label="Haku" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>' : "") +
+      '<div class="vpk-l"><button type="button" class="vpk-all">' + esc(o.allLabel || "Kaikki") + ck + '</button>' +
       (o.top ? (names.length > 12 ? '<div class="vpk-g vpk-top">Suosituimmat</div><div class="vpk-top">' + top.map(row).join("") + "</div>" : "") : "") +
-      (o.flat ? '<div class="vpk-g vpk-gap" data-l="*"></div>' + names.map(row).join("") : letters.map(function (L) { return '<div class="vpk-g" data-l="' + L + '">' + L + "</div>" + groups[L].map(row).join(""); }).join("")) +
+      (flat ? '<div class="vpk-g vpk-gap" data-l="*"></div>' + names.map(row).join("") : letters.map(function (L) { return '<div class="vpk-g" data-l="' + L + '">' + L + "</div>" + groups[L].map(row).join(""); }).join("")) +
       '<p class="vpk-none" hidden>Ei osumia.</p></div>' +
-      (!o.flat && letters.length > 6 ? '<nav class="vpk-ix" aria-label="Aakkoset">' + letters.map(function (L) { return '<button type="button" data-l="' + L + '">' + L + "</button>"; }).join("") + "</nav>" : "") +
+      (!flat && letters.length > 6 ? '<nav class="vpk-ix" aria-label="Aakkoset">' + letters.map(function (L) { return '<button type="button" data-l="' + L + '">' + L + "</button>"; }).join("") + "</nav>" : "") +
       "</div>";
     var t = document.createElement("div"); t.innerHTML = html; var P = t.firstChild; document.body.appendChild(P);
     var de = document.documentElement; if (!de.dataset.pkOv) de.dataset.pkOv = de.style.overflow || "-"; de.style.overflow = "hidden";
     var L = P.querySelector(".vpk-l"), all = P.querySelector(".vpk-all"), S = P.querySelector(".vpk-s input");
-    function sync() { all.classList.toggle("on", !sel.length); }
+    function sync() { all.classList.toggle("on", !sel.length); Array.prototype.forEach.call(P.querySelectorAll(".vpk-r"), function (r) { r.classList.toggle("on", r.querySelector(".vpk-sw").checked); }); }
     sync();
     P.addEventListener("change", function (e) {
       var c = e.target; if (!c.classList.contains("vpk-sw")) return;
@@ -237,15 +263,15 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       Array.prototype.forEach.call(P.querySelectorAll(".vpk-sw"), function (x) { if (x.value === n) x.checked = c.checked; });
       sync();
     });
-    all.addEventListener("click", function () { sel = []; Array.prototype.forEach.call(P.querySelectorAll(".vpk-sw"), function (x) { x.checked = false; }); sync(); });
-    /* Nimen painallus: merkkisivulla merkki valitaan ja sen mallit aukeavat heti; mallisivulla nimi vaihtaa kytkintä */
+    all.addEventListener("click", function () { sel = []; Array.prototype.forEach.call(P.querySelectorAll(".vpk-sw"), function (x) { x.checked = false; }); sync(); if (o.single) { close(); o.onOk([]); } });
     L.addEventListener("click", function (e) {
       var nb = e.target.closest ? e.target.closest(".vpk-n") : null; if (!nb) return;
       var n = nb.dataset.v;
       if (o.onPick) { if (!isSel(n)) sel.push(n); close(); o.onPick(sel); return; }
+      if (o.single) { close(); o.onOk([n]); return; }
       var sw = nb.parentNode.querySelector(".vpk-sw"); sw.checked = !sw.checked; sw.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    S.addEventListener("input", function () {
+    if (S) S.addEventListener("input", function () {
       var q = S.value.trim().toLowerCase(), any = false;
       P.classList.toggle("q", !!q);
       Array.prototype.forEach.call(L.querySelectorAll(".vpk-g[data-l]"), function (g) {
@@ -286,7 +312,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       var sv = function (v) { if (!v) return ""; return dec ? String(v).replace(".", ",") : fmt(+v); };
       var inp = function (k, ph) { return '<input class="rgn" data-rk="' + k + '" data-dec="' + (dec ? 1 : 0) + '" inputmode="' + (dec ? "decimal" : "numeric") + '" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + esc(label) + " " + ph.toLowerCase() + '" value="' + esc(sv(F[k])) + '">'; };
       /* Puhelimella painike avaa alapaneelin; tietokoneen sivupalkissa näkyvät suoraan Minimi – Maksimi -kentät */
-      return '<div class="rgw" data-k="' + k1 + '"><button type="button" class="vrf' + (t ? " set" : "") + '" data-r="' + k1 + "," + k2 + "," + esc(label) + "," + u + '"><span>' + esc(t ? label + ": " + t : label) + "</span></button>" +
+      return '<div class="rgw" data-k="' + k1 + '"><button type="button" class="vrf' + (t ? " set" : "") + '" data-r="' + k1 + "," + k2 + "," + esc(label) + "," + u + '"><span class="pk-l">' + esc(label) + '</span><span class="pk-v">' + esc(t) + "</span></button>" +
         '<div class="rgi"><span class="rgl">' + esc(label) + (u ? " (" + u + ")" : "") + '</span><div class="rgr">' + inp(k1, "Minimi") + '<span class="rgd">–</span>' + inp(k2, "Maksimi") + "</div></div></div>";
     }
     var st = function (a, b, d, f) { var o = []; for (var x = a; x <= b + 1e-9; x += d) o.push(f ? f(x) : String(x)); return o; };
@@ -314,6 +340,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       '<label class="tg"><input type="checkbox" id="xl-rare"' + (F.rare ? " checked" : "") + "> Vain harvinaiset (" + rareN + ")</label>" +
       '<label class="tg" id="xl-favl"' + (FAV.length || F.fav ? "" : " hidden") + '><input type="checkbox" id="xl-fav"' + (F.fav ? " checked" : "") + '><span id="xl-favn"> Vain suosikit (' + favN + ")</span></label>" +
       '<button type="button" class="moref" id="xl-more" aria-expanded="' + OPEN + '"><span class="mm">' + (OPEN ? "Näytä vähemmän suodattimia" : "Näytä lisää suodattimia") + '</span><span class="md"><span class="mi" aria-hidden="true"></span>' + (OPEN ? "Vähemmän hakuehtoja" : "Kaikki hakuehdot") + '</span><span class="mp">' + (OPEN ? "Vähemmän…" : "Lisää…") + '</span>' + (nExtra ? " (" + nExtra + " valittu)" : "") + "</button>" +
+      '<button type="button" class="pk-clr" id="xl-clr2">Tyhjennä kentät</button>' +
       '<button type="button" class="hae" id="xl-hae">Hae (' + v.length + (v.length === 1 ? " auto" : " autoa") + ")</button>" +
       "</div>" +
       '<div class="sortbox"><label for="xl-sort">Järjestys</label><select id="xl-sort" aria-label="Järjestys">' + SORTOPTS + '</select>' + "</div>" +
@@ -355,7 +382,9 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       });
     });
     var xg = root.querySelector("#xl-good"); if (xg) xg.addEventListener("change", function (e) { F.good = e.target.checked; keep(); list(); });
-    var clr = root.querySelector("#xl-clear"); if (clr) clr.addEventListener("click", function () { TXT.concat(NUM).forEach(function (k) { F[k] = ""; }); F.good = false; F.rare = false; F.fav = false; list(); });
+    function clearAll() { TXT.concat(NUM).forEach(function (k) { F[k] = ""; }); F.good = false; F.rare = false; F.fav = false; list(); }
+    var clr = root.querySelector("#xl-clear"); if (clr) clr.addEventListener("click", clearAll);
+    var clr2 = root.querySelector("#xl-clr2"); if (clr2) clr2.addEventListener("click", function () { var y = window.scrollY; clearAll(); window.scrollTo(0, y); });
     root.querySelector("#xl-rare").addEventListener("change", function (e) { F.rare = e.target.checked; keep(); list(); });
     var xf = root.querySelector("#xl-fav"); if (xf) xf.addEventListener("change", function (e) { F.fav = e.target.checked; list(); });
   }
@@ -407,7 +436,8 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   var EXACT = {};
   function exactSet(k) {
     if (EXACT[k]) return EXACT[k];
-    var f = k === "make" ? function (c) { return c.make; } : k === "model" ? modelName : null; if (!f) return null;
+    var VF = { make: function (c) { return c.make; }, model: modelName, trim: function (c) { return c.trim; }, body: function (c) { return c.body; }, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf };
+    var f = VF[k]; if (!f) return null;
     var o = {}; ((DATA && DATA.cars) || []).forEach(function (c) { var x = f(c); if (x) o[String(x).toLowerCase()] = 1; });
     if (DATA && DATA.cars && DATA.cars.length) EXACT[k] = o; return o;
   }

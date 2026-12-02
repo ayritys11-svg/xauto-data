@@ -663,3 +663,25 @@ html.v-scrl .xl a.car{pointer-events:none}
 .vpk-ix{position:absolute;right:0;top:120px;bottom:20px;width:30px;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .vpk-ix button{all:unset;flex:1;max-height:24px;display:flex;align-items:center;justify-content:center;width:30px;font-size:13px;font-weight:700;color:#D7192A;cursor:pointer}
 .vpk [hidden]{display:none!important}
+/* Kaikki puhelimen hakurivit Nettiauton tapaan: nimi vasemmalla, valinta harmaana oikealla, nuoli > */
+.vrf{display:flex;align-items:center;gap:10px}
+.vrf .pk-l{flex:none}
+.vrf .pk-v{flex:1;min-width:0;text-align:right;color:#6B737D;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.xl .bar .pk-clr{display:none}
+@media (max-width:767px){
+ .xl:not(#xh-feat) .xl-lp > .bar .cb[data-k]{position:relative}
+ .xl:not(#xh-feat) .xl-lp > .bar .cb[data-k] > input{visibility:hidden}
+ .xl:not(#xh-feat) .xl-lp > .bar .cb[data-k="q"] > input{visibility:visible}
+ .xl:not(#xh-feat) .xl-lp > .bar .pk-open{gap:10px;justify-content:space-between;font-weight:400!important}
+ .xl:not(#xh-feat) .xl-lp > .bar .pk-open .pk-l{flex:none;overflow:visible}
+ .xl:not(#xh-feat) .xl-lp > .bar .pk-open .pk-v{flex:1;min-width:0;text-align:right;color:#6B737D;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf{display:flex!important;font-weight:400!important}
+ .xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf .pk-v{font-size:17px}
+ .xl:not(#xh-feat) .xl-lp > .bar.has-make [data-k="model"]{display:block!important;order:2}
+ .xl:not(#xh-feat) .xl-lp > .bar .pk-clr{display:block;order:45;margin:0;padding:22px 20px 26px;border:0;border-radius:0;background:var(--surface-2);color:#D7192A;font:inherit;font-size:17px;text-align:left;cursor:pointer}
+}
+.vpk-r.on .vpk-n{font-weight:600}
+.vpk.single .vpk-sw{display:none}
+.vpk.single .vpk-r.on::after{content:"";width:9px;height:16px;border:solid #D7192A;border-width:0 3px 3px 0;transform:rotate(45deg);margin:-6px 14px 0 0}
+.vpk-gap{padding:0;height:8px}
+@media (max-width:767px){.xl:not(#xh-feat) .xl-lp > .bar .moref{padding-right:48px;gap:10px}}
