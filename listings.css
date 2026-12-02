@@ -706,3 +706,6 @@ html.v-scrl .xl a.car{pointer-events:none}
 /* Kuvalle on laskettu oma rajaus (tai todettu ettei tekstiä ole): ei yleistä reunarajausta */
 .xl .car .ph img[data-cr]{top:0;height:100%!important}
 .xl .car .fav-ph{display:none!important}
+/* Suurennus: kaikki kuvat yhdellä radalla (leveys asetetaan kuvamäärän mukaan) */
+.xl-lb-track.xl-lb-all{width:auto}
+.xl-lb-all .xl-lb-slide img{backface-visibility:hidden}
