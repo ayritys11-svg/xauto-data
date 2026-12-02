@@ -876,7 +876,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
 (function () {
   if (window.VeloCombo) return;
   window.VeloCombo = true;
-  var panel = null, cur = null, act = -1, skipId = null, skipT = 0;
+  var panel = null, cur = null, act = -1, skipId = null, skipT = 0, openT = 0;
   function opts(inp) {
     var d = document.getElementById(inp.getAttribute("data-list"));
     if (!d) return [];
@@ -892,7 +892,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     if (!cur) return;
     var list = opts(cur);
     if (!list.length) { close(); return; }
-    if (!panel) { panel = document.createElement("div"); panel.className = "vdd"; panel.setAttribute("role", "listbox"); }
+    if (!panel) { openT = Date.now(); panel = document.createElement("div"); panel.className = "vdd"; panel.setAttribute("role", "listbox"); }
     var host = cur.parentNode;
     if (panel.parentNode !== host) host.appendChild(panel);
     cur.classList.add("vdd-open");
@@ -924,7 +924,16 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     if (n) n.blur();
   }
   document.addEventListener("focusin", function (e) { var t = e.target; if (t.matches) { if (t.matches("input[data-list]")) open(t); } });
-  document.addEventListener("click", function (e) { var t = e.target; if (t.matches) { if (t.matches("input[data-list]")) { if (!panel) open(t); } } });
+  /* Kentän painallus avaa listan; uusi painallus samaan kenttään sulkee sen (kuten tavallinen valikko) */
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t.matches) return; if (!t.matches("input[data-list]")) return;
+    if (!panel) { open(t); return; }
+    if (cur === t) { if (Date.now() - openT > 350) { skipT = Date.now(); close(); if (document.activeElement === t) t.blur(); } }
+  });
+  /* Painallus mihin tahansa muualle sulkee listan (hiiri, kosketus ja kynä) */
+  function outside(e) { if (!panel) return; var t = e.target; if (panel.contains(t)) return; if (t === cur) return; close(); }
+  document.addEventListener("mousedown", outside, true);
+  document.addEventListener("touchstart", outside, { capture: true, passive: true });
   document.addEventListener("input", function (e) { if (e.target === cur) { act = -1; render(); } });
   /* Valinta napautuksella (click), ei kosketuksen alussa: näin listaa voi vierittää sormella. */
   document.addEventListener("click", function (e) {
