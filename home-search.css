@@ -43,3 +43,5 @@
 .xh .type[aria-pressed="true"] img.tyimg{filter:drop-shadow(0 0 0 var(--accent))}
 .xh input[type="search"]{-webkit-appearance:none;appearance:none}
 .xh input[type="search"]::-webkit-search-cancel-button,.xh input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+/* Teeman search-kenttätyyli (content-box) ei saa leventää kenttiä päällekkäin */
+.xh input[type="search"],.xh .vcb input{box-sizing:border-box!important;max-width:100%}
