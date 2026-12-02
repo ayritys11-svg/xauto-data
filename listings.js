@@ -191,7 +191,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     var v = cars.filter(function (c) { return pass(c); });
     v.sort(S[F.sort] || S.save);
     function dl(id, o, keep) { var ks = keep ? o : Object.keys(o).sort(function (a, b) { return a.localeCompare(b, "fi"); }); return '<datalist id="' + id + '">' + ks.map(function (k) { return '<option value="' + esc(k) + '">'; }).join("") + "</datalist>"; }
-    function cb(k, ph, o) { return '<div class="cb"><input id="xl-' + k + '" data-f="' + k + '" ' + (Object.keys(o).length ? 'data-list="xl-' + k + 's" ' : "") + (/^(fuel|gear|drive)$/.test(k) ? 'readonly inputmode="none" ' : "") + 'type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + (F[k] ? '<button type="button" class="x" data-k="' + k + '" aria-label="Tyhjennä">×</button>' : "") + dl("xl-" + k + "s", o) + "</div>"; }
+    function cb(k, ph, o) { return '<div class="cb"><input id="xl-' + k + '" data-f="' + k + '" ' + (Object.keys(o).length ? 'data-list="xl-' + k + 's" ' : "") + (/^(fuel|gear|drive)$/.test(k) ? 'readonly data-ro inputmode="none" ' : "") + 'type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + (F[k] ? '<button type="button" class="x" data-k="' + k + '" aria-label="Tyhjennä">×</button>' : "") + dl("xl-" + k + "s", o) + "</div>"; }
     function nb(k, ph, steps) { return '<div class="cb n"><input id="xl-' + k + '" data-f="' + k + '" data-list="xl-' + k + 's" inputmode="decimal" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + dl("xl-" + k + "s", steps, true) + "</div>"; }
     function rg(a, b) { return '<div class="rg">' + a + b + "</div>"; }
     // Vaihteluväli (min – max): napautus avaa alapaneelin numeronäppäimistöllä
@@ -917,6 +917,18 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
 })();
 
 /* Velo-väliikkuna: alhaalta avautuva paneeli "Minimi – Maksimi" numeronäppäimistöllä (kuten Nettiautossa). */
+/* Salasanaohjelmat (esim. iCloud-salasanat Chromessa) eivät tarjoa täyttöä kentille, jotka ovat kohdistushetkellä vain luku -tilassa.
+   Tietokoneella hakukenttä on hetken readonly juuri kun se saa kohdistuksen, sitten kirjoitus toimii normaalisti. Puhelimilla ei käytetä (näppäimistö). */
+(function () {
+  if (window.VeloPwGuard) return;
+  var fine = false; try { fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (e) {}
+  function guard(i) {
+    if (!fine) return; if (!i) return; if (i.hasAttribute("data-ro")) return;
+    i.readOnly = true; clearTimeout(i._pwT); i._pwT = setTimeout(function () { i.readOnly = false; }, 120);
+  }
+  window.VeloPwGuard = guard;
+  document.addEventListener("mousedown", function (e) { var t = e.target; if (t.matches) { if (t.matches("input[data-1p-ignore]")) { if (document.activeElement !== t) guard(t); } } }, true);
+})();
 (function () {
   if (window.VeloRange) return;
   function fmt(n) { return new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 }).format(n); }
@@ -953,6 +965,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     w.querySelector(".vrs-ok").addEventListener("click", function () { done(true); });
     w.querySelector(".vrs-bg").addEventListener("click", function () { done(true); });
     w.querySelector(".vrs-clr").addEventListener("click", function () { a.value = ""; b.value = ""; a.focus(); });
+    if (window.VeloPwGuard) window.VeloPwGuard(a);
     try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); }
     requestAnimationFrame(function () { w.classList.add("in"); vp(); });
   };
