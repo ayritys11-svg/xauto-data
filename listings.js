@@ -879,6 +879,12 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   document.addEventListener("mousedown", function (e) { if (e.target.closest) { if (e.target.closest(".vdd")) e.preventDefault(); } });
   /* Oikean reunan nuoli avaa ja sulkee valikon ilman näppäimistöä (ei näppäimistön välähdystä) */
   function onArrow(x, t) { var r = t.getBoundingClientRect(); return r.right - x < 52; }
+  /* Hiiri nuolen päällä: tavallinen nuolikursori (ei tekstikursoria), muualla kentässä tekstikursori */
+  document.addEventListener("mousemove", function (e) {
+    var t = e.target; if (!t.matches) return; if (!t.matches("input[data-list]")) return;
+    var c = t.readOnly ? "default" : (onArrow(e.clientX, t) ? "default" : "");
+    if (t.style.cursor !== c) t.style.cursor = c;
+  }, { passive: true });
   function arrowTap(e, x) {
     var t = e.target; if (!t.matches) return; if (!t.matches("input[data-list]")) return; if (!onArrow(x, t)) return;
     e.preventDefault(); e.stopPropagation();
