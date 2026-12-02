@@ -233,7 +233,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       '<div class="sortbox"><label for="xl-sort">Järjestys</label><select id="xl-sort" aria-label="Järjestys">' + SORTOPTS + '</select>' + "</div>" +
       '<p class="cnt">' + (v.length < cars.length ? "Näytetään " + v.length + " / " + cars.length + ' autoa · <button type="button" id="xl-clear" class="clr">Tyhjennä suodattimet</button>' : v.length + " autoa") + " · päivitetty " + new Date(DATA.updated).toLocaleDateString("fi-FI") + "</p>" +
       (v.length ? '<div class="grid">' + v.slice(0, SHOWN).map(card).join("") + "</div>" + moreBtn(v) : '<div class="empty">' + (F.fav ? (FAV.length ? "Suosikeistasi yksikään ei vastaa valittuja ehtoja." : "Sinulla ei ole vielä suosikkeja. Tallenna auto suosikiksi painamalla autokortin tähteä.") : "Valituilla ehdoilla ei löytynyt autoja.") + "</div>");
-    LASTV = v; bindMore();
+    LASTV = v; bindMore(); barSpan();
     root.querySelector("#xl-sort").value = F.sort;
     root.querySelector("#xl-sort").addEventListener("change", function (e) { F.sort = e.target.value; keep(); list(); });
     Array.prototype.forEach.call(root.querySelectorAll("input[data-f]"), function (el) {
@@ -299,6 +299,23 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       } finally { F = save; }
     }
   };
+  /* Tietokone: sivupalkki kattaa niin monta ilmoitusriviä kuin sen korkeus vaatii (vieressä 2 ilmoitusta, alapuolella 3) */
+  function barSpan() {
+    if (MODE === "featured") return; if (!LP) return;
+    var bar = LP.querySelector(":scope > .bar"); if (!bar) return;
+    if (!window.matchMedia("(min-width: 1024px)").matches) { bar.style.gridRow = ""; return; }
+    var cars = LP.querySelectorAll(":scope > .grid > .car"), hdr = 0;
+    Array.prototype.forEach.call(LP.querySelectorAll(":scope > .sortbox, :scope > .cnt"), function (x) { hdr += x.offsetHeight; });
+    if (!cars.length) { bar.style.gridRow = ""; return; }
+    var H = cars[0].offsetHeight + 28, n = Math.max(1, Math.ceil((bar.offsetHeight + 28 - hdr) / H));
+    for (var it = 0; it < 4; it++) {
+      bar.style.gridRow = "2 / span " + (2 + n);
+      var bb = bar.offsetTop + bar.offsetHeight, rows = {}, cnt = 0;
+      Array.prototype.forEach.call(cars, function (c) { var t = c.offsetTop; if (t < bb) { if (!rows[t]) { rows[t] = 1; cnt++; } } });
+      if (cnt === n) break; n = Math.max(1, cnt);
+    }
+  }
+  var bsT = 0; window.addEventListener("resize", function () { clearTimeout(bsT); bsT = setTimeout(barSpan, 150); });
   function match(val, q) { q = String(q || "").trim().toLowerCase(); if (!q) return true; var v = String(val || "").toLowerCase(); return q.split("|").some(function (x) { x = x.trim(); return !x || v.indexOf(x) >= 0; }); }
   function ok(c) { return c.saving != null && c.saving > 0; }
   function keep() { try { localStorage.setItem("xl-sort", F.sort); } catch (e) {} }
