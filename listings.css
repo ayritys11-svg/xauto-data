@@ -759,3 +759,5 @@ html.v-scrl .xl a.car{pointer-events:none}
 /* Etusivu: Lisää…-rivi ja sen lisäehdot pois */
 .xl.xl-hb .bar .moref,.xl.xl-hb .bar .tech,.xl.xl-hb .bar [data-k="drive"]{display:none!important}
 .xl.xl-hb .bar [data-k="color"]{display:none!important}
+/* Etusivu: väliotsikot Tekniset tiedot ja Muut asetukset piiloon, välit säilyvät */
+.xl.xl-hb .bar .sech[data-s="tek"],.xl.xl-hb .bar .sech[data-s="muut"]{color:transparent!important;-webkit-user-select:none;user-select:none}
