@@ -572,3 +572,14 @@ html.v-scrl .xl a.car{pointer-events:none}
  .xl:not(#xh-feat) .xl-lp > .bar [data-k="q"]{order:41}
  .xl:not(#xh-feat) .xl-lp > .bar .hae{order:50}
 }
+/* Puhelin: rivit ja tekstit samaan kokoon kuin Nettiauton haussa, valikko reunasta reunaan */
+@media (max-width:767px){
+ .xl:not(#xh-feat) .xl-lp > .bar{margin-left:-16px!important;margin-right:-16px!important;border-radius:0!important;border-left:0!important;border-right:0!important}
+ .xl:not(#xh-feat) .xl-lp > .bar .cb input,.xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf{height:44px!important;font-size:17px!important;padding:0 48px 0 20px!important}
+ .xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf,.xl:not(#xh-feat) .xl-lp > .bar .moref{background-position:right 18px center!important;background-size:16px!important}
+ .xl:not(#xh-feat) .xl-lp > .bar .moref{height:44px;padding:0 20px;font-size:17px}
+ .xl:not(#xh-feat) .xl-lp > .bar label.tg{min-height:44px;padding:0 20px;font-size:17px}
+ .xl:not(#xh-feat) .xl-lp > .bar label.tg input{width:20px;height:20px}
+ .xl:not(#xh-feat) .xl-lp > .bar .sech{padding:24px 16px 6px;font-size:14px}
+ .xl:not(#xh-feat) .xl-lp > .bar .hae{height:46px;border-radius:0;font-size:18px}
+}
