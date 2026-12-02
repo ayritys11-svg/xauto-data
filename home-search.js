@@ -90,9 +90,14 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   more.setAttribute("aria-expanded","false");
   wrap.addEventListener("transitionend",function(e){ if(e.target===wrap){ if(wrap.classList.contains("open")){ wrap.classList.add("done"); } } });
   more.addEventListener("click",function(){
-    var open=!wrap.classList.contains("open"); wrap.classList.remove("done"); wrap.classList.toggle("open",open);
+    var open=!wrap.classList.contains("open"), y0=more.getBoundingClientRect().top;
+    /* Puhelimella sulkeminen on välitön ja sivu seuraa painiketta (painike pysyy samassa kohdassa ruutua). Tietokoneella ei seurata. */
+    var follow=false; if(!open){ if(window.matchMedia("(max-width: 767px)").matches){ follow=true; } }
+    if(follow){ wrap.style.transition="none"; }
+    wrap.classList.remove("done"); wrap.classList.toggle("open",open);
     wrap.setAttribute("aria-hidden",open ? "false" : "true"); more.setAttribute("aria-expanded",String(open));
     more.textContent=open ? "Vähemmän hakuehtoja" : "Lisää hakuehtoja";
+    if(follow){ void wrap.offsetHeight; window.scrollBy(0, more.getBoundingClientRect().top - y0); requestAnimationFrame(function(){ requestAnimationFrame(function(){ wrap.style.transition=""; }); }); }
   });
 
   function types(){ return Array.prototype.filter.call(box.querySelectorAll(".type"),function(b){return b.getAttribute("aria-pressed")==="true"}).map(function(b){return b.textContent.trim()}); }
