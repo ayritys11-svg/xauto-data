@@ -583,3 +583,18 @@ html.v-scrl .xl a.car{pointer-events:none}
  .xl:not(#xh-feat) .xl-lp > .bar .sech{padding:24px 16px 6px;font-size:14px}
  .xl:not(#xh-feat) .xl-lp > .bar .hae{height:46px;border-radius:0;font-size:18px}
 }
+@media (min-width:1024px){.xl:not(#xh-feat) .xl-lp > .bar:not(.open) [data-k="mmax"]{display:none!important}}
+/* Puhelin: "Lisää…" avaa Nettiauton tapaan lisäehdot sen alle; Veto kuuluu lisäehtoihin */
+@media (max-width:767px){
+ .xl:not(#xh-feat) .xl-lp > .bar:not(.open) [data-k="drive"]{display:none!important}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="cmax"]{order:18}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="co2max"]{order:19}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="smin"]{order:20}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="hpmin"]{order:21}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="doors"]{order:22}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="mmax"]{order:23}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="emax"]{order:24}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="rmin"]{order:25}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="drive"]{order:26}
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="steer"]{order:27}
+}
