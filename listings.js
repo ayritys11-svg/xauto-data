@@ -196,7 +196,14 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     function rg(a, b) { return '<div class="rg">' + a + b + "</div>"; }
     // Vaihteluväli (min – max): napautus avaa alapaneelin numeronäppäimistöllä
     function rtxt(a, b, u) { var f = function (v) { var n = num(v); return n == null ? "" : (u === "l" ? String(n).replace(".", ",") : u === "" ? String(n) : fmt(n)); }; a = f(a); b = f(b); if (!a) { if (!b) return ""; } return (a || "…") + " – " + (b || "…") + (u ? " " + u : ""); }
-    function rb(k1, k2, label, u) { var t = rtxt(F[k1], F[k2], u); return '<button type="button" class="vrf' + (t ? " set" : "") + '" data-r="' + k1 + "," + k2 + "," + esc(label) + "," + u + '"><span>' + esc(t ? label + ": " + t : label) + "</span></button>"; }
+    function rb(k1, k2, label, u) {
+      var t = rtxt(F[k1], F[k2], u), dec = u === "l";
+      var sv = function (v) { if (!v) return ""; return dec ? String(v).replace(".", ",") : fmt(+v); };
+      var inp = function (k, ph) { return '<input class="rgn" data-rk="' + k + '" data-dec="' + (dec ? 1 : 0) + '" inputmode="' + (dec ? "decimal" : "numeric") + '" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + esc(label) + " " + ph.toLowerCase() + '" value="' + esc(sv(F[k])) + '">'; };
+      /* Puhelimella painike avaa alapaneelin; tietokoneen sivupalkissa näkyvät suoraan Minimi – Maksimi -kentät */
+      return '<div class="rgw"><button type="button" class="vrf' + (t ? " set" : "") + '" data-r="' + k1 + "," + k2 + "," + esc(label) + "," + u + '"><span>' + esc(t ? label + ": " + t : label) + "</span></button>" +
+        '<div class="rgi"><span class="rgl">' + esc(label) + (u ? " (" + u + ")" : "") + '</span><div class="rgr">' + inp(k1, "Minimi") + '<span class="rgd">–</span>' + inp(k2, "Maksimi") + "</div></div></div>";
+    }
     var st = function (a, b, d, f) { var o = []; for (var x = a; x <= b + 1e-9; x += d) o.push(f ? f(x) : String(x)); return o; };
     var yrs = cars.map(function (c) { return c.year; }), y0 = Math.min.apply(null, yrs), y1 = Math.max.apply(null, yrs);
     var PR = st(20000, 200000, 10000, fmt), KM = [10000, 20000, 30000, 50000, 75000, 100000, 150000].map(fmt), DS = st(1, 7, 0.5, function (x) { return x.toFixed(1).replace(".", ","); }), YR = st(y0, y1, 1);
@@ -232,6 +239,20 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     Array.prototype.forEach.call(root.querySelectorAll("input[data-f]"), function (el) {
       var k = el.dataset.f;
       el.addEventListener("input", function () { F[k] = el.value; var pos = el.selectionStart; list(); var n = root.querySelector("#xl-" + k); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("input.rgn"), function (el) {
+      var k = el.dataset.rk, dec = el.dataset.dec === "1";
+      function val() { var v = String(el.value || "").replace(/\s/g, ""); return dec ? v.replace(",", ".").replace(/[^0-9.]/g, "") : v.replace(/[^0-9]/g, ""); }
+      function apply() {
+        var v = val(); if ((F[k] || "") === v) return; F[k] = v;
+        var a = document.activeElement, ak = a && a.dataset ? a.dataset.rk : null, bt = root.querySelector(".bar") ? root.querySelector(".bar").scrollTop : 0, y = window.scrollY;
+        list(); window.scrollTo(0, y);
+        var nb = root.querySelector(".bar"); if (nb) nb.scrollTop = bt;
+        if (ak) { var n = root.querySelector('input.rgn[data-rk="' + ak + '"]'); if (n) { try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } } }
+      }
+      el.addEventListener("change", function () { setTimeout(apply, 0); });
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); apply(); } });
+      el.addEventListener("input", function () { if (dec) return; var raw = el.value.replace(/[^0-9]/g, ""); var f = raw ? fmt(+raw) : ""; if (f !== el.value) { el.value = f; try { el.setSelectionRange(f.length, f.length); } catch (e) {} } });
     });
     Array.prototype.forEach.call(root.querySelectorAll(".cb .x"), function (b) { b.addEventListener("click", function () { F[b.dataset.k] = ""; list(); }); });
     root.querySelector("#xl-more").addEventListener("click", function () { var y0 = this.getBoundingClientRect().top, closing = OPEN; OPEN = !OPEN; list(); var nb = root.querySelector("#xl-more"); if (closing) if (nb) if (window.matchMedia("(max-width: 767px)").matches) window.scrollBy(0, nb.getBoundingClientRect().top - y0); /* vain puhelimella */ });
