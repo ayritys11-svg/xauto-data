@@ -745,3 +745,7 @@ html.v-scrl .xl a.car{pointer-events:none}
 .vq .vq-t.on{background:#15181C;color:#fff;border-color:#15181C}
 .vq .vq-t:active{transform:scale(.98)}
 @media (min-width:768px){.vq .vq-tabs{max-width:560px}}
+/* Pikahaku: Merkki, Malli ja Etsi auto pois; kortti näkyy vain Huutokauppa-tiedotteelle */
+.vq .vq-f,.vq .vq-go{display:none!important}
+.vq .vq-card[hidden]{display:none!important}
+.vq .vq-card{display:block!important;padding:4px 22px 18px}
