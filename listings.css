@@ -1182,3 +1182,20 @@ html body .xl.xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf{width:100%}
 .xl:not(#xh-feat) .xl-lp > .bar .pk-clr{background:transparent!important;border:0!important;box-shadow:none!important;height:56px!important;min-height:56px!important;font-size:16px!important;font-weight:700!important;color:var(--accent)!important;text-align:left;padding:0 16px!important;width:100%}
 /* Valikon kaikki rivit yhtä lihavoituja (Merkki & Malli ja Sijainti samoin kuin Hinta) */
 html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body .xl .xl-lp > .bar .cb input::placeholder,html body .xl .xl-lp > .bar .cb .vrf,html body .xl .xl-lp > .bar .cb label,html body .xl .xl-lp > .bar .cb span{font-weight:700!important;color:var(--fg)!important;opacity:1!important}
+/* ===== Kortti: taulukkomainen tekniikka, sininen otsikko, napit (Seurantalista / Lisätietoja) ===== */
+.xl .car .cmain h3{color:var(--accent)!important;font-size:24px!important}
+.xl .car .specs{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:18px;row-gap:7px;margin:8px 0 0;font-size:17px;line-height:1.35}
+.xl .car .specs dt{font-weight:700;color:var(--fg);margin:0}
+.xl .car .specs dd{margin:0;color:var(--fg);font-weight:400}
+.xl .car .cmain{border-top:2px solid #E8A04A;padding-top:10px}
+.xl .car .cfav{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.xl .car .cfav .fav,.xl .car .cfav .fav.fav-ph{width:100%!important;height:48px!important;justify-content:center;border:1.5px solid var(--line)!important;border-radius:6px!important;color:var(--accent)!important}
+.xl .car .cfav .fav::after{content:"Seurantalista";text-transform:uppercase;font-size:15px;letter-spacing:.02em}
+.xl .car .cfav .fav[aria-pressed="true"]::after{content:"Seurannassa"}
+.xl .car .cfav .more{display:block;text-align:center;height:48px;line-height:48px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.02em;border-radius:6px}
+.xl .car .phw .ph{border:1px solid var(--accent)}
+@media(min-width:768px){
+.xl .car .cmain h3{font-size:26px!important}
+.xl .car .specs{font-size:17px}
+.xl .car .cside{align-items:stretch}
+}
