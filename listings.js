@@ -679,7 +679,11 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   }
   var INSP_FULL = 250; /* laaja tarkastus paikan päällä ennen ostoa */
   function insFull(R) { return Math.max(150, Math.round(R.car * 0.015 / 10) * 10); }
+  /* Näkyvissä oleva ilmoitus: saman auton uudelleenpiirto ei hyppää ylös; sivun päivitys palaa samaan kohtaan */
+  var DETC = null, RESTD = false;
+  function baseSig(c) { return JSON.stringify(c, function (k, v) { return k.charAt(0) === "_" ? undefined : v; }); }
   function detail(c) {
+    var keepY = DETC && DETC.id === c.id && DP && !DP.hidden ? window.scrollY : null;
     pane("d");
     var EVC = c.fuel === "Sähkö"; /* täyssähköauto: ei autoveroa, ei autoverolaatikkoa */
     var R = c.rows, A = c.autovero;
@@ -775,6 +779,9 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       Array.prototype.forEach.call(root.querySelectorAll(".xmid"), function (el) { el.textContent = eur(Math.round((+el.getAttribute("data-lo") + +el.getAttribute("data-hi") + 2 * sum) / 200) * 100); });
     }
     Array.prototype.forEach.call(xos, function (se) { se.addEventListener("change", upd); });
+    DETC = c;
+    if (keepY != null) { window.scrollTo(0, keepY); return; }
+    if (RESTD) { RESTD = false; restoreScroll(); return; }
     window.scrollTo(0, 0);
   }
   // Kuvagalleria: myyjän kuvat nimetään VIN-1.jpg, VIN-2.jpg, ...
@@ -1034,6 +1041,9 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     var id = decodeURIComponent(location.hash.slice(1));
     var c = id && DATA.cars.filter(function (x) { return x.id === id; })[0];
     if (MODE === "featured") { if (!c) { var fresh = !LP || LDATA !== DATA || !LP.innerHTML; pane("l"); if (fresh) { LDATA = DATA; featured(); homeBar(); list(); } return; } }
+    if (!c) DETC = null;
+    if (c && DETC === c && DP && !DP.hidden) return;
+    if (c && !c._b) c._b = baseSig(c);
     if (!c) { if (LP) { if (LDATA === DATA) { if (LSIG === JSON.stringify(F)) { if (LP.innerHTML) { pane("l"); return; } } } } list(); return; }
     // Kuvalista ja myyjän ilmoittamat varusteet ladataan ilmoituskohtaisesta tiedostosta vasta tässä (lista pysyy kevyenä)
     if (c.px && !c._x) {
@@ -1088,9 +1098,11 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   /* Etusivun päivitys: palautetaan sama vierityskohta heti kun kortit on piirretty (yläpalkki piilottaa sivun siihen asti, ei hyppyä ylös) */
   function vrestore() {
     var h = document.documentElement; if (!h.classList.contains("vrest")) return;
+    if (location.hash.length > 1) { h.classList.remove("vrest"); return; } /* ilmoitus palauttaa kohdan itse */
     var y = 0; try { y = +sessionStorage.getItem("velo-y:" + location.pathname + location.search) || 0; } catch (e) {}
     window.scrollTo(0, y); requestAnimationFrame(function () { window.scrollTo(0, y); h.classList.remove("vrest"); });
   }
+  try { var ne0 = performance.getEntriesByType("navigation")[0]; if (ne0 && (ne0.type === "reload" || ne0.type === "back_forward") && location.hash.length > 1) RESTD = true; } catch (e) {}
   root.innerHTML = '<div class="empty">Ladataan autoja…</div>';
   window.veloLoad(base, function (j) {
     if (!j) { root.innerHTML = '<div class="empty">Ilmoitusten lataus epäonnistui. Lataa sivu uudelleen.</div>'; return; }
@@ -1113,6 +1125,10 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       if (/^\d+(\.\d)?L$/i.test(k) || /^\d+V$/i.test(k)) return false;
       r[1] = k.toUpperCase(); return true;
     }); });
+    if (had && DETC) {
+      var nc = (j.cars || []).filter(function (x) { return x.id === DETC.id; })[0];
+      if (nc && DETC._b && DETC._b === baseSig(nc)) j.cars[j.cars.indexOf(nc)] = DETC;
+    }
     DATA = j; route();
     /* Etusivun laskuripilleri: autoilmoitusten määrä sivustolla */
     var cnt = document.querySelector(".xh .count");
@@ -1122,7 +1138,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     if (firstRoute) {
       firstRoute = false;
       var nt = ""; try { var ne = performance.getEntriesByType("navigation")[0]; nt = ne ? ne.type : ""; } catch (e) {}
-      if (nt === "reload" || nt === "back_forward") restoreScroll();
+      if (nt === "reload" || nt === "back_forward") { if (DETC || !location.hash || location.hash === "#") restoreScroll(); }
       document.documentElement.classList.remove("vrest");
     }
   });

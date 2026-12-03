@@ -769,3 +769,6 @@ html.v-scrl .xl a.car{pointer-events:none}
 /* Ilmoituksen yläosan tietorivi: ei pisteitä, isommat välit */
 .xl .info .spec.dsp{display:flex;flex-wrap:wrap;column-gap:11px;row-gap:4px}
 .xl .info .spec.dsp span{white-space:nowrap}
+
+/* Autoveron ?-nappi pyöreäksi myös etusivulla (etusivun kenttätyyli osui aria-haspopup-nappeihin) */
+.xl .qh.qm{width:24px!important;height:24px!important;min-height:24px!important;border-radius:50%!important;border:1.5px solid var(--muted)!important;box-shadow:none!important;background:transparent!important;color:var(--muted)!important;font:600 14px/1 var(--font-body,inherit)!important;padding:0!important}
