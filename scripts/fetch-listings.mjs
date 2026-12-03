@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEngine } from "./engine.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
+import { nhtsaExtra } from "./nhtsa-extra.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8"));
@@ -614,7 +615,11 @@ if (!MOCK && !DISCOVER) {
     c.equip = equipFi(d);
     if (d.EngineHP && !c.hp) c.hp = Math.round(+d.EngineHP);
     if (d.BodyClass) c.body = (c.spec.find((x) => x[0] === "Korimalli") || [])[1];
-  }
+  }  // NHTSA: takaisinkutsut, kuluttajien viat ja törmäystestitähdet (ilmainen, malli + vuosimalli)
+  try {
+    const NX = await nhtsaExtra(ROOT, cars);
+    for (const c of cars) { const e = NX.cache[NX.key(c)]; if (e) { c.rc = e.rc; c.cp = e.cp; if (e.nc) c.nc = e.nc; } }
+  } catch (e) { console.error("NHTSA-lisätiedot", e.message); }
 }
 // Liikennemäärä tarkemmin: sama malli, korimalli, moottoriversio ja lähivuosimallit (koko mallin luku talteen)
 if (!MOCK && !DISCOVER) {

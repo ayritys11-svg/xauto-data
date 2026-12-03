@@ -821,3 +821,12 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
  .xl:not(#xh-feat) .xl-lp > .bar .tech > *,.xl:not(#xh-feat) .xl-lp > .bar.open [data-k="color"],.xl:not(#xh-feat) .xl-lp > .bar.open [data-k="drive"]{order:32!important}
  .xl:not(#xh-feat) .xl-lp > .bar label.tg{order:33!important}
 }
+
+/* NHTSA: turvallisuus ja viat */
+.xl .sf{grid-column:1/-1;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#e6e8ec)}
+.xl .sf h3{font-size:15px;margin:0 0 8px}
+.xl .sf-b{margin:0 0 10px}
+.xl .sf-b b{display:block;font-size:14px;margin-bottom:3px}
+.xl .sf-b ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}
+.xl .sf-b p{margin:2px 0;font-size:13.5px}
+.xl .sf .eqn{margin-top:6px}

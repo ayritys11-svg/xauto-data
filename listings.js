@@ -58,6 +58,41 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       return "<div><h3>" + esc(g[0]) + "</h3><ul>" + g[1].map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
     }).join("") + '<p class="eqn">Varusteet valmistajan VIN-tietojen mukaan (vakiovarusteet). Lisävarusteet ja tarkka varustelu varmistetaan tarjousvaiheessa.</p></div>';
   }
+  /* NHTSA: törmäystestitähdet, takaisinkutsut ja omistajien ilmoittamat viat (malli + vuosimalli, ei tämän auton VIN) */
+  var NH_COMP = { "ENGINE": "Moottori", "ENGINE AND ENGINE COOLING": "Moottori ja jäähdytys", "FUEL SYSTEM, GASOLINE": "Polttoainejärjestelmä", "FUEL SYSTEM, DIESEL": "Polttoainejärjestelmä",
+    "FUEL SYSTEM, OTHER": "Polttoainejärjestelmä", "AIR BAGS": "Turvatyynyt", "SEAT BELTS": "Turvavyöt", "STEERING": "Ohjaus", "SUSPENSION": "Jousitus", "SERVICE BRAKES": "Jarrut",
+    "SERVICE BRAKES, HYDRAULIC": "Jarrut", "SERVICE BRAKES, AIR": "Jarrut", "ELECTRICAL SYSTEM": "Sähköjärjestelmä", "POWER TRAIN": "Voimansiirto", "STRUCTURE": "Runko ja rakenne",
+    "BACK OVER PREVENTION": "Peruutuskamera", "VISIBILITY": "Näkyvyys", "LATCHES/LOCKS/LINKAGES": "Lukot ja salvat", "EQUIPMENT": "Varusteet", "TIRES": "Renkaat", "WHEELS": "Vanteet",
+    "EXTERIOR LIGHTING": "Ulkovalot", "FORWARD COLLISION AVOIDANCE": "Törmäysvaroitin", "LANE DEPARTURE": "Kaistavahti", "VEHICLE SPEED CONTROL": "Vakionopeudensäädin",
+    "ELECTRONIC STABILITY CONTROL (ESC)": "Ajonvakautus (ESC)", "PARKING BRAKE": "Seisontajarru", "HYBRID PROPULSION SYSTEM": "Hybridijärjestelmä", "ELECTRICAL SYSTEM": "Sähköjärjestelmä",
+    "SEATS": "Istuimet", "CHILD SEAT": "Turvaistuin", "UNKNOWN OR OTHER": "Muu", "TRAILER HITCH": "Vetokoukku", "ACCELERATOR PEDAL": "Kaasupoljin", "WINDSHIELD WIPER": "Tuulilasinpyyhkimet",
+    "FUEL/PROPULSION SYSTEM": "Käyttövoimajärjestelmä", "ELECTRONIC STABILITY CONTROL": "Ajonvakautus (ESC)", "BACK OVER PREVENTION": "Peruutuskamera", "OTHER": "Muu" };
+  function nhComp(k) { k = String(k || "").toUpperCase().trim(); return NH_COMP[k] || (k.charAt(0) + k.slice(1).toLowerCase()); }
+  function nhDate(d) { var m = /(\d+)\/(\d+)\/(\d{4})/.exec(String(d)); return m ? +m[2] + "." + +m[1] + "." + m[3] : String(d); }
+  function stars(n) { return n ? "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n) + " " + n + "/5" : "ei testattu"; }
+  function safetyHtml(c) {
+    if (!c.nc && !c.rc && !c.cp) return "";
+    var h = '<div class="sf"><h3>Turvallisuus ja viat (USA:n viranomaisdata)</h3>';
+    if (c.nc) {
+      h += '<div class="sf-b"><b>Törmäystesti (NCAP)</b><ul><li>Kokonaisluokitus: ' + stars(c.nc.o) + "</li>" + (c.nc.f ? "<li>Etutörmäys: " + stars(c.nc.f) + "</li>" : "") +
+        (c.nc.s ? "<li>Sivutörmäys: " + stars(c.nc.s) + "</li>" : "") + (c.nc.r ? "<li>Kaatumisriski: " + stars(c.nc.r) + "</li>" : "") + "</ul></div>";
+    }
+    if (c.rc) {
+      h += '<div class="sf-b"><b>Takaisinkutsut: ' + (c.rc.n ? c.rc.n + " tälle vuosimallille" : "ei yhtään") + "</b>";
+      if (c.rc.items && c.rc.items.length) h += "<ul>" + c.rc.items.map(function (r) { return "<li>" + esc(nhDate(r[0])) + ": " + esc(nhComp(r[1])) + (r[3] ? " (ei saa pysäköidä sisälle)" : "") + "</li>"; }).join("") + "</ul>";
+      h += "</div>";
+    }
+    if (c.cp) {
+      h += '<div class="sf-b"><b>Omistajien ilmoittamat viat: ' + (c.cp.n ? c.cp.n + " ilmoitusta" : "ei yhtään") + "</b>";
+      if (c.cp.n) {
+        var x = []; if (c.cp.crash) x.push(c.cp.crash + " kolaria"); if (c.cp.fire) x.push(c.cp.fire + " tulipaloa"); if (c.cp.inj) x.push(c.cp.inj + " loukkaantumista"); if (c.cp.dead) x.push(c.cp.dead + " kuolemantapausta");
+        if (x.length) h += "<p>Näistä: " + x.join(", ") + ".</p>";
+        if (c.cp.top && c.cp.top.length) h += "<ul>" + c.cp.top.map(function (t) { return "<li>" + esc(nhComp(t[0])) + ": " + t[1] + "</li>"; }).join("") + "</ul>";
+      }
+      h += "</div>";
+    }
+    return h + '<p class="eqn">Tiedot koskevat tätä mallia ja vuosimallia USA:ssa (NHTSA), eivät tämän yksittäisen auton VIN-tunnusta. Tämän auton avoimet takaisinkutsut tarkistetaan ennen tarjousta.</p></div>';
+  }
   /* Myyjän ilmoittamat varusteet, lisävarusteet ja paketit (MarketCheck). Yleisimmät termit suomeksi, muut alkuperäisinä. */
   var FI_EQ = [[/heated (front )?seats?/i, "Istuinlämmitys"], [/ventilated|cooled seats?/i, "Tuuletetut istuimet"], [/heated steering/i, "Ohjauspyörän lämmitys"],
     [/navigation/i, "Navigointijärjestelmä"], [/(moon|sun)roof|panoramic/i, "Kattoluukku / panoraamakatto"], [/leather/i, "Nahkaverhoilu"],
@@ -758,7 +793,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       ('<ul class="warn"><li>Tarkka autovero lasketaan tarjousvaiheessa auton VIN-numeron ja tarkkojen tietojen perusteella. Lopullisen autoveron määrää Verohallinto.</li>' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>") + "</section>") +
       '<section class="sec"><h2><b>2</b>Loppuhinta ja vertailu Suomeen</h2><div class="cmp"><div><small>Tuotuna ja rekisteröitynä</small><b><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></b></div>" + (noCmp(c) ? "" : "<div><small>Arvo Suomessa</small><b>" + fiR(c) + "</b></div>") + (noCmp(c) ? '<div class="rare"><small>Sama malli Suomessa (Traficom 9/2026)</small><b>' + (c.fleet === 0 ? "Ei yhtään" : fmt(c.fleet) + " kpl") + "</b>" : c.saving == null ? "<div><small>Ero</small><b>–</b>" : "<div><small>Säästät</small><b style=\"color:var(--good)\">" + eur(Math.abs(c.saving)) + "</b>") + "</div></div>" +
       (EVC ? '<p class="lead" style="margin-top:12px">Hinta on arvio. Kuljetuksen tarkka hinta selviää tarjouksessa, ennen kuin mitään ostetaan.</p>' + (plainWarn(c.warnings, c.fuel === "Sähkö").length ? '<ul class="warn">' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") : '<p class="lead" style="margin-top:12px">Hinta on arvio. Hinta vaihtelee, koska autoveron, tullin ja kuljetuksen tarkat summat selviävät vasta tarjouksessa. Saat tarkan hinnan ennen kuin mitään ostetaan. Lopullisen autoveron päättää Verohallinto.</p>') + '</section>' +
-      '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + extraHtml(c) + equipHtml(c) + "</section>";
+      '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + extraHtml(c) + equipHtml(c) + safetyHtml(c) + "</section>";
     bindGallery(c);
     var single = root.querySelector(".gal .ph:not(.gtr) img");
     if (single) { single.style.cursor = "zoom-in"; single.addEventListener("click", function () { openLB([c.img], 0, c.title); }); }
