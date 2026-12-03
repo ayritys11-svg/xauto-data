@@ -11,6 +11,13 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   window.__veloP.then(function (j) { if (!old || JSON.stringify(old) !== JSON.stringify(j)) cb(j, false); })
     .catch(function (e) { if (!old) cb(null, false, e); });
 };
+/* Valikko: painallus valikon oikealla puolella näkyvään sivuun sulkee valikon */
+if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener("click", function (e) {
+  var c = e.target.closest ? e.target.closest(".wp-block-navigation__responsive-container.is-menu-open") : null; if (!c) return;
+  if (e.target.closest("a,button")) return;
+  if (e.clientX <= Math.min(window.innerWidth * 0.78, 420)) return;
+  var b = c.querySelector(".wp-block-navigation__responsive-container-close"); if (b) { e.preventDefault(); b.click(); }
+}, true); }
 /* Velo: autoilmoitukset (lista + yksittäinen ilmoitus). Data: data/listings.json */
 (function () {
   var root = document.querySelector(".xl"); if (!root) return;
