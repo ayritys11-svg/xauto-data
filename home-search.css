@@ -55,3 +55,12 @@
 .xh .vchk{display:inline-flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;min-height:44px}
 .xh .vchk input{width:22px;height:22px;accent-color:#15181C;margin:0;flex:none}
 .xh .vcb input[readonly]{cursor:default;caret-color:transparent}
+
+/* Puhelin: korimalleista Hae-nappiin asti yksi selkeä laatikko (musta kehys, Hae-nappi laatikon alareunassa) */
+@media(max-width:767px){
+ .xh .search{border:1px solid #15181C!important;border-radius:16px!important;overflow:hidden!important;padding-bottom:0!important;box-shadow:0 8px 24px rgba(21,24,28,.10)!important;background:#fff!important}
+ .xh .search .xl-hb .xl-lp > .bar{box-shadow:none!important;border-radius:0!important}
+ .xh .search .xl-hb .hae{border-radius:0!important;margin-bottom:0!important}
+ .xh .search .xl-hb,.xh .search .xl-hb .xl-lp,.xh .search .xl-hb .xl-lp > .bar{margin-bottom:0!important;padding-bottom:0!important}
+ .xh .search > .fields,.xh .search > .vmore,.xh .search > .sbar{display:none!important}
+}
