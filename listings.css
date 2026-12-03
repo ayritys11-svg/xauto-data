@@ -833,3 +833,18 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
 .xl .sec-rep .rep-b small{color:var(--muted,#5B636D)}
 .xl .sec-rep .rep-go{margin:0;text-align:center}.xl .sec-rep .rep-go[aria-disabled="true"]{opacity:.55;pointer-events:none}
 .xl .sec-rep .rep-n{font-size:12.5px;color:var(--muted,#5B636D);margin:14px 0 0;line-height:1.5}
+
+/* Tietokone: tiiviimmät tuotekortit (pienemmät välit ja tekstit) */
+@media(min-width:768px){
+.xl .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:18px 16px!important}
+.xl .car{padding:10px!important;gap:5px!important;border-radius:14px!important}
+.xl .car h3{font-size:16.5px!important;min-height:0!important;line-height:1.2!important}
+.xl .car h3 .tt{-webkit-line-clamp:2}
+.xl .car .price{min-height:0!important}
+.xl .car .price b{font-size:22px!important}
+.xl .car .badges{min-height:0!important;gap:4px!important}
+.xl .car .badges:empty{display:none}
+.xl .car .row{font-size:13px!important;gap:8px!important;line-height:1.3!important}
+.xl .car .spec{font-size:12.5px!important;min-height:0!important;line-height:1.3!important}
+.xl .car .conf{padding-top:0!important;font-size:10.5px!important}
+}
