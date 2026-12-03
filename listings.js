@@ -256,7 +256,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var hero = document.querySelector(".xh .hero"); if (!hero) return;
     var q = document.createElement("section"); q.className = "vq"; q.setAttribute("aria-label", "Pikahaku");
     q.innerHTML = '<div class="vq-tabs" role="tablist"><button type="button" role="tab" class="vq-t on" aria-selected="true">Myynnissä nyt</button><button type="button" role="tab" class="vq-t" aria-selected="false" data-soon>Huutokauppa<small class="vq-sb">Tulossa pian</small></button></div>' +
-      '<div class="vq-card" hidden><p class="vq-soon" hidden>Huutokauppa-autot ovat tulossa pian. Siihen asti voit hakea autoja jälleenmyyjiltä tai pyytää meiltä tarjouksen huutokaupassa olevasta autosta.</p>' +
+      '<div class="vq-card" hidden><p class="vq-soon" hidden>Huutokauppa-autot ovat tulossa pian. Siihen asti voit hakea Myynnissä nyt -autoja.</p>' +
       '<button type="button" class="vq-f" data-q="mk"><span class="vq-l">Merkki</span><span class="vq-v">Valitse merkki…</span></button>' +
       '<button type="button" class="vq-f" data-q="md"><span class="vq-l">Malli</span><span class="vq-v">Valitse ensin merkki</span></button>' +
       '<button type="button" class="vq-go">Etsi auto</button></div>';
