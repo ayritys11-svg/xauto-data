@@ -31,7 +31,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   var MODE = root.dataset.mode || "", LISTURL = root.dataset.list || "", LIMIT = +root.dataset.limit || 12;
   var base = root.dataset.base || "", tarjous = root.dataset.offer || "/kysy-lisatietoa/";
-  var DATA = null, F = { make: "", fuel: "", sort: "save", good: false };
+  var DATA = null, F = { make: "", fuel: "", sort: "rec", good: false };
   // Muistetaan vain järjestys, ei suodattimia (muuten kävijä näkee vain osan autoista eikä tiedä miksi)
   try { localStorage.removeItem("xl-f"); var so = localStorage.getItem("xl-sort"); if (so) F.sort = so; } catch (e) {}
 
@@ -224,7 +224,28 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   var SV = function (c) { return c.saving == null ? -1e9 : c.saving; };
   var HT = function (c) { return Math.round(taxAcc(c).pct * 10); };
   var S = { save: function (a, b) { return (HT(a) - HT(b)) || SV(b) - SV(a); }, saveonly: function (a, b) { return SV(b) - SV(a); }, rare: function (a, b) { return (a.fleet || 0) - (b.fleet || 0) || SV(b) - SV(a); }, low: function (a, b) { return a.total.mid - b.total.mid; }, high: function (a, b) { return b.total.mid - a.total.mid; }, new: function (a, b) { return b.year - a.year || a.km - b.km; }, old: function (a, b) { return a.year - b.year || a.km - b.km; }, km: function (a, b) { return a.km - b.km; }, kmhi: function (a, b) { return (b.km || 0) - (a.km || 0); } };
-  var SORTOPTS = '<option value="save">Tarkin hinta-arvio ensin</option><option value="saveonly">Suurin säästö</option><option value="rare">Harvinaisin Suomessa</option><option value="low">Halvin ensin</option><option value="high">Kallein ensin</option><option value="new">Uusin ensin</option><option value="old">Vanhin ensin</option><option value="km">Vähiten ajettu</option><option value="kmhi">Eniten ajettu</option>';
+  var EXO = /ferrari|lamborghini|mclaren|porsche|aston martin|bentley|rolls|maserati|lotus|bugatti|maybach|lucid|genesis|polestar|rivian/i;
+  var SPEC = /corvette|mustang (shelby|gt500|gt350|mach|bullitt)|camaro (zl1|ss|z28)|hellcat|demon|redeye|srt|viper|gt-?r\b|supra|amg|\bm[2-8]\b|\brs ?[3-7q]\b|raptor|trx|bronco|g-?class|g 63|defender|land cruiser|plaid|cybertruck|taycan|911|cayman|boxster|panamera|type r|\bsti\b|nsx|lc ?500|rc ?f\b|cadillac .*-v|escalade-v|ct[4-6]-v/i;
+  function popScore(c) {
+    if (c.lowPrice) return -1e9;
+    var t = [c.make, c.model, c.trim].join(" "), s = Math.max(0, c.saving || 0);
+    if (EXO.test(c.make || "")) s += 60000;
+    if (SPEC.test(t)) s += 25000;
+    if (isRare(c)) s += 15000;
+    if ((c.total && c.total.mid || 0) > 60000) s += 8000;
+    return s;
+  }
+  function recScore(c) {
+    if (c.lowPrice) return -1e9;
+    var cf = c.confidence === "korkea" ? 1 : c.confidence === "keskitaso" ? .8 : .55, s = (c.saving > 0 ? Math.min(c.saving, 30000) : 0) * cf;
+    if ((+c.photos || 1) >= 8) s += 4000;
+    if (c.confidence === "korkea") s += 3000;
+    if (!c.noCompare) s += 2000;
+    return s;
+  }
+  S.pop = function (a, b) { return popScore(b) - popScore(a); };
+  S.rec = function (a, b) { return recScore(b) - recScore(a); };
+  var SORTOPTS = '<option value="rec">Suositeltu</option><option value="pop">Katsotuimmat</option><option value="save">Tarkin hinta-arvio ensin</option><option value="saveonly">Suurin säästö</option><option value="rare">Harvinaisin Suomessa</option><option value="low">Halvin ensin</option><option value="high">Kallein ensin</option><option value="new">Uusin ensin</option><option value="old">Vanhin ensin</option><option value="km">Vähiten ajettu</option><option value="kmhi">Eniten ajettu</option>';
   /* Autolista sivuttain: piirretään 24 korttia kerrallaan, loput "Näytä lisää" -napista tai automaattisesti alas vieritettäessä.
      Hitaat puhelimet eivät jaksa satoja kortteja kerralla. Näytettyjen määrä muistetaan, jotta paluu listaan palaa samaan kohtaan. */
   var PAGE = 24, SHOWN = PAGE, lastSig = "", LASTV = [], SHK = "velo-shown:" + location.pathname + location.search, moreIO = null;
@@ -445,7 +466,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     ["Musta", "Valkoinen", "Harmaa", "Hopea", "Sininen", "Punainen", "Vihreä", "Ruskea", "Beige", "Keltainen", "Oranssi"].forEach(function (k) { O.color[k] = 1; }); /* värit aina valittavissa */
     O.steer["Vasemmalta ohjattava"] = 1; O.steer["Oikealta ohjattava"] = 1; // molemmat aina valittavissa (Japanin autot oikealta ohjattavia)
     var v = cars.filter(function (c) { return pass(c); });
-    v.sort(S[F.sort] || S.save);
+    v.sort(S[F.sort] || S.rec);
     function dl(id, o, keep) { var ks = keep ? o : Object.keys(o).sort(function (a, b) { return a.localeCompare(b, "fi"); }); return '<datalist id="' + id + '">' + ks.map(function (k) { return '<option value="' + esc(k) + '">'; }).join("") + "</datalist>"; }
     function cb(k, ph, o) { return '<div class="cb" data-k="' + k + '"><input id="xl-' + k + '" data-f="' + k + '" ' + (Object.keys(o).length ? 'data-list="xl-' + k + 's" ' : "") + (/^(fuel|gear|drive)$/.test(k) ? 'readonly data-ro inputmode="none" ' : "") + 'type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + (F[k] ? '<button type="button" class="x" data-k="' + k + '" aria-label="Tyhjennä">×</button>' : "") + dl("xl-" + k + "s", o) + "</div>"; }
     function nb(k, ph, steps) { return '<div class="cb n" data-k="' + k + '"><input id="xl-' + k + '" data-f="' + k + '" data-list="xl-' + k + 's" inputmode="decimal" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + dl("xl-" + k + "s", steps, true) + "</div>"; }
@@ -596,10 +617,10 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></svg>';
   function favBtn(c) { var on = isFav(c.id); return '<button type="button" class="fav" data-fav="' + esc(c.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Poista suosikeista" : "Tallenna suosikiksi") + '" title="' + (on ? "Poista suosikeista" : "Tallenna suosikiksi") + '">' + STAR + "</button>"; }
   function card(c) {
-    return '<a class="car" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' + '<div class="phw">' + photo(c, null) + favBtn(c).replace('class="fav"', 'class="fav fav-ph"') + "</div>" + (cardEng(c) ? '<h3 data-n="' + esc(cardName(c)) + '" data-e="' + esc(cardEng(c)) + '">' : '<h3>') + '<span class="tt">' + esc(cardTitle(c)) + '</span></h3><p class="spec">' + [c.year, fmt(c.km) + " km", c.fuel].filter(Boolean).map(esc).join("\u00a0· ") + "</p>" +
+    return '<a class="car" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' + '<div class="phw">' + photo(c, null) + favBtn(c).replace('class="fav"', 'class="fav fav-ph"') + "</div>" + (cardEng(c) ? '<h3 data-n="' + esc(cardName(c)) + '" data-e="' + esc(cardEng(c)) + '">' : '<h3>') + '<span class="tt">' + esc(cardTitle(c)) + '</span></h3><p class="spec">' + [c.year, fmt(c.km) + " km", String(c.fuel || "").replace(/\s*\(.*\)\s*$/, "")].filter(Boolean).map(esc).join("\u00a0· ") + "</p>" +
       '<div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + "</b>" + favBtn(c) + "</div>" + (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) +
-      (c.fleet != null ? '<div class="row arvo"><span>Sama malli Suomessa</span><b' + (isRare(c) ? ' class="rc"' : "") + ">" + fleetTxt(c) + "</b></div>" : '<div class="row arvo"><span>Sama malli Suomessa</span><b>–</b></div>') +
-      '<div class="row arvo"><span>Arvo Suomessa</span><b>' + arvoFi(c) + "</b></div>" + conf(c) + "</a>";
+      (c.fleet != null ? '<div class="row arvo r1"><span>Sama malli Suomessa</span><b' + (isRare(c) ? ' class="rc"' : "") + ">" + fleetTxt(c) + "</b></div>" : '<div class="row arvo r1"><span>Sama malli Suomessa</span><b>–</b></div>') +
+      '<div class="row arvo r2"><span>Arvo Suomessa</span><b>' + arvoFi(c) + "</b></div>" + conf(c) + "</a>";
   }
 
   /* Teho: valmistajan hv ensisijaisesti; kW:sta laskettu hv vain, jos arvion heitto on enintään noin 10 hv (7 kW), muuten pelkkä kW */
