@@ -802,3 +802,9 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
 /* Huutokauppa-painikkeessa pieni "Tulossa pian" -teksti */
 .vq .vq-t[data-soon]{display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .vq .vq-t .vq-sb{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:none;opacity:.75;margin-top:3px}
+
+/* Puhelin, Autot-sivu: Väri Lisää…-painikkeen taakse (näkyy vasta kun Lisää… on avattu, muiden lisäehtojen joukossa) */
+@media(max-width:767px){
+ .xl:not(#xh-feat) .xl-lp > .bar:not(.open) [data-k="color"]{display:none!important}
+ .xl:not(#xh-feat) .xl-lp > .bar.open [data-k="color"]{order:18!important}
+}
