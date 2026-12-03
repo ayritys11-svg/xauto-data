@@ -1171,3 +1171,5 @@ html body .xl.xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf{width:100%}
 /* Etusivun avausosa: ei tyhjää tilaa */
 .xh .hero{min-height:0!important}
 .xh .hero .in{gap:12px!important;padding-top:34px!important;padding-bottom:34px!important}
+/* Kuvamäärän merkki kuvan sisään: kuvalaatikko ei veny rivin korkuiseksi */
+.xl .car .phw{align-self:start!important}
