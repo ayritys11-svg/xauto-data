@@ -805,7 +805,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (U.length < 2) return '<div class="gal">' + photo(c, origin(c)) + "</div>";
     return '<div class="gal"><div class="ph main"><img id="xl-main" src="' + esc(U[0] === c.img ? cardImg(U[0]) : thumbImg(U[0])) + '" alt="' + esc(c.title) + ' kuva 1" referrerpolicy="no-referrer"><span class="tag">' + esc(origin(c)) + '</span>' +
       '<button type="button" class="nav prev" aria-label="Edellinen kuva">‹</button><button type="button" class="nav next" aria-label="Seuraava kuva">›</button><span class="num" id="xl-num">1 / ' + U.length + "</span></div>" +
-      '<div class="thumbs" id="xl-th">' + U.map(function (u, i) { return '<button type="button" data-i="' + i + '"' + (i === 0 ? ' aria-current="true"' : "") + ' aria-label="Kuva ' + (i + 1) + '"><img src="' + esc(thumbImg(u)) + '" data-o="' + esc(u) + '" alt="" loading="' + (i < 8 ? "eager" : "lazy") + '" decoding="async" referrerpolicy="no-referrer"></button>'; }).join("") + "</div></div>";
+      '<div class="thumbs" id="xl-th" hidden></div></div>';  /* pikkukuvarivi poistettu: kuvia selataan nuolilla ja pyyhkäisemällä */
   }
   function bindGallery(c) {
     var U = urls(c), main = root.querySelector("#xl-main"); if (!main || U.length < 2) return;
