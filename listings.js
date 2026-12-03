@@ -405,7 +405,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function wheelSteps(k) {
     var out = [], x;
     if (k === "ymin") { var ys = DATA.cars.map(function (c) { return c.year; }).filter(Boolean), y1 = Math.max.apply(null, ys), y0 = Math.min.apply(null, ys); for (x = y1; x >= y0; x--) out.push([x, String(x)]); return out; }
-    if (k === "kmin") { for (x = 0; x <= 300000; x += (x < 50000 ? 5000 : x < 150000 ? 10000 : 25000)) out.push([x, fmt(x) + " km"]); return out; }
+    if (k === "kmin") { for (x = 0; x <= 1000000; x += (x < 50000 ? 5000 : x < 150000 ? 10000 : x < 300000 ? 25000 : x < 500000 ? 50000 : 100000)) out.push([x, fmt(x) + " km"]); return out; }
     if (k === "dmin") { for (x = 10; x <= 80; x++) out.push([x / 10, (x / 10).toFixed(1).replace(".", ",") + " l"]); return out; }
     if (k === "hpmin") { for (x = 50; x <= 800; x += (x < 300 ? 10 : 25)) out.push([x, x + " hv"]); return out; }
     return null;
@@ -441,7 +441,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     }
     var st = function (a, b, d, f) { var o = []; for (var x = a; x <= b + 1e-9; x += d) o.push(f ? f(x) : String(x)); return o; };
     var yrs = cars.map(function (c) { return c.year; }), y0 = Math.min.apply(null, yrs), y1 = Math.max.apply(null, yrs);
-    var PR = st(20000, 200000, 10000, fmt), KM = [10000, 20000, 30000, 50000, 75000, 100000, 150000].map(fmt), DS = st(1, 7, 0.5, function (x) { return x.toFixed(1).replace(".", ","); }), YR = st(y0, y1, 1);
+    var PR = st(20000, 200000, 10000, fmt), KM = [10000, 20000, 30000, 50000, 75000, 100000, 150000, 200000, 300000, 500000, 1000000].map(fmt), DS = st(1, 7, 0.5, function (x) { return x.toFixed(1).replace(".", ","); }), YR = st(y0, y1, 1);
     var nExtra = EXTRA.concat(TECH).filter(function (k) { return F[k]; }).length;
     var HP = st(100, 700, 50), CO = st(100, 400, 50), SE = ["2", "4", "5", "7"], CN = st(6, 16, 1), EN = st(16, 26, 2), RA = st(300, 600, 50);
     // Valintaruutujen luvut lasketaan muiden valittujen ehtojen mukaan (esim. Audi → vain Audien halvemmat)
