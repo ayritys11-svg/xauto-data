@@ -798,3 +798,7 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
 .xl .gtrack .gs img{width:100%;height:100%;object-fit:contain;opacity:1!important;cursor:zoom-in;background:transparent}
 .xl .gtrack .gs svg{width:50%;color:#5B636D}
 .xl .gal .gtr .nav,.xl .gal .gtr .num,.xl .gal .gtr .tag{z-index:3}
+
+/* Huutokauppa-painikkeessa pieni "Tulossa pian" -teksti */
+.vq .vq-t[data-soon]{display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.vq .vq-t .vq-sb{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:none;opacity:.75;margin-top:3px}
