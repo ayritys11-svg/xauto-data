@@ -181,12 +181,12 @@ function mcFuel(b) {
   if (/diesel/i.test(f)) return "Diesel";
   return "Gasoline";
 }
-async function searchMC(q) {
+async function searchMCZip(q, ZIP) {
   if (!MCKEY) return [];
   if (mcUsage.calls >= MC_MONTH_MAX) { console.error("MarketCheck: kuukauden raja", MC_MONTH_MAX, "täynnä"); return []; }
   const all = [];
-  for (let pg = 0; pg < Math.min(q.pages || 1, 2); pg++) {
-  const p = new URLSearchParams({ api_key: MCKEY, make: q.make, model: q.model, zip: S.marketcheckZip || "10001", radius: String(S.marketcheckRadius || 100), car_type: "used", rows: "50", start: String(pg * 50) });
+  for (let pg = 0; pg < Math.min(q.pages || 1, S.marketcheckSivuja || 2); pg++) {
+  const p = new URLSearchParams({ api_key: MCKEY, make: q.make, model: q.model, zip: ZIP, radius: String(S.marketcheckRadius || 100), car_type: "used", rows: "50", start: String(pg * 50) });
   if (q.year) { const [a, b] = String(q.year).split("-").map(Number); const ys = []; for (let y = a; y <= (b || a); y++) ys.push(y); p.set("year", ys.join(",")); }
   if (q.price) p.set("price_range", q.price);
   p.set("miles_range", "1-" + S.maxMailit);
@@ -219,6 +219,12 @@ async function searchMC(q) {
   } catch (e) { console.error("MarketCheck", e.message); break; }
   }
   return all;
+}
+// Haetaan jokaisesta satamaseudusta erikseen (zip + säde). Sama auto voi osua kahteen hakuun: kaksoiskappaleet karsitaan VIN-koodilla myöhemmin.
+async function searchMC(q) {
+  const out = [];
+  for (const z of (S.marketcheckZips && S.marketcheckZips.length ? S.marketcheckZips : [S.marketcheckZip || "10001"])) out.push(...await searchMCZip(q, z));
+  return out;
 }
 
 // Polttoaine: auto.dev -> Veron käyttövoima ja Traficomin tyyppikoodi

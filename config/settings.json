@@ -43,20 +43,27 @@
   "_hakuKoko": "Montako autoa yksi haku palauttaa. auto.devin ilmaisversio palauttaa enintään 20.",
   "naytaKaikki": true,
   "_naytaKaikki": "true = kaikki haetut autot näytetään (halvemmat ensin). false = Suomessa yleiset mallit näytetään vain, jos ne ovat halvempia.",
-  "marketcheckRadius": 250,
-  "_marketcheckRadius": "MarketCheckin hakusäde mailia New Yorkista (zip 10001). 250 mailia ~ 400 km.",
+  "marketcheckRadius": 100,
+  "_marketcheckRadius": "Hakusäde mailia jokaisesta alla olevasta hakupisteestä.",
   "marketcheckOsavaltiot": [
     "NY",
     "NJ",
-    "PA",
     "CT",
-    "MA",
-    "RI",
-    "DE",
-    "MD",
-    "DC",
-    "VT",
-    "NH"
+    "PA",
+    "GA",
+    "SC",
+    "FL",
+    "TX"
   ],
-  "_marketcheckOsavaltiot": "MarketCheck-hakutuloksissa hyväksytyt osavaltiot (säteen sisällä). auto.dev hakee edelleen vain osavaltiot-listan osavaltiot."
+  "_marketcheckOsavaltiot": "MarketCheck-tuloksissa hyväksytyt osavaltiot (100 mailin säteen sisällä hakupisteistä). auto.dev hakee edelleen vain osavaltiot-listan osavaltiot.",
+  "marketcheckZips": [
+    "10001",
+    "31401",
+    "32202",
+    "77002",
+    "33131"
+  ],
+  "_marketcheckZips": "Hakupisteet (zip): New York / Newark NJ, Savannah GA, Jacksonville FL, Houston TX, Miami / Fort Lauderdale FL. Kaikki USA:n autot ovat näiden satamien lähellä, josta lähetys on edullisin.",
+  "marketcheckSivuja": 1,
+  "_marketcheckSivuja": "Montako 50 auton sivua haetaan per malli ja hakupiste (säästää kuukausikiintiötä: 5 pistettä x 16 mallia = 80 kutsua per ajo)."
 }
