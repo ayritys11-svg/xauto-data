@@ -1,0 +1,13 @@
+== etusivu tietokone
+PAGEERROR Invalid or unexpected token
+INFO {"barPos":"static","rowH":[56,56,0,0,0,0,0,0,56,0,56,56,56,0,0,0,0,0,0,0,0,0,0,56,56,0],"cars":12}
+== autot tietokone
+INFO {"barPos":"static","rowH":[56,56,0,56,0,56,56,0,56,0,56,56,56,0,0,0,0,0,0,0,0,0,0,56,56,0],"cars":24}
+== etusivu puhelin
+PAGEERROR Invalid or unexpected token
+PAGEERROR "[object Object]" is not valid JSON
+PAGEERROR Unexpected token 'r', "ready" is not valid JSON
+PAGEERROR Unexpected token 'c', "cookie-auth-missing" is not valid JSON
+INFO {"barPos":"static","rowH":[56,56,0,0,0,0,0,0,56,0,56,56,56,0,0,0,0,0,0,0,0,0,0,56,56,0],"cars":12}
+== autot puhelin
+INFO {"barPos":"static","rowH":[56,56,0,56,56,56,56,0,56,0,56,56,56,56,0,0,0,0,0,0,0,0,0,56,56,0],"cars":24}
