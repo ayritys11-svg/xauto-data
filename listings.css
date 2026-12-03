@@ -776,3 +776,6 @@ html.v-scrl .xl a.car{pointer-events:none}
 /* Sivu ei saa liikkua sivusuunnassa puhelimella (mikään osa ei saa leventää sivua). clip ei riko kiinteää yläpalkkia kuten hidden. */
 html,body{overflow-x:clip}
 @supports not (overflow:clip){html,body{overflow-x:hidden}}
+
+/* iPhonen Safari värjää alapalkin ruudun alareunaan tarttuvan elementin värillä (punainen Hae-nappi). Nappi ei tartu, alapalkki pysyy valkoisena. */
+@media(max-width:767px){.xl:not(#xh-feat) .xl-lp > .bar .hae{position:relative!important;bottom:auto!important;box-shadow:none!important}}
