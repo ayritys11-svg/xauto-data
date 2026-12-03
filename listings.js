@@ -58,7 +58,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       return "<div><h3>" + esc(g[0]) + "</h3><ul>" + g[1].map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
     }).join("") + '<p class="eqn">Varusteet valmistajan VIN-tietojen mukaan (vakiovarusteet). Lisävarusteet ja tarkka varustelu varmistetaan tarjousvaiheessa.</p></div>';
   }
-  /* NHTSA: törmäystestitähdet, takaisinkutsut ja omistajien ilmoittamat viat (malli + vuosimalli, ei tämän auton VIN) */
+  /* NHTSA: takaisinkutsut ja omistajien ilmoittamat viat (malli + vuosimalli, ei tämän auton VIN) */
   var NH_COMP = { "ENGINE": "Moottori", "ENGINE AND ENGINE COOLING": "Moottori ja jäähdytys", "FUEL SYSTEM, GASOLINE": "Polttoainejärjestelmä", "FUEL SYSTEM, DIESEL": "Polttoainejärjestelmä",
     "FUEL SYSTEM, OTHER": "Polttoainejärjestelmä", "AIR BAGS": "Turvatyynyt", "SEAT BELTS": "Turvavyöt", "STEERING": "Ohjaus", "SUSPENSION": "Jousitus", "SERVICE BRAKES": "Jarrut",
     "SERVICE BRAKES, HYDRAULIC": "Jarrut", "SERVICE BRAKES, AIR": "Jarrut", "ELECTRICAL SYSTEM": "Sähköjärjestelmä", "POWER TRAIN": "Voimansiirto", "STRUCTURE": "Runko ja rakenne",
@@ -69,14 +69,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     "FUEL/PROPULSION SYSTEM": "Käyttövoimajärjestelmä", "ELECTRONIC STABILITY CONTROL": "Ajonvakautus (ESC)", "BACK OVER PREVENTION": "Peruutuskamera", "OTHER": "Muu" };
   function nhComp(k) { k = String(k || "").toUpperCase().trim(); return NH_COMP[k] || (k.charAt(0) + k.slice(1).toLowerCase()); }
   function nhDate(d) { var m = /(\d+)\/(\d+)\/(\d{4})/.exec(String(d)); return m ? +m[1] + "." + +m[2] + "." + m[3] : String(d); } /* NHTSA takaisinkutsut: pp/kk/vvvv */
-  function stars(n) { return n ? "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n) + " " + n + "/5" : "ei testattu"; }
-  function safetyHtml(c) {
-    if (!c.nc && !c.rc && !c.cp) return "";
+    function safetyHtml(c) {
+    if (!c.rc && !c.cp) return "";
     var h = '<div class="sf"><h3>Turvallisuus ja viat (USA:n viranomaisdata)</h3>';
-    if (c.nc) {
-      h += '<div class="sf-b"><b>Törmäystesti (NCAP)</b><ul><li>Kokonaisluokitus: ' + stars(c.nc.o) + "</li>" + (c.nc.f ? "<li>Etutörmäys: " + stars(c.nc.f) + "</li>" : "") +
-        (c.nc.s ? "<li>Sivutörmäys: " + stars(c.nc.s) + "</li>" : "") + (c.nc.r ? "<li>Kaatumisriski: " + stars(c.nc.r) + "</li>" : "") + "</ul></div>";
-    }
     if (c.rc) {
       h += '<div class="sf-b"><b>Takaisinkutsut: ' + (c.rc.n ? c.rc.n + " tälle vuosimallille" : "ei yhtään") + "</b>";
       if (c.rc.items && c.rc.items.length) h += "<ul>" + c.rc.items.map(function (r) { return "<li>" + esc(nhDate(r[0])) + ": " + esc(nhComp(r[1])) + (r[3] ? " (ei saa pysäköidä sisälle)" : "") + "</li>"; }).join("") + "</ul>";

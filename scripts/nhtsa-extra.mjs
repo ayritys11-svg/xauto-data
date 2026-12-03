@@ -1,4 +1,4 @@
-// NHTSA:n ilmaiset rajapinnat (ei avainta): takaisinkutsut, kuluttajien viat ja törmäystestitähdet malli + vuosimalli -tasolla.
+// NHTSA:n ilmaiset rajapinnat (ei avainta): takaisinkutsut ja kuluttajien viat malli + vuosimalli -tasolla.
 // Tulos välimuistiin (data/nhtsa_extra.json), joten sama malli haetaan vain kerran ja päivitetään harvoin.
 import fs from "node:fs";
 import path from "node:path";
@@ -37,17 +37,6 @@ async function one(make, model, year) {
     if (x.crash) crash++; if (x.fire) fire++; inj += +x.numberOfInjuries || 0; dead += +x.numberOfDeaths || 0;
   }
   o.cp = { n: cp.count != null ? cp.count : C.length, top: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 4), crash, fire, inj, dead };
-  // Törmäystestitähdet (NCAP)
-  try {
-    const v = await J(`https://api.nhtsa.gov/SafetyRatings/modelyear/${year}/make/${q(make)}/model/${q(model)}`);
-    for (const r of (v.Results || []).slice(0, 4)) {
-      const d = (await J(`https://api.nhtsa.gov/SafetyRatings/VehicleId/${r.VehicleId}`)).Results?.[0];
-      if (!d) continue;
-      const n = (x) => (/^\d$/.test(String(x)) ? +x : null);
-      const nc = { o: n(d.OverallRating), f: n(d.OverallFrontCrashRating), s: n(d.OverallSideCrashRating), r: n(d.RolloverRating) };
-      if (nc.o) { o.nc = nc; break; }
-    }
-  } catch (e) { /* ei testitulosta tälle mallille */ }
   return o;
 }
 

@@ -618,7 +618,7 @@ if (!MOCK && !DISCOVER) {
   }  // NHTSA: takaisinkutsut, kuluttajien viat ja törmäystestitähdet (ilmainen, malli + vuosimalli)
   try {
     const NX = await nhtsaExtra(ROOT, cars);
-    for (const c of cars) { const e = NX.cache[NX.key(c)]; if (e) { c.rc = e.rc; c.cp = e.cp; if (e.nc) c.nc = e.nc; } }
+    for (const c of cars) { const e = NX.cache[NX.key(c)]; if (e) { c.rc = e.rc; c.cp = e.cp; } }
   } catch (e) { console.error("NHTSA-lisätiedot", e.message); }
 }
 // Liikennemäärä tarkemmin: sama malli, korimalli, moottoriversio ja lähivuosimallit (koko mallin luku talteen)
