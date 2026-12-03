@@ -3,11 +3,21 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const TTL_DAYS = 14, CONC = 6, BUDGET_MS = 8 * 60 * 1000;
+const TTL_DAYS = 14, CONC = 3, BUDGET_MS = 8 * 60 * 1000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Yritetään uudelleen: NHTSA:n rajapinta on ajoittain hidas tai palauttaa 5xx / 429
 const J = async (u) => {
-  const r = await fetch(u, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(25000) });
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.json();
+  let err;
+  for (let a = 0; a < 3; a++) {
+    try {
+      const r = await fetch(u, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(60000) });
+      if (r.ok) return await r.json();
+      err = new Error("HTTP " + r.status);
+      if (r.status !== 429 && r.status < 500) break;
+    } catch (e) { err = e; }
+    await sleep(1500 * (a + 1));
+  }
+  throw err;
 };
 const q = encodeURIComponent;
 
@@ -56,7 +66,7 @@ export async function nhtsaExtra(root, cars) {
   await Promise.all(Array.from({ length: CONC }, async () => {
     while (i < todo.length && Date.now() - t0 < BUDGET_MS) {
       const [k, c] = todo[i++];
-      try { cache[k] = await one(c.make, c.model, c.year); ok++; } catch (e) { fail++; }
+      try { cache[k] = await one(c.make, c.model, c.year); ok++; } catch (e) { fail++; if (fail <= 8) console.error("NHTSA", k, e.message); }
     }
   }));
   console.log(`NHTSA-lisätiedot valmis: ${ok} haettu, ${fail} epäonnistui, ${todo.length - ok - fail} jäi seuraavaan ajoon`);

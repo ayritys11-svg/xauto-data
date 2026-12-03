@@ -68,7 +68,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     "SEATS": "Istuimet", "CHILD SEAT": "Turvaistuin", "UNKNOWN OR OTHER": "Muu", "TRAILER HITCH": "Vetokoukku", "ACCELERATOR PEDAL": "Kaasupoljin", "WINDSHIELD WIPER": "Tuulilasinpyyhkimet",
     "FUEL/PROPULSION SYSTEM": "Käyttövoimajärjestelmä", "ELECTRONIC STABILITY CONTROL": "Ajonvakautus (ESC)", "BACK OVER PREVENTION": "Peruutuskamera", "OTHER": "Muu" };
   function nhComp(k) { k = String(k || "").toUpperCase().trim(); return NH_COMP[k] || (k.charAt(0) + k.slice(1).toLowerCase()); }
-  function nhDate(d) { var m = /(\d+)\/(\d+)\/(\d{4})/.exec(String(d)); return m ? +m[2] + "." + +m[1] + "." + m[3] : String(d); }
+  function nhDate(d) { var m = /(\d+)\/(\d+)\/(\d{4})/.exec(String(d)); return m ? +m[1] + "." + +m[2] + "." + m[3] : String(d); } /* NHTSA takaisinkutsut: pp/kk/vvvv */
   function stars(n) { return n ? "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n) + " " + n + "/5" : "ei testattu"; }
   function safetyHtml(c) {
     if (!c.nc && !c.rc && !c.cp) return "";
