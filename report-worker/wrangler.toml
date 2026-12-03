@@ -5,7 +5,7 @@ compatibility_date = "2024-11-01"
 # KV-tietokanta raporteille (luodaan kerran: Cloudflare -> Storage -> KV -> Create, liitetään nimellä REPORTS)
 [[kv_namespaces]]
 binding = "REPORTS"
-id = "KORVAA_KV_ID"
+id = "17c45c8f86ef4509bb890a41c0d681e8"
 
 [vars]
 SITE_URL = "https://delicious-phantom-amphisbaena.wpcomstaging.com"

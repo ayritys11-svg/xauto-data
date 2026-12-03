@@ -13,12 +13,8 @@ jobs:
           secrets: |
             STRIPE_SECRET_KEY
             STRIPE_WEBHOOK_SECRET
-            PROVIDER_URL
-            PROVIDER_KEY
             LINK_SECRET
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
-          PROVIDER_URL: ${{ secrets.PROVIDER_URL }}
-          PROVIDER_KEY: ${{ secrets.PROVIDER_KEY }}
           LINK_SECRET: ${{ secrets.LINK_SECRET }}
