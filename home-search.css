@@ -72,3 +72,24 @@
 .xh .hero .in>div{align-self:flex-start!important;text-align:left!important}
 .xh .hero h1{margin-left:0!important;text-transform:none!important;max-width:20ch!important;letter-spacing:0!important;font-weight:600!important}
 .xh .hero .lead{margin-left:0!important}
+/* ===== Tietokone: kuva-avausosa ja pieni hakuruutu keskellä vasemmalla ===== */
+@media(min-width:1024px){
+.xh .hero.stage{background:linear-gradient(90deg,rgba(8,20,38,.10) 0%,rgba(8,20,38,.55) 100%),url("https://delicious-phantom-amphisbaena.wpcomstaging.com/wp-content/uploads/2026/12/Velo-etusivun-taustakuva.jpg") center/cover no-repeat!important;min-height:600px!important}
+.xh .hero.stage .in{display:grid!important;grid-template-columns:minmax(400px,480px) minmax(0,1fr);gap:64px;align-items:center;padding:48px 56px!important}
+.xh .hero.stage .in>div:not(.stage-card){text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.xh .hero.stage .in>div:not(.stage-card) h1{font-size:clamp(40px,4.4vw,60px)!important;max-width:14ch!important;color:#fff!important}
+.xh .hero.stage .in>.row{display:none!important}
+.xh .stage-card{background:#fff;color:#15181C;border-radius:14px;padding:16px 16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-shadow:none}
+.xh .stage-card .vq{margin:0 0 12px!important;padding:0!important}
+.xh .stage-card .vq .vq-tabs{max-width:none!important}
+.xh .stage-card .xl.xl-hb{max-width:none!important;width:auto!important;margin:0!important}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .cb[data-k="q"],
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .cb[data-k="loc"],
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .rgw[data-k="dmin"],
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar label.tg,
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .moref,
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .pk-clr{display:none!important}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .cb[data-k="make"]{grid-column:1/-1!important}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hae{height:54px!important;font-size:18px!important}
+}

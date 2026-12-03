@@ -139,3 +139,18 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
 
 /* Etusivu valmis: näytetään hero vasta kun haku on rakennettu (ei vanhan asettelun välähdystä) */
 document.documentElement.classList.add("vready");
+
+/* Tietokone: Autouncle-tyylinen avausosa. Kuva taustalla, pieni hakuruutu kuvan päällä vasemmalla, otsikko oikealla. Puhelimella ei muutu. */
+(function(){
+  if(!window.matchMedia||!window.matchMedia("(min-width:1024px)").matches)return;
+  var tries=0;
+  (function go(){
+    var h=document.querySelector(".xh .hero"),vq=document.querySelector(".xh .vq"),hb=document.querySelector(".xh .xl-hb"),inn=h&&h.querySelector(".in");
+    if(!h||!vq||!hb||!inn){if(tries++<80){setTimeout(go,150)}return}
+    if(h.classList.contains("stage"))return;
+    var card=document.createElement("div");card.className="stage-card";
+    card.appendChild(vq);card.appendChild(hb);
+    inn.insertBefore(card,inn.firstChild);
+    h.classList.add("stage");
+  })();
+})();
