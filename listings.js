@@ -623,7 +623,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var n = Math.max(+c.photos || 1, 1);
     return '<a class="car" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
       '<div class="phw">' + photo(c, null) + '<span class="pcount"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>' + n + "</span></div>" +
-      '<div class="cmain"><h3><span class="tt">' + esc(cardTitle(c)) + '</span></h3><dl class="specs">' + sp + "</dl>" +
+      '<div class="cmain"><h3><span class="tt">' + esc(cardName(c)) + '</span></h3><dl class="specs">' + sp + "</dl>" +
       (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + "</div>" +
       '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</b><small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
       '<div class="row arvo r1"><span>Sama malli Suomessa</span><b' + (isRare(c) ? ' class="rc"' : "") + ">" + (c.fleet != null ? fleetTxt(c) : "–") + "</b></div>" +
