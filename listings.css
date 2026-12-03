@@ -808,3 +808,8 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
  .xl:not(#xh-feat) .xl-lp > .bar:not(.open) [data-k="color"]{display:none!important}
  .xl:not(#xh-feat) .xl-lp > .bar.open [data-k="color"]{order:18!important}
 }
+
+/* Puhelin, Autot-sivu: Tekniset tiedot- ja Muut asetukset -otsikot pois, harmaa väli jää ryhmien väliin */
+@media(max-width:767px){
+ .xl:not(#xh-feat) .xl-lp > .bar .sech[data-s="tek"],.xl:not(#xh-feat) .xl-lp > .bar .sech[data-s="muut"]{font-size:0!important;line-height:0!important;padding:0!important;height:22px!important;overflow:hidden!important}
+}
