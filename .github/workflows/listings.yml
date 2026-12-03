@@ -1,7 +1,7 @@
 name: Autoilmoitukset
 on:
   schedule:
-    - cron: "17 2 * * 1"         # joka maanantai klo 4.17 (4 – 5 ajoa/kk: MarketCheck ~100 kutsua/ajo < 450/kk, auto.dev 94/ajo < 1000/kk)
+    - cron: "17 2 * * *"         # joka yö klo 4.17: pieni osa malleista kerrallaan (ks. config/settings.json: ryhmät), kuukaudessa auto.dev ~800 ja MarketCheck ~420 kutsua
   workflow_dispatch: {}      # käsin: Actions -> Autoilmoitukset -> Run workflow
   push:                      # ajetaan myös kun hakuja, kuluja tai laskentaa muutetaan
     branches: [main]

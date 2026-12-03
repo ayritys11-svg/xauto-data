@@ -65,5 +65,16 @@
   ],
   "_marketcheckZips": "Hakupisteet (zip): New York / Newark NJ, Savannah GA, Jacksonville FL, Houston TX, Miami / Fort Lauderdale FL. Kaikki USA:n autot ovat näiden satamien lähellä, josta lähetys on edullisin.",
   "marketcheckSivuja": 1,
-  "_marketcheckSivuja": "Montako 50 auton sivua haetaan per malli ja hakupiste (säästää kuukausikiintiötä: 5 pistettä x 16 mallia = 80 kutsua per ajo)."
+  "_marketcheckSivuja": "Montako 50 auton sivua haetaan per malli ja hakupiste (säästää kuukausikiintiötä: 5 pistettä x 16 mallia = 80 kutsua per ajo).",
+  "autodevRyhmat": 3,
+  "_autodevRyhmat": "auto.dev: mallit jaetaan 3 ryhmään, joka päivä haetaan yksi ryhmä (jokainen malli päivittyy kolmen päivän välein, NY ja NJ).",
+  "marketcheckRyhmatNY": 3,
+  "_marketcheckRyhmatNY": "MarketCheck, New York / Newark: joka malli päivittyy 3 päivän välein.",
+  "marketcheckRyhmatMuut": 10,
+  "_marketcheckRyhmatMuut": "MarketCheck, muut satamat (Savannah, Jacksonville, Houston, Miami): joka malli päivittyy 10 päivän välein.",
+  "maxIkaPaivaa": 14,
+  "_maxIkaPaivaa": "Auto poistetaan sivulta, jos sitä ei ole vahvistettu myynnissä näin monen päivän aikana. Jos haku onnistuu eikä autoa enää löydy, auto poistetaan heti.",
+  "autodevMaxPerRun": 35,
+  "marketcheckExtraPerRun": 2,
+  "marketcheckMaxPerMonth": 450
 }

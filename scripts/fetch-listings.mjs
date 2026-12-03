@@ -182,9 +182,9 @@ function mcFuel(b) {
   return "Gasoline";
 }
 async function searchMCZip(q, ZIP) {
-  if (!MCKEY) return [];
-  if (mcUsage.calls >= MC_MONTH_MAX) { console.error("MarketCheck: kuukauden raja", MC_MONTH_MAX, "täynnä"); return []; }
-  const all = [];
+  if (!MCKEY) return { rows: [], ok: false };
+  if (mcUsage.calls >= MC_MONTH_MAX) { console.error("MarketCheck: kuukauden raja", MC_MONTH_MAX, "täynnä"); return { rows: [], ok: false }; }
+  const all = []; let ok = true;
   for (let pg = 0; pg < Math.min(q.pages || 1, S.marketcheckSivuja || 2); pg++) {
   const p = new URLSearchParams({ api_key: MCKEY, make: q.make, model: q.model, zip: ZIP, radius: String(S.marketcheckRadius || 100), car_type: "used", rows: "50", start: String(pg * 50) });
   if (q.year) { const [a, b] = String(q.year).split("-").map(Number); const ys = []; for (let y = a; y <= (b || a); y++) ys.push(y); p.set("year", ys.join(",")); }
@@ -199,7 +199,7 @@ async function searchMCZip(q, ZIP) {
       res = await fetch("https://api.marketcheck.com/v2/search/car/active?" + p.toString());
       if (res.status !== 429) break;
     }
-    if (!res.ok) { console.error("MarketCheck HTTP", res.status, q.make, q.model, (await res.text()).slice(0, 200).replace(MCKEY, "***")); break; }
+    if (!res.ok) { console.error("MarketCheck HTTP", res.status, q.make, q.model, (await res.text()).slice(0, 200).replace(MCKEY, "***")); ok = false; break; }
     const j = await res.json();
     const sts = (S.osavaltiot && S.osavaltiot.length) ? [...new Set([...S.osavaltiot, ...(S.marketcheckOsavaltiot || [])])] : null;
     const got = (j.listings || []);
@@ -210,23 +210,16 @@ async function searchMCZip(q, ZIP) {
       const mx = { msrp: x.msrp > 0 ? x.msrp : null, dom: x.dom_active ?? x.dom ?? null, c1: nb(x.carfax_1_owner), ct: nb(x.carfax_clean_title),
         pt: b.powertrain_type || "", len: b.overall_length || "", wid: b.overall_width || "", hgt: b.overall_height || "", tank: b.tank_size || "",
         seats: b.std_seating || "", doors: b.doors || "", made: b.made_in || "", steer: b.steering_type || "", ver: b.version || "" };
-      return { vin: x.vin, src: "mc", mcId: x.id, mx, createdAt: x.first_seen_at_date || x.scraped_at_date || null,
+      return { vin: x.vin, src: "mc", mcId: x.id, mz: ZIP, mx, createdAt: x.first_seen_at_date || x.scraped_at_date || null,
         vehicle: { vin: x.vin, year: b.year, make: b.make || q.make, model: b.model || q.model, trim: b.trim || "", engine: b.engine || "", fuel: mcFuel(b),
           drivetrain: b.drivetrain || "", transmission: b.transmission || "", exteriorColor: x.exterior_color || "", interiorColor: x.interior_color || "" },
         retailListing: { price: x.price, miles: x.miles, city: x.dealer.city || "", state: x.dealer.state || "", primaryImage: ph[0] || "", photoCount: ph.length, photoList: ph } };
     }));
     if (got.length < 50) break;
-  } catch (e) { console.error("MarketCheck", e.message); break; }
+  } catch (e) { console.error("MarketCheck", e.message); ok = false; break; }
   }
-  return all;
+  return { rows: all, ok };
 }
-// Haetaan jokaisesta satamaseudusta erikseen (zip + säde). Sama auto voi osua kahteen hakuun: kaksoiskappaleet karsitaan VIN-koodilla myöhemmin.
-async function searchMC(q) {
-  const out = [];
-  for (const z of (S.marketcheckZips && S.marketcheckZips.length ? S.marketcheckZips : [S.marketcheckZip || "10001"])) out.push(...await searchMCZip(q, z));
-  return out;
-}
-
 // Polttoaine: auto.dev -> Veron käyttövoima ja Traficomin tyyppikoodi
 function fuelOf(v) {
   const f = up(v.fuel) + " " + up(v.model) + " " + up(v.trim) + " " + up(v.engine);
@@ -533,7 +526,8 @@ function calc(L, fx) {
     total: { lo: r100(totLo), hi: r100(totHi), mid: r100(totMid) },
     fleet: fleetCount(mk, models), fiPrice: noCompare ? null : r100(V), saving: saving == null ? null : r100(saving), sure: saving != null && saving > 0 && conf !== "matala", savingPct: saving == null ? null : +(saving / V * 100).toFixed(1), noCompare,
     confidence: conf, warnings: [...new Set(warn)].slice(0, 4),
-    listedAt: L.createdAt || "", updatedAt: L.updatedAt || ""
+    listedAt: L.createdAt || "", updatedAt: L.updatedAt || "",
+    seen: L.seen || today.toISOString().slice(0, 10), mz: L.mz || ""
   };
 }
 
@@ -552,13 +546,35 @@ const fx = MOCK ? { rate: S.usdEurFallback, date: "testi", src: "asetukset" } : 
 const RECOMPUTE = process.argv.includes("--recompute");
 let raw = [];
 const counts = {};
+const MK = (q) => (q.make + "|" + q.model).toUpperCase(), ZIPS = S.marketcheckZips && S.marketcheckZips.length ? S.marketcheckZips : [S.marketcheckZip || "10001"];
+const doneAD = new Set(), doneMC = new Set(); // haut, jotka onnistuivat tässä ajossa
 if (MOCK) raw = MOCK_DATA;
 else {
   if (!KEY && !MCKEY && !RECOMPUTE) { console.error("AUTODEV_KEY ja MARKETCHECK_KEY puuttuvat"); process.exit(1); }
   const STATES = (S.osavaltiot && S.osavaltiot.length) ? S.osavaltiot : [null];
-  if (!RECOMPUTE) for (const q of Q) for (const st of STATES) { const r = await search(q, st); console.log(q.make, q.model, st || "kaikki", r.length); counts[q.make + " " + q.model + " " + (st || "")] = r.length; raw.push(...r); }
+  // Vuorottelu: joka päivä haetaan vain osa malleista, jotta ilmoitukset päivittyvät tasaisesti koko kuun ja ilmainen kiintiö riittää.
+  // --all hakee kaiken kerralla. New Yorkin ja New Jerseyn alue päivittyy useammin kuin muut.
+  const ALL = process.argv.includes("--all"), dayN = Math.floor(Date.now() / 864e5);
+  const due = (i, G) => ALL || G <= 1 || dayN % G === i % G;
+  if (!RECOMPUTE) {
+    for (let i = 0; i < Q.length; i++) {
+      const q = Q[i];
+      if (!due(i, DISCOVER ? 1 : (S.autodevRyhmat || 3))) continue;
+      for (const st of STATES) { const r = await search(q, st); console.log(q.make, q.model, st || "kaikki", r.length); counts[q.make + " " + q.model + " " + (st || "")] = r.length; raw.push(...r); }
+      if (!FAILED.has(q.make + "|" + q.model)) doneAD.add(MK(q));
+    }
+  }
   if (!RECOMPUTE && MCKEY && !DISCOVER) {
-    for (const q of Q) { const r = await searchMC(q); console.log("MC", q.make, q.model, r.length); counts["MC " + q.make + " " + q.model] = r.length; raw.push(...r); }
+    for (let i = 0; i < Q.length; i++) {
+      const q = Q[i];
+      for (let zi = 0; zi < ZIPS.length; zi++) {
+        if (!due(i + zi, zi === 0 ? (S.marketcheckRyhmatNY || 3) : (S.marketcheckRyhmatMuut || 10))) continue;
+        const r = await searchMCZip(q, ZIPS[zi]);
+        console.log("MC", q.make, q.model, ZIPS[zi], r.rows.length, r.ok ? "" : "(epäonnistui)");
+        counts["MC " + q.make + " " + q.model + " " + ZIPS[zi]] = r.rows.length; raw.push(...r.rows);
+        if (r.ok) doneMC.add(MK(q) + "|" + ZIPS[zi]);
+      }
+    }
     fs.writeFileSync(mcUsagePath, JSON.stringify(mcUsage));
     console.log("MarketCheck haut tässä kuussa:", mcUsage.calls, "/", MC_MONTH_MAX, "· auto.dev tässä ajossa:", adCalls, "/", AD_MAX);
   }
@@ -571,17 +587,26 @@ try { BLOCK = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "data/blocked.j
 let kept = 0;
 // --recompute: lasketaan edellisen ajon autot uudelleen ilman API-hakuja (testaus ja laskentamuutokset)
 if (RECOMPUTE) { try { const prev = JSON.parse(fs.readFileSync(path.join(ROOT, "data/listings.json"), "utf8")).cars || []; for (const c of prev) FAILED.add(c.make + "|" + c.model); } catch (e) {} }
-if (!MOCK && !DISCOVER && FAILED.size) {
+if (!MOCK && !DISCOVER) {
   try {
     const prev = JSON.parse(fs.readFileSync(path.join(ROOT, "data/listings.json"), "utf8")).cars || [];
-    const want = new Set([...FAILED].map((k) => k.toUpperCase()));
     const have = new Set(raw.map((L) => (L.vehicle && L.vehicle.vin) || L.vin));
-    for (const c of prev) if (want.has((c.make + "|" + c.model).toUpperCase()) && !have.has(c.vin)) {
+    const maxAge = (S.maxIkaPaivaa || 14) * 864e5;
+    let dropped = 0, gone = 0;
+    for (const c of prev) {
+      const key = (c.make + "|" + c.model).toUpperCase(), isMC = c.src === "mc", z = c.mz || ZIPS[0];
+      // Haku tehtiin ja onnistui, mutta auto ei enää löytynyt: myyty tai poistettu, ei säilytetä
+      const refreshed = RECOMPUTE ? false : isMC ? doneMC.has(key + "|" + z) : doneAD.has(key);
+      if (have.has(c.vin)) continue;
+      if (refreshed) { gone++; continue; }
+      // Hakua ei tehty tässä ajossa (vuorottelu tai epäonnistui): säilytetään, mutta enintään maxIkaPaivaa päivää ilman vahvistusta
+      if (!RECOMPUTE && c.seen && Date.now() - Date.parse(c.seen) > maxAge) { dropped++; continue; }
       have.add(c.vin); kept++;
-      raw.push({ vin: c.vin, createdAt: c.listedAt, vehicle: { vin: c.vin, year: c.year, make: c.make, model: c.model, trim: c.trim, engine: c.engine, fuel: c.fuel === "Sähkö" ? "Electric" : c.fuel === "Hybridi" ? "Hybrid" : c.fuel === "Lataushybridi" ? "Plug-In Hybrid" : c.fuel === "Diesel" ? "Diesel" : "Gasoline", drivetrain: c.drivetrain, transmission: c.transmission, exteriorColor: c.color, interiorColor: c.interior },
+      raw.push({ vin: c.vin, createdAt: c.listedAt, seen: c.seen, mz: c.mz, vehicle: { vin: c.vin, year: c.year, make: c.make, model: c.model, trim: c.trim, engine: c.engine, fuel: c.fuel === "Sähkö" ? "Electric" : c.fuel === "Hybridi" ? "Hybrid" : c.fuel === "Lataushybridi" ? "Plug-In Hybrid" : c.fuel === "Diesel" ? "Diesel" : "Gasoline", drivetrain: c.drivetrain, transmission: c.transmission, exteriorColor: c.color, interiorColor: c.interior },
         retailListing: { price: c.priceUsd, miles: c.miles, state: c.state, city: c.city, primaryImage: c.img, photoCount: c.photos, photoList: c.photoList || readX(c.vin).p } , src: c.src, mcId: c.mcId });
     }
-  } catch (e) {}
+    console.log(`Edellisestä ajosta säilytetty ${kept}, poistettu myytynä ${gone}, vanhentunut ${dropped}`);
+  } catch (e) { console.error("Edelliset autot", e.message); }
 }
 let skipped = 0, common = 0;
 // VIN-dekoodaus ennen laskentaa: valmistajan ilmoittama teho on tarkempi kuin rekisteristä arvattu
