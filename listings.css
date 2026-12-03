@@ -823,3 +823,13 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
 }
 
 .xl .gtrack .gs img{content-visibility:visible;will-change:transform;transform:translateZ(0)}
+
+/* Historiaraportti */
+.xl .sec-rep .rep-l{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.xl .sec-rep .rep-l li{background:var(--surface-2,#EEF0F3);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.xl .sec-rep .rep-l b{font-size:15px}.xl .sec-rep .rep-l span{font-size:13.5px;color:var(--muted,#5B636D)}
+.xl .sec-rep .rep-b{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:6px}
+.xl .sec-rep .rep-p{display:block;font-size:28px;font-family:var(--font-head)}
+.xl .sec-rep .rep-b small{color:var(--muted,#5B636D)}
+.xl .sec-rep .rep-go{margin:0;text-align:center}.xl .sec-rep .rep-go[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.xl .sec-rep .rep-n{font-size:12.5px;color:var(--muted,#5B636D);margin:14px 0 0;line-height:1.5}

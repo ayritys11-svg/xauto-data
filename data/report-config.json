@@ -1,0 +1,7 @@
+{
+  "_ohje": "paalla=true kun palvelin on pystyssä. api = Workerin osoite (ilman loppukauttaviivaa). hinta = asiakkaan hinta euroina sis. ALV. ulkoinenUrl = vaihtoehto: osoite toiselle sivustolle, {VIN} korvataan VIN-numerolla.",
+  "paalla": false,
+  "hinta": 4.9,
+  "api": "",
+  "ulkoinenUrl": ""
+}

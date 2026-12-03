@@ -704,6 +704,31 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Näkyvissä oleva ilmoitus: saman auton uudelleenpiirto ei hyppää ylös; sivun päivitys palaa samaan kohtaan */
   var DETC = null, RESTD = false;
   function baseSig(c) { return JSON.stringify(c, function (k, v) { return k.charAt(0) === "_" ? undefined : v; }); }
+  /* Historiaraportti: maksullinen, ostetaan ilmoituksen alaosasta. Asetukset data/report-config.json (paalla, hinta, api, ulkoinenUrl) */
+  var REPC = null, REPP = null;
+  function repCfg() {
+    if (!REPP) REPP = fetch(base + "data/report-config.json?t=" + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { REPC = j || {}; return REPC; }).catch(function () { REPC = {}; return REPC; });
+    return REPP;
+  }
+  function reportHtml(c) {
+    if (!c.vin || String(c.vin).length !== 17) return "";
+    var items = [["Kolari- ja vahinkomerkinnät", "Onko autolla ollut vakuutusyhtiön lunastus tai vakava vahinko."], ["Lunastus-, tulva- ja romutusmerkinnät", "Salvage, flood, junk, rebuilt: yleisimmät syyt, miksi auto on arvoton Suomessa."], ["Mittarilukemahistoria", "Lukemat eri vuosilta: näkee, onko mittaria muutettu."], ["Omistajat ja käyttötarkoitus", "Omistajien määrä ja onko auto ollut vuokra- tai yritysautona."], ["Huutokauppa- ja vauriotiedot", "Jos auto on ollut huutokaupassa, myyntitiedot ja kuvat."], ["Varkausmerkinnät", "Onko autoa ilmoitettu varastetuksi."]];
+    return '<section class="sec sec-rep" id="xl-rep"><h2>Historiaraportti</h2><p class="lead">Ennen kuin ostat auton, tarkista sen tausta. Raportti haetaan USA:n viranomaisten ajoneuvorekisteristä (NMVTIS) ja sen kumppaneilta. Se avautuu heti maksun jälkeen.</p><ul class="rep-l">' +
+      items.map(function (x) { return "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>"; }).join("") +
+      '</ul><div class="rep-b"><div><b class="rep-p"></b><small>Kertamaksu, sis. ALV. Ei tilausta eikä rekisteröitymistä.</small></div><a class="cta rep-go" href="#" aria-disabled="true">Avautuu pian</a></div>' +
+      '<p class="rep-n">Jos autolla ei ole merkintöjä, raportti kertoo sen: se on hyvä uutinen. Raportti perustuu USA:n tietokantoihin eikä sisällä huoltohistoriaa. Maksamalla pyydät raportin toimitusta heti ja menetät 14 päivän peruutusoikeuden. Jos raporttia ei saada tuotettua, maksu palautetaan automaattisesti.</p></section>';
+  }
+  function bindReport(c) {
+    var sec = root.querySelector("#xl-rep"); if (!sec) return;
+    repCfg().then(function (C) {
+      var go = sec.querySelector(".rep-go"), pr = sec.querySelector(".rep-p");
+      if (!go) return;
+      pr.textContent = (C.hinta || 4.9).toLocaleString("fi-FI", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+      if (C.paalla && C.api) { go.href = C.api.replace(/\/$/, "") + "/checkout?vin=" + encodeURIComponent(c.vin); go.removeAttribute("aria-disabled"); go.textContent = "Osta historiaraportti"; }
+      else if (C.paalla && C.ulkoinenUrl) { go.href = C.ulkoinenUrl.replace("{VIN}", encodeURIComponent(c.vin)); go.target = "_blank"; go.rel = "noopener"; go.removeAttribute("aria-disabled"); go.textContent = "Osta historiaraportti"; }
+      else go.addEventListener("click", function (e) { e.preventDefault(); });
+    });
+  }
   function detail(c) {
     var keepY = DETC && DETC.id === c.id && DP && !DP.hidden ? window.scrollY : null;
     pane("d");
@@ -768,8 +793,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       ('<ul class="warn"><li>Tarkka autovero lasketaan tarjousvaiheessa auton VIN-numeron ja tarkkojen tietojen perusteella. Lopullisen autoveron määrää Verohallinto.</li>' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>") + "</section>") +
       '<section class="sec"><h2><b>2</b>Loppuhinta ja vertailu Suomeen</h2><div class="cmp"><div><small>Tuotuna ja rekisteröitynä</small><b><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></b></div>" + (noCmp(c) ? "" : "<div><small>Arvo Suomessa</small><b>" + fiR(c) + "</b></div>") + (noCmp(c) ? '<div class="rare"><small>Sama malli Suomessa (Traficom 9/2026)</small><b>' + (c.fleet === 0 ? "Ei yhtään" : fmt(c.fleet) + " kpl") + "</b>" : c.saving == null ? "<div><small>Ero</small><b>–</b>" : "<div><small>Säästät</small><b style=\"color:var(--good)\">" + eur(Math.abs(c.saving)) + "</b>") + "</div></div>" +
       (EVC ? '<p class="lead" style="margin-top:12px">Hinta on arvio. Kuljetuksen tarkka hinta selviää tarjouksessa, ennen kuin mitään ostetaan.</p>' + (plainWarn(c.warnings, c.fuel === "Sähkö").length ? '<ul class="warn">' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") : '<p class="lead" style="margin-top:12px">Hinta on arvio. Hinta vaihtelee, koska autoveron, tullin ja kuljetuksen tarkat summat selviävät vasta tarjouksessa. Saat tarkan hinnan ennen kuin mitään ostetaan. Lopullisen autoveron päättää Verohallinto.</p>') + '</section>' +
-      '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + extraHtml(c) + equipHtml(c) + "</section>";
-    bindGallery(c);
+      '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + extraHtml(c) + equipHtml(c) + "</section>" + reportHtml(c);
+    bindGallery(c); bindReport(c);
     var single = root.querySelector(".gal .ph:not(.gtr) img");
     if (single) { single.style.cursor = "zoom-in"; single.addEventListener("click", function () { openLB([c.img], 0, c.title); }); }
     Array.prototype.forEach.call(root.querySelectorAll(".copy"), function (b) {
