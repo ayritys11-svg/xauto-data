@@ -269,7 +269,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       t.addEventListener("click", function () {
         Array.prototype.forEach.call(q.querySelectorAll(".vq-t"), function (x) { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t ? "true" : "false"); });
         var soon = t.hasAttribute("data-soon");
-        if (!soon) { location.href = homeUrl(); return; } /* Myynnissä nyt vie suoraan Autot-sivulle */
+        /* Myynnissä nyt: pysytään etusivulla, Huutokauppa-ilmoitus piiloon (haku tehdään alla olevasta laatikosta) */
         q.querySelector(".vq-soon").hidden = !soon;
         q.querySelector(".vq-card").hidden = !soon;
         Array.prototype.forEach.call(q.querySelectorAll(".vq-f,.vq-go"), function (x) { x.hidden = soon; });
