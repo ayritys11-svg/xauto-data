@@ -41,13 +41,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function pc(n) { return String(n).replace(".", ",") + " %"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var CAR = '<svg viewBox="0 0 120 50" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 36v-7l10-3 14-14h44l16 14 18 2 6 8"/><path d="M6 36h108"/><circle cx="32" cy="38" r="7" fill="#EEF0F3"/><circle cx="90" cy="38" r="7" fill="#EEF0F3"/></svg>';
-  try { ["https://images.weserv.nl", "https://retail.photos.vin"].forEach(function (h) { var l = document.createElement("link"); l.rel = "preconnect"; l.href = h; l.crossOrigin = ""; document.head.appendChild(l); }); } catch (e) {}
+  try { ["https://retail.photos.vin"].forEach(function (h) { var l = document.createElement("link"); l.rel = "preconnect"; l.href = h; l.crossOrigin = ""; document.head.appendChild(l); }); } catch (e) {}
   function photo(c, tag) {
     if (tag && isRare(c)) tag = tag + " · HARVINAINEN";
     /* Korttikuva valmiiksi rajattuna kuvapalvelussa: tasavärinen reunus (esim. valkoinen kehys auton ympärillä) leikataan pois
        ja kuva täyttää kortin heti ilman viivettä. Jos palvelu ei vastaa, näytetään alkuperäinen kuva. */
     var cu = coverOf(c.img);
-    var img = c.img ? '<img ' + (CROPS_READY ? 'src="' + esc(cardImg(cu, true)) + '"' : 'data-s="1"') + ' loading="lazy"' + (cropOf(cu) !== undefined ? " data-cr" : "") + ' data-o="' + esc(cu) + '" data-k="' + esc(c.img) + '" alt="' + esc(c.title) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\')" onerror="xlImgErr(this)">' : CAR;
+    var img = c.img ? '<img ' + (CROPS_READY ? 'src="' + esc(cardImg(cu, true)) + '"' : 'data-s="1"') + ' loading="lazy"' + (cropOf(cu) !== undefined ? " data-cr" : "") + ' data-o="' + esc(cu) + '" data-k="' + esc(c.img) + '" alt="' + esc(c.title) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\');xlCrop(this)" onerror="xlImgErr(this)">' : CAR;
     return '<div class="ph">' + img + (tag ? '<span class="tag">' + esc(tag) + "</span>" : "") + "</div>";
   }
   window.__xlCar = CAR;
@@ -101,7 +101,17 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
         (g[1].length > N ? '<details class="more"><summary>Näytä kaikki (' + g[1].length + ")</summary><ul>" + g[1].slice(N).map(li).join("") + "</ul></details>" : "") + "</div>";
     }).join("") + '<p class="eqn">Lisävarusteet myyjän ilmoituksesta. Varmistetaan ennen ostoa.</p></div>';
   }
-  function cardImg(u, cr) {
+  /* Kuvat haetaan suoraan myyjän palvelimelta (nopea, 0,1 – 1 s). Kuvapalvelu (weserv) on vain varalla: sen ensimmäinen haku kestää usein 3 – 10 s. */
+  function wsv(u, w, q) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=" + w + "&h=" + w + "&fit=inside&output=jpg&q=" + q; }
+  window.xlCrop = function (im) {
+    try {
+      var u = im.getAttribute("data-o"), v = cropOf(u), nw = im.naturalWidth, nh = im.naturalHeight;
+      if (!Array.isArray(v) || !nw || !nh) return;
+      im.style.objectViewBox = "inset(" + (v[1] / nh * 100).toFixed(2) + "% " + Math.max(0, (nw - v[0] - v[2]) / nw * 100).toFixed(2) + "% " + Math.max(0, (nh - v[1] - v[3]) / nh * 100).toFixed(2) + "% " + (v[0] / nw * 100).toFixed(2) + "%)";
+    } catch (e) {}
+  };
+  function cardImg(u, cr) { return u; }
+  function cardImgOld(u, cr) {
     /* Korttikuva: jos kuvalle on laskettu oma rajaus (autoliikkeen teksti, logo tai numero reunassa), rajataan se pois */
     var v = cr ? cropOf(u) : undefined;
     if (v) return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&cx=" + v[0] + "&cy=" + v[1] + "&cw=" + v[2] + "&ch=" + v[3] + "&precrop=true&w=480&h=360&fit=cover&output=jpg&q=80";
@@ -116,6 +126,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       if (cropOf(u) !== undefined) im.setAttribute("data-cr", "");
       im.src = cardImg(u, true);
     });
+    Array.prototype.forEach.call(document.querySelectorAll(".xl .car .ph img[data-o]"), function (im) { if (im.complete && im.naturalWidth) window.xlCrop(im); });
   }
   setTimeout(cropsDone, 1500);
   function cropOf(u) { return CROPS && Object.prototype.hasOwnProperty.call(CROPS, u) ? CROPS[u] : undefined; }
@@ -149,7 +160,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function thumbImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=220&h=165&fit=cover&output=jpg&q=70"; }
   window.xlImgErr = function (im) {
     var o = im.getAttribute("data-o");
-    if (o) { im.removeAttribute("data-o"); im.src = o; return; }
+    if (o && !im.__w) { im.__w = 1; im.style.objectViewBox = ""; im.src = wsv(o, 640, 82); return; }
     im.replaceWith(document.createRange().createContextualFragment(window.__xlCar));
   };
   var CONFP = { korkea: "Tarkka hinta-arvio", keskitaso: "Kohtalaisen tarkka hinta-arvio", matala: "Epätarkka hinta-arvio" };
@@ -841,7 +852,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     return out;
   }
   /* Ilmoituksen kuvat: kevennetty versio (nopea lataus), terävä alkuperäinen avautuu suurennuksessa */
-  function galImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=1400&h=1050&fit=inside&output=jpg&il&q=84"; }
+  function galImg(u) { return u; }
   function gallery(c) {
     var U = urls(c);
     if (U.length < 2) return '<div class="gal">' + photo(c, origin(c)) + "</div>";
@@ -866,7 +877,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     gt.addEventListener("scroll", function () { var i = idx(); if (i !== cur) { cur = i; prio(i); if (nm) nm.textContent = (i + 1) + " / " + n; } }, { passive: true });
     function go(i) { i = ((i % n) + n) % n; gt.scrollTo({ left: i * gt.clientWidth, behavior: Math.abs(i - cur) > 1 ? "auto" : "smooth" }); }
     Array.prototype.forEach.call(gt.querySelectorAll("img"), function (im) {
-      im.addEventListener("error", function () { if (!im.__r) { im.__r = 1; var s0 = im.src; setTimeout(function () { im.src = s0 + (s0.indexOf("?") > -1 ? "&" : "?") + "r=1"; }, 400); return; } var o = im.getAttribute("data-o"); if (o) { im.removeAttribute("data-o"); im.src = o; return; } im.parentNode.innerHTML = CAR; });
+      im.addEventListener("error", function () { var o = im.getAttribute("data-o"); if (o && !im.__w) { im.__w = 1; im.src = wsv(o, 1600, 85); return; } im.parentNode.innerHTML = CAR; });
       if (im.decode) im.decode().catch(function () {});
       im.addEventListener("click", function () { openLB(U, cur, c.title); });
     });
@@ -878,7 +889,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   // Kuvien suurennus: koko ruutu, sormilla zoomaus, kaksoisnapautus, vetäminen ja pehmeä pyyhkäisy kuvasta toiseen.
   // Kaikki kuvat ovat valmiina yhdellä radalla (ei kuvien vaihtoa kesken liu'un), ja uuden pyyhkäisyn voi aloittaa
   // kesken edellisen liu'un: rata jatkaa siitä missä se on. Kuvat haetaan kevennettyinä (nopea avautuminen).
-  function lbImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=1600&h=1600&fit=inside&we&output=jpg&q=82"; }
+  function lbImg(u) { return u; }
   function openLB(list, start, title) {
     if (!list.length) return;
     var n = list.length, i = Math.max(0, Math.min(n - 1, start)), sc = 1, tx = 0, ty = 0, pos = 0;
@@ -898,7 +909,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     function ensure(k) {
       if (k < 0 || k >= n) return; var im = imgs[k]; if (im.getAttribute("src")) return;
       im.alt = title + " kuva " + (k + 1);
-      im.onerror = function () { im.onerror = null; im.src = list[k]; };
+      im.onerror = function () { im.onerror = null; im.src = wsv(list[k], 1800, 85); };
       im.src = lbImg(list[k]);
     }
     function near() { for (var d = -1; d <= 2; d++) ensure(i + d); ensure(i - 2); }
