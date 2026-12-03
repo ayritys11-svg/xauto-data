@@ -1,0 +1,19 @@
+name: Kuvatesti
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY' > urls.txt
+          import json,random
+          c=[x for x in json.load(open('data/listings.json'))['cars'] if x.get('img')]
+          random.seed(3); [print(x['img']) for x in random.sample(c,12)]
+          PY
+          echo "== origin (koko, aika, tavu)"
+          while read u; do curl -s -o /dev/null -m 25 -w "%{http_code} %{size_download}B %{time_total}s %{url_effective}\n" "$u" | cut -c1-130; done < urls.txt
+          echo "== weserv 480 (1. haku)"
+          while read u; do curl -s -o /dev/null -m 25 -w "%{http_code} %{size_download}B %{time_total}s\n" "https://images.weserv.nl/?url=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$u")&w=480&h=360&fit=contain&output=jpg&q=80"; done < urls.txt
+          echo "== weserv 480 (2. haku)"
+          while read u; do curl -s -o /dev/null -m 25 -w "%{http_code} %{size_download}B %{time_total}s\n" "https://images.weserv.nl/?url=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$u")&w=480&h=360&fit=contain&output=jpg&q=80"; done < urls.txt
