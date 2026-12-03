@@ -69,3 +69,6 @@
 .xh .hero,.xh .hero *{text-align:left}
 .xh .hero h1{align-self:flex-start!important;text-align:left!important}
 .xh .hero .lead{align-self:flex-start!important;text-align:left!important;font-size:clamp(18px,2.2vw,22px)!important;line-height:1.5!important;max-width:640px}
+.xh .hero .in>div{align-self:flex-start!important;text-align:left!important}
+.xh .hero h1{margin-left:0!important;text-transform:none!important;max-width:20ch!important;letter-spacing:0!important;font-weight:600!important}
+.xh .hero .lead{margin-left:0!important}
