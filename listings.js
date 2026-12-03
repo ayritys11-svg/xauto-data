@@ -617,10 +617,17 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></svg>';
   function favBtn(c) { var on = isFav(c.id); return '<button type="button" class="fav" data-fav="' + esc(c.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Poista suosikeista" : "Tallenna suosikiksi") + '" title="' + (on ? "Poista suosikeista" : "Tallenna suosikiksi") + '">' + STAR + "</button>"; }
   function card(c) {
-    return '<a class="car" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' + '<div class="phw">' + photo(c, null) + favBtn(c).replace('class="fav"', 'class="fav fav-ph"') + "</div>" + (cardEng(c) ? '<h3 data-n="' + esc(cardName(c)) + '" data-e="' + esc(cardEng(c)) + '">' : '<h3>') + '<span class="tt">' + esc(cardTitle(c)) + '</span></h3><p class="spec">' + [c.year, fmt(c.km) + " km", String(c.fuel || "").replace(/\s*\(.*\)\s*$/, "")].filter(Boolean).map(esc).join("\u00a0· ") + "</p>" +
-      '<div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + "</b>" + favBtn(c) + "</div>" + (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) +
-      (c.fleet != null ? '<div class="row arvo r1"><span>Sama malli Suomessa</span><b' + (isRare(c) ? ' class="rc"' : "") + ">" + fleetTxt(c) + "</b></div>" : '<div class="row arvo r1"><span>Sama malli Suomessa</span><b>–</b></div>') +
-      '<div class="row arvo r2"><span>Arvo Suomessa</span><b>' + arvoFi(c) + "</b></div>" + conf(c) + "</a>";
+    var eng = cardEng(c).replace(/[()]/g, ""), hp = c.hp ? hvHp(c.hp) + " hv" : "";
+    var sub = [eng ? eng + " l" : "", hp].filter(Boolean).join(" \u00b7 ");
+    var sp = [c.year, fmt(c.km) + " km", String(c.fuel || "").replace(/\s*\(.*\)\s*$/, ""), gear(c.transmission), driveFi(c.drivetrain)].filter(Boolean).map(esc).join('<i class="dot"></i>');
+    var n = Math.max(+c.photos || 1, 1);
+    return '<a class="car" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
+      '<div class="phw">' + photo(c, null) + '<span class="pcount"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>' + n + "</span></div>" +
+      '<div class="cmain"><h3><span class="tt">' + esc(cardName(c)) + "</span></h3>" + (sub ? '<p class="sub">' + esc(sub) + "</p>" : "") + '<p class="spec">' + sp + "</p>" +
+      (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + '<div class="cfav">' + favBtn(c) + "</div></div>" +
+      '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</b><small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
+      '<div class="row arvo r1"><span>Sama malli Suomessa</span><b' + (isRare(c) ? ' class="rc"' : "") + ">" + (c.fleet != null ? fleetTxt(c) : "–") + "</b></div>" +
+      '<div class="row arvo r2"><span>Arvo Suomessa</span><b>' + arvoFi(c) + "</b></div>" + conf(c) + "</div></a>";
   }
 
   /* Teho: valmistajan hv ensisijaisesti; kW:sta laskettu hv vain, jos arvion heitto on enintään noin 10 hv (7 kW), muuten pelkkä kW */

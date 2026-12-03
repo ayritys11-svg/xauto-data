@@ -1079,41 +1079,71 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
 .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hae{margin:16px!important;width:calc(100% - 32px)!important}
 }
 
-/* ===== Autokortit listana (nettiauto-tyyli, isompi kuva), kaikilla laitteilla ===== */
-.xl .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;align-items:start!important}
-.xl .car{display:grid!important;grid-template-columns:44% minmax(0,1fr);grid-template-areas:"ph t" "ph s" "ph p" "b b" "r1 r1" "r2 r2" "cf cf";column-gap:12px;row-gap:5px;align-content:start;align-items:start;padding:10px!important;min-height:0!important;border-radius:12px!important}
+/* ===== Autokortit listana (selkeä, iso teksti, iso kuva), kaikilla laitteilla ===== */
+.xl .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important;align-items:start!important}
+.xl .car{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-areas:"ph" "m" "s";row-gap:10px;align-content:start;padding:12px!important;min-height:0!important;border-radius:14px!important;background:var(--surface)}
 .xl .car>*{width:auto!important;min-width:0}
-.xl .car .phw{grid-area:ph;align-self:start}
-.xl .car h3,.xl .car h3.fit{grid-area:t;min-height:0!important;font-size:16px!important;line-height:1.25!important;justify-content:flex-start!important}
-.xl .car .spec{grid-area:s;min-height:0!important;font-size:13px!important}
-.xl .car .price{grid-area:p;min-height:0!important;align-self:start}
-.xl .car .badges{grid-area:b;min-height:0!important}
-.xl .car .badges:empty{display:none!important}
-.xl .car .row.r1{grid-area:r1}.xl .car .row.r2{grid-area:r2}
-.xl .car .conf{grid-area:cf;margin-top:2px!important;padding-top:0!important}
-.xl .car .price b{color:var(--good)!important;font-size:22px!important}
-@media(min-width:768px){
-.xl .car{grid-template-columns:340px minmax(0,1fr) 290px;grid-template-areas:"ph t p" "ph s b" "ph . r1" "ph . r2" "ph . cf";column-gap:22px;row-gap:6px;padding:12px!important;grid-template-rows:auto}
-.xl .car h3,.xl .car h3.fit{font-size:20px!important}
-.xl .car .spec{font-size:14.5px!important}
-.xl .car .price b{font-size:26px!important}
-.xl .car .row{font-size:12.5px!important}
-.xl .car .row.arvo b{font-size:12.5px!important}
-.xl .car .conf{font-size:11px!important}
+.xl .car .phw{grid-area:ph;position:relative}
+.xl .car .pcount{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:5px;background:rgba(22,33,46,.82);color:#fff;font-size:14px;font-weight:700;padding:4px 9px;border-radius:8px;line-height:1.2}
+.xl .car .pcount svg{width:16px;height:16px}
+.xl .car .cmain{grid-area:m;display:flex;flex-direction:column;gap:5px;min-width:0}
+.xl .car .cmain h3{margin:0!important;min-height:0!important;font-size:22px!important;line-height:1.2!important;font-weight:800!important;color:var(--fg)!important;text-transform:none!important;display:block!important;white-space:normal!important}
+.xl .car .cmain h3 .tt{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.xl .car .sub{margin:0;font-size:16px;line-height:1.35;color:var(--muted)}
+.xl .car .spec{margin:2px 0 0!important;min-height:0!important;font-size:17px!important;line-height:1.45!important;font-weight:700!important;color:var(--fg)!important}
+.xl .car .spec .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--fg);margin:0 9px;vertical-align:middle;opacity:.7}
+.xl .car .badges{margin-top:2px}.xl .car .badges:empty{display:none!important}
+.xl .car .cfav{margin-top:6px}
+.xl .car .cfav .fav,.xl .car .cfav .fav.fav-ph{display:inline-flex!important;position:static!important;width:auto!important;height:42px!important;padding:0 16px 0 12px!important;gap:8px;border-radius:999px!important;border:1.5px solid var(--accent)!important;background:#fff!important;color:var(--accent)!important;box-shadow:none!important}
+.xl .car .cfav .fav svg{width:20px!important;height:20px!important}
+.xl .car .cfav .fav::after{content:"Suosikki";font-size:15px;font-weight:700;color:var(--accent)}
+.xl .car .cfav .fav[aria-pressed="true"]{background:#FFF8E6!important;border-color:#E8A317!important;color:#C98A0A!important}
+.xl .car .cfav .fav[aria-pressed="true"]::after{content:"Tallennettu";color:#8A5A00}
+.xl .car .cside{grid-area:s;display:flex;flex-direction:column;gap:6px;min-width:0;border-top:1px solid var(--line);padding-top:10px}
+.xl .car .price{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;min-height:0!important}
+.xl .car .price b{color:var(--good)!important;font-size:30px!important;line-height:1.1;font-weight:800!important}
+.xl .car .price small{font-size:14px;color:var(--muted);font-weight:600}
+.xl .car .row{font-size:15px!important}
+.xl .car .row.arvo b{font-size:15px!important}
+.xl .car .conf{font-size:13px!important;margin-top:2px!important;padding-top:0!important}
+@media(min-width:560px) and (max-width:767px){
+.xl .car{grid-template-columns:46% minmax(0,1fr);grid-template-areas:"ph m" "s s";column-gap:14px}
 }
-/* Autot-sivu, tietokone: kapeampi sivupalkki + lista oikealla */
+@media(min-width:768px){
+.xl .car{grid-template-columns:360px minmax(0,1fr) 300px;grid-template-areas:"ph m s";column-gap:24px;padding:14px!important;align-items:stretch}
+.xl .car .cmain h3{font-size:26px!important}
+.xl .car .sub{font-size:17px}
+.xl .car .spec{font-size:18px!important}
+.xl .car .cside{border-top:0;padding-top:0;align-items:stretch;text-align:left}
+.xl .car .price{align-items:flex-end;text-align:right}
+.xl .car .price b{font-size:34px!important}
+.xl .car .price small{font-size:13px}
+.xl .car .row{font-size:14px!important}
+.xl .car .row.arvo b{font-size:14px!important}
+.xl .car .conf{font-size:12px!important}
+}
+/* Autot-sivu, tietokone: kapea, EI kiinteä sivupalkki + lista oikealla */
 @media(min-width:1024px){
 .xl:not(#xh-feat) .xl-lp{grid-template-columns:300px minmax(0,1fr)!important;column-gap:22px!important}
-.xl:not(#xh-feat) .xl-lp > .bar{grid-column:1!important;grid-row:1/span 3!important;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;margin:0!important}
+.xl:not(#xh-feat) .xl-lp > .bar{grid-column:1!important;grid-row:1/span 3!important;position:static!important;max-height:none!important;overflow:visible!important;margin:0!important}
 .xl:not(#xh-feat) .xl-lp > .sortbox{grid-column:2!important;grid-row:1!important}
 .xl:not(#xh-feat) .xl-lp > .cnt{grid-column:2!important;grid-row:2!important}
 .xl:not(#xh-feat) .xl-lp > .grid{display:grid!important;grid-column:2!important;grid-row:3!important}
 .xl:not(#xh-feat) .xl-lp > .grid > .car{margin-bottom:0!important}
 }
-/* Valikko: paksumpi ja näkyvämpi teksti, kaikki valintarivit samankokoisia, ei otsikkorakoja */
+/* Valikko: paksumpi teksti, KAIKKI valintarivit täsmälleen samankokoisia (56 px) molemmilla laitteilla */
 .xl .xl-lp > .bar .sech{display:none!important}
-.xl:not(#xh-feat) .xl-lp > .bar .cb input,.xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf{height:56px!important;font-size:17px!important;font-weight:700!important;color:var(--fg)!important}
+.xl:not(#xh-feat) .xl-lp > .bar .cb,.xl:not(#xh-feat) .xl-lp > .bar .rgw,.xl:not(#xh-feat) .xl-lp > .bar label.tg,.xl:not(#xh-feat) .xl-lp > .bar .moref{height:56px!important;min-height:56px!important;max-height:56px!important;box-sizing:border-box!important;margin:0!important;overflow:hidden}
+.xl:not(#xh-feat) .xl-lp > .bar .cb input,.xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf,.xl:not(#xh-feat) .xl-lp > .bar .rgw .rgi,.xl:not(#xh-feat) .xl-lp > .bar .rgw select{height:56px!important;min-height:56px!important;box-sizing:border-box!important;font-size:17px!important;font-weight:700!important;color:var(--fg)!important;line-height:56px!important;padding-top:0!important;padding-bottom:0!important;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .xl:not(#xh-feat) .xl-lp > .bar .cb input::placeholder{font-weight:700!important;color:var(--fg)!important;opacity:1!important}
-.xl:not(#xh-feat) .xl-lp > .bar label.tg{height:56px!important;min-height:56px!important;font-size:16px!important;font-weight:700!important;margin-top:0!important;color:var(--fg)!important}
-.xl:not(#xh-feat) .xl-lp > .bar .cb,.xl:not(#xh-feat) .xl-lp > .bar .rgw,.xl:not(#xh-feat) .xl-lp > .bar label.tg{margin:0!important}
+.xl:not(#xh-feat) .xl-lp > .bar label.tg{font-size:16px!important;font-weight:700!important;color:var(--fg)!important}
 .xl .sortbox select,.xl .sortbox label{font-weight:700!important}
+/* Etusivun haku, tietokone: levitetty, neljä saraketta erillisinä laatikkoina */
+@media(min-width:768px){
+.xl.xl-hb{max-width:1100px!important;margin-left:auto!important;margin-right:auto!important}
+.xl.xl-hb:not(#xh-feat) .xl-lp > .bar{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important}
+.xl.xl-hb:not(#xh-feat) .xl-lp > .bar .cb,.xl.xl-hb:not(#xh-feat) .xl-lp > .bar .rgw,.xl.xl-hb:not(#xh-feat) .xl-lp > .bar label.tg{border:1.5px solid var(--line)!important;border-radius:12px!important;background:#fff!important;grid-column:span 1!important}
+.xl.xl-hb:not(#xh-feat) .xl-lp > .bar label.tg{grid-column:span 2!important;padding:0 18px!important}
+.xl.xl-hb:not(#xh-feat) .xl-lp > .bar .moref{grid-column:1/-1!important;border:1.5px solid var(--line)!important;border-radius:12px!important}
+.xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hae{grid-column:1/-1!important;position:static!important;margin:6px 0 0!important;width:100%!important;border-radius:12px!important;height:64px!important;font-size:20px!important;box-shadow:none!important}
+}

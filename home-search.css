@@ -64,3 +64,8 @@
  .xh .search .xl-hb,.xh .search .xl-hb .xl-lp,.xh .search .xl-hb .xl-lp > .bar{margin-bottom:0!important;padding-bottom:0!important}
  .xh .search > .fields,.xh .search > .vmore,.xh .search > .sbar{display:none!important}
 }
+/* Rauhallinen avausosa: vasen tasaus, ei koristekuvaa, iso selkeä teksti */
+.xh .hero svg.scene{display:none!important}
+.xh .hero,.xh .hero *{text-align:left}
+.xh .hero h1{align-self:flex-start!important;text-align:left!important}
+.xh .hero .lead{align-self:flex-start!important;text-align:left!important;font-size:clamp(18px,2.2vw,22px)!important;line-height:1.5!important;max-width:640px}
