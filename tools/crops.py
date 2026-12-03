@@ -117,6 +117,14 @@ def main():
         crops = json.load(open(OUT, encoding="utf-8"))
     except Exception:
         crops = {}
+    # Rajataan kortin kansikuva: tools/covers.py on voinut vaihtaa sen (1. kuva moottoritila, sisätila tms.)
+    try:
+        cov = json.load(open(os.path.join(ROOT, "data", "covers.json"), encoding="utf-8"))
+    except Exception:
+        cov = {}
+    for c in cars:
+        if c.get("img") and cov.get(c["img"]):
+            c["img"] = cov[c["img"]]
     urls = []
     for c in cars:
         u = c.get("img")

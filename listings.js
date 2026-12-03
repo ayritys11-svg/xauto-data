@@ -38,7 +38,8 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     if (tag && isRare(c)) tag = tag + " · HARVINAINEN";
     /* Korttikuva valmiiksi rajattuna kuvapalvelussa: tasavärinen reunus (esim. valkoinen kehys auton ympärillä) leikataan pois
        ja kuva täyttää kortin heti ilman viivettä. Jos palvelu ei vastaa, näytetään alkuperäinen kuva. */
-    var img = c.img ? '<img src="' + esc(cardImg(c.img, true)) + '"' + (cropOf(c.img) !== undefined ? " data-cr" : "") + ' data-o="' + esc(c.img) + '" alt="' + esc(c.title) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\')" onerror="xlImgErr(this)">' : CAR;
+    var cu = coverOf(c.img);
+    var img = c.img ? '<img src="' + esc(cardImg(cu, true)) + '"' + (cropOf(cu) !== undefined ? " data-cr" : "") + ' data-o="' + esc(cu) + '" data-k="' + esc(c.img) + '" alt="' + esc(c.title) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\')" onerror="xlImgErr(this)">' : CAR;
     return '<div class="ph">' + img + (tag ? '<span class="tag">' + esc(tag) + "</span>" : "") + "</div>";
   }
   window.__xlCar = CAR;
@@ -107,6 +108,23 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
       Array.prototype.forEach.call(document.querySelectorAll(".xl .car .ph img[data-o]"), function (im) {
         var u = im.getAttribute("data-o"); if (cropOf(u) === undefined) return;
         im.setAttribute("data-cr", ""); im.src = cardImg(u, true);
+      });
+    }).catch(function () {});
+  } catch (e) {}
+  /* Kortin kansikuva (data/covers.json, valitaan GitHubissa kuvantunnistuksella): jos ilmoituksen 1. kuva on moottoritila,
+     sisätila tai muu kuin auto ulkoa, kortissa näytetään ensimmäinen kuva, jossa auto näkyy ulkoa. Muistissa, ettei kuva vaihdu silmien edessä. */
+  var COV = null, KCOV = "velo-cov-v1";
+  try { COV = JSON.parse(localStorage.getItem(KCOV) || "null"); } catch (e) { COV = null; }
+  function coverOf(u) { return u && COV && COV[u] ? COV[u] : u; }
+  try {
+    fetch(base + "data/covers.json?t=" + Math.floor(Date.now() / 3600000)).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+      if (!t) return; var j = JSON.parse(t); COV = j;
+      try { localStorage.setItem(KCOV, t); } catch (e) {}
+      Array.prototype.forEach.call(document.querySelectorAll(".xl .car .ph img[data-k]"), function (im) {
+        var u = coverOf(im.getAttribute("data-k")); if (u === im.getAttribute("data-o")) return;
+        im.setAttribute("data-o", u); im.classList.remove("ok");
+        if (cropOf(u) !== undefined) im.setAttribute("data-cr", ""); else im.removeAttribute("data-cr");
+        im.src = cardImg(u, true);
       });
     }).catch(function () {});
   } catch (e) {}
