@@ -760,7 +760,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       (EVC ? '<p class="lead" style="margin-top:12px">Hinta on arvio. Kuljetuksen tarkka hinta selviää tarjouksessa, ennen kuin mitään ostetaan.</p>' + (plainWarn(c.warnings, c.fuel === "Sähkö").length ? '<ul class="warn">' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") : '<p class="lead" style="margin-top:12px">Hinta on arvio. Hinta vaihtelee, koska autoveron, tullin ja kuljetuksen tarkat summat selviävät vasta tarjouksessa. Saat tarkan hinnan ennen kuin mitään ostetaan. Lopullisen autoveron päättää Verohallinto.</p>') + '</section>' +
       '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + extraHtml(c) + equipHtml(c) + "</section>";
     bindGallery(c);
-    var single = root.querySelector(".gal .ph img:not(#xl-main)");
+    var single = root.querySelector(".gal .ph:not(.gtr) img");
     if (single) { single.style.cursor = "zoom-in"; single.addEventListener("click", function () { openLB([c.img], 0, c.title); }); }
     Array.prototype.forEach.call(root.querySelectorAll(".copy"), function (b) {
       b.addEventListener("click", function () {
@@ -805,42 +805,30 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     for (var i = 1; i <= n; i++) out.push(m[1] + i + m[3]);
     return out;
   }
+  /* Ilmoituksen kuvat: kevennetty versio (nopea lataus), terävä alkuperäinen avautuu suurennuksessa */
+  function galImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=1100&h=900&fit=inside&output=jpg&q=78"; }
   function gallery(c) {
     var U = urls(c);
     if (U.length < 2) return '<div class="gal">' + photo(c, origin(c)) + "</div>";
-    return '<div class="gal"><div class="ph main"><img id="xl-main" src="' + esc(U[0] === c.img ? cardImg(U[0]) : thumbImg(U[0])) + '" alt="' + esc(c.title) + ' kuva 1" referrerpolicy="no-referrer"><span class="tag">' + esc(origin(c)) + '</span>' +
-      '<button type="button" class="nav prev" aria-label="Edellinen kuva">‹</button><button type="button" class="nav next" aria-label="Seuraava kuva">›</button><span class="num" id="xl-num">1 / ' + U.length + "</span></div>" +
-      '<div class="thumbs" id="xl-th" hidden></div></div>';  /* pikkukuvarivi poistettu: kuvia selataan nuolilla ja pyyhkäisemällä */
+    /* Kuvanauha: kuva seuraa sormea (selaimen oma vieritys, sulava myös hitailla puhelimilla); viereiset kuvat ladataan valmiiksi */
+    return '<div class="gal"><div class="ph main gtr"><div class="gtrack" id="xl-gt">' + U.map(function (u, i) {
+        return '<div class="gs"' + (i === 0 && u === c.img ? ' style="background-image:url(\'' + esc(cardImg(u, true)) + '\')"' : "") + '><img class="ok" src="' + esc(galImg(u)) + '" data-o="' + esc(u) + '" alt="' + esc(c.title) + " kuva " + (i + 1) + '" loading="' + (i < 3 ? "eager" : "lazy") + '" decoding="async" referrerpolicy="no-referrer"></div>';
+      }).join("") + '</div><span class="tag">' + esc(origin(c)) + '</span>' +
+      '<button type="button" class="nav prev" aria-label="Edellinen kuva">‹</button><button type="button" class="nav next" aria-label="Seuraava kuva">›</button><span class="num" id="xl-num">1 / ' + U.length + "</span></div></div>";
   }
   function bindGallery(c) {
-    var U = urls(c), main = root.querySelector("#xl-main"); if (!main || U.length < 2) return;
-    var ok = U.map(function () { return true; }), cur = 0, th = root.querySelector("#xl-th");
-    function show(i) {
-      if (!main.isConnected) return; /* sivu vaihtui jo: myöhässä tullut kuvavirhe ei saa kaatua */
-      var n = U.length, k = 0; i = ((i % n) + n) % n;
-      while (!ok[i] && k++ < n) i = (i + 1) % n;
-      if (!th.isConnected) return; cur = i; lowres = true; main.src = thumbImg(U[i]); full(i); var nm = root.querySelector("#xl-num"); if (nm) nm.textContent = (i + 1) + " / " + n;
-      Array.prototype.forEach.call(th.children, function (b) { b.toggleAttribute("aria-current", +b.dataset.i === i); });
-      var b = th.children[i]; if (b) { var tr = th.getBoundingClientRect(), br = b.getBoundingClientRect(); if (br.left < tr.left) th.scrollLeft += br.left - tr.left; else if (br.right > tr.right) th.scrollLeft += br.right - tr.right; } /* vain pikkukuvarivi vierii sivuttain, sivu ei hyppää */
-    }
-    /* Pääkuva: ensin pieni esiversio heti (usein jo välimuistissa), terävä alkuperäinen vaihtuu tilalle kun se on ladattu; seuraava kuva ladataan valmiiksi */
-    var lowres = true;
-    function full(i) {
-      var im = new Image(); im.referrerPolicy = "no-referrer";
-      im.onload = function () { if (cur === i) { if (main.isConnected) { lowres = false; main.src = U[i]; } } var nx = new Image(); nx.referrerPolicy = "no-referrer"; nx.src = U[(i + 1) % U.length]; };
-      im.src = U[i];
-    }
-    full(0);
-    Array.prototype.forEach.call(th.querySelectorAll("img"), function (im, i) { im.addEventListener("error", function () { var o = im.getAttribute("data-o"); if (o) { im.removeAttribute("data-o"); im.src = o; return; } ok[i] = false; im.parentNode.hidden = true; }); });
-    main.addEventListener("error", function () { if (lowres) { lowres = false; main.src = U[cur]; return; } ok[cur] = false; if (ok.some(Boolean)) show(cur + 1); else main.parentNode.outerHTML = photo({ title: c.title }, origin(c)); });
-    th.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(+b.dataset.i); });
-    root.querySelector(".nav.prev").addEventListener("click", function () { show(cur - 1); });
-    root.querySelector(".nav.next").addEventListener("click", function () { show(cur + 1); });
-    root.querySelector(".gal").addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") show(cur - 1); if (e.key === "ArrowRight") show(cur + 1); });
-    main.style.cursor = "zoom-in";
-    main.addEventListener("click", function () { openLB(U.filter(function (u, i) { return ok[i]; }), U.filter(function (u, i) { return ok[i]; }).indexOf(U[cur]), c.title); });
-    var x0 = null; main.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-    main.addEventListener("touchend", function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+    var U = urls(c), gt = root.querySelector("#xl-gt"); if (!gt || U.length < 2) return;
+    var nm = root.querySelector("#xl-num"), n = U.length, cur = 0;
+    function idx() { return Math.max(0, Math.min(n - 1, Math.round(gt.scrollLeft / Math.max(1, gt.clientWidth)))); }
+    gt.addEventListener("scroll", function () { var i = idx(); if (i !== cur) { cur = i; if (nm) nm.textContent = (i + 1) + " / " + n; } }, { passive: true });
+    function go(i) { i = ((i % n) + n) % n; gt.scrollTo({ left: i * gt.clientWidth, behavior: Math.abs(i - cur) > 1 ? "auto" : "smooth" }); }
+    Array.prototype.forEach.call(gt.querySelectorAll("img"), function (im) {
+      im.addEventListener("error", function () { var o = im.getAttribute("data-o"); if (o) { im.removeAttribute("data-o"); im.src = o; return; } im.parentNode.innerHTML = CAR; });
+      im.addEventListener("click", function () { openLB(U, cur, c.title); });
+    });
+    root.querySelector(".nav.prev").addEventListener("click", function () { go(cur - 1); });
+    root.querySelector(".nav.next").addEventListener("click", function () { go(cur + 1); });
+    root.querySelector(".gal").addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") go(cur - 1); if (e.key === "ArrowRight") go(cur + 1); });
   }
 
   // Kuvien suurennus: koko ruutu, sormilla zoomaus, kaksoisnapautus, vetäminen ja pehmeä pyyhkäisy kuvasta toiseen.
