@@ -818,6 +818,6 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
 @media(max-width:767px){
  .xl:not(#xh-feat) .xl-lp > .bar [data-k="loc"]{order:17!important}
  .xl:not(#xh-feat) .xl-lp > .bar .moref{order:31!important}
- .xl:not(#xh-feat) .xl-lp > .bar .tech > *,.xl:not(#xh-feat) .xl-lp > .bar.open [data-k="color"]{order:32!important}
+ .xl:not(#xh-feat) .xl-lp > .bar .tech > *,.xl:not(#xh-feat) .xl-lp > .bar.open [data-k="color"],.xl:not(#xh-feat) .xl-lp > .bar.open [data-k="drive"]{order:32!important}
  .xl:not(#xh-feat) .xl-lp > .bar label.tg{order:33!important}
 }
