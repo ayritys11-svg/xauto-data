@@ -1147,3 +1147,27 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
 .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .moref{grid-column:1/-1!important;border:1.5px solid var(--line)!important;border-radius:12px!important}
 .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hae{grid-column:1/-1!important;position:static!important;margin:6px 0 0!important;width:100%!important;border-radius:12px!important;height:64px!important;font-size:20px!important;box-shadow:none!important}
 }
+/* ===== Korjauskierros 1 (kuvakaappausten perusteella) ===== */
+.xl .car .cmain h3,.xl .car .cmain h3 .tt{height:auto!important;max-height:none!important;-webkit-line-clamp:unset!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;display:block!important}
+.xl .car .spec{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-height:none!important;height:auto!important;display:block!important}
+/* Autot-sivu, tietokone: kortti kahdessa sarakkeessa (kuva | tiedot + hinta alla), jotta teksti ei ahdistu */
+@media(min-width:768px){
+.xl:not(#xh-feat) .car{grid-template-columns:320px minmax(0,1fr);grid-template-areas:"ph m" "ph s";column-gap:22px;row-gap:8px}
+.xl:not(#xh-feat) .car .cside{border-top:1px solid var(--line);padding-top:10px}
+.xl:not(#xh-feat) .car .price{align-items:flex-start;text-align:left}
+.xl:not(#xh-feat) .car .cmain{align-self:start}
+.xl:not(#xh-feat) .car .cside{align-self:end}
+}
+/* Etusivun haku, tietokone: ei sivupalkin 300 px:n saraketta, vaan koko leveys */
+@media(min-width:768px){
+.xl.xl-hb:not(#xh-feat) .xl-lp{display:block!important;grid-template-columns:none!important;width:100%!important;max-width:none!important}
+.xl.xl-hb:not(#xh-feat) .xl-lp > .bar{width:100%!important;max-width:none!important;grid-column:auto!important;grid-row:auto!important}
+}
+/* Valikko: kaikki rivit samanpaksuisia ja tekstit samalla korkeudella */
+html body .xl.xl:not(#xh-feat) .xl-lp > .bar .cb input,html body .xl.xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf,html body .xl.xl:not(#xh-feat) .xl-lp > .bar .moref,html body .xl.xl:not(#xh-feat) .xl-lp > .bar label.tg,html body .xl.xl:not(#xh-feat) .xl-lp > .bar .rgw .rgi{font-weight:700!important;font-size:17px!important;line-height:normal!important;color:var(--fg)!important}
+html body .xl.xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf,html body .xl.xl:not(#xh-feat) .xl-lp > .bar .cb input{display:block!important;padding-top:0!important;padding-bottom:0!important;height:56px!important}
+html body .xl.xl:not(#xh-feat) .xl-lp > .bar .rgw{display:flex!important;align-items:center}
+html body .xl.xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf{width:100%}
+/* Etusivun avausosa: ei tyhjää tilaa */
+.xh .hero{min-height:0!important}
+.xh .hero .in{gap:12px!important;padding-top:34px!important;padding-bottom:34px!important}

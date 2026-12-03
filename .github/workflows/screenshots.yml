@@ -28,7 +28,7 @@ jobs:
                 const p = await ctx.newPage();
                 const log = [];
                 p.on('console', m => { if (m.type() === 'error') log.push(m.text()); });
-                p.on('pageerror', e => log.push('PAGEERROR ' + e.message));
+                p.on('pageerror', e => log.push('PAGEERROR ' + e.message + ' | ' + String(e.stack).split('\\n').slice(1,3).join(' ')));
                 try {
                   await p.goto(base + path, { waitUntil: 'load', timeout: 60000 });
                   await p.waitForTimeout(6000);
