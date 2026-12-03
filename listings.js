@@ -41,12 +41,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function pc(n) { return String(n).replace(".", ",") + " %"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var CAR = '<svg viewBox="0 0 120 50" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 36v-7l10-3 14-14h44l16 14 18 2 6 8"/><path d="M6 36h108"/><circle cx="32" cy="38" r="7" fill="#EEF0F3"/><circle cx="90" cy="38" r="7" fill="#EEF0F3"/></svg>';
+  try { ["https://images.weserv.nl", "https://retail.photos.vin"].forEach(function (h) { var l = document.createElement("link"); l.rel = "preconnect"; l.href = h; l.crossOrigin = ""; document.head.appendChild(l); }); } catch (e) {}
   function photo(c, tag) {
     if (tag && isRare(c)) tag = tag + " · HARVINAINEN";
     /* Korttikuva valmiiksi rajattuna kuvapalvelussa: tasavärinen reunus (esim. valkoinen kehys auton ympärillä) leikataan pois
        ja kuva täyttää kortin heti ilman viivettä. Jos palvelu ei vastaa, näytetään alkuperäinen kuva. */
     var cu = coverOf(c.img);
-    var img = c.img ? '<img src="' + esc(cardImg(cu, true)) + '"' + (cropOf(cu) !== undefined ? " data-cr" : "") + ' data-o="' + esc(cu) + '" data-k="' + esc(c.img) + '" alt="' + esc(c.title) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\')" onerror="xlImgErr(this)">' : CAR;
+    var img = c.img ? '<img ' + (CROPS_READY ? 'src="' + esc(cardImg(cu, true)) + '"' : 'data-s="1"') + ' loading="lazy"' + (cropOf(cu) !== undefined ? " data-cr" : "") + ' data-o="' + esc(cu) + '" data-k="' + esc(c.img) + '" alt="' + esc(c.title) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\')" onerror="xlImgErr(this)">' : CAR;
     return '<div class="ph">' + img + (tag ? '<span class="tag">' + esc(tag) + "</span>" : "") + "</div>";
   }
   window.__xlCar = CAR;
@@ -107,17 +108,26 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&trim=12&w=480&h=360&fit=contain&cbg=ffffff&output=jpg&q=80";
   }
   /* Kuvakohtaiset rajaukset (data/crops.json, lasketaan GitHubissa tekstintunnistuksella). Puuttuva = yleinen reunarajaus. */
-  var CROPS = null;
+  var CROPS = null, CROPS_READY = false;
+  function cropsDone() {
+    if (CROPS_READY) return; CROPS_READY = true;
+    Array.prototype.forEach.call(document.querySelectorAll(".xl .car .ph img[data-s]"), function (im) {
+      var u = im.getAttribute("data-o"); im.removeAttribute("data-s");
+      if (cropOf(u) !== undefined) im.setAttribute("data-cr", "");
+      im.src = cardImg(u, true);
+    });
+  }
+  setTimeout(cropsDone, 1500);
   function cropOf(u) { return CROPS && Object.prototype.hasOwnProperty.call(CROPS, u) ? CROPS[u] : undefined; }
   try {
     fetch(base + "data/crops.json?t=" + Math.floor(Date.now() / 3600000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j) return; CROPS = j;
+      if (!j) { cropsDone(); return; } CROPS = j; cropsDone();
       Array.prototype.forEach.call(document.querySelectorAll(".xl .car .ph img[data-o]"), function (im) {
         var u = im.getAttribute("data-o"); if (cropOf(u) === undefined) return;
         im.setAttribute("data-cr", ""); im.src = cardImg(u, true);
       });
-    }).catch(function () {});
-  } catch (e) {}
+    }).catch(function () { cropsDone(); });
+  } catch (e) { cropsDone(); }
   /* Kortin kansikuva (data/covers.json, valitaan GitHubissa kuvantunnistuksella): jos ilmoituksen 1. kuva on moottoritila,
      sisätila tai muu kuin auto ulkoa, kortissa näytetään ensimmäinen kuva, jossa auto näkyy ulkoa. Muistissa, ettei kuva vaihdu silmien edessä. */
   var COV = null, KCOV = "velo-cov-v1";
@@ -806,13 +816,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     return out;
   }
   /* Ilmoituksen kuvat: kevennetty versio (nopea lataus), terävä alkuperäinen avautuu suurennuksessa */
-  function galImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=1400&h=1050&fit=inside&output=jpg&q=86"; }
+  function galImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=1400&h=1050&fit=inside&output=jpg&il&q=84"; }
   function gallery(c) {
     var U = urls(c);
     if (U.length < 2) return '<div class="gal">' + photo(c, origin(c)) + "</div>";
     /* Kuvanauha: kuva seuraa sormea (selaimen oma vieritys, sulava myös hitailla puhelimilla); viereiset kuvat ladataan valmiiksi */
     return '<div class="gal"><div class="ph main gtr"><div class="gtrack" id="xl-gt">' + U.map(function (u, i) {
-        return '<div class="gs"' + (i === 0 && u === c.img ? ' style="background-image:url(\'' + esc(cardImg(u, true)) + '\')"' : "") + '><img class="ok" src="' + esc(galImg(u)) + '" data-o="' + esc(u) + '" alt="' + esc(c.title) + " kuva " + (i + 1) + '" loading="eager"' + (i < 2 ? ' fetchpriority="high"' : "") + ' decoding="async" referrerpolicy="no-referrer"></div>';
+        return '<div class="gs"' + (i === 0 && u === c.img ? ' style="background-image:url(\'' + esc(cardImg(u, true)) + '\')"' : "") + '><img class="ok"' + (i === 0 ? ' src="' + esc(galImg(u)) + '"' : "") + ' data-g="' + esc(galImg(u)) + '" data-o="' + esc(u) + '" alt="' + esc(c.title) + " kuva " + (i + 1) + '" ' + (i === 0 ? 'fetchpriority="high"' : "") + ' decoding="async" referrerpolicy="no-referrer"></div>';
       }).join("") + '</div><span class="tag">' + esc(origin(c)) + '</span>' +
       '<button type="button" class="nav prev" aria-label="Edellinen kuva">‹</button><button type="button" class="nav next" aria-label="Seuraava kuva">›</button><span class="num" id="xl-num">1 / ' + U.length + "</span></div></div>";
   }
@@ -820,7 +830,15 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var U = urls(c), gt = root.querySelector("#xl-gt"); if (!gt || U.length < 2) return;
     var nm = root.querySelector("#xl-num"), n = U.length, cur = 0;
     function idx() { return Math.max(0, Math.min(n - 1, Math.round(gt.scrollLeft / Math.max(1, gt.clientWidth)))); }
-    gt.addEventListener("scroll", function () { var i = idx(); if (i !== cur) { cur = i; if (nm) nm.textContent = (i + 1) + " / " + n; } }, { passive: true });
+    /* Kuvat jonossa: 1. heti, sitten viereiset, muut taustalla 3 kerrallaan (ei kilpaile 1. kuvan kaistasta) */
+    var gimgs = gt.querySelectorAll("img"), order = [], act = 0, qi = 0;
+    function load(k) { var im = gimgs[k]; if (!im || im.getAttribute("src")) return; im.src = im.getAttribute("data-g"); }
+    function pump() { while (act < 3 && qi < order.length) { var im = gimgs[order[qi++]]; if (!im || im.getAttribute("src")) continue; act++; var d = function () { act--; pump(); }; im.addEventListener("load", d, { once: true }); im.addEventListener("error", d, { once: true }); im.src = im.getAttribute("data-g"); } }
+    function prio(i) { load(i); load(i + 1); load(i - 1); load(i + 2); }
+    for (var q = 1; q < n; q++) order.push(q);
+    var f0 = gimgs[0]; if (f0.complete) setTimeout(pump, 50); else { f0.addEventListener("load", pump, { once: true }); f0.addEventListener("error", pump, { once: true }); setTimeout(pump, 2500); }
+    prio(1);
+    gt.addEventListener("scroll", function () { var i = idx(); if (i !== cur) { cur = i; prio(i); if (nm) nm.textContent = (i + 1) + " / " + n; } }, { passive: true });
     function go(i) { i = ((i % n) + n) % n; gt.scrollTo({ left: i * gt.clientWidth, behavior: Math.abs(i - cur) > 1 ? "auto" : "smooth" }); }
     Array.prototype.forEach.call(gt.querySelectorAll("img"), function (im) {
       im.addEventListener("error", function () { if (!im.__r) { im.__r = 1; var s0 = im.src; setTimeout(function () { im.src = s0 + (s0.indexOf("?") > -1 ? "&" : "?") + "r=1"; }, 400); return; } var o = im.getAttribute("data-o"); if (o) { im.removeAttribute("data-o"); im.src = o; return; } im.parentNode.innerHTML = CAR; });
