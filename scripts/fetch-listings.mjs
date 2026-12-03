@@ -204,7 +204,12 @@ async function searchMC(q) {
     const got = (j.listings || []);
     all.push(...got.filter((x) => x.vin && x.price > 0 && x.dealer && (!sts || sts.includes(x.dealer.state))).map((x) => {
       const b = x.build || {}, ph = (x.media && x.media.photo_links) || [];
-      return { vin: x.vin, src: "mc", mcId: x.id, createdAt: x.first_seen_at_date || x.scraped_at_date || null,
+      // Lisätiedot samasta hakuvastauksesta (ei kuluta kiintiötä): mitat, säiliö, voimalinja, uushinta, Carfax-merkinnät, myyntiaika
+      const nb = (z) => (z === true || z === false ? z : undefined);
+      const mx = { msrp: x.msrp > 0 ? x.msrp : null, dom: x.dom_active ?? x.dom ?? null, c1: nb(x.carfax_1_owner), ct: nb(x.carfax_clean_title),
+        pt: b.powertrain_type || "", len: b.overall_length || "", wid: b.overall_width || "", hgt: b.overall_height || "", tank: b.tank_size || "",
+        seats: b.std_seating || "", doors: b.doors || "", made: b.made_in || "", steer: b.steering_type || "", ver: b.version || "" };
+      return { vin: x.vin, src: "mc", mcId: x.id, mx, createdAt: x.first_seen_at_date || x.scraped_at_date || null,
         vehicle: { vin: x.vin, year: b.year, make: b.make || q.make, model: b.model || q.model, trim: b.trim || "", engine: b.engine || "", fuel: mcFuel(b),
           drivetrain: b.drivetrain || "", transmission: b.transmission || "", exteriorColor: x.exterior_color || "", interiorColor: x.interior_color || "" },
         retailListing: { price: x.price, miles: x.miles, city: x.dealer.city || "", state: x.dealer.state || "", primaryImage: ph[0] || "", photoCount: ph.length, photoList: ph } };
@@ -504,7 +509,7 @@ function calc(L, fx) {
     title: [year, v.make, v.model, v.trim].filter(Boolean).join(" "),
     miles, km, engine: v.engine || "", fuel: F.fi, drivetrain: v.drivetrain || "", transmission: v.transmission || "",
     img: rl.primaryImage || "", photos: rl.photoCount || 0, ...(rl.photoList && rl.photoList.length ? { photoList: rl.photoList.slice(0, 40) } : {}), ...(L.src ? { src: L.src } : {}), ...(L.mcId ? { mcId: L.mcId } : {}),
-    color: v.exteriorColor || v.color || "", interior: v.interiorColor || "", cpo: !!(rl.cpo || rl.certified), oneOwner: !!(L.history && L.history.oneOwner),
+    color: v.exteriorColor || v.color || "", interior: v.interiorColor || "", cpo: !!(rl.cpo || rl.certified), oneOwner: !!((L.history && L.history.oneOwner) || (L.mx && L.mx.c1)), ...(L.mx ? { mx: L.mx } : {}),
     country: /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US", city: rl.city || "", state: st, // myyjän nimeä ja linkkiä ei julkaista
     priceUsd, fx: fx.rate, fxDate: fx.date,
     rows: {
@@ -604,7 +609,8 @@ if (!MOCK && !DISCOVER) {
   const vc = VC;
   for (const c of cars) {
     const d = vc[c.vin] || {};
-    c.spec = specFi(d, { co2: c.autovero && c.autovero.co2, co2lo: c.autovero && c.autovero.co2lo, co2hi: c.autovero && c.autovero.co2hi, cons: c.autovero && c.autovero.cons, econs: c.autovero && c.autovero.econs, fuel: c.fuel });
+    c.spec = specFi(d, { co2: c.autovero && c.autovero.co2, co2lo: c.autovero && c.autovero.co2lo, co2hi: c.autovero && c.autovero.co2hi, cons: c.autovero && c.autovero.cons, econs: c.autovero && c.autovero.econs, fuel: c.fuel, mx: c.mx });
+    delete c.mx;
     c.equip = equipFi(d);
     if (d.EngineHP && !c.hp) c.hp = Math.round(+d.EngineHP);
     if (d.BodyClass) c.body = (c.spec.find((x) => x[0] === "Korimalli") || [])[1];

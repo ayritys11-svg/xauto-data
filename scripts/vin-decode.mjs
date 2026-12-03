@@ -12,8 +12,11 @@ const FIELDS = ["BodyClass", "Doors", "Seats", "SeatRows", "EngineCylinders", "D
   "RearCrossTrafficAlert", "RearAutomaticEmergencyBraking", "ParkAssist", "RearVisibilitySystem", "AdaptiveHeadlights", "AdaptiveDrivingBeam",
   "SemiautomaticHeadlampBeamSwitching", "DaytimeRunningLight", "LowerBeamHeadlampLightSource", "AirBagLocFront", "AirBagLocSide", "AirBagLocCurtain",
   "AirBagLocKnee", "AirBagLocSeatCushion", "Pretensioner", "CurbWeightLB", "TopSpeedMPH", "WheelSizeFront", "WheelSizeRear", "ChargerPowerKW",
-  "BatteryType", "Trim2", "EntertainmentSystem"];
-const CACHE_V = 2; // nosta, kun FIELDS muuttuu: vanhat välimuistirivit haetaan uudelleen
+  "BatteryType", "Trim2", "EntertainmentSystem",
+  // v3: lisää teknisiä tietoja
+  "SteeringLocation", "BrakeSystemType", "WheelBaseLong", "TrackWidth", "BedLengthIN", "CabType", "EVDriveUnit", "ChargerLevel", "BatteryV",
+  "AutomaticPedestrianAlertingSound", "CAN_AACN", "EDR", "AutoReverseSystem", "BasePrice", "FuelInjectionType", "CoolingType", "Windows", "WheelBaseType"];
+const CACHE_V = 3; // nosta, kun FIELDS muuttuu: vanhat välimuistirivit haetaan uudelleen
 
 export async function decodeVins(root, vins) {
   const p = path.join(root, "data/vin_cache.json");
@@ -92,6 +95,28 @@ export function specFi(d, c) {
   if (d.BatteryType) add("Akkutyyppi", d.BatteryType.replace(/Lithium-Ion.*|Li-?Ion.*/i, "Litiumioni"));
   // Kokonaismassaa ei näytetä: VIN kertoo vain painoluokan (esim. 2 700 – 3 200 kg), ei tarkkaa massaa
   if (d.WheelBaseShort) add("Akseliväli", Math.round(+d.WheelBaseShort * 2.54) + " cm");
+  // Hakupalvelun ilmoitustiedot (mx): täydentävät VIN-tietoja, jos niistä puuttuu jotain
+  const m = (c && c.mx) || {};
+  const has = (k) => s.some((x) => x[0] === k);
+  const inch = (v) => Math.round(+v * 2.54);
+  if (!has("Ovet") && +m.doors > 0) add("Ovet", m.doors);
+  if (!has("Istumapaikat") && +m.seats > 0) add("Istumapaikat", m.seats);
+  if (!has("Sähköistys") && m.pt) {
+    const e = T(m.pt, [[/PHEV|Plug/i, "Lataushybridi"], [/MHEV|Mild/i, "Kevythybridi"], [/BEV|Electric/i, "Täyssähkö"], [/HEV|Hybrid/i, "Hybridi"]]);
+    if (e !== m.pt) add("Sähköistys", e);
+  }
+  if (d.EVDriveUnit) add("Sähkömoottorit", T(d.EVDriveUnit, [[/Dual/i, "kaksi moottoria"], [/Single/i, "yksi moottori"], [/Tri|Three/i, "kolme moottoria"], [/Quad|Four/i, "neljä moottoria"]]));
+  if (d.ChargerLevel) add("Lataus", d.ChargerLevel.replace(/Level\s*1/i, "taso 1").replace(/Level\s*2/i, "taso 2 (AC)").replace(/DC Fast|Level\s*3/i, "pikalataus (DC)"));
+  if (+m.len > 100 && +m.wid > 50 && +m.hgt > 30) add("Mitat (pituus × leveys × korkeus)", inch(m.len) + " × " + inch(m.wid) + " × " + inch(m.hgt) + " cm");
+  if (+m.tank > 3) add("Polttoainesäiliö", Math.round(+m.tank * 3.785) + " l");
+  if (d.CabType) add("Ohjaamo", d.CabType.replace(/Crew.*|Quad.*|Double.*/i, "neliovinen (miehistöohjaamo)").replace(/Extra.*|Super.*|Ext.*/i, "jatko-ohjaamo").replace(/Regular.*|Standard.*/i, "kaksiovinen"));
+  if (+d.BedLengthIN > 20) add("Lavan pituus", inch(d.BedLengthIN) + " cm");
+  if (d.SteeringLocation) add("Ohjauspyörä", /Right/i.test(d.SteeringLocation) ? "Oikealla" : "Vasemmalla");
+  if (m.msrp > 0) add("Uushinta USA:ssa (MSRP)", String(Math.round(m.msrp)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $");
+  if (m.c1 === true) add("Omistajia (Carfax)", "1");
+  if (m.ct === true) add("Carfax-historia", "Puhdas (ei lunastus- tai korjausmerkintää)");
+  if (m.ct === false) add("Carfax-historia", "Merkintä historiassa, tarkistetaan ennen ostoa");
+  if (+m.dom > 0) add("Ollut myynnissä", m.dom + " päivää");
   if (d.PlantCountry) add("Valmistusmaa", (COUNTRY[d.PlantCountry.toUpperCase()] || d.PlantCountry) + (d.PlantCity ? " (" + d.PlantCity.toLowerCase().replace(/(^|[\s-])\S/g, (m) => m.toUpperCase()) + ")" : ""));
   return s;
 }
@@ -109,6 +134,10 @@ export function equipFi(d) {
   put(0, ab.length, "Turvatyynyt: " + ab.join(", "));
   put(0, std("Pretensioner"), "Turvavöiden esikiristimet");
   put(0, /Direct|Indirect|Standard/i.test(d.TPMS || ""), "Rengaspaineiden valvonta");
+  put(0, std("CAN_AACN"), "Automaattinen hätäilmoitus kolarissa");
+  put(0, std("EDR"), "Tapahtumatallennin (EDR)");
+  put(0, std("AutomaticPedestrianAlertingSound"), "Jalankulkijoiden varoitusääni (sähköajo)");
+  put(2, std("AutoReverseSystem"), "Ikkunoiden puristussuoja");
   put(1, std("AdaptiveCruiseControl"), "Mukautuva vakionopeudensäädin");
   put(1, std("ForwardCollisionWarning"), "Törmäysvaroitin");
   put(1, std("CIB"), "Automaattinen hätäjarrutus");

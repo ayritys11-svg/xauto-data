@@ -1108,9 +1108,14 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     if (!j) { root.innerHTML = '<div class="empty">Ilmoitusten lataus epäonnistui. Lataa sivu uudelleen.</div>'; return; }
     var had = !!DATA, y = window.scrollY;
     /* Polttoaine näkyviin selkeästi: hybridistä aina myös polttomoottorin polttoaine (bensiini/sähkö tai diesel/sähkö), flex-fuel = Bensiini / E85 */
-    (j.cars || []).forEach(function (c) { (c.spec || []).forEach(function (r) {
+    (j.cars || []).forEach(function (c) {
+      /* Hybridin laji VIN-/ilmoitustiedoista: lataushybridi, kevythybridi tai tavallinen hybridi */
+      var el = (c.spec || []).filter(function (r) { return r[0] === "Sähköistys"; })[0], ek = el ? el[1] : "";
+      var kind = /Lataus/.test(ek) ? "Lataushybridi" : /Kevyt/.test(ek) ? "Kevythybridi" : "Hybridi";
+      var hyb = /hybridi/i.test(ek);
+      (c.spec || []).forEach(function (r) {
       if (r[0] !== "Polttoaine") return;
-      if (/\+ sähkö/i.test(r[1])) { r[1] = /diesel/i.test(r[1]) ? "Hybridi (diesel/sähkö)" : "Hybridi (bensiini/sähkö)"; c.fuel = r[1]; }
+      if (/\+ sähkö/i.test(r[1]) || (hyb && !/sähkö/i.test(c.fuel || ""))) { r[1] = kind + (/diesel/i.test(r[1]) ? " (diesel/sähkö)" : " (bensiini/sähkö)"); c.fuel = r[1]; }
       else if (/e85/i.test(r[1])) r[1] = "Bensiini / E85";
     });
     /* Kulutus ilmoitetaan pienimmän arvon mukaan: "8,4 – 10,2 l/100 km" → "8,4 l/100 km" */
