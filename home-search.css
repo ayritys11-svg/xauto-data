@@ -93,3 +93,14 @@
 .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .cb[data-k="make"]{grid-column:1/-1!important}
 .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hae{height:54px!important;font-size:18px!important}
 }
+/* Hakuruutu keskelle, otsikko sen yläpuolelle, kuva näkyy ympärillä */
+@media(min-width:1024px){
+.xh .hero.stage{min-height:640px!important;background:linear-gradient(180deg,rgba(8,20,38,.45) 0%,rgba(8,20,38,.05) 55%,rgba(8,20,38,.25) 100%),url("https://delicious-phantom-amphisbaena.wpcomstaging.com/wp-content/uploads/2026/12/Velo-etusivun-taustakuva.jpg") center 60%/cover no-repeat!important}
+.xh .hero.stage .in{grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:26px;padding:40px 56px 44px!important}
+.xh .hero.stage .in>div:not(.stage-card){order:-1;text-align:center!important;align-self:center!important}
+.xh .hero.stage .in>div:not(.stage-card) h1{font-size:clamp(36px,3.6vw,50px)!important;max-width:none!important;text-align:center!important}
+.xh .hero.stage .in>div:not(.stage-card) .lead{margin:8px auto 0!important;text-align:center!important;max-width:none!important}
+.xh .stage-card{width:520px;max-width:100%}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .rgw[data-k="kmin"]{grid-column:1/-1!important}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hae{margin:6px 0 0!important;width:100%!important;border-radius:12px!important;text-align:center!important;display:block!important}
+}
