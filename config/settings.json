@@ -42,5 +42,21 @@
   "hakuKoko": 20,
   "_hakuKoko": "Montako autoa yksi haku palauttaa. auto.devin ilmaisversio palauttaa enintään 20.",
   "naytaKaikki": true,
-  "_naytaKaikki": "true = kaikki haetut autot näytetään (halvemmat ensin). false = Suomessa yleiset mallit näytetään vain, jos ne ovat halvempia."
+  "_naytaKaikki": "true = kaikki haetut autot näytetään (halvemmat ensin). false = Suomessa yleiset mallit näytetään vain, jos ne ovat halvempia.",
+  "marketcheckRadius": 250,
+  "_marketcheckRadius": "MarketCheckin hakusäde mailia New Yorkista (zip 10001). 250 mailia ~ 400 km.",
+  "marketcheckOsavaltiot": [
+    "NY",
+    "NJ",
+    "PA",
+    "CT",
+    "MA",
+    "RI",
+    "DE",
+    "MD",
+    "DC",
+    "VT",
+    "NH"
+  ],
+  "_marketcheckOsavaltiot": "MarketCheck-hakutuloksissa hyväksytyt osavaltiot (säteen sisällä). auto.dev hakee edelleen vain osavaltiot-listan osavaltiot."
 }

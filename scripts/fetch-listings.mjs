@@ -201,7 +201,7 @@ async function searchMC(q) {
     }
     if (!res.ok) { console.error("MarketCheck HTTP", res.status, q.make, q.model, (await res.text()).slice(0, 200).replace(MCKEY, "***")); break; }
     const j = await res.json();
-    const sts = (S.osavaltiot && S.osavaltiot.length) ? S.osavaltiot : null;
+    const sts = (S.osavaltiot && S.osavaltiot.length) ? [...new Set([...S.osavaltiot, ...(S.marketcheckOsavaltiot || [])])] : null;
     const got = (j.listings || []);
     all.push(...got.filter((x) => x.vin && x.price > 0 && x.dealer && (!sts || sts.includes(x.dealer.state))).map((x) => {
       const b = x.build || {}, ph = (x.media && x.media.photo_links) || [];
@@ -374,7 +374,7 @@ function calc(L, fx) {
   const vin = v.vin || L.vin;
   const priceUsd = +rl.price || 0, miles = +rl.miles || +rl.mileage || +L.miles || 0;
   const year = +v.year;
-  if (S.osavaltiot && S.osavaltiot.length && !S.osavaltiot.includes(String(rl.state || "").toUpperCase())) return null;
+  if (S.osavaltiot && S.osavaltiot.length && ![...S.osavaltiot, ...(S.marketcheckOsavaltiot || [])].includes(String(rl.state || "").toUpperCase())) return null;
   if (!vin || !priceUsd || !year || year < S.minVuosi) { DBG && console.error("perustiedot puuttuu", vin); return null; }
   const mk = up(v.make), F = fuelOf(v), cc = ccOf(v), models = veroModels(v.model);
   const reg = (year - 1) + "-10-01"; // USA:n mallivuosi alkaa tyypillisesti edellisenä syksynä
