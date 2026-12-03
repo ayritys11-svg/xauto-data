@@ -852,3 +852,10 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
 .xl .grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))!important;align-items:start!important}
 .xl .car .conf{margin-top:2px!important}
 }
+@media(min-width:768px){
+.xl .grid{align-items:stretch!important}
+.xl .car h3{min-height:2.4em!important}
+.xl .car .badges{min-height:26px!important}
+.xl .car .badges:empty{display:block}
+.xl .car .conf{margin-top:auto!important;padding-top:2px!important}
+}
