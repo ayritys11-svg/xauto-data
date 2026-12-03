@@ -806,13 +806,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     return out;
   }
   /* Ilmoituksen kuvat: kevennetty versio (nopea lataus), terävä alkuperäinen avautuu suurennuksessa */
-  function galImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=1100&h=900&fit=inside&output=jpg&q=78"; }
+  function galImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=1400&h=1050&fit=inside&output=jpg&q=86"; }
   function gallery(c) {
     var U = urls(c);
     if (U.length < 2) return '<div class="gal">' + photo(c, origin(c)) + "</div>";
     /* Kuvanauha: kuva seuraa sormea (selaimen oma vieritys, sulava myös hitailla puhelimilla); viereiset kuvat ladataan valmiiksi */
     return '<div class="gal"><div class="ph main gtr"><div class="gtrack" id="xl-gt">' + U.map(function (u, i) {
-        return '<div class="gs"' + (i === 0 && u === c.img ? ' style="background-image:url(\'' + esc(cardImg(u, true)) + '\')"' : "") + '><img class="ok" src="' + esc(galImg(u)) + '" data-o="' + esc(u) + '" alt="' + esc(c.title) + " kuva " + (i + 1) + '" loading="' + (i < 3 ? "eager" : "lazy") + '" decoding="async" referrerpolicy="no-referrer"></div>';
+        return '<div class="gs"' + (i === 0 && u === c.img ? ' style="background-image:url(\'' + esc(cardImg(u, true)) + '\')"' : "") + '><img class="ok" src="' + esc(galImg(u)) + '" data-o="' + esc(u) + '" alt="' + esc(c.title) + " kuva " + (i + 1) + '" loading="eager"' + (i < 2 ? ' fetchpriority="high"' : "") + ' decoding="async" referrerpolicy="no-referrer"></div>';
       }).join("") + '</div><span class="tag">' + esc(origin(c)) + '</span>' +
       '<button type="button" class="nav prev" aria-label="Edellinen kuva">‹</button><button type="button" class="nav next" aria-label="Seuraava kuva">›</button><span class="num" id="xl-num">1 / ' + U.length + "</span></div></div>";
   }
@@ -823,7 +823,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     gt.addEventListener("scroll", function () { var i = idx(); if (i !== cur) { cur = i; if (nm) nm.textContent = (i + 1) + " / " + n; } }, { passive: true });
     function go(i) { i = ((i % n) + n) % n; gt.scrollTo({ left: i * gt.clientWidth, behavior: Math.abs(i - cur) > 1 ? "auto" : "smooth" }); }
     Array.prototype.forEach.call(gt.querySelectorAll("img"), function (im) {
-      im.addEventListener("error", function () { var o = im.getAttribute("data-o"); if (o) { im.removeAttribute("data-o"); im.src = o; return; } im.parentNode.innerHTML = CAR; });
+      im.addEventListener("error", function () { if (!im.__r) { im.__r = 1; var s0 = im.src; setTimeout(function () { im.src = s0 + (s0.indexOf("?") > -1 ? "&" : "?") + "r=1"; }, 400); return; } var o = im.getAttribute("data-o"); if (o) { im.removeAttribute("data-o"); im.src = o; return; } im.parentNode.innerHTML = CAR; });
+      if (im.decode) im.decode().catch(function () {});
       im.addEventListener("click", function () { openLB(U, cur, c.title); });
     });
     root.querySelector(".nav.prev").addEventListener("click", function () { go(cur - 1); });

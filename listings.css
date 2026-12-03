@@ -794,7 +794,7 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
 .xl .gal .gtr{display:block;background:#0E1116}
 .xl .gtrack{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .xl .gtrack::-webkit-scrollbar{display:none}
-.xl .gtrack .gs{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;background:#0E1116 center/contain no-repeat}
+.xl .gtrack .gs{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;background:#E9ECEF center/contain no-repeat}
 .xl .gtrack .gs img{width:100%;height:100%;object-fit:contain;opacity:1!important;cursor:zoom-in;background:transparent}
 .xl .gtrack .gs svg{width:50%;color:#5B636D}
 .xl .gal .gtr .nav,.xl .gal .gtr .num,.xl .gal .gtr .tag{z-index:3}
@@ -821,3 +821,5 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
  .xl:not(#xh-feat) .xl-lp > .bar .tech > *,.xl:not(#xh-feat) .xl-lp > .bar.open [data-k="color"],.xl:not(#xh-feat) .xl-lp > .bar.open [data-k="drive"]{order:32!important}
  .xl:not(#xh-feat) .xl-lp > .bar label.tg{order:33!important}
 }
+
+.xl .gtrack .gs img{content-visibility:visible;will-change:transform;transform:translateZ(0)}
