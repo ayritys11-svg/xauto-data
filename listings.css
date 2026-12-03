@@ -1173,3 +1173,5 @@ html body .xl.xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf{width:100%}
 .xh .hero .in{gap:12px!important;padding-top:34px!important;padding-bottom:34px!important}
 /* Kuvamäärän merkki kuvan sisään: kuvalaatikko ei veny rivin korkuiseksi */
 .xl .car .phw{align-self:start!important}
+/* Etusivun haku: Tyhjennä kentät -painike koko leveydelle, rauhallisena tekstipainikkeena */
+.xl.xl-hb:not(#xh-feat) .xl-lp > .bar .pk-clr{grid-column:1/-1!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:center;height:44px;min-height:44px!important;font-size:16px;font-weight:700;color:var(--accent)!important;cursor:pointer}
