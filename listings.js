@@ -315,6 +315,11 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       if (k === "loc") { if (!shown) shown = "Kaikki"; }
       var b = pkRow(PKL[k], shown, !!v); pkOn(b, function () { pkField(k, num); }); c.appendChild(b);
     });
+    /* Etusivu (puhelin): Hakusana-rivin tilalla "Lisää…", joka vie Autot-sivulle kaikkiin hakuehtoihin valinnat mukana */
+    if (HB && CUR_RT === HB) {
+      var wq = bar.querySelector('.cb[data-k="q"]');
+      if (wq) { var bq = pkRow("Lisää…", "", false); bq.classList.add("pk-more"); pkOn(bq, function () { location.href = homeUrl(); }); wq.appendChild(bq); }
+    }
   }
   function pkField(k, num) {
     var cnt = {}, order = null;

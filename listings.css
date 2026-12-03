@@ -779,3 +779,9 @@ html,body{overflow-x:clip}
 
 /* iPhonen Safari värjää alapalkin ruudun alareunaan tarttuvan elementin värillä (punainen Hae-nappi). Nappi ei tartu, alapalkki pysyy valkoisena. */
 @media(max-width:767px){.xl:not(#xh-feat) .xl-lp > .bar .hae{position:relative!important;bottom:auto!important;box-shadow:none!important}}
+
+/* Puhelin: ilmoituksen iso kuva koko ruudun levyiseksi ja korkeammaksi */
+@media(max-width:767px){
+ .xl .gal > .ph{width:100vw!important;max-width:100vw!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;border-radius:0!important;aspect-ratio:4/3.4!important}
+ .xl .gal .nav{display:none!important} /* kuvia selataan pyyhkäisemällä */
+}
