@@ -6,7 +6,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEngine } from "./engine.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
-import { nhtsaExtra } from "./nhtsa-extra.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8"));
@@ -624,6 +623,19 @@ for (const L of raw) {
   if (!DISCOVER && !S.naytaKaikki && !c.rare && !(c.saving > 0)) { common++; continue; } // yleinen malli, ei halvempi -> ei näytetä
   cars.push(c);
 }
+// Hinta selvästi alle saman mallin ja vuosimallin muiden ilmoitusten: auto on todennäköisesti vaurioitunut (huutokauppa-auto).
+// Terveeseen autoon verrattu Suomen hinta antaisi väärän säästön, joten vertailu jätetään pois ja autoon lisätään varoitus.
+{
+  const grp = {}; for (const c of cars) (grp[[c.make, c.model, c.year].join("|")] = grp[[c.make, c.model, c.year].join("|")] || []).push(c.priceUsd);
+  const med = (a) => { const x = a.slice().sort((p, q) => p - q); return x[Math.floor(x.length / 2)]; };
+  for (const c of cars) {
+    const g = grp[[c.make, c.model, c.year].join("|")];
+    if (g.length >= 4 && c.priceUsd < (S.vaurioRaja || 0.6) * med(g)) {
+      c.noCompare = true; c.fiPrice = null; c.saving = null; c.savingPct = null; c.sure = false; c.lowPrice = true;
+      c.warnings = [...new Set([...(c.warnings || []), "Hinta on selvästi alle saman mallin muiden ilmoitusten. Auto voi olla vaurioitunut, joten Suomen hintaan ei verrata."])].slice(0, 4);
+    }
+  }
+}
 cars.sort((a, b) => (b.saving ?? -1e9) - (a.saving ?? -1e9));
 // Koostumus: halvempia vähintään tavoiteosuus, loput harvinaisimmista
 let total = cars.length;
@@ -646,12 +658,7 @@ if (!MOCK && !DISCOVER) {
     c.equip = equipFi(d);
     if (d.EngineHP && !c.hp) c.hp = Math.round(+d.EngineHP);
     if (d.BodyClass) c.body = (c.spec.find((x) => x[0] === "Korimalli") || [])[1];
-  }  // NHTSA: takaisinkutsut, kuluttajien viat ja törmäystestitähdet (ilmainen, malli + vuosimalli)
-  try {
-    const NX = await nhtsaExtra(ROOT, cars);
-    for (const c of cars) { const e = NX.cache[NX.key(c)]; if (e) { c.rc = e.rc; c.cp = e.cp; } }
-  } catch (e) { console.error("NHTSA-lisätiedot", e.message); }
-}
+  }}
 // Liikennemäärä tarkemmin: sama malli, korimalli, moottoriversio ja lähivuosimallit (koko mallin luku talteen)
 if (!MOCK && !DISCOVER) {
   for (const c of cars) { c.fleetModel = c.fleetModel != null ? c.fleetModel : c.fleet; c.fleet = fleetDetail(c); c.gen = genOf(c); }
