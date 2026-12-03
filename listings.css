@@ -772,3 +772,7 @@ html.v-scrl .xl a.car{pointer-events:none}
 
 /* Autoveron ?-nappi pyöreäksi myös etusivulla (etusivun kenttätyyli osui aria-haspopup-nappeihin) */
 .xl .qh.qm{width:24px!important;height:24px!important;min-height:24px!important;border-radius:50%!important;border:1.5px solid var(--muted)!important;box-shadow:none!important;background:transparent!important;color:var(--muted)!important;font:600 14px/1 var(--font-body,inherit)!important;padding:0!important}
+
+/* Sivu ei saa liikkua sivusuunnassa puhelimella (mikään osa ei saa leventää sivua). clip ei riko kiinteää yläpalkkia kuten hidden. */
+html,body{overflow-x:clip}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
