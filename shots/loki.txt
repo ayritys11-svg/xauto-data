@@ -11,3 +11,19 @@ PAGEERROR Unexpected token 'c', "cookie-auth-missing" is not valid JSON
 INFO {"barPos":"static","rowH":[56,56,0,0,0,0,0,0,56,0,56,56,56,0,0,0,0,0,0,0,0,0,0,56,56,0],"cars":12}
 == autot puhelin
 INFO {"barPos":"static","rowH":[56,56,0,56,56,56,56,0,56,0,56,56,56,56,0,0,0,0,0,0,0,0,0,56,56,0],"cars":24}
+== etusivu tietokone
+Failed to load resource: the server responded with a status of 403 ()
+Failed to load resource: the server responded with a status of 403 ()
+Failed to load resource: the server responded with a status of 403 ()
+INFO {"barPos":null,"rowH":[],"cars":0}
+== autot tietokone
+Failed to load resource: the server responded with a status of 403 ()
+INFO {"barPos":null,"rowH":[],"cars":0}
+== etusivu puhelin
+Failed to load resource: the server responded with a status of 403 ()
+Failed to load resource: the server responded with a status of 403 ()
+Failed to load resource: the server responded with a status of 403 ()
+INFO {"barPos":null,"rowH":[],"cars":0}
+== autot puhelin
+Failed to load resource: the server responded with a status of 403 ()
+INFO {"barPos":null,"rowH":[],"cars":0}
