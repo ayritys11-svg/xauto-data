@@ -26,7 +26,7 @@ jobs:
           sudo apt-get install -y -qq tesseract-ocr > /dev/null
           pip install -q pillow pytesseract
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q transformers
+          pip install -q "transformers>=4.40,<5"
       - name: Valitse kansikuva (jos 1. kuva ei näytä autoa ulkoa)
         continue-on-error: true
         env:

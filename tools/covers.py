@@ -43,10 +43,7 @@ OTHER = [
 dev = "cpu"
 model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32").eval()
 proc = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
-with torch.no_grad():
-    T = proc(text=EXT + OTHER, return_tensors="pt", padding=True)
-    TF = model.get_text_features(**T)
-    TF = TF / TF.norm(dim=-1, keepdim=True)
+T = proc(text=EXT + OTHER, return_tensors="pt", padding=True)
 NE = len(EXT)
 
 
@@ -62,9 +59,8 @@ def ext_scores(ims):
     """Todennäköisyys (0 – 1), että kuva näyttää auton ulkoapäin."""
     with torch.no_grad():
         x = proc(images=ims, return_tensors="pt")
-        f = model.get_image_features(**x)
-        f = f / f.norm(dim=-1, keepdim=True)
-        p = (100.0 * f @ TF.T).softmax(dim=-1)
+        out = model(input_ids=T["input_ids"], attention_mask=T["attention_mask"], pixel_values=x["pixel_values"])
+        p = out.logits_per_image.softmax(dim=-1)
     return [float(v) for v in p[:, :NE].sum(dim=-1)]
 
 
@@ -163,4 +159,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        raise
