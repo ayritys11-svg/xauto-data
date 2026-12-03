@@ -813,3 +813,11 @@ body .xl.xl .back svg{width:18px!important;height:18px!important}
 @media(max-width:767px){
  .xl:not(#xh-feat) .xl-lp > .bar .sech[data-s="tek"],.xl:not(#xh-feat) .xl-lp > .bar .sech[data-s="muut"]{font-size:0!important;line-height:0!important;padding:0!important;height:22px!important;overflow:hidden!important}
 }
+
+/* Puhelin, Autot-sivu: Sijainti ja Lisää… vaihtavat paikkaa (Lisää… lisäehtoineen toisen ryhmän alkuun) */
+@media(max-width:767px){
+ .xl:not(#xh-feat) .xl-lp > .bar [data-k="loc"]{order:17!important}
+ .xl:not(#xh-feat) .xl-lp > .bar .moref{order:31!important}
+ .xl:not(#xh-feat) .xl-lp > .bar .tech > *,.xl:not(#xh-feat) .xl-lp > .bar.open [data-k="color"]{order:32!important}
+ .xl:not(#xh-feat) .xl-lp > .bar label.tg{order:33!important}
+}
