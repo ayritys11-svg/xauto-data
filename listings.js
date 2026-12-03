@@ -460,7 +460,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<label class="tg"><input type="checkbox" id="xl-good"' + (F.good ? " checked" : "") + "> Vain Suomen hintaa halvemmat (" + good + ")</label>" +
       '<label class="tg"><input type="checkbox" id="xl-rare"' + (F.rare ? " checked" : "") + "> Vain harvinaiset mallit Suomessa (" + rareN + ")</label>" +
       '<label class="tg" id="xl-favl"' + (FAV.length || F.fav ? "" : " hidden") + '><input type="checkbox" id="xl-fav"' + (F.fav ? " checked" : "") + '><span id="xl-favn"> Vain suosikit (' + favN + ")</span></label>" +
-      '<button type="button" class="moref" id="xl-more" aria-expanded="' + OPEN + '"><span class="mm">' + (OPEN ? "Näytä vähemmän suodattimia" : "Näytä lisää suodattimia") + '</span><span class="md"><span class="mi" aria-hidden="true"></span>' + (OPEN ? "Vähemmän hakuehtoja" : "Kaikki hakuehdot") + '</span><span class="mp">' + (OPEN ? "Vähemmän…" : "Lisää…") + '</span>' + (nExtra ? " (" + nExtra + " valittu)" : "") + "</button>" +
+      '<button type="button" class="moref" id="xl-more" aria-expanded="' + OPEN + '"><span class="mm">' + (OPEN ? "Näytä vähemmän suodattimia" : "Näytä lisää suodattimia") + '</span><span class="md"><span class="mi" aria-hidden="true"></span>' + (OPEN ? "Vähemmän hakuehtoja" : "Kaikki hakuehdot") + '</span><span class="mp">' + (OPEN ? "Vähemmän…" : "Lisää…") + '</span>' + "</button>" +
       '<button type="button" class="pk-clr" id="xl-clr2">Tyhjennä kentät</button>' +
       '<button type="button" class="hae" id="xl-hae">Hae (' + v.length + (v.length === 1 ? " auto" : " autoa") + ")</button>" +
       "</div>" ;
