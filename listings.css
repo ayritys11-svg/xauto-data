@@ -1180,3 +1180,5 @@ html body .xl.xl:not(#xh-feat) .xl-lp > .bar .rgw .vrf{width:100%}
 .xl .car .cside .conf{padding-left:0!important;margin-left:0!important}
 /* Autot-sivun sivupalkki: Tyhjennä kentät kuin muut rivit, ei harmaata laatikkoa */
 .xl:not(#xh-feat) .xl-lp > .bar .pk-clr{background:transparent!important;border:0!important;box-shadow:none!important;height:56px!important;min-height:56px!important;font-size:16px!important;font-weight:700!important;color:var(--accent)!important;text-align:left;padding:0 16px!important;width:100%}
+/* Valikon kaikki rivit yhtä lihavoituja (Merkki & Malli ja Sijainti samoin kuin Hinta) */
+html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body .xl .xl-lp > .bar .cb input::placeholder,html body .xl .xl-lp > .bar .cb .vrf,html body .xl .xl-lp > .bar .cb label,html body .xl .xl-lp > .bar .cb span{font-weight:700!important;color:var(--fg)!important;opacity:1!important}
