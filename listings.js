@@ -1107,10 +1107,10 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   window.veloLoad(base, function (j) {
     if (!j) { root.innerHTML = '<div class="empty">Ilmoitusten lataus epäonnistui. Lataa sivu uudelleen.</div>'; return; }
     var had = !!DATA, y = window.scrollY;
-    /* Polttoaine näkyviin selkeästi: bensiini + sähkö (myös mild hybrid) = Hybridi, flex-fuel = Bensiini / E85 */
+    /* Polttoaine näkyviin selkeästi: hybridistä aina myös polttomoottorin polttoaine (bensiini/sähkö tai diesel/sähkö), flex-fuel = Bensiini / E85 */
     (j.cars || []).forEach(function (c) { (c.spec || []).forEach(function (r) {
       if (r[0] !== "Polttoaine") return;
-      if (/\+ sähkö/i.test(r[1])) { r[1] = "Hybridi"; if (c.fuel === "Bensiini") c.fuel = "Hybridi"; }
+      if (/\+ sähkö/i.test(r[1])) { r[1] = /diesel/i.test(r[1]) ? "Hybridi (diesel/sähkö)" : "Hybridi (bensiini/sähkö)"; c.fuel = r[1]; }
       else if (/e85/i.test(r[1])) r[1] = "Bensiini / E85";
     });
     /* Kulutus ilmoitetaan pienimmän arvon mukaan: "8,4 – 10,2 l/100 km" → "8,4 l/100 km" */
