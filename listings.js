@@ -628,7 +628,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</b><small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
       '<div class="row arvo r1"><span>Sama malli Suomessa</span><b' + (isRare(c) ? ' class="rc"' : "") + ">" + (c.fleet != null ? fleetTxt(c) : "–") + "</b></div>" +
       '<div class="row arvo r2"><span>Arvo Suomessa</span><b>' + arvoFi(c) + "</b></div>" + conf(c) +
-      '<div class="cfav">' + favBtn(c) + '<span class="more">Lisätietoja</span></div></div></a>';
+      "</div></a>";
   }
 
   /* Teho: valmistajan hv ensisijaisesti; kW:sta laskettu hv vain, jos arvion heitto on enintään noin 10 hv (7 kW), muuten pelkkä kW */
