@@ -15,14 +15,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function api(path, opts = {}) {
   const url = `${API}${path}${path.includes("?") ? "&" : "?"}token=${TOKEN}`;
   for (let i = 0; ; i++) {
-    const r = await fetch(url, opts);
-    if (r.ok) return r.json();
-    if (i >= 4) throw new Error(`${r.status} ${path}: ${(await r.text()).slice(0, 300)}`);
+    let r, err;
+    try { r = await fetch(url, { ...opts, signal: AbortSignal.timeout(120000) }); if (r.ok) return await r.json(); err = `${r.status} ${(await r.text()).slice(0, 300)}`; }
+    catch (e) { err = String(e); }
+    console.log(`Apify-kutsu epäonnistui (${i + 1}): ${err}`);
+    if (i >= 8) throw new Error(`${path}: ${err}`);
     await sleep(5000 * (i + 1));
   }
 }
 
-let runId = process.argv[2];
+let runId = process.argv[2] || cfg.resumeRunId;
 if (!runId) {
   // Vain mallit, joita on Velon omilla sivuilla (data/listings.json)
   const L = JSON.parse(fs.readFileSync("data/listings.json", "utf8")).cars;
@@ -57,8 +59,7 @@ console.log("Ajo päättyi:", run.status);
 
 const rows = [];
 for (let off = 0; ; off += 5000) {
-  const r = await fetch(`${API}/datasets/${run.defaultDatasetId}/items?clean=true&limit=5000&offset=${off}&token=${TOKEN}`);
-  const items = await r.json();
+  const items = await api(`/datasets/${run.defaultDatasetId}/items?clean=true&limit=5000&offset=${off}`);
   rows.push(...items);
   if (items.length < 5000) break;
 }
