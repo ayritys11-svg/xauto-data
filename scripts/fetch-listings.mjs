@@ -1,6 +1,7 @@
 // X-auto: hakee autoilmoitukset auto.devistä, laskee jokaiselle hinnan Suomeen
 // (kuljetus, tulli, ALV, autovero, rekisteröinti, palvelumaksu) ja kirjoittaa data/listings.json.
 // Ajo: AUTODEV_KEY=... node scripts/fetch-listings.mjs   (tai --mock testidatalla)
+import { loadNettiauto, fiMarket } from "./nettiauto-match.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -666,6 +667,11 @@ if (!MOCK && !DISCOVER) {
 // Liikennemäärä tarkemmin: sama malli, korimalli, moottoriversio ja lähivuosimallit (koko mallin luku talteen)
 if (!MOCK && !DISCOVER) {
   for (const c of cars) { c.fleetModel = c.fleetModel != null ? c.fleetModel : c.fleet; c.fleet = fleetDetail(c); c.gen = genOf(c); }
+}
+// Suomen markkinahinnat Nettiautosta (sama malli, käyttövoima, teho, vuosi ja km lähellä): näytetään ilmoitussivulla
+if (!DISCOVER) {
+  const NA = loadNettiauto(ROOT);
+  for (const c of cars) { const m = fiMarket(NA, c); if (m) c.fiMkt = m; else delete c.fiMkt; }
 }
 const out = { updated: today.toISOString(), fx, mock: MOCK, count: cars.length, keptFromPrevious: kept, failedSearches: [...FAILED], scanned: total, limit: LIMIT, skipped, common, searches: counts, cars };
 if (DISCOVER) {
