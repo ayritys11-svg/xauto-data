@@ -7,7 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEngine } from "./engine.mjs";
 import zlib from "node:zlib";
-import { makeNormalizer, buildMarket, tier2, choose } from "../tools/valuation.mjs";
+import { makeNormalizer, buildMarket, tier2, choose, fuelClass, driveClass } from "../tools/valuation.mjs";
+import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -15,7 +16,7 @@ const S = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "u
 // Taso 2: verotusarvon tarkennus Nettiauton hinnoilla (tools/valuation.mjs), vain asetuksen taso2Mallit-malleille
 const T2 = (() => { try {
   const N = makeNormalizer(JSON.parse(fs.readFileSync(path.join(ROOT, "data/model_alias.json"), "utf8")));
-  return { N, models: S.taso2Mallit || [], mkt: buildMarket(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data/nettiauto.json.gz")))), N) };
+  return { N, VD: loadVero(ROOT, N, ["ha"]), models: S.taso2Mallit || [], mkt: buildMarket(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data/nettiauto.json.gz")))), N) };
 } catch (e) { console.error("Taso 2 ei käytössä:", e.message); return null; } })();
 const DISCOVER = process.argv.includes("--discover");
 const DQ = DISCOVER ? JSON.parse(fs.readFileSync(path.join(ROOT, "config/discover.json"), "utf8")) : null;
@@ -473,6 +474,20 @@ function calc(L, fx) {
     }
   }
 
+  // Taso 1b: tuoreet Veron päätökset (data/vero, haetaan kuukausittain). Vähintään 5 viimeisen 12 kk päätöstä -> yhdistetään arvioon.
+  // Takaisintesti 8–10/2026 (482 päätöstä): verotusarvon mediaanivirhe 3,3 %.
+  if (T2 && T2.VD.n) {
+    const b = tier1b({ make: v.make, model: String(v.model), reg, km, fuel: F.fi, drive: v.drivetrain, kw }, T2.VD, { N: T2.N, fuelClass, driveClass, now: today.toISOString().slice(0, 10) });
+    if (b && b.n >= 5 && b.last12) {
+      if (!noCompare && (best.n || 0) >= 3) {
+        const w1 = 1 / Math.max(best.s || 0.3, 0.04) ** 2, w2 = 1 / b.s ** 2, Vb = Math.exp((w1 * Math.log(best.V) + w2 * Math.log(b.V)) / (w1 + w2)), sb = 1 / Math.sqrt(w1 + w2);
+        best = Object.assign({}, best, { V: Vb, VLow: Vb * Math.exp(-1.28 * sb), VHigh: Vb * Math.exp(1.28 * sb), s: sb, level: (best.level || "") + " + " + b.n + " tuoretta päätöstä (12 kk)" });
+      } else {
+        best = Object.assign({}, best, { V: b.V, VLow: b.V * Math.exp(-1.28 * b.s), VHigh: b.V * Math.exp(1.28 * b.s), s: b.s, n: b.n, level: b.n + " tuoretta Veron päätöstä samasta mallista (12 kk)" });
+        noCompare = false;
+      }
+    }
+  }
   // Taso 2: tarkennetaan Nettiauton hinnoilla (pyyntihinta miinus Veron 3–15 % vähennys), kun ne ovat sopusoinnussa päätösten kanssa
   if (T2 && !noCompare && T2.models.includes(T2.N.key(v.make, v.model))) {
     const t = tier2({ make: v.make, model: String(v.model), year, km, fuel: F.fi, drive: v.drivetrain, kw }, T2.mkt, T2.N);
