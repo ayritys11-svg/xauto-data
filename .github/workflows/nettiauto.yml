@@ -19,7 +19,7 @@ jobs:
           node-version: 22
       - name: Hae Nettiauton ilmoitukset Apifyllä
         env:
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN_2 || secrets.APIFY_TOKEN }}
         run: node tools/fetch-nettiauto.mjs ${{ github.event.inputs.runId }}
       - name: Tallenna
         run: |
