@@ -24,7 +24,13 @@ async function api(path, opts = {}) {
 
 let runId = process.argv[2];
 if (!runId) {
+  // Vain mallit, joita on Velon omilla sivuilla (data/listings.json)
+  const L = JSON.parse(fs.readFileSync("data/listings.json", "utf8")).cars;
+  const models = [...new Set(L.map(c => `${c.make} ${c.model}`))].sort();
+  console.log("Mallit:", models.join(", "));
   const input = {
+    models,
+    ...(cfg.minYear ? { minYear: cfg.minYear } : {}),
     vehicleKinds: ["car"],
     status: "forSale",
     sort: "priceAsc",
@@ -74,6 +80,7 @@ fs.writeFileSync("data/nettiauto.json.gz", zlib.gzipSync(JSON.stringify(cars)));
 const meta = {
   updated: new Date().toISOString(), runId, status: run.status, rowsRaw: rows.length, cars: cars.length,
   costUsd: run.usageTotalUsd ?? null, fieldsSeen: [...new Set(rows.flatMap(Object.keys))].sort(),
+  searches: rows.filter(x => x.searchTotal != null && !x.make).slice(0, 50),
   sample: rows.find(x => x.make) ?? rows[0] ?? null,
 };
 fs.writeFileSync("data/nettiauto_meta.json", JSON.stringify(meta, null, 1));
