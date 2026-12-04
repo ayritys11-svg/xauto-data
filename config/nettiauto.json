@@ -1,9 +1,15 @@
 {
-  "_ohje": "Hakee Nettiautosta vain mallit, jotka ovat Velon sivuilla (data/listings.json). Muuta maxItems tai run ja tallenna -> GitHub ajaa haun Apifyssä (vaatii APIFY_TOKEN-salaisuuden). Testi: 100. Kaikki: 10000. merge=true yhdistää aiempaan dataan; sort priceAsc/priceDesc.",
-  "maxItems": 2000,
-  "minYear": 2014,
-  "includeDetails": true,
-  "run": 5,
-  "sort": "priceAsc",
-  "merge": false
+ "_ohje": "Hakee Nettiautosta vain mallit, jotka ovat Velon sivuilla (data/listings.json). Muuta maxItems tai run ja tallenna -> GitHub ajaa haun Apifyssä (vaatii APIFY_TOKEN-salaisuuden). Testi: 100. Kaikki: 10000. merge=true yhdistää aiempaan dataan; sort priceAsc/priceDesc.",
+ "maxItems": 2000,
+ "minYear": 2014,
+ "includeDetails": true,
+ "run": 5,
+ "sort": "priceAsc",
+ "merge": false,
+ "extraModels": [
+  "Chrysler 300C",
+  "Jeep Grand Cherokee 4xe",
+  "Jeep Wrangler 4xe"
+ ],
+ "_extraModels": "Lisähakunimet, joilla malli on Nettiaudossa (sivun mallien lisäksi). Kuukausiajo: kuun 1. päivä klo 3.15 (.github/workflows/nettiauto.yml)."
 }
