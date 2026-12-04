@@ -1215,3 +1215,6 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 .xl .rahoitus .raho-in label{display:flex;flex-direction:column;gap:4px;font-weight:600;min-width:0;flex:1 1 160px}
 .xl .rahoitus select,.xl .rahoitus input{font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line,#cfd6df);border-radius:8px;background:#fff;color:#1a1a1a;max-width:100%;min-height:48px}
 .xl .rahoitus .raho-out{font-size:26px}
+
+/* Hinnan viereen alin kuukausierä (arvio) */
+.xl .car .cside .price .alk{display:block;font-size:17px;font-weight:600;color:var(--fg);margin-top:2px}
