@@ -1314,3 +1314,11 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 .xl .car .row.arvo,.xl .car .row.arvo span,.xl .car .row.arvo b{font-size:16px!important;line-height:1.35!important}
 .xl#xh-feat .car .row.arvo,.xl#xh-feat .car .row.arvo span,.xl#xh-feat .car .row.arvo b{font-size:17px!important}
 @media (max-width:767px){.xl .car .row.arvo,.xl .car .row.arvo span,.xl .car .row.arvo b,.xl#xh-feat .car .row.arvo,.xl#xh-feat .car .row.arvo span,.xl#xh-feat .car .row.arvo b{font-size:10px!important;line-height:1.3!important}}
+
+/* Kortin hinta ja kk-erä samaan kokoon, mahtuvat korttiin (tietokone) ja pieni selite puhelimessa */
+@media (min-width:768px){
+  html body .xl .car .cside .price b,html body .xl#xh-feat .car .cside .price b{font-size:28px!important}
+}
+@media (max-width:767px){
+  html body .xl .car .cside .price small{font-size:9px!important;line-height:1.2!important}
+}
