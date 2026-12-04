@@ -342,7 +342,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     b.innerHTML = '<span class="pk-l">' + esc(label) + '</span><span class="pk-v">' + esc(value || "") + "</span>";
     return b;
   }
-  function pkOn(b, fn) { b.addEventListener("click", function (e) { if (!pkMobile()) return; e.preventDefault(); e.stopPropagation(); fn(); }); }
+  function pkOn(b, fn) { b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); fn(); }); }
   function pkBind() {
     var bar = (CUR_RT || root).querySelector(".bar"); if (!bar) return;
     var mk = pkSplit(F.make), md = pkSplit(F.model);
@@ -361,6 +361,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (HB && CUR_RT === HB) {
       var wq = bar.querySelector('.cb[data-k="q"]');
       if (wq) { var bq = pkRow("Lisää…", "", false); bq.classList.add("pk-more"); pkOn(bq, function () { location.href = homeUrl(); }); wq.appendChild(bq); }
+      if (!bar.querySelector(".hb-more")) { var hm = document.createElement("button"); hm.type = "button"; hm.className = "hb-more"; hm.textContent = "Lisää suodattimia"; hm.addEventListener("click", function () { location.href = homeUrl(); }); bar.appendChild(hm); }
     }
   }
   function pkField(k, num) {
@@ -626,13 +627,15 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function swLoad(t, k) { var im = t.querySelectorAll("img")[k]; if (im && !im.getAttribute("src")) im.src = im.getAttribute("data-src"); }
   function swWarm(w, upto) { var t = w.querySelector(".ctrack"); if (!t) return; var n = t.children.length; for (var k = 0; k < Math.min(n, upto); k++) swLoad(t, k); }
   function buildSwipe(w) {
-    if (w.__sw) return; w.__sw = 1;
+    if (w.__sw || w.__swp) return;
     var a = w.closest(".car"), id = a && a.getAttribute("data-id"), c = null;
     var L = (DATA && DATA.cars) || [];
     for (var i = 0; i < L.length; i++) if (String(L[i].id) === id) { c = L[i]; break; }
     if (!c) return;
-    var U = urls(c).slice(0, 12); if (U.length < 2) return;
+    var U = urls(c).slice(0, 12);
+    if (U.length < 2) { if (c.px && (+c.photos || 0) > 1 && !c._x) { w.__swp = 1; loadX(c).then(function () { w.__swp = 0; buildSwipe(w); swWarm(w, 3); }, function () { w.__swp = 0; }); } return; }
     var ph = w.querySelector(".ph"); if (!ph) return;
+    w.__sw = 1;
     var first = coverOf(c.img) || U[0];
     var t = document.createElement("div"); t.className = "ctrack";
     t.innerHTML = U.map(function (u, k) { return '<div class="cs"><img data-src="' + esc(k === 0 ? first : u) + '"' + (k === 0 ? ' src="' + esc(first) + '"' : "") + ' decoding="async" referrerpolicy="no-referrer" alt=""></div>'; }).join("");
@@ -831,7 +834,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function rahoHtml(c) {
     var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
     var opts = [36, 60, 84].map(function (m) { return '<option value="' + m + '"' + (m === 60 ? " selected" : "") + ">" + m + " kk</option>"; }).join("");
-    return '<section class="sec rahoitus" data-mid="' + mid + '"><h2><b>3</b>Kuukausierä (arvio)</h2>' +
+    return '<section class="sec rahoitus" data-mid="' + mid + '"><h2>Rahoituslaskuri</h2>' +
       '<p class="lead">Laskuri näyttää arvion kokonaishinnasta ' + eur(mid) + '. Se ei ole rahoitustarjous. Pankki päättää lopullisen erän ja ehdot.</p>' +
       '<div class="raho-in"><label>Laina-aika <select class="raho-n">' + opts + '</select></label>' +
       '<label>Esimerkkikorko % <input class="raho-r" type="number" min="0" max="30" step="0.1" value="8"></label></div>' +
@@ -914,6 +917,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       ('<ul class="warn"><li>Tarkka autovero lasketaan tarjousvaiheessa auton VIN-numeron ja tarkkojen tietojen perusteella. Lopullisen autoveron määrää Verohallinto.</li>' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>") + "</section>") +
       '<section class="sec"><h2><b>2</b>Loppuhinta ja vertailu Suomeen</h2><div class="cmp"><div><small>Tuotuna ja rekisteröitynä</small><b><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></b></div>" + (noCmp(c) ? "" : "<div><small>Arvo Suomessa</small><b>" + fiR(c) + "</b></div>") + (noCmp(c) ? '<div class="rare"><small>Sama malli Suomessa (Traficom 9/2026)</small><b>' + (c.fleet === 0 ? "Ei yhtään" : fmt(c.fleet) + " kpl") + "</b>" : c.saving == null ? "<div><small>Ero</small><b>–</b>" : "<div><small>Säästät</small><b style=\"color:var(--good)\">" + eur(Math.abs(c.saving)) + "</b>") + "</div></div>" +
       (EVC ? '<p class="lead" style="margin-top:12px">Hinta on arvio. Kuljetuksen tarkka hinta selviää tarjouksessa, ennen kuin mitään ostetaan.</p>' + (plainWarn(c.warnings, c.fuel === "Sähkö").length ? '<ul class="warn">' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") : '<p class="lead" style="margin-top:12px">Hinta on arvio. Hinta vaihtelee, koska autoveron, tullin ja kuljetuksen tarkat summat selviävät vasta tarjouksessa. Saat tarkan hinnan ennen kuin mitään ostetaan. Lopullisen autoveron päättää Verohallinto.</p>') + '</section>' +
+      rahoHtml(c) +
       '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + extraHtml(c) + equipHtml(c) + "</section>" + reportHtml(c);
     bindGallery(c); bindReport(c); bindRaho(root, c);
     var single = root.querySelector(".gal .ph:not(.gtr) img");
@@ -956,7 +960,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function urls(c) {
     if (c.photoList && c.photoList.length) return c.photoList;
     if (!c.img) return [];
-    var m = c.img.match(/^(.*-)(\d+)(\.\w+)$/), n = Math.min(c.photos || 1, 40), out = [];
+    var m = c.img.match(/^(.*-)(\d+)(\.\w+)$/) || c.img.match(/^(.*\/)(\d+)(\.\w+)$/), n = Math.min(c.photos || 1, 40), out = [];
     if (!m) return [c.img];
     for (var i = 1; i <= n; i++) out.push(m[1] + i + m[3]);
     return out;
@@ -1482,8 +1486,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       if (x) { if (y) { if (+x > +y) { var t = x; x = y; y = t; } } }
       if (document.activeElement) document.activeElement.blur();
       unlock();
-      w.classList.remove("in"); setTimeout(function () { w.remove(); }, 220);
-      if (ok) o.onOk(x, y);
+      w.classList.remove("in"); if (window.innerWidth >= 768) w.style.display = "none"; setTimeout(function () { w.remove(); }, 220);
+      if (ok) requestAnimationFrame(function () { setTimeout(function () { o.onOk(x, y); }, 0); });
     }
     function key(e) { if (e.key === "Escape") done(false); if (e.key === "Enter") { e.preventDefault(); if (document.activeElement === a) b.focus(); else done(true); } }
     document.addEventListener("keydown", key, true);

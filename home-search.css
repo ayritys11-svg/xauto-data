@@ -104,3 +104,22 @@
 .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .rgw[data-k="kmin"]{grid-column:1/-1!important}
 .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hae{margin:6px 0 0!important;width:100%!important;border-radius:12px!important;text-align:center!important;display:block!important}
 }
+/* Tyhjä valkoinen laatikko pois, kun haku on siirretty hero-kuvan päälle */
+.xh .search:not(:has(.xl-hb)){display:none!important}
+.xh .hb-more{display:none}
+/* Tietokone: pienempi, keskitetty hakuruutu */
+@media(min-width:1024px){
+.xh .stage-card{width:400px!important;padding:12px 14px 14px!important;text-align:center}
+.xh .stage-card .vq-tabs{gap:8px!important}
+.xh .stage-card .vq .vq-t{min-height:38px!important;font-size:12px!important}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar{margin:0 auto!important;gap:8px!important;width:100%!important}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .cb,.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .rgw{min-height:0!important}
+html body .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .cb input,html body .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .rgw .vrf,html body .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .pk-open{height:40px!important;min-height:40px!important;font-size:14px!important;padding:0 36px 0 14px!important}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hae{height:44px!important;font-size:16px!important;margin:4px 0 0!important}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hb-more{display:block!important;grid-column:1/-1!important;order:60;background:none!important;border:0!important;box-shadow:none!important;color:var(--accent,#0A6B66)!important;font-size:12.5px!important;font-weight:600;cursor:pointer;padding:2px 0 0!important;text-decoration:underline;height:auto!important;min-height:0!important}
+}
+@media(min-width:1024px){
+html body .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .cb,html body .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .rgw{height:40px!important}
+.xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hb-more{justify-self:center;width:auto!important}
+.xh .stage-card .vq .vq-sb{font-size:9px!important}
+}
