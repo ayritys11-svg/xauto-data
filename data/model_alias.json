@@ -1,0 +1,24 @@
+{
+  "_ohje": "Mallinimien yhdistäminen. Avain ja arvo ovat normalisoituja (isot kirjaimet, ei välilyöntejä, viivoja tai pisteitä). Merkkikohtainen: MERKKI|avain -> malli. Esim. F-150, F150 ja F 150 ovat kaikki F150 jo normalisoinnissa; tähän tarvitaan vain oikeat nimierot.",
+  "makes": {
+    "CHEVY": "CHEVROLET",
+    "MERCEDES": "MERCEDESBENZ",
+    "LANDROVER": "LANDROVER",
+    "VW": "VOLKSWAGEN"
+  },
+  "models": {
+    "CHRYSLER|300C": "300",
+    "CHRYSLER|300S": "300",
+    "JEEP|GRANDCHEROKEE4XE": "GRANDCHEROKEE",
+    "JEEP|GRANDCHEROKEEL": "GRANDCHEROKEE",
+    "JEEP|WRANGLERUNLIMITED": "WRANGLER",
+    "JEEP|WRANGLER4XE": "WRANGLER",
+    "POLESTAR|POLESTAR2": "2",
+    "LANDROVER|RANGEROVERSPORTPHEV": "RANGEROVERSPORT",
+    "CADILLAC|ESCALADEESV": "ESCALADE",
+    "RAM|1500CLASSIC": "1500",
+    "RAM|RAM1500": "1500",
+    "FORD|F150LIGHTNING": "F150LIGHTNING",
+    "FORD|MUSTANGMACHE": "MUSTANGMACHE"
+  }
+}
