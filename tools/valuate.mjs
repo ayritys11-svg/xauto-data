@@ -7,6 +7,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { makeNormalizer, buildMarket, buildRatios, tier2, choose, valuate, askDiscount } from "./valuation.mjs";
+import { extract } from "./features.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const J = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
@@ -15,14 +16,15 @@ const N = makeNormalizer(J("data/model_alias.json"));
 const NOW = new Date();
 const mkt = buildMarket(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data/nettiauto.json.gz")))), N, NOW);
 const LIST = J("data/listings.json").cars;
+const NH = J("data/vin_cache.json");
 const X = (vin) => { try { return J("data/x/" + vin + ".json"); } catch { return null; } };
 
 // Sivun autot laskentamuotoon. Taso 1 = sivun nykyinen arvio (calc.js-moottori + fetch-listings.mjs).
 function fromListing(c) {
   const x = X(c.vin), a = (x && x.a) || {};
   return {
-    car: { vin: c.vin, make: c.make, model: String(c.model), trim: c.trim, year: c.year, km: c.km, fuel: c.fuel, drive: c.drivetrain, kw: a.kw || 0, cc: a.cc || 0, body: c.body, reg: c.year + "-07-01", priceUsd: c.priceUsd, fx: c.fx, state: c.state },
-    t1: a.V ? { V: a.V, s: a.s, n: a.n, level: a.level, p: a.p, pSrc: a.pSrc, noCompare: !!c.noCompare } : null,
+    car: { vin: c.vin, title: c.title, nh: NH[c.vin] || {}, make: c.make, model: String(c.model), trim: c.trim, year: c.year, km: c.km, fuel: c.fuel, drive: c.drivetrain, kw: a.kw || 0, cc: a.cc || 0, body: c.body, reg: c.year + "-07-01", priceUsd: c.priceUsd, fx: c.fx, state: c.state },
+    t1: a.V ? { V: a.V, s: a.s, n: a.n, level: a.level, p: a.p, pSrc: a.pSrc, pLo: Math.min(a.p, ...(a.pRange || []), a.same ? a.same.p : a.p), pHi: Math.max(a.p, ...(a.pRange || []), a.same ? a.same.p : a.p), noCompare: !!c.noCompare } : null,
     old: { fiPrice: c.fiPrice, total: c.total && c.total.mid, conf: c.confidence }
   };
 }
@@ -39,7 +41,7 @@ const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? 
 
 if (args.includes("--car")) {
   const car = JSON.parse(args[args.indexOf("--car") + 1]);
-  car.fx = car.fx || S.usdEurFallback; car.km = car.km ?? Math.round((car.mileageMiles || 0) * 1.60934);
+  car.fx = car.fx || S.usdEurFallback; car.nh = car.nh || NH[car.vin] || {}; car.km = car.km ?? Math.round((car.mileageMiles || 0) * 1.60934);
   let tier1 = null;
   if (car.co2 != null || car.ev) {
     const { loadEngine } = await import("../scripts/engine.mjs");
@@ -50,12 +52,12 @@ if (args.includes("--car")) {
       return e && e.V ? { V: e.V, s: e.s, n: e.n, level: e.level, p: r ? r.p : null, pSrc: r && r.src } : r ? { V: 0, n: 0, p: r.p, pSrc: r.src } : null;
     };
   }
-  console.log(JSON.stringify(valuate(car, { N, mkt, ratios, S, tier1 }), null, 2));
+  console.log(JSON.stringify(valuate(car, { N, mkt, ratios, S, tier1, extract }), null, 2));
   process.exit(0);
 }
 
 if (args.includes("--listings") || args.includes("--backtest")) {
-  const out = ROWS.map((r) => valuate(r.car, { N, mkt, ratios, S, tier1: () => r.t1 }));
+  const out = ROWS.map((r) => valuate(r.car, { N, mkt, ratios, S, tier1: () => r.t1, extract }));
   const byTier = {}; out.forEach((o) => { const k = (o.tier || "-") + " " + (o.reliability || "-"); byTier[k] = (byTier[k] || 0) + 1; });
   if (args.includes("--listings")) {
     fs.writeFileSync(path.join(ROOT, "data/valuation.json"), JSON.stringify({ updated: NOW.toISOString(), count: out.length, byTier, cars: out }));
@@ -65,16 +67,18 @@ if (args.includes("--listings") || args.includes("--backtest")) {
     console.log("\n=== Laskentataso sivun", out.length, "autolle ===\n", byTier);
 
     // A) Taso 2, leave-one-out Nettiautossa: ennustetaan jokaisen ilmoituksen pyyntihinta muista ilmoituksista
-    const errA = [], byModel = {};
+    const errA = [], byModel = {}, errAF = [], byModelF = {};
     for (const [k, rows] of mkt.by) for (const r of rows) {
       const fi = { make: k.split("|")[0], model: k.split("|")[1], year: r.year, km: r.km, fuel: r.fc === "HYB" ? "hybrid" : r.fc === "EV" ? "electric" : r.fc === "D" ? "diesel" : "petrol", drive: r.dc === "4WD" ? "awd" : r.dc ? "fwd" : "", kw: r.kw };
       const t = tier2(fi, mkt, N, { exclude: r.id });
       if (!t || t.none) continue;
-      const e = Math.abs(t.ask / r.price - 1); errA.push(e); (byModel[k] = byModel[k] || []).push(e);
+      const t2f = tier2({ ...fi, features: Object.keys(r.f), trimTokens: r.tt }, mkt, N, { exclude: r.id });
+      const e = Math.abs(t.ask / r.price - 1), ef = Math.abs(t2f.ask / r.price - 1); errA.push(e); errAF.push(ef);
+      (byModel[k] = byModel[k] || []).push(e); (byModelF[k] = byModelF[k] || []).push(ef);
     }
     console.log("\n=== A) Taso 2 ristiinvalidointi (Nettiauton pyyntihinta muista ilmoituksista) ===");
-    console.log("ennusteita", errA.length, "/", [...mkt.by.values()].reduce((a, b) => a + b.length, 0), "· mediaanivirhe", pct(med(errA)), "· 80 % alle", pct(q(errA, 0.8)));
-    for (const [k, a] of Object.entries(byModel).sort((x, y) => y[1].length - x[1].length)) console.log("  ", k.padEnd(28), String(a.length).padStart(4), "mediaanivirhe", pct(med(a)));
+    console.log("ennusteita", errA.length, "/", [...mkt.by.values()].reduce((a, b) => a + b.length, 0), "· mediaanivirhe", pct(med(errA)), "-> varusteilla", pct(med(errAF)), "· 80 % alle", pct(q(errA, 0.8)), "->", pct(q(errAF, 0.8)));
+    for (const [k, a] of Object.entries(byModel).sort((x, y) => y[1].length - x[1].length)) console.log("  ", k.padEnd(28), String(a.length).padStart(4), "mediaanivirhe", pct(med(a)), "-> varusteilla", pct(med(byModelF[k])));
 
     // B) Taso 2 vs. Taso 1 (Veron päätöksiin perustuva arvio) autoilla, joilla molemmat
     const ratB = [], detB = {};
