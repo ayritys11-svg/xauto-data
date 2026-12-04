@@ -4,7 +4,6 @@
   "minYear": 2014,
   "includeDetails": true,
   "run": 5,
-  "sort": "priceDesc",
-  "merge": true,
-  "resumeRunId": "tVOvCHlZ6a4LzgEH8"
+  "sort": "priceAsc",
+  "merge": false
 }
