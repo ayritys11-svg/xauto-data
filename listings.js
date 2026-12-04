@@ -769,6 +769,35 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       else go.addEventListener("click", function (e) { e.preventDefault(); });
     });
   }
+  /* Rahoituslaskuri: vain arvio. Korko on esimerkki, käyttäjä voi muuttaa sitä. Ei ole pankin tarjous. */
+  function rahoPmt(P, rate, n) {
+    var r = rate / 100 / 12;
+    if (!(n > 0) || P <= 0) return 0;
+    if (r === 0) return P / n;
+    return P * r / (1 - Math.pow(1 + r, -n));
+  }
+  function rahoHtml(c) {
+    var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
+    var opts = [36, 60, 84].map(function (m) { return '<option value="' + m + '"' + (m === 60 ? " selected" : "") + ">" + m + " kk</option>"; }).join("");
+    return '<section class="sec rahoitus" data-mid="' + mid + '"><h2><b>3</b>Kuukausierä (arvio)</h2>' +
+      '<p class="lead">Laskuri näyttää arvion kokonaishinnasta ' + eur(mid) + '. Se ei ole rahoitustarjous. Pankki päättää lopullisen erän ja ehdot.</p>' +
+      '<div class="raho-in"><label>Laina-aika <select class="raho-n">' + opts + '</select></label>' +
+      '<label>Esimerkkikorko % <input class="raho-r" type="number" min="0" max="30" step="0.1" value="8"></label></div>' +
+      '<div class="ln sum"><div class="t">Kuukausierä (arvio)</div><div class="v raho-out">–</div></div>' +
+      '<p class="lead raho-note" style="margin-top:10px">Kokonaiskustannus ja korko muuttuvat pankin päätöksen mukaan.</p></section>';
+  }
+  function bindRaho(root, c) {
+    var sec = root.querySelector(".rahoitus"); if (!sec) return;
+    var mid = +sec.getAttribute("data-mid");
+    var n = sec.querySelector(".raho-n"), r = sec.querySelector(".raho-r"), out = sec.querySelector(".raho-out");
+    var upd = function () {
+      var rate = parseFloat(String(r.value).replace(",", "."));
+      if (isNaN(rate) || rate < 0) { out.textContent = "–"; return; }
+      out.textContent = eur(Math.round(rahoPmt(mid, rate, +n.value)));
+    };
+    n.addEventListener("change", upd); r.addEventListener("input", upd); upd();
+  }
+
   function detail(c) {
     var keepY = DETC && DETC.id === c.id && DP && !DP.hidden ? window.scrollY : null;
     pane("d");
@@ -833,8 +862,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       ('<ul class="warn"><li>Tarkka autovero lasketaan tarjousvaiheessa auton VIN-numeron ja tarkkojen tietojen perusteella. Lopullisen autoveron määrää Verohallinto.</li>' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>") + "</section>") +
       '<section class="sec"><h2><b>2</b>Loppuhinta ja vertailu Suomeen</h2><div class="cmp"><div><small>Tuotuna ja rekisteröitynä</small><b><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></b></div>" + (noCmp(c) ? "" : "<div><small>Arvo Suomessa</small><b>" + fiR(c) + "</b></div>") + (noCmp(c) ? '<div class="rare"><small>Sama malli Suomessa (Traficom 9/2026)</small><b>' + (c.fleet === 0 ? "Ei yhtään" : fmt(c.fleet) + " kpl") + "</b>" : c.saving == null ? "<div><small>Ero</small><b>–</b>" : "<div><small>Säästät</small><b style=\"color:var(--good)\">" + eur(Math.abs(c.saving)) + "</b>") + "</div></div>" +
       (EVC ? '<p class="lead" style="margin-top:12px">Hinta on arvio. Kuljetuksen tarkka hinta selviää tarjouksessa, ennen kuin mitään ostetaan.</p>' + (plainWarn(c.warnings, c.fuel === "Sähkö").length ? '<ul class="warn">' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") : '<p class="lead" style="margin-top:12px">Hinta on arvio. Hinta vaihtelee, koska autoveron, tullin ja kuljetuksen tarkat summat selviävät vasta tarjouksessa. Saat tarkan hinnan ennen kuin mitään ostetaan. Lopullisen autoveron päättää Verohallinto.</p>') + '</section>' +
+      rahoHtml(c) +
       '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + extraHtml(c) + equipHtml(c) + "</section>" + reportHtml(c);
-    bindGallery(c); bindReport(c);
+    bindGallery(c); bindReport(c); bindRaho(root, c);
     var single = root.querySelector(".gal .ph:not(.gtr) img");
     if (single) { single.style.cursor = "zoom-in"; single.addEventListener("click", function () { openLB([c.img], 0, c.title); }); }
     Array.prototype.forEach.call(root.querySelectorAll(".copy"), function (b) {

@@ -1209,3 +1209,9 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 }
 .xl .car .cside .row span{white-space:nowrap}
 .xl .car .cside .row{gap:8px;font-size:13.5px!important}
+
+/* Rahoituslaskuri (arvio) */
+.xl .rahoitus .raho-in{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.xl .rahoitus .raho-in label{display:flex;flex-direction:column;gap:4px;font-weight:600;min-width:0;flex:1 1 160px}
+.xl .rahoitus select,.xl .rahoitus input{font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line,#cfd6df);border-radius:8px;background:#fff;color:#1a1a1a;max-width:100%;min-height:48px}
+.xl .rahoitus .raho-out{font-size:26px}
