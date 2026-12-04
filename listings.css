@@ -1221,3 +1221,25 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 
 /* Puhelin: kortista pois vaihteisto ja vetotapa */
 @media(max-width:767px){.xl .car .specs .nph{display:none!important}}
+
+/* Kuukausierä (arvio): musta, hinnan vieressä kortissa ja ilmoituksessa */
+.xl .car .price .alk,.xl .big .alk{display:inline;color:var(--fg)!important;font-weight:600;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:6px}
+.xl .car .price .alk{font-size:13px}
+
+/* Puhelin: matalammat tuotekortit (kuvan koko ennallaan), pienemmät fontit; etusivu: moottorin tilavuus ja korimallikuvakkeet pois */
+@media(max-width:767px){
+ .xl .car{padding:8px!important;gap:4px!important;border-radius:12px!important}
+ .xl .car h3,.xl .car h3 .tt{font-size:13px!important;line-height:1.2!important}
+ .xl .car dl.specs dt,.xl .car dl.specs dd{font-size:10px!important;line-height:1.25!important}
+ .xl .car .price{gap:4px!important}
+ .xl .car .price b{font-size:13px!important}
+ .xl .car .price .alk{font-size:10.5px!important}
+ .xl .car .row{font-size:9.5px!important;padding-bottom:1px!important}
+ .xl .car .row b{font-size:10px!important}
+ .xl .car .conf{font-size:8.5px!important}
+ .xl .car .badges{gap:3px!important}
+ .xl .car .sv{font-size:9px!important;padding:1px 4px!important}
+ .xl .car .pcount{font-size:9px!important}
+ .xl .xl-hb .rgw[data-k="dmin"]{display:none!important}
+ .xh .search .types,.xh .search > p:has(+ .types){display:none!important}
+}
