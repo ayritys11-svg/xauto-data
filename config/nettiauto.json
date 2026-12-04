@@ -6,10 +6,5 @@
  "run": 5,
  "sort": "priceAsc",
  "merge": false,
- "extraModels": [
-  "Chrysler 300C",
-  "Jeep Grand Cherokee 4xe",
-  "Jeep Wrangler 4xe"
- ],
- "_extraModels": "Lisähakunimet, joilla malli on Nettiaudossa (sivun mallien lisäksi). Kuukausiajo: kuun 1. päivä klo 3.15 (.github/workflows/nettiauto.yml)."
+ "_extraModels": "Ei käytössä: yksikin tuntematon mallinimi (esim. Grand Cherokee 4xe) kaataa koko Nettiauto-haun. Kuukausiajo: kuun 1. päivä klo 3.15."
 }

@@ -77,6 +77,14 @@ const cars = rows
     reg: x.firstRegistration ?? null, region: x.region ?? null, seller: x.sellerType ?? null,
   }));
 
+// Suojaus: tyhjä tai selvästi vajaa haku ei saa korvata toimivaa dataa (esim. tuntematon mallinimi kaataa koko haun)
+const prevN = fs.existsSync("data/nettiauto.json.gz") ? JSON.parse(zlib.gunzipSync(fs.readFileSync("data/nettiauto.json.gz"))).length : 0;
+if (!cfg.merge && cars.length < Math.max(50, prevN * 0.5)) {
+  const bad = rows.find(x => x.type === "status" && x.status === "invalid");
+  console.error(`Vain ${cars.length} autoa (aiemmin ${prevN}), dataa ei korvata.` + (bad ? " Syy: " + bad.message : ""));
+  process.exit(1);
+}
+
 // Yhdistä aiempiin (sama päivä/viikko): uusi tieto korvaa vanhan saman ilmoituksen
 let prev = [];
 if (cfg.merge && fs.existsSync("data/nettiauto.json.gz")) prev = JSON.parse(zlib.gunzipSync(fs.readFileSync("data/nettiauto.json.gz")));
