@@ -1371,3 +1371,9 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 /* Hinta-arvion teksti pienemmäksi; selkeämmät varjot korteille ja osioille */
 .xl .est{font-size:9px}
 .xl .sec{box-shadow:0 2px 6px rgba(16,24,40,.10),0 8px 24px rgba(16,24,40,.12)}
+
+/* Kuvarata: sivun pystyvieritys toimii myös kuvan päältä (vaakaliike hoidetaan koodilla) */
+.xl .car .ph .ctrack{overflow-x:hidden!important;touch-action:pan-y!important;scroll-snap-type:none!important}
+/* Varustelistojen otsikoihin harmaa viiva */
+.xl .sec-info .eq h3{padding-bottom:8px;border-bottom:1px solid #D5DAE0}
+.xl .ln .nw{white-space:nowrap}
