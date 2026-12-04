@@ -622,7 +622,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var pmt = Math.round(rahoPmt(mid, 0, 84)); /* halvin laskurin näyttämä erä: pisin aika (84 kk), 0 % korko */
     return '<span class="alk">/ alk. ' + fmt(pmt) + " €/kk</span>";
   }
-  /* Korttikuvien pyyhkäisy: lisäkuvat luodaan vasta ensimmäisellä kosketuksella tai hiiren tulolla (ei raskasta latausta kaikille korteille) */
+  /* Korttikuvien pyyhkäisy: kuvarata ja pisteet luodaan heti kun kortti lähestyy ruutua; kuvat ladataan jonossa etukäteen sen kortin kohdalla, jonka kohdalla ollaan */
+  function swLoad(t, k) { var im = t.querySelectorAll("img")[k]; if (im && !im.getAttribute("src")) im.src = im.getAttribute("data-src"); }
+  function swWarm(w, upto) { var t = w.querySelector(".ctrack"); if (!t) return; var n = t.children.length; for (var k = 0; k < Math.min(n, upto); k++) swLoad(t, k); }
   function buildSwipe(w) {
     if (w.__sw) return; w.__sw = 1;
     var a = w.closest(".car"), id = a && a.getAttribute("data-id"), c = null;
@@ -631,20 +633,40 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (!c) return;
     var U = urls(c).slice(0, 12); if (U.length < 2) return;
     var ph = w.querySelector(".ph"); if (!ph) return;
+    var first = coverOf(c.img) || U[0];
     var t = document.createElement("div"); t.className = "ctrack";
-    t.innerHTML = U.map(function (u, k) { return k === 0 ? '<div class="cs"></div>' : '<div class="cs"><img src="' + esc(u) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""></div>'; }).join("");
-    ph.appendChild(t);
-    var d = document.createElement("span"); d.className = "cdots"; d.innerHTML = U.map(function (u, k) { return "<i" + (k === 0 ? ' class="on"' : "") + "></i>"; }).join(""); ph.appendChild(d);
-    var go = function (dir, e) { e.preventDefault(); e.stopPropagation(); var k = Math.round(t.scrollLeft / Math.max(1, t.clientWidth)) + dir; k = Math.max(0, Math.min(U.length - 1, k)); t.scrollTo({ left: k * t.clientWidth, behavior: "smooth" }); };
+    t.innerHTML = U.map(function (u, k) { return '<div class="cs"><img data-src="' + esc(k === 0 ? first : u) + '"' + (k === 0 ? ' src="' + esc(first) + '"' : "") + ' decoding="async" referrerpolicy="no-referrer" alt=""></div>'; }).join("");
+    ph.appendChild(t); ph.classList.add("sw");
+    var d = document.createElement("div"); d.className = "cdots";
+    d.innerHTML = U.map(function (u, k) { return '<i data-i="' + k + '"' + (k === 0 ? ' class="on"' : "") + "></i>"; }).join(""); ph.appendChild(d);
+    var cur = 0;
+    function to(k, smooth) { k = Math.max(0, Math.min(U.length - 1, k)); t.scrollTo({ left: k * t.clientWidth, behavior: smooth ? "smooth" : "auto" }); }
     var pv = document.createElement("button"), nx = document.createElement("button");
     pv.type = nx.type = "button"; pv.className = "cnav cp"; nx.className = "cnav cn"; pv.textContent = "‹"; nx.textContent = "›"; pv.setAttribute("aria-label", "Edellinen kuva"); nx.setAttribute("aria-label", "Seuraava kuva");
-    pv.addEventListener("click", function (e) { go(-1, e); }); nx.addEventListener("click", function (e) { go(1, e); });
+    function stop(e) { e.preventDefault(); e.stopPropagation(); }
+    pv.addEventListener("click", function (e) { stop(e); to(cur - 1, true); }); nx.addEventListener("click", function (e) { stop(e); to(cur + 1, true); });
+    d.addEventListener("click", function (e) { var i = e.target.closest("i"); stop(e); if (i) { swWarm(w, +i.getAttribute("data-i") + 2); to(+i.getAttribute("data-i"), true); } });
     ph.appendChild(pv); ph.appendChild(nx);
-    t.addEventListener("scroll", function () { var k = Math.round(t.scrollLeft / Math.max(1, t.clientWidth)); Array.prototype.forEach.call(d.children, function (x, j) { x.className = j === k ? "on" : ""; }); }, { passive: true });
+    t.addEventListener("scroll", function () {
+      var k = Math.round(t.scrollLeft / Math.max(1, t.clientWidth));
+      if (k !== cur) { cur = k; Array.prototype.forEach.call(d.children, function (x, j) { x.className = j === k ? "on" : ""; }); for (var j = k; j <= k + 2; j++) swLoad(t, j); }
+    }, { passive: true });
   }
-  ["touchstart", "mouseover", "focusin"].forEach(function (ev) {
-    document.addEventListener(ev, function (e) { var w = e.target && e.target.closest ? e.target.closest(".xl .car .phw") : null; if (w) buildSwipe(w); }, { passive: true, capture: true });
-  });
+  var SWIO1 = null, SWIO2 = null;
+  function swWatch(w) {
+    if (w.__sww) return; w.__sww = 1;
+    if (!window.IntersectionObserver) { buildSwipe(w); swWarm(w, 3); return; }
+    if (!SWIO1) {
+      SWIO1 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { buildSwipe(e.target); swWarm(e.target, 3); } }); }, { rootMargin: "700px 0px" });
+      SWIO2 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { buildSwipe(e.target); swWarm(e.target, 8); } }); }, { rootMargin: "-20% 0px -20% 0px" });
+    }
+    SWIO1.observe(w); SWIO2.observe(w);
+  }
+  function swScan(n) { if (!n || n.nodeType !== 1) return; if (n.matches && n.matches(".xl .car .phw")) swWatch(n); var l = n.querySelectorAll ? n.querySelectorAll(".xl .car .phw") : []; for (var i = 0; i < l.length; i++) swWatch(l[i]); }
+  new MutationObserver(function (ms) { ms.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) swScan(m.addedNodes[i]); }); }).observe(document.body, { childList: true, subtree: true });
+  swScan(document.body);
+  /* Kosketus tai hiiri: lataa heti seuraavat kuvat */
+  ["touchstart", "mouseover"].forEach(function (ev) { document.addEventListener(ev, function (e) { var w = e.target && e.target.closest ? e.target.closest(".xl .car .phw") : null; if (w) { buildSwipe(w); swWarm(w, 5); } }, { passive: true, capture: true }); });
   function card(c) {
     var eng = cardEng(c).replace(/[()]/g, ""), hp = c.hp ? hvHp(c.hp) + " hv" : "";
     var rows = [["Vuosimalli", c.year], ["Mittarilukema", c.km != null ? fmt(c.km) + " km" : ""], ["Teho", hp], ["Moottori", eng ? eng + " l" : ""], ["Polttoaine", String(c.fuel || "").replace(/\s*\(.*\)\s*$/, "")], ["Vaihteisto", gear(c.transmission)], ["Vetotapa", driveFi(c.drivetrain)]];
