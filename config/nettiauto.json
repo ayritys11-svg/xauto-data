@@ -11,5 +11,5 @@
   "Jeep Grand Cherokee 4xe",
   "Jeep Wrangler 4xe"
  ],
- "_extraModels": "Lisähakunimet, joilla malli on Nettiaudossa (sivun mallien lisäksi). Viikkoajo: maanantaisin klo 3.15 (.github/workflows/nettiauto.yml)."
+ "_extraModels": "Lisähakunimet, joilla malli on Nettiaudossa (sivun mallien lisäksi). Kuukausiajo: kuun 1. päivä klo 3.15 (.github/workflows/nettiauto.yml)."
 }
