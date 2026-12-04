@@ -76,5 +76,7 @@
   "_maxIkaPaivaa": "Auto poistetaan sivulta, jos sitä ei ole vahvistettu myynnissä näin monen päivän aikana. Jos haku onnistuu eikä autoa enää löydy, auto poistetaan heti.",
   "autodevMaxPerRun": 35,
   "marketcheckExtraPerRun": 2,
-  "marketcheckMaxPerMonth": 450
+  "marketcheckMaxPerMonth": 450,
+  "taso2Mallit": ["POLESTAR|2"],
+  "_taso2Mallit": "Mallit, joiden verotusarvoa tarkennetaan Nettiauton hinnoilla (MERKKI|MALLI ilman välilyöntejä). Lisää malli, kun Nettiautossa on siitä riittävästi ilmoituksia."
 }
