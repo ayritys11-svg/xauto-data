@@ -1,0 +1,121 @@
+{
+ "files": {
+  "2025_ha": {
+   "url": "https://vero.fi/contentassets/f3326d05d3954bed9c1686a17917754d/henkiloautojen-sovelletut-verotusarvot-2025.xls",
+   "bytes": 10157056,
+   "sha256": "d0a81d0e7014c6ac0abc73916ae4ef0c2fb0cf9cd2ea93b9db176fb0c90a92c2",
+   "sheets": [
+    "Etusivu",
+    "Tammikuu-Januari",
+    "Helmikuu-Februari",
+    "Maaliskuu-Mars",
+    "Huhtikuu-April",
+    "Toukokuu-Maj",
+    "Kesäkuu-Juni",
+    "Heinäkuu-Juli",
+    "Elokuu-Augusti",
+    "Syyskuu-September",
+    "Lokakuu-Oktober",
+    "Marraskuu-November",
+    "Joulukuu-December"
+   ],
+   "rows": 41654,
+   "header": [
+    "",
+    "",
+    "",
+    "",
+    "VERO"
+   ],
+   "fetched": "2026-12-04T20:55:12Z"
+  },
+  "2025_pa": {
+   "url": "https://vero.fi/contentassets/f3326d05d3954bed9c1686a17917754d/pakettiautojen-sovelletut-verotusarvot-2025.xls",
+   "bytes": 966144,
+   "sha256": "1bff74b02e0d1c0b4899498bbfb97cdff44c5beb1ed6015f9f21efb6d31b1e42",
+   "sheets": [
+    "Etusivu",
+    "Tammikuu-Januari",
+    "Helmikuu-Februari",
+    "Maaliskuu-Mars",
+    "Huhtikuu-April",
+    "Toukokuu-Maj",
+    "Kesäkuu-Juni",
+    "Heinäkuu-Juli",
+    "Elokuu-Augusti",
+    "Syyskuu-September",
+    "Lokakuu-Oktober",
+    "Marraskuu-November",
+    "Joulukuu-December"
+   ],
+   "rows": 3635,
+   "header": [
+    "",
+    "",
+    "",
+    "",
+    "VERO"
+   ],
+   "fetched": "2026-12-04T20:55:14Z"
+  },
+  "2026_ha": {
+   "url": "https://vero.fi/contentassets/f3326d05d3954bed9c1686a17917754d/henkiloautojen-sovelletut-verotusarvot-2026.xls",
+   "bytes": 8731648,
+   "sha256": "142b2089e3f2201c8f6d7586531724b6374f6333af148f6d3523dbdecb70564a",
+   "sheets": [
+    "Etusivu",
+    "Tammikuu-Januari",
+    "Helmikuu-Februari",
+    "Maaliskuu-Mars",
+    "Huhtikuu-April",
+    "Toukokuu-Maj",
+    "Kesäkuu-Juni",
+    "Heinäkuu-Juli",
+    "Elokuu-Augusti",
+    "Syyskuu-September",
+    "Lokakuu-Oktober",
+    "Marraskuu-November",
+    "Joulukuu-December"
+   ],
+   "rows": 32856,
+   "header": [
+    "",
+    "",
+    "",
+    "",
+    "VERO"
+   ],
+   "fetched": "2026-12-04T20:55:17Z"
+  },
+  "2026_pa": {
+   "url": "https://vero.fi/contentassets/f3326d05d3954bed9c1686a17917754d/pakettiautojen-sovelletut-verotusarvot-2026.xls",
+   "bytes": 819200,
+   "sha256": "2e88329bee0d4cc4144c91b063cd6e669b0ee8847ead6d225a5f72817f4cb9ee",
+   "sheets": [
+    "Etusivu",
+    "Tammikuu-Januari",
+    "Helmikuu-Februari",
+    "Maaliskuu-Mars",
+    "Huhtikuu-April",
+    "Toukokuu-Maj",
+    "Kesäkuu-Juni",
+    "Heinäkuu-Juli",
+    "Elokuu-Augusti",
+    "Syyskuu-September",
+    "Lokakuu-Oktober",
+    "Marraskuu-November",
+    "Joulukuu-December"
+   ],
+   "rows": 2734,
+   "header": [
+    "",
+    "",
+    "",
+    "",
+    "VERO"
+   ],
+   "fetched": "2026-12-04T20:55:18Z"
+  }
+ },
+ "checked": "2026-12-04T20:55:18Z"
+}
