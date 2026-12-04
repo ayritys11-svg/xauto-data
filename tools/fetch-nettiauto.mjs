@@ -28,7 +28,7 @@ let runId = process.argv[2] || cfg.resumeRunId;
 if (!runId) {
   // Vain mallit, joita on Velon omilla sivuilla (data/listings.json)
   const L = JSON.parse(fs.readFileSync("data/listings.json", "utf8")).cars;
-  const models = [...new Set(L.map(c => `${c.make} ${c.model}`))].sort();
+  const models = [...new Set([...L.map(c => `${c.make} ${c.model}`), ...(cfg.extraModels || [])])].sort(); // extraModels: Nettiauton eri nimet (esim. Chrysler 300C)
   console.log("Mallit:", models.join(", "));
   const input = {
     models,

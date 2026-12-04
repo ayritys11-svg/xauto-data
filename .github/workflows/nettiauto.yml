@@ -1,5 +1,7 @@
 name: Nettiauto-hinnat
 on:
+  schedule:
+    - cron: "15 1 * * 1"        # joka maanantai klo 3.15: sivun mallit Nettiaudosta (~1,5 $ / ajo)
   workflow_dispatch:
     inputs:
       runId: { description: "Jatka olemassa olevaa Apify-ajoa (valinnainen)", required: false }
