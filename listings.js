@@ -833,11 +833,10 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   function rahoHtml(c) {
     var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
-    var opts = [36, 60, 84].map(function (m) { return '<option value="' + m + '"' + (m === 60 ? " selected" : "") + ">" + m + " kk</option>"; }).join("");
     return '<section class="sec rahoitus" data-mid="' + mid + '"><h2>Rahoituslaskuri</h2>' +
       '<p class="lead">Laskuri näyttää arvion kokonaishinnasta ' + eur(mid) + '. Se ei ole rahoitustarjous. Pankki päättää lopullisen erän ja ehdot.</p>' +
-      '<div class="raho-in"><label>Laina-aika <select class="raho-n">' + opts + '</select></label>' +
-      '<label>Esimerkkikorko % <input class="raho-r" type="number" min="0" max="30" step="0.1" value="8"></label></div>' +
+      '<div class="raho-in"><label><span class="rl">Laina-aika <b class="raho-nv">84 kk</b></span><input class="raho-n" type="range" min="12" max="84" step="6" value="84"></label>' +
+      '<label><span class="rl">Esimerkkikorko <b class="raho-rv">0 %</b></span><input class="raho-r" type="range" min="0" max="15" step="0.5" value="0"></label></div>' +
       '<div class="ln sum"><div class="t">Kuukausierä (arvio)</div><div class="v raho-out">–</div></div>' +
       '<p class="lead raho-note" style="margin-top:10px">Kokonaiskustannus ja korko muuttuvat pankin päätöksen mukaan.</p></section>';
   }
@@ -845,12 +844,14 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var sec = root.querySelector(".rahoitus"); if (!sec) return;
     var mid = +sec.getAttribute("data-mid");
     var n = sec.querySelector(".raho-n"), r = sec.querySelector(".raho-r"), out = sec.querySelector(".raho-out");
+    var nv = sec.querySelector(".raho-nv"), rv = sec.querySelector(".raho-rv");
     var upd = function () {
-      var rate = parseFloat(String(r.value).replace(",", "."));
+      var rate = parseFloat(r.value);
       if (isNaN(rate) || rate < 0) { out.textContent = "–"; return; }
+      nv.textContent = n.value + " kk"; rv.textContent = String(rate).replace(".", ",") + " %";
       out.textContent = eur(Math.round(rahoPmt(mid, rate, +n.value)));
     };
-    n.addEventListener("change", upd); r.addEventListener("input", upd); upd();
+    n.addEventListener("input", upd); r.addEventListener("input", upd); upd();
   }
 
   function detail(c) {

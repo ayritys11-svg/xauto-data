@@ -86,11 +86,13 @@ function makeAutovero(D){
   Object.keys(D.g).forEach(function(k){idx[k.toUpperCase()]=D.g[k];});
   var idxW={},idxWF={},idxW3={};if(D.w)Object.keys(D.w).forEach(function(k){idxW[k.toUpperCase()]=D.w[k];});
   if(D.wf)Object.keys(D.wf).forEach(function(k){idxWF[k.toUpperCase()]=D.wf[k];});if(D.w3)Object.keys(D.w3).forEach(function(k){idxW3[k.toUpperCase()]=D.w3[k];});
-  function pickG(mk,md,kb,fu,res){var k=mk+"|"+md+"|"+kb;if(kb<0)return null;
-    if(fu&&idxWF[k+"|"+fu.toUpperCase()]){res.level="malli, teho ja käyttövoima ("+fu+"), viimeisen 12 kk päätökset";return{g:idxWF[k+"|"+fu.toUpperCase()],wm:true};}
-    if(idxW[k]){res.level="malli ja teho, viimeisen 12 kk päätökset";return{g:idxW[k],wm:true};}
+  function pickG(mk,md,kb,fu,res,age){var k=mk+"|"+md+"|"+kb;if(kb<0)return null;
+    /* Suojaus: ryhmä jonka auto on selvästi vanhempi kuin ryhmän vanhin auto (esim. uusi lataushybridi vs. 8 v vanha mild hybrid) ei saa ekstrapoloida */
+    var ok=function(g,ia){return !(age>0&&g&&g[ia]>0&&age>g[ia]*1.5+1.5);};
+    if(fu&&idxWF[k+"|"+fu.toUpperCase()]&&ok(idxWF[k+"|"+fu.toUpperCase()],6)){res.level="malli, teho ja käyttövoima ("+fu+"), viimeisen 12 kk päätökset";return{g:idxWF[k+"|"+fu.toUpperCase()],wm:true};}
+    if(idxW[k]&&ok(idxW[k],6)){res.level="malli ja teho, viimeisen 12 kk päätökset";return{g:idxW[k],wm:true};}
     if(idxW3[k]){res.level="malli ja teho, vain "+idxW3[k][0]+" päätöstä viimeisen 12 kk ajalta (tuettu yhteisillä kertoimilla)";return{g:idxW3[k],wm:true,w3:true};}
-    if(idx[k]){res.level="malli ja teho";return{g:idx[k],wm:false};}
+    if(idx[k]&&ok(idx[k],7)){res.level="malli ja teho";return{g:idx[k],wm:false};}
     return null;}
   function dt(s){return new Date(s+"T00:00:00Z");}
   function cl(c){c=Math.round(c);return Math.max(0,Math.min(359,c));}
@@ -131,10 +133,10 @@ function makeAutovero(D){
     if(r.p===0){res.V=null;res.tax=0;res.taxLow=0;res.taxHigh=0;res.level="nolla";return res;}
     var mk=String(i.make||"").trim().toUpperCase().replace(/\s+/g," "),md=String(i.model||"").trim().toUpperCase().replace(/\s+/g," ");
     var kb=i.kw?Math.floor(i.kw/10):-1,g=null,wm=false;
-    var w3=false,PG=pickG(mk,md,kb,i.fu,res);if(PG){g=PG.g;wm=PG.wm;w3=!!PG.w3;}
     var age=Math.max(0,(today-dt(i.reg))/(365.25*86400000)),km=i.km/1000;
+    var w3=false,PG=pickG(mk,md,kb,i.fu,res,age);if(PG){g=PG.g;wm=PG.wm;w3=!!PG.w3;}
     if(!g){var md2=anResolve(mk,md,i.kw);if(md2&&md2!==md){res.warnings.push("Mallin nimi tulkittiin Verohallinnon nimeksi "+md2+".");md=md2;
-        PG=pickG(mk,md,kb,i.fu,res);if(PG){g=PG.g;wm=PG.wm;w3=!!PG.w3;}}}
+        PG=pickG(mk,md,kb,i.fu,res,age);if(PG){g=PG.g;wm=PG.wm;w3=!!PG.w3;}}}
     if(!g){var a=anEst(mk,md,i.kw,age,km,today);
       if(a){res.an=a;res.V=a.V;res.s=a.s;res.n=a.n;res.level="lähimmät päätökset: "+a.lvl;res.age=age;res.kmK=km;res.a98=a.ageMax;res.k98=a.kmMax;res.win=false;res.dataEnd=AN.end;
         res.VLow=a.V*Math.exp(-1.28*a.s);res.VHigh=a.V*Math.exp(1.28*a.s);res.tax=a.V*r.p/100;res.taxLow=res.VLow*r.p/100;res.taxHigh=res.VHigh*r.p/100;

@@ -1289,14 +1289,12 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 
 /* Historiaraportti: ?-napit ja hinta-arvion teksti vain puhelimelle */
 .xl .sec-rep .rep-l .rq{display:none}
-.xl .est{display:none}
 @media (max-width:767px){
   .xl .sec-rep .rep-l li{flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 8px}
   .xl .sec-rep .rep-l li b{flex:1;min-width:0}
   .xl .sec-rep .rep-l .rq{display:inline-flex;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #15181C;background:#fff;color:#15181C;font-weight:700;font-size:13px;line-height:1;align-items:center;justify-content:center;padding:0;cursor:pointer}
   .xl .sec-rep .rep-l li span{display:none;flex-basis:100%;margin-top:6px}
   .xl .sec-rep .rep-l li.open span{display:block}
-  .xl .est{display:block;font-size:10.5px;line-height:1.4;color:var(--muted);margin:4px 0 8px}
 }
 
 /* Tyhjennä kentät: pieni fontti, matala laatikko */
@@ -1364,3 +1362,8 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
   .xl .car .row.arvo b,.xl .car .row.arvo span{text-align:left!important;align-self:flex-start!important}
 }
 .xl .car .ph .ctrack .cs{scroll-snap-stop:normal!important}
+
+/* Rahoituslaskuri: liukusäätimet; hinta-arvion pikkuteksti kaikilla laitteilla */
+.xl .rahoitus .raho-in label .rl{display:flex;justify-content:space-between;gap:8px}
+.xl .rahoitus input[type=range]{padding:0;min-height:32px;border:0;background:transparent;width:100%;accent-color:#15181C;cursor:pointer}
+.xl .est{display:block;font-size:10px;line-height:1.4;color:var(--muted);margin:4px 0 8px}

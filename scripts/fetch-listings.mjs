@@ -658,6 +658,10 @@ if (!MOCK && !DISCOVER) {
     c.equip = equipFi(d);
     if (d.EngineHP && !c.hp) c.hp = Math.round(+d.EngineHP);
     if (d.BodyClass) c.body = (c.spec.find((x) => x[0] === "Korimalli") || [])[1];
+    { // Kaksiovinen sedan on coupé
+      const bi = c.spec.findIndex((x) => x[0] === "Korimalli"), dr = (c.spec.find((x) => x[0] === "Ovet") || [])[1];
+      if (bi >= 0 && c.spec[bi][1] === "Sedan" && +dr === 2) { c.spec[bi][1] = "Coupé"; c.body = "Coupé"; }
+    }
   }}
 // Liikennemäärä tarkemmin: sama malli, korimalli, moottoriversio ja lähivuosimallit (koko mallin luku talteen)
 if (!MOCK && !DISCOVER) {
