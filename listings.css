@@ -1243,3 +1243,23 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
  .xl .xl-hb .rgw[data-k="dmin"]{display:none!important}
  .xh .search .types,.xh .search > p:has(+ .types){display:none!important}
 }
+
+/* Kuukausierä (arvio) aina mustalla */
+.xl .car .alk,.xl .big .alk,.xl .car .price .alk{color:#15181C!important;font-weight:600!important}
+
+/* Puhelin: matalammat tuotekortit, pienemmät fontit, sama kuvakoko; ei moottorin tilavuutta, ei korimalli-painiketta */
+@media (max-width:767px){
+  .xl .xl-hb .rgw[data-k="dmax"]{display:none!important}
+  .xh .types{display:none!important}
+  .xl .car{padding:7px!important;gap:3px!important}
+  .xl .car h3{font-size:12.5px!important;line-height:1.2!important;min-height:0!important}
+  .xl .car .spec{font-size:10px!important;line-height:1.3!important;min-height:0!important}
+  .xl .car .price{min-height:0!important;gap:3px!important}
+  .xl .car .price b{font-size:12.5px!important}
+  .xl .car .alk{font-size:10px!important}
+  .xl .car .row{font-size:10px!important;padding-bottom:1px!important;gap:6px!important}
+  .xl .car .badges{min-height:0!important}
+  .xl .car .sv{font-size:8.5px!important}
+  .xl .car .conf{padding-top:0!important;font-size:9px!important}
+  .xl .car .specs dt,.xl .car .specs dd{font-size:10px!important;line-height:1.3!important}
+}
