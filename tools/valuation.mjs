@@ -206,7 +206,15 @@ export function valuate(car, ctx) {
       fuel: x.electrification === "PHEV" && !/hybrid|plug/i.test(car.fuel || "") ? "Plug-In Hybrid" : car.fuel }; }
   const vc = vehicleClass(car);
   const age = Math.max(0, mkt.yNow - (car.year + 0.5));
-  const t1 = ctx.tier1 ? ctx.tier1(car) : null;
+  let t1 = ctx.tier1 ? ctx.tier1(car) : null;
+  // Taso 1b: tuoreet Veron päätökset suoraan (data/vero, päivittyy kuukausittain). Yhdistetään calc.js-moottorin arvioon.
+  const t1b = ctx.tier1b ? ctx.tier1b(car) : null;
+  if (t1b && t1b.n >= 5 && t1b.last12) {
+    if (t1 && t1.V > 0 && !t1.noCompare && (t1.n || 0) >= 3) {
+      const w1 = 1 / Math.max(t1.s || 0.3, 0.04) ** 2, w2 = 1 / t1b.s ** 2;
+      t1 = { ...t1, V: Math.exp((w1 * Math.log(t1.V) + w2 * Math.log(t1b.V)) / (w1 + w2)), s: 1 / Math.sqrt(w1 + w2), n: Math.max(t1.n, t1b.n), level: (t1.level || "") + " + " + t1b.n + " tuoretta päätöstä (12 kk)" };
+    } else t1 = { ...(t1 || {}), V: t1b.V, s: t1b.s, n: t1b.n, noCompare: false, level: t1b.n + " tuoretta Veron päätöstä (12 kk)", p: t1 && t1.p != null ? t1.p : t1b.p, pSrc: t1 && t1.pSrc ? t1.pSrc : "Veron päätösten mediaani", pLo: Math.min(t1 && t1.pLo != null ? t1.pLo : t1b.pLo, t1b.p), pHi: Math.max(t1 && t1.pHi != null ? t1.pHi : t1b.pHi, t1b.p) };
+  }
   const t2 = tier2(car, mkt, N);
   const usEur = car.priceUsd / car.fx;
   const rr = ratios && ratios.get(N.make(car.make), age);
@@ -240,6 +248,7 @@ export function valuate(car, ctx) {
     features: car.featuresFi || [], trim_tokens: car.trimTokens || [],
     tier: pick ? pick.tier : null, reliability: pick ? pick.reliability : null, method: pick ? pick.method : "Ei arviota",
     comparables: {
+      tier1b_recent_decisions: t1b && t1b.n ? { V: r(t1b.V), n: t1b.n, last_12_months: t1b.last12, range: [r(t1b.lo), r(t1b.hi)], p_median: t1b.p } : null,
       tier1_vero_decisions: t1 ? { V: r(t1.V), n: t1.n || 0, s: t1.s != null ? +t1.s.toFixed(3) : null, level: t1.level || null, last_12_months: /12 kk/.test(t1.level || "") } : null,
       tier2_nettiauto: t2 && !t2.none ? { V: r(t2.V), range: [r(t2.lo), r(t2.hi)], median_ask: r(t2.ask), discount_pct: +(t2.disc * 100).toFixed(1), equipment_adj_pct: t2.eqAdj, same_trim: t2.sameTrim, n: t2.n, widened: t2.widened, sample: t2.comps.slice(0, 5) } : { n: t2 ? t2.n : 0 },
       tier3_us_ratio: t3 ? { V: r(t3.V), k: +t3.k.toFixed(3), n: t3.n } : null

@@ -6,8 +6,9 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { makeNormalizer, buildMarket, buildRatios, tier2, choose, valuate, askDiscount } from "./valuation.mjs";
+import { makeNormalizer, buildMarket, buildRatios, tier2, choose, valuate, askDiscount, fuelClass, driveClass } from "./valuation.mjs";
 import { extract } from "./features.mjs";
+import { loadVero, tier1b as T1B } from "./vero-data.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const J = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
@@ -17,6 +18,8 @@ const NOW = new Date();
 const mkt = buildMarket(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data/nettiauto.json.gz")))), N, NOW);
 const LIST = J("data/listings.json").cars;
 const NH = J("data/vin_cache.json");
+const VD = loadVero(ROOT, N, ["ha"]);
+const tier1b = process.argv.includes("--no-vero") ? null : (car) => T1B(car, VD, { N, fuelClass, driveClass, now: NOW.toISOString().slice(0, 10) });
 const X = (vin) => { try { return J("data/x/" + vin + ".json"); } catch { return null; } };
 
 // Sivun autot laskentamuotoon. Taso 1 = sivun nykyinen arvio (calc.js-moottori + fetch-listings.mjs).
@@ -52,12 +55,12 @@ if (args.includes("--car")) {
       return e && e.V ? { V: e.V, s: e.s, n: e.n, level: e.level, p: r ? r.p : null, pSrc: r && r.src } : r ? { V: 0, n: 0, p: r.p, pSrc: r.src } : null;
     };
   }
-  console.log(JSON.stringify(valuate(car, { N, mkt, ratios, S, tier1, extract }), null, 2));
+  console.log(JSON.stringify(valuate(car, { N, mkt, ratios, S, tier1, extract, tier1b }), null, 2));
   process.exit(0);
 }
 
 if (args.includes("--listings") || args.includes("--backtest")) {
-  const out = ROWS.map((r) => valuate(r.car, { N, mkt, ratios, S, tier1: () => r.t1, extract }));
+  const out = ROWS.map((r) => valuate(r.car, { N, mkt, ratios, S, tier1: () => r.t1, extract, tier1b }));
   const byTier = {}; out.forEach((o) => { const k = (o.tier || "-") + " " + (o.reliability || "-"); byTier[k] = (byTier[k] || 0) + 1; });
   if (args.includes("--listings")) {
     fs.writeFileSync(path.join(ROOT, "data/valuation.json"), JSON.stringify({ updated: NOW.toISOString(), count: out.length, byTier, cars: out }));
