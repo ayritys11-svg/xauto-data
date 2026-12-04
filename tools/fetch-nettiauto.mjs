@@ -1,0 +1,80 @@
+// Hakee Nettiauton henkilöautoilmoitukset Apifyn kautta (automation_craft/nettiauto-scraper)
+// ja tallentaa ne tiiviinä: data/nettiauto.json.gz + data/nettiauto_meta.json.
+// Asetukset: config/nettiauto.json. Avain: env APIFY_TOKEN.
+// Jatka kesken jäänyttä ajoa: node tools/fetch-nettiauto.mjs <runId>
+import fs from "node:fs";
+import zlib from "node:zlib";
+
+const TOKEN = process.env.APIFY_TOKEN;
+if (!TOKEN) { console.error("APIFY_TOKEN puuttuu"); process.exit(1); }
+const ACTOR = "automation_craft~nettiauto-scraper";
+const API = "https://api.apify.com/v2";
+const cfg = JSON.parse(fs.readFileSync("config/nettiauto.json", "utf8"));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function api(path, opts = {}) {
+  const url = `${API}${path}${path.includes("?") ? "&" : "?"}token=${TOKEN}`;
+  for (let i = 0; ; i++) {
+    const r = await fetch(url, opts);
+    if (r.ok) return r.json();
+    if (i >= 4) throw new Error(`${r.status} ${path}: ${(await r.text()).slice(0, 300)}`);
+    await sleep(5000 * (i + 1));
+  }
+}
+
+let runId = process.argv[2];
+if (!runId) {
+  const input = {
+    vehicleKinds: ["car"],
+    status: "forSale",
+    sort: "priceAsc",
+    includeDetails: !!cfg.includeDetails,
+    maxItems: cfg.maxItems,
+    maxRunSeconds: 5 * 3600,
+  };
+  const r = await api(`/acts/${ACTOR}/runs?memory=1024`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input),
+  });
+  runId = r.data.id;
+  console.log("Ajo käynnistetty:", runId);
+}
+
+let run;
+const t0 = Date.now();
+while (true) {
+  run = (await api(`/actor-runs/${runId}?waitForFinish=60`)).data;
+  if (!["READY", "RUNNING"].includes(run.status)) break;
+  console.log(`${Math.round((Date.now() - t0) / 60000)} min, tila ${run.status}`);
+  if (Date.now() - t0 > 5.6 * 3600e3) { console.error("Aikaraja, jatka: node tools/fetch-nettiauto.mjs " + runId); process.exit(1); }
+}
+console.log("Ajo päättyi:", run.status);
+
+const rows = [];
+for (let off = 0; ; off += 5000) {
+  const r = await fetch(`${API}/datasets/${run.defaultDatasetId}/items?clean=true&limit=5000&offset=${off}&token=${TOKEN}`);
+  const items = await r.json();
+  rows.push(...items);
+  if (items.length < 5000) break;
+}
+
+const num = v => (v == null || v === "" || isNaN(+v) ? null : +v);
+const cars = rows
+  .filter(x => x.make && num(x.price))
+  .map(x => ({
+    id: x.id ?? x.adId ?? null,
+    url: x.url ?? x.adUrl ?? null,
+    make: x.make, model: x.model, variant: x.variant ?? null,
+    year: num(x.year), km: num(x.mileageKm), price: num(x.price), total: num(x.priceTotal),
+    fuel: x.fuel ?? null, gearbox: x.gearbox ?? null, drive: x.drive ?? null, body: x.bodyType ?? null,
+    kw: num(x.powerKw), hp: num(x.powerHp), engine: num(x.engineSizeL),
+    reg: x.firstRegistration ?? null, region: x.region ?? null, seller: x.sellerType ?? null,
+  }));
+
+fs.writeFileSync("data/nettiauto.json.gz", zlib.gzipSync(JSON.stringify(cars)));
+const meta = {
+  updated: new Date().toISOString(), runId, status: run.status, rowsRaw: rows.length, cars: cars.length,
+  costUsd: run.usageTotalUsd ?? null, fieldsSeen: [...new Set(rows.flatMap(Object.keys))].sort(),
+  sample: rows.find(x => x.make) ?? rows[0] ?? null,
+};
+fs.writeFileSync("data/nettiauto_meta.json", JSON.stringify(meta, null, 1));
+console.log(`Tallennettu ${cars.length} autoa, kustannus ${meta.costUsd} USD`);

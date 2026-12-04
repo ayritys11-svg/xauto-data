@@ -1,0 +1,6 @@
+{
+  "_ohje": "Muuta maxItems ja tallenna -> GitHub ajaa Nettiauto-haun Apifyssä (vaatii APIFY_TOKEN-salaisuuden). Testi: 100. Kaikki: 80000.",
+  "maxItems": 100,
+  "includeDetails": true,
+  "run": 1
+}
