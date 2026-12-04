@@ -94,8 +94,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var cl = function (a) { return uniq((a || []).map(function (t) { t = String(t); return /^[A-Z0-9]{2,4}$/.test(t) ? (CODE[t] || "") : t; }).map(shortEq).filter(function (t) { return t.length > 2 && t !== "[object Object]" && !/see dealer|terms apply|subscription|trial/i.test(t); }).map(fiEq)); };
     var G = [["Lisävarusteet ja paketit", cl((e.p || []).concat(e.h || []))], ["Lisävarusteet (myyjän ilmoitus)", cl(e.o)], ["Varusteet (myyjän ilmoitus)", cl(e.f)]]
       .filter(function (g) { return g[1].length; });
-    if (!G.length && !e.msrp) return "";
-    return '<div class="eq eqx">' + (e.msrp ? '<p class="msrp">Uushinta USA:ssa (MSRP): <b>' + fmt(e.msrp) + " $</b></p>" : "") + G.map(function (g) {
+    if (!G.length) return "";
+    return '<div class="eq eqx">' + G.map(function (g) {
       var li = function (t) { return "<li>" + esc(t) + "</li>"; }, N = 12;
       return "<div><h3>" + esc(g[0]) + "</h3><ul>" + g[1].slice(0, N).map(li).join("") + "</ul>" +
         (g[1].length > N ? '<details class="more"><summary>Näytä kaikki (' + g[1].length + ")</summary><ul>" + g[1].slice(N).map(li).join("") + "</ul></details>" : "") + "</div>";
@@ -833,25 +833,26 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   function rahoHtml(c) {
     var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
+    var lo = Math.max(1000, Math.round(mid * 0.5 / 100) * 100), hi = Math.round(mid * 1.5 / 100) * 100;
     return '<section class="sec rahoitus" data-mid="' + mid + '"><h2>Rahoituslaskuri</h2>' +
-      '<p class="lead">Laskuri näyttää arvion kokonaishinnasta ' + eur(mid) + '. Se ei ole rahoitustarjous. Pankki päättää lopullisen erän ja ehdot.</p>' +
-      '<div class="raho-in"><label><span class="rl">Laina-aika <b class="raho-nv">84 kk</b></span><input class="raho-n" type="range" min="12" max="84" step="6" value="84"></label>' +
+      '<div class="raho-in"><label><span class="rl">Hinta <b class="raho-pv">' + eur(mid) + '</b></span><input class="raho-p" type="range" min="' + lo + '" max="' + hi + '" step="100" value="' + mid + '"></label>' +
+      '<label><span class="rl">Laina-aika <b class="raho-nv">84 kk</b></span><input class="raho-n" type="range" min="12" max="84" step="6" value="84"></label>' +
       '<label><span class="rl">Esimerkkikorko <b class="raho-rv">0 %</b></span><input class="raho-r" type="range" min="0" max="15" step="0.5" value="0"></label></div>' +
       '<div class="ln sum"><div class="t">Kuukausierä (arvio)</div><div class="v raho-out">–</div></div>' +
-      '<p class="lead raho-note" style="margin-top:10px">Kokonaiskustannus ja korko muuttuvat pankin päätöksen mukaan.</p></section>';
+      '<p class="lead raho-note" style="margin-top:10px">Ei rahoitustarjous. Pankki päättää lopullisen erän ja ehdot. Kokonaiskustannus ja korko muuttuvat pankin päätöksen mukaan.</p></section>';
   }
   function bindRaho(root, c) {
     var sec = root.querySelector(".rahoitus"); if (!sec) return;
     var mid = +sec.getAttribute("data-mid");
     var n = sec.querySelector(".raho-n"), r = sec.querySelector(".raho-r"), out = sec.querySelector(".raho-out");
-    var nv = sec.querySelector(".raho-nv"), rv = sec.querySelector(".raho-rv");
+    var nv = sec.querySelector(".raho-nv"), rv = sec.querySelector(".raho-rv"), pr = sec.querySelector(".raho-p"), pv = sec.querySelector(".raho-pv");
     var upd = function () {
       var rate = parseFloat(r.value);
       if (isNaN(rate) || rate < 0) { out.textContent = "–"; return; }
-      nv.textContent = n.value + " kk"; rv.textContent = String(rate).replace(".", ",") + " %";
-      out.textContent = eur(Math.round(rahoPmt(mid, rate, +n.value)));
+      pv.textContent = eur(+pr.value); nv.textContent = n.value + " kk"; rv.textContent = String(rate).replace(".", ",") + " %";
+      out.textContent = eur(Math.round(rahoPmt(+pr.value, rate, +n.value)));
     };
-    n.addEventListener("input", upd); r.addEventListener("input", upd); upd();
+    n.addEventListener("input", upd); pr.addEventListener("input", upd); r.addEventListener("input", upd); upd();
   }
 
   function detail(c) {
@@ -889,8 +890,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       .concat(has("Teho (valmistaja)") || !(c.hp || A.kw) ? [] : [["Teho", tehoTxt(c, A, 1)]])
       .concat([["Teho autoverolaskennassa", A.kw ? (kwHvOk(c, A) ? Math.round(A.kw / 0.7355) + " hv / " : "") + A.kw + " kW" : ""], ["Sama malli Suomessa" + ((function () { var AB = { "bensiini": "bens.", "diesel": "dies.", "hybridi": "hybr.", "avoauto": "avo", "farmari": "farm.", "viistoperä": "viistop.", "sedan": "sedan" }; var w = (c.gen ? ["kori " + c.gen[0] + (c.gen[1] < 2090 ? " – " + c.gen[1] : " –")] : []).concat((c.fleetWhy || []).map(function (x) { return AB[x] || x; })).slice(0, 3); return w.length ? " (" + w.join(", ") + ")" : ""; })()), c.fleet != null ? fleetTxt(c) : ""], ["Koko malli Suomessa", c.fleetModel != null ? (c.fleetModel === 0 ? "ei yhtään" : fmt(c.fleetModel) + " kpl") : ""], ["Sijainti", [c.city, c.state].filter(Boolean).join(", ")], ["VIN", c.vin]])
       .filter(function (f) { return f[1]; });
+    if (c.extra && c.extra.msrp) facts.push(["Uushinta USA:ssa (MSRP)", fmt(c.extra.msrp) + " $"]);
     /* Tärkeysjärjestys: ostajan tärkeimmät tiedot ensin */
-    var ORD = [/^Vuosimalli/, /^(Ajettu|Mittarilukema)/, /^(Polttoaine|Käyttövoima)/, /^Sähköistys/, /^Teho/, /^Moottori$/, /^Vaihteisto/, /^Veto/, /^Varustelu/, /^Korimalli/, /^CO/, /^Keskikulutus/, /maantie/i, /kaupun/i, /ulutus/, /^Toimintamatka|^Akku|^Latausteho/, /^Väri/, /^Sisustus/, /^Ovet/, /^Istuma/, /^Omamassa/, /^Vanteet/, /^Huippunopeus/, /^Akseliväli/, /^Valmistusmaa/, /^Moottorikoodi/, /^Sama malli/, /^Koko malli/, /^Sijainti/, /^VIN/];
+    var ORD = [/^Vuosimalli/, /^(Ajettu|Mittarilukema)/, /^(Polttoaine|Käyttövoima)/, /^Sähköistys/, /^Teho/, /^Moottori$/, /^Vaihteisto/, /^Veto/, /^Varustelu/, /^Korimalli/, /^CO/, /^Keskikulutus/, /maantie/i, /kaupun/i, /ulutus/, /^Toimintamatka|^Akku|^Latausteho/, /^Väri/, /^Sisustus/, /^Ovet/, /^Istuma/, /^Omamassa/, /^Vanteet/, /^Huippunopeus/, /^Akseliväli/, /^Valmistusmaa/, /^Moottorikoodi/, /^Sama malli/, /^Koko malli/, /^Uushinta/, /^Sijainti/, /^VIN/];
     var rk = function (f) { if (f[0] === "VIN") return 999; for (var i = 0; i < ORD.length; i++) if (ORD[i].test(f[0])) return i; return 50; };
     facts = facts.map(function (f, i) { return [f, i]; }).sort(function (x, y) { return rk(x[0]) - rk(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; });
     var isCons = function (f) { return /ulutus/.test(f[0]); }, cons = facts.filter(isCons), firstCons = facts.findIndex(isCons);
@@ -1234,13 +1236,20 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   // Sisältö piirretään vasta datan tultua, joten selaimen oma palautus ei toimi: tallennetaan kohta itse.
   var SK = "velo-scroll:" + location.pathname + location.search, firstRoute = true, saveT = 0;
   function skey(h) { return SK + (h == null ? location.hash : h); }
-  function saveScroll(h) { try { sessionStorage.setItem(skey(h), String(Math.round(window.scrollY))); } catch (e) {} }
+  function saveScroll(h) { if (location.hash.length > 1 && !DETC && h == null) return; try { sessionStorage.setItem(skey(h), String(Math.round(window.scrollY))); } catch (e) {} }
   function restoreScroll() {
     var y = null; try { y = sessionStorage.getItem(skey()); } catch (e) {}
     if (y == null) return;
     y = +y; window.scrollTo(0, y);
     requestAnimationFrame(function () { window.scrollTo(0, y); });
-    setTimeout(function () { if (Math.abs(window.scrollY - y) > 40) window.scrollTo(0, y); }, 350);
+    /* Sisältö (kuvat, osiot) kasvattaa sivua vähitellen: yritetään uudelleen kunnes kohta on saavutettu tai käyttäjä itse vierittää */
+    var tries = 0, stop = false, onU = function () { stop = true; };
+    window.addEventListener("touchstart", onU, { once: true, passive: true }); window.addEventListener("wheel", onU, { once: true, passive: true });
+    (function again() {
+      if (stop || ++tries > 30) return;
+      if (Math.abs(window.scrollY - y) > 8 && document.documentElement.scrollHeight >= y + window.innerHeight * 0.6) window.scrollTo(0, y);
+      setTimeout(again, 100);
+    })();
   }
   {
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
