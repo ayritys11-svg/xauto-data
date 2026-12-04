@@ -1,7 +1,7 @@
 {
   "_ohje": "Hakee Nettiautosta vain mallit, jotka ovat Velon sivuilla (data/listings.json). Muuta maxItems tai run ja tallenna -> GitHub ajaa haun Apifyssä (vaatii APIFY_TOKEN-salaisuuden). Testi: 100. Kaikki: 10000.",
-  "maxItems": 100,
+  "maxItems": 2000,
   "minYear": 2014,
   "includeDetails": true,
-  "run": 2
+  "run": 3
 }
