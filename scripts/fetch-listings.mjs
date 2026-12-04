@@ -6,10 +6,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEngine } from "./engine.mjs";
+import zlib from "node:zlib";
+import { makeNormalizer, buildMarket, tier2, choose } from "../tools/valuation.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8"));
+// Taso 2: verotusarvon tarkennus Nettiauton hinnoilla (tools/valuation.mjs), vain asetuksen taso2Mallit-malleille
+const T2 = (() => { try {
+  const N = makeNormalizer(JSON.parse(fs.readFileSync(path.join(ROOT, "data/model_alias.json"), "utf8")));
+  return { N, models: S.taso2Mallit || [], mkt: buildMarket(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data/nettiauto.json.gz")))), N) };
+} catch (e) { console.error("Taso 2 ei käytössä:", e.message); return null; } })();
 const DISCOVER = process.argv.includes("--discover");
 const DQ = DISCOVER ? JSON.parse(fs.readFileSync(path.join(ROOT, "config/discover.json"), "utf8")) : null;
 const Q = DISCOVER ? DQ.searches : JSON.parse(fs.readFileSync(path.join(ROOT, "config/searches.json"), "utf8")).searches;
@@ -466,6 +473,14 @@ function calc(L, fx) {
     }
   }
 
+  // Taso 2: tarkennetaan Nettiauton hinnoilla (pyyntihinta miinus Veron 3–15 % vähennys), kun ne ovat sopusoinnussa päätösten kanssa
+  if (T2 && !noCompare && T2.models.includes(T2.N.key(v.make, v.model))) {
+    const t = tier2({ make: v.make, model: String(v.model), year, km, fuel: F.fi, drive: v.drivetrain, kw }, T2.mkt, T2.N);
+    const c = choose({ V: best.V, s: best.s, n: best.n }, t, null);
+    if (c && c.reliability !== "ESTIMATED" && /Nettiauto/.test(c.method)) {
+      best = Object.assign({}, best, { V: c.V, VLow: c.V * Math.exp(-1.28 * c.s), VHigh: c.V * Math.exp(1.28 * c.s), s: c.s, level: (best.level || "") + ", tarkennettu " + t.n + " Nettiauto-ilmoituksella" });
+    }
+  }
   const V = best.V, VLo = best.VLow, VHi = best.VHigh;
 
   // 3) Valmiit autoveropäätökset samasta autosta (vain veroprosentin varmistus)
