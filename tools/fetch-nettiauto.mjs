@@ -33,7 +33,7 @@ if (!runId) {
     ...(cfg.minYear ? { minYear: cfg.minYear } : {}),
     vehicleKinds: ["car"],
     status: "forSale",
-    sort: "priceAsc",
+    sort: cfg.sort || "priceAsc",
     includeDetails: !!cfg.includeDetails,
     maxItems: cfg.maxItems,
     maxRunSeconds: 5 * 3600,
@@ -76,12 +76,18 @@ const cars = rows
     reg: x.firstRegistration ?? null, region: x.region ?? null, seller: x.sellerType ?? null,
   }));
 
-fs.writeFileSync("data/nettiauto.json.gz", zlib.gzipSync(JSON.stringify(cars)));
+// Yhdistä aiempiin (sama päivä/viikko): uusi tieto korvaa vanhan saman ilmoituksen
+let prev = [];
+if (cfg.merge && fs.existsSync("data/nettiauto.json.gz")) prev = JSON.parse(zlib.gunzipSync(fs.readFileSync("data/nettiauto.json.gz")));
+const byId = new Map(prev.map(c => [c.id, c]));
+for (const c of cars) byId.set(c.id, c);
+const all = [...byId.values()];
+fs.writeFileSync("data/nettiauto.json.gz", zlib.gzipSync(JSON.stringify(all)));
 const meta = {
-  updated: new Date().toISOString(), runId, status: run.status, rowsRaw: rows.length, cars: cars.length,
+  updated: new Date().toISOString(), runId, status: run.status, rowsRaw: rows.length, carsThisRun: cars.length, cars: all.length,
   costUsd: run.usageTotalUsd ?? null, fieldsSeen: [...new Set(rows.flatMap(Object.keys))].sort(),
   searches: rows.filter(x => x.searchTotal != null && !x.make).slice(0, 50),
   sample: rows.find(x => x.make) ?? rows[0] ?? null,
 };
 fs.writeFileSync("data/nettiauto_meta.json", JSON.stringify(meta, null, 1));
-console.log(`Tallennettu ${cars.length} autoa, kustannus ${meta.costUsd} USD`);
+console.log(`Tallennettu ${all.length} autoa, kustannus ${meta.costUsd} USD`);
