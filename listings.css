@@ -1218,3 +1218,6 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 
 /* Hinnan viereen alin kuukausierä (arvio) */
 .xl .car .cside .price .alk{display:block;font-size:17px;font-weight:600;color:var(--fg);margin-top:2px}
+
+/* Puhelin: kortista pois vaihteisto ja vetotapa */
+@media(max-width:767px){.xl .car .specs .nph{display:none!important}}

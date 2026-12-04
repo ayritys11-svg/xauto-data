@@ -619,13 +619,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Hinnan viereen alin kuukausierä (arvio): pisin laina-aika ja esimerkkikorko, sama kuin tietosivun laskurissa */
   function alkHtml(c) {
     var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
-    var pmt = Math.round(rahoPmt(mid, 8, 84));
+    var pmt = Math.round(rahoPmt(mid, 0, 84)); /* halvin laskurin näyttämä erä: pisin aika (84 kk), 0 % korko */
     return ' <span class="alk">/ alk. ' + fmt(pmt) + " €/kk</span>";
   }
   function card(c) {
     var eng = cardEng(c).replace(/[()]/g, ""), hp = c.hp ? hvHp(c.hp) + " hv" : "";
     var rows = [["Vuosimalli", c.year], ["Mittarilukema", c.km != null ? fmt(c.km) + " km" : ""], ["Teho", hp], ["Moottori", eng ? eng + " l" : ""], ["Polttoaine", String(c.fuel || "").replace(/\s*\(.*\)\s*$/, "")], ["Vaihteisto", gear(c.transmission)], ["Vetotapa", driveFi(c.drivetrain)]];
-    var sp = rows.filter(function (r) { return r[1]; }).map(function (r) { return "<dt>" + r[0] + ":</dt><dd>" + esc(r[1]) + "</dd>"; }).join("");
+    var sp = rows.filter(function (r) { return r[1]; }).map(function (r) { var x = r[0] === "Vaihteisto" || r[0] === "Vetotapa" ? ' class="nph"' : ""; return "<dt" + x + ">" + r[0] + ":</dt><dd" + x + ">" + esc(r[1]) + "</dd>"; }).join("");
     var n = Math.max(+c.photos || 1, 1);
     return '<a class="car" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
       '<div class="phw">' + photo(c, null) + '<span class="pcount"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>' + n + "</span></div>" +
