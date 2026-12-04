@@ -641,7 +641,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function alkHtml(c, bare) {
     var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
     var pmt = Math.round(rahoPmt(mid, 0, 84)); /* halvin laskurin näyttämä erä: pisin aika (84 kk), 0 % korko */
-    return '<span class="alk">' + (bare ? "" : "alk. ") + fmt(pmt) + " €/kk</span>";
+    return '<span class="alk">' + fmt(pmt) + " €/kk</span>";
   }
   /* Korttikuvien pyyhkäisy: kuvarata ja pisteet luodaan heti kun kortti lähestyy ruutua; kuvat ladataan jonossa etukäteen sen kortin kohdalla, jonka kohdalla ollaan */
   function swLoad(t, k) { var im = t.querySelectorAll("img")[k]; if (im && !im.getAttribute("src")) { im.src = im.getAttribute("data-src"); if (im.__go) im.__go(); } }

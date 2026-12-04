@@ -1377,3 +1377,9 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 /* Varustelistojen otsikoihin harmaa viiva */
 .xl .sec-info .eq h3{padding-bottom:8px;border-bottom:1px solid #D5DAE0}
 .xl .ln .nw{white-space:nowrap}
+
+/* Kortin oikea laita: Sama malli / Arvo Suomessa / tarkkuus tiiviisti yhteen ja alas hinta-arvion tarkkuuden viereen */
+.xl .car .cside{justify-content:flex-start!important;gap:4px!important}
+.xl .car .cside .price{margin-bottom:auto!important}
+.xl .car .cside .row.arvo{padding-bottom:4px!important;gap:1px!important;margin:0!important}
+.xl .car .cside .row.arvo.r1{margin-top:6px!important}
