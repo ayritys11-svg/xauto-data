@@ -620,18 +620,41 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function alkHtml(c) {
     var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
     var pmt = Math.round(rahoPmt(mid, 0, 84)); /* halvin laskurin näyttämä erä: pisin aika (84 kk), 0 % korko */
-    return ' <span class="alk">/ alk. ' + fmt(pmt) + " €/kk</span>";
+    return '<span class="alk">/ alk. ' + fmt(pmt) + " €/kk</span>";
   }
+  /* Korttikuvien pyyhkäisy: lisäkuvat luodaan vasta ensimmäisellä kosketuksella tai hiiren tulolla (ei raskasta latausta kaikille korteille) */
+  function buildSwipe(w) {
+    if (w.__sw) return; w.__sw = 1;
+    var a = w.closest(".car"), id = a && a.getAttribute("data-id"), c = null;
+    var L = (DATA && DATA.cars) || [];
+    for (var i = 0; i < L.length; i++) if (String(L[i].id) === id) { c = L[i]; break; }
+    if (!c) return;
+    var U = urls(c).slice(0, 12); if (U.length < 2) return;
+    var ph = w.querySelector(".ph"); if (!ph) return;
+    var t = document.createElement("div"); t.className = "ctrack";
+    t.innerHTML = U.map(function (u, k) { return k === 0 ? '<div class="cs"></div>' : '<div class="cs"><img src="' + esc(u) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""></div>'; }).join("");
+    ph.appendChild(t);
+    var d = document.createElement("span"); d.className = "cdots"; d.innerHTML = U.map(function (u, k) { return "<i" + (k === 0 ? ' class="on"' : "") + "></i>"; }).join(""); ph.appendChild(d);
+    var go = function (dir, e) { e.preventDefault(); e.stopPropagation(); var k = Math.round(t.scrollLeft / Math.max(1, t.clientWidth)) + dir; k = Math.max(0, Math.min(U.length - 1, k)); t.scrollTo({ left: k * t.clientWidth, behavior: "smooth" }); };
+    var pv = document.createElement("button"), nx = document.createElement("button");
+    pv.type = nx.type = "button"; pv.className = "cnav cp"; nx.className = "cnav cn"; pv.textContent = "‹"; nx.textContent = "›"; pv.setAttribute("aria-label", "Edellinen kuva"); nx.setAttribute("aria-label", "Seuraava kuva");
+    pv.addEventListener("click", function (e) { go(-1, e); }); nx.addEventListener("click", function (e) { go(1, e); });
+    ph.appendChild(pv); ph.appendChild(nx);
+    t.addEventListener("scroll", function () { var k = Math.round(t.scrollLeft / Math.max(1, t.clientWidth)); Array.prototype.forEach.call(d.children, function (x, j) { x.className = j === k ? "on" : ""; }); }, { passive: true });
+  }
+  ["touchstart", "mouseover", "focusin"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { var w = e.target && e.target.closest ? e.target.closest(".xl .car .phw") : null; if (w) buildSwipe(w); }, { passive: true, capture: true });
+  });
   function card(c) {
     var eng = cardEng(c).replace(/[()]/g, ""), hp = c.hp ? hvHp(c.hp) + " hv" : "";
     var rows = [["Vuosimalli", c.year], ["Mittarilukema", c.km != null ? fmt(c.km) + " km" : ""], ["Teho", hp], ["Moottori", eng ? eng + " l" : ""], ["Polttoaine", String(c.fuel || "").replace(/\s*\(.*\)\s*$/, "")], ["Vaihteisto", gear(c.transmission)], ["Vetotapa", driveFi(c.drivetrain)]];
     var sp = rows.filter(function (r) { return r[1]; }).map(function (r) { var x = r[0] === "Vaihteisto" || r[0] === "Vetotapa" ? ' class="nph"' : ""; return "<dt" + x + ">" + r[0] + ":</dt><dd" + x + ">" + esc(r[1]) + "</dd>"; }).join("");
     var n = Math.max(+c.photos || 1, 1);
-    return '<a class="car" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
-      '<div class="phw">' + photo(c, null) + '<span class="pcount"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>' + n + "</span></div>" +
+    return '<a class="car" data-id="' + esc(c.id) + '" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
+      '<div class="phw" data-n="' + n + '">' + photo(c, null) + "</div>" +
       '<div class="cmain"><h3><span class="tt">' + esc(cardName(c)) + '</span></h3><dl class="specs">' + sp + "</dl>" +
       (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + "</div>" +
-      '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</b>' + alkHtml(c) + '<small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
+      '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + alkHtml(c) + '</b><small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
       '<div class="row arvo r1"><span>Sama malli Suomessa</span><b' + (isRare(c) ? ' class="rc"' : "") + ">" + (c.fleet != null ? fleetTxt(c) : "–") + "</b></div>" +
       '<div class="row arvo r2"><span>Arvo Suomessa</span><b>' + arvoFi(c) + "</b></div>" + conf(c) +
       "</div></a>";
@@ -760,12 +783,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (!c.vin || String(c.vin).length !== 17) return "";
     var items = [["Kolari- ja vahinkomerkinnät", "Onko autolla ollut vakuutusyhtiön lunastus tai vakava vahinko."], ["Lunastus-, tulva- ja romutusmerkinnät", "Salvage, flood, junk, rebuilt: yleisimmät syyt, miksi auto on arvoton Suomessa."], ["Mittarilukemahistoria", "Lukemat eri vuosilta: näkee, onko mittaria muutettu."], ["Omistajat ja käyttötarkoitus", "Omistajien määrä ja onko auto ollut vuokra- tai yritysautona."], ["Huutokauppa- ja vauriotiedot", "Jos auto on ollut huutokaupassa, myyntitiedot ja kuvat."], ["Varkausmerkinnät", "Onko autoa ilmoitettu varastetuksi."]];
     return '<section class="sec sec-rep" id="xl-rep"><h2>Historiaraportti</h2><p class="lead">Ennen kuin ostat auton, tarkista sen tausta. Raportti haetaan USA:n viranomaisten ajoneuvorekisteristä (NMVTIS) ja sen kumppaneilta. Se avautuu heti maksun jälkeen.</p><ul class="rep-l">' +
-      items.map(function (x) { return "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>"; }).join("") +
+      items.map(function (x) { return '<li><b>' + esc(x[0]) + '</b><button type="button" class="rq" aria-expanded="false" aria-label="Näytä selitys: ' + esc(x[0]) + '">?</button><span>' + esc(x[1]) + "</span></li>"; }).join("") +
       '</ul><div class="rep-b"><div><b class="rep-p"></b><small>Kertamaksu, sis. ALV. Ei tilausta eikä rekisteröitymistä.</small></div><a class="cta rep-go" href="#" aria-disabled="true">Avautuu pian</a></div>' +
       '<p class="rep-n">Jos autolla ei ole merkintöjä, raportti kertoo sen: se on hyvä uutinen. Raportti perustuu USA:n tietokantoihin eikä sisällä huoltohistoriaa. Maksamalla pyydät raportin toimitusta heti ja menetät 14 päivän peruutusoikeuden. Jos raporttia ei saada tuotettua, maksu palautetaan automaattisesti.</p></section>';
   }
   function bindReport(c) {
     var sec = root.querySelector("#xl-rep"); if (!sec) return;
+    sec.addEventListener("click", function (e) { var q = e.target.closest(".rq"); if (!q) return; var li = q.parentNode, o = !li.classList.contains("open"); li.classList.toggle("open", o); q.setAttribute("aria-expanded", o ? "true" : "false"); });
     repCfg().then(function (C) {
       var go = sec.querySelector(".rep-go"), pr = sec.querySelector(".rep-p");
       if (!go) return;
@@ -860,7 +884,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     root.innerHTML =
       '<a class="back" href="#" aria-label="Takaisin kaikkiin autoihin"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>' +
       '<div class="hd">' + gallery(c) + '<div class="info"><div class="ttl"><h1>' + esc(c.title) + '</h1>' + favBtn(c) + "</div>" + '<p class="spec dsp">' + [fmt(c.km) + " km", c.fuel, (cardEng(c) ? cardEng(c).replace(/[()]/g, "").replace(".", ",") + " l" : ""), tehoTxt(c, A, 0)].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" +
-      '<div><small style="color:var(--muted)">Hinta Suomessa rekisteröitynä</small><div class="big"><span class="xmid" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</span>' + alkHtml(c) + '</div><div class="bigr"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>" + saveBadge(c, 1) + conf(c) +
+      '<div><small style="color:var(--muted)">Hinta Suomessa rekisteröitynä</small><div class="big"><span class="xmid" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</span>' + alkHtml(c) + '</div><div class="bigr"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>" + '<p class="est">Hinta on arvio. Hinta vaihtelee, koska autoveron, tullin ja kuljetuksen tarkat summat selviävät vasta tarjouksessa. Saat tarkan hinnan ennen kuin mitään ostetaan. Lopullisen autoveron päättää Verohallinto.</p>' + saveBadge(c, 1) + conf(c) +
       '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title)) + '">Kysy lisätietoa</a>' +
       "</div></div>" +
       '<section class="sec"><h2><b>1</b>Mistä hinta koostuu</h2>' + s1 + "</section>" +

@@ -1263,3 +1263,44 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
   .xl .car .conf{padding-top:0!important;font-size:9px!important}
   .xl .car .specs dt,.xl .car .specs dd{font-size:10px!important;line-height:1.3!important}
 }
+
+/* Kuukausierä: sama fontti ja koko kuin kokonaishinta, kaikilla laitteilla (alk. on b-elementin sisällä hinnan perässä) */
+.xl .car .price b{white-space:normal!important}
+.xl .car .price b .alk,.xl .big .alk{display:inline-block!important;font:inherit!important;font-size:inherit!important;font-weight:inherit!important;color:#15181C!important;margin-left:.4em!important;white-space:nowrap!important;letter-spacing:inherit!important;line-height:inherit!important}
+
+/* Kuvalaskuri pois korteista */
+.xl .car .pcount{display:none!important}
+
+/* Sama malli Suomessa / Arvo Suomessa: pienemmät fontit (tietokone ja tabletti) */
+@media (min-width:768px){
+  .xl .car .row.arvo,.xl .car .row.arvo span,.xl .car .row.arvo b{font-size:12px!important}
+}
+
+/* Korttikuvien pyyhkäisy */
+.xl .car .ph .ctrack{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;z-index:2;touch-action:pan-x pan-y}
+.xl .car .ph .ctrack::-webkit-scrollbar{display:none}
+.xl .car .ph .ctrack .cs{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;height:100%}
+.xl .car .ph .ctrack .cs:not(:first-child){background:#EEF0F3}
+.xl .car .ph .ctrack .cs img{position:absolute!important;inset:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;opacity:1!important}
+.xl .car .ph .cdots{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:4px;z-index:3;pointer-events:none}
+.xl .car .ph .cdots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 2px rgba(0,0,0,.45)}
+.xl .car .ph .cdots i.on{background:#fff}
+.xl .car .ph .cnav{display:none;position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#15181C;font-size:20px;line-height:28px;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.xl .car .ph .cnav.cp{left:6px}
+.xl .car .ph .cnav.cn{right:6px}
+@media (hover:hover) and (pointer:fine){.xl .car .ph:hover .cnav{display:block}}
+
+/* Historiaraportti: ?-napit ja hinta-arvion teksti vain puhelimelle */
+.xl .sec-rep .rep-l .rq{display:none}
+.xl .est{display:none}
+@media (max-width:767px){
+  .xl .sec-rep .rep-l li{flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 8px}
+  .xl .sec-rep .rep-l li b{flex:1;min-width:0}
+  .xl .sec-rep .rep-l .rq{display:inline-flex;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #15181C;background:#fff;color:#15181C;font-weight:700;font-size:13px;line-height:1;align-items:center;justify-content:center;padding:0;cursor:pointer}
+  .xl .sec-rep .rep-l li span{display:none;flex-basis:100%;margin-top:6px}
+  .xl .sec-rep .rep-l li.open span{display:block}
+  .xl .est{display:block;font-size:10.5px;line-height:1.4;color:var(--muted);margin:4px 0 8px}
+}
+
+/* Tyhjennä kentät: pieni fontti, matala laatikko */
+.xl .bar .pk-clr,.xl:not(#xh-feat) .xl-lp > .bar .pk-clr,.xl.xl-hb:not(#xh-feat) .xl-lp > .bar .pk-clr{font-size:12.5px!important;height:30px!important;min-height:30px!important;line-height:30px!important;padding:0 16px!important;font-weight:600!important}
