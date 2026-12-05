@@ -46,16 +46,20 @@ export function modCosts({ year, make, model, trim, text, n2, M }) {
     (mk === "TOYOTA" && /^(TACOMA|TUNDRA)/.test(md)) || (mk === "NISSAN" && /^(TITAN|FRONTIER)/.test(md)) ||
     (mk === "CADILLAC" && /^(ESCALADE|CT5)/.test(md)) || (mk === "LINCOLN" && /^(NAVIGATOR|AVIATOR)/.test(md));
   let lights, why;
-  if (y && y <= 2007) { lights = CHEAP; why = "vanhempi USA-auto: erilliset polttimokannat ja yksinkertainen johdotus"; }
+  const EURO = /^(POLESTAR|LAND ROVER|VOLVO|BMW|MERCEDES-BENZ|AUDI|PORSCHE|VOLKSWAGEN|JAGUAR|MINI|FIAT|ALFA ROMEO|MASERATI)$/.test(mk);
+  const CC = /^(DODGE|CHRYSLER)$/.test(mk) && /^(CHARGER|CHALLENGER)/.test(md);
+  if (EURO) { lights = M.valotEU || [200, 500]; why = "eurooppalainen merkki: takavilkut usein valmiiksi keltaiset"; }
+  else if (CC) { lights = y <= 2014 ? (M.valotCC1 || [500, 900]) : (M.valotCC2 || [900, 1500]); why = y <= 2014 ? "Charger/Challenger 2014 ja vanhempi: polttimo- ja johtosarjamuutos" : "Charger/Challenger 2015 ja uudempi: LED-takavalot, ohjelmointi ja muutosmoduuli"; }
+  else if (y && y <= 2007) { lights = CHEAP; why = "vanhempi USA-auto: erilliset polttimokannat ja yksinkertainen johdotus"; }
   else if (isRam && (ramN || mk === "RAM")) { lights = CHEAP; why = "RAM: takavilkut ja etuparkit koodataan ohjainlaitteesta tai muutetaan polttimoilla"; }
   else if (isF && !premium) { lights = CHEAP; why = "F-sarja: valot koodataan FORScanilla tai muutetaan polttimoilla"; }
   else if (premium) { lights = DEAR; why = "huippuvarustelu: sinetöidyt täys-LED-takavalot tai USA-projektoriumpiot"; }
   else if (special) { lights = DEAR; why = "urheilu- tai erikoismalli: umpioiden vaihto tai johtosarjamuutos"; }
   else if (y >= 2024) { lights = DEAR; why = "uusi vuosimalli: CAN-väyläohjatut LED-valot, ohjelmointi ei yksin riitä"; }
   else if (mk === "FORD" && /^MUSTANG/.test(md) && y >= 2015) { lights = CHEAP; why = "Mustang 2015–2023: takavalot muutetaan ohjelmoinnilla tai moduulilla"; }
-  else if ((/^(DODGE|CHRYSLER)$/.test(mk) && /^(CHARGER|CHALLENGER|DURANGO)/.test(md) || mk === "JEEP" && /^GRAND CHEROKEE/.test(md)) && y >= 2011 && y <= 2021) { lights = CHEAP; why = "valot ohjelmoidaan AlfaOBD:llä"; }
+  else if ((mk === "DODGE" && /^DURANGO/.test(md) || mk === "JEEP" && /^GRAND CHEROKEE/.test(md)) && y >= 2011 && y <= 2021) { lights = CHEAP; why = "valot ohjelmoidaan AlfaOBD:llä"; }
   else if (gmFamily) { lights = CHEAP; why = "perus- tai keskitason valot: ohjelmointi tai polttimomuutos"; }
-  else if (/^(DODGE|CHRYSLER)$/.test(mk) && /^(CHARGER|CHALLENGER|DURANGO)/.test(md) || mk === "JEEP" && /^GRAND CHEROKEE/.test(md)) { lights = y >= 2008 && y <= 2017 ? MID : DEAR; why = "vuosimalli ei kuulu valmiin koodausratkaisun vuosiin 2011–2021, varovainen arvio"; }
+  else if (mk === "DODGE" && /^DURANGO/.test(md) || mk === "JEEP" && /^GRAND CHEROKEE/.test(md)) { lights = y >= 2008 && y <= 2017 ? MID : DEAR; why = "vuosimalli ei kuulu valmiin koodausratkaisun vuosiin 2011–2021, varovainen arvio"; }
   else if (y >= 2008 && y <= 2017) { lights = MID; why = "malli ei ole valmiiden ratkaisujen listalla, varovainen arvio"; }
   else { lights = DEAR; why = "malli ei ole valmiiden ratkaisujen listalla: arvioitu umpioiden vaihdon mukaan"; }
 
