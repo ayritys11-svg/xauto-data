@@ -1,7 +1,7 @@
 name: Traficom ajoneuvokanta
 # Lataa Suomen ajoneuvokannan tilastot (merkit ja mallit ajoneuvoluokittain, myös kuorma-autot N2/N3)
 # hakujärjestyksen "Suomessa yleinen malli" -laskentaan. Pilviympäristö ei yllä näihin osoitteisiin, siksi ajo GitHubissa.
-# Patrik hyväksyi 5.12.2026.
+# Patrik hyväksyi 5.12.2026. Excelit (n. 22 Mt) tallennetaan GitHubin julkaisuun "traficom-data", ei repoon (Patrik 5.12.2026).
 on:
   schedule:
     - cron: "10 4 5 1,7 *"      # 5.1. ja 5.7. (Traficom päivittää tiedostot puolivuosittain)
@@ -28,6 +28,14 @@ jobs:
           curl -fsSL -o statfin-merek-taulut.json "https://pxdata.stat.fi/PxWeb/api/v1/fi/StatFin/merek/" || echo "stat.fi epaonnistui"
           curl -fsSL -A "Mozilla/5.0" -o aut-markkinatilastot.html "https://aut.fi/markkinatilastot/" || echo "aut.fi epaonnistui"
           ls -la
+      - name: Excelit julkaisuliitteiksi (reposta erillään, jotta repo pysyy alle jsDelivrin 50 Mt:n rajan)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd data/traficom
+          gh release view traficom-data >/dev/null 2>&1 || gh release create traficom-data --title "Traficom ajoneuvokanta" --notes "Traficomin Excel-tiedostot. Päivittyy työnkulussa traficom.yml."
+          for f in *.xlsx; do [ -s "$f" ] && gh release upload traficom-data "$f" --clobber; done
+          rm -f *.xlsx
       - name: Tallenna
         run: |
           git config user.name "xauto-bot"
