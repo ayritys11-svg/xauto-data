@@ -24,8 +24,8 @@
   "kuljetusYlarajaKerroin": 1.15,
   "huolinta": 150,
   "katsastusJaRekisterointi": 450,
-  "katsastusJaRekisterointiMuu": 1350,
-  "_katsastusJaRekisterointi": "450 € = EU-auto (CoC, ei valomuutoksia). Muu = USA, Kanada, Japani, Korea: vastaavuustodistus, valomuutokset ja rekisteröintikatsastus (Patrik 5.12.2026: tyypillisesti 1 100 – 1 800 €).",
+  "euMuutos": { "vastaavuus": [350, 550], "siirtolupa": 20, "valotEU": [200, 500], "valotUusi": [600, 900], "valotVanha": [400, 650] },
+  "_euMuutos": "EU-vaatimustenmukaisuus ja valomuutokset EU:n ulkopuolelta tuotavalle autolle (arvio per auto): vastaavuustodistus + siirtolupa + valomuutokset. valotEU = eurooppalainen merkki (takavilkut usein valmiiksi keltaiset), valotUusi = LED-valot tai vuosimalli 2020-, valotVanha = muut. Patrik 5.12.2026.",
   "palvelumaksu": 1500,
   "alv": 0.255,
   "tulli": 0.1,
@@ -85,8 +85,8 @@
   "autodevMaxPerRun": 35,
   "marketcheckExtraPerRun": 2,
   "marketcheckMaxPerMonth": 450,
-  "rekisterointiluokkaLisakulu": { "N1_REDUCED": 400, "N2": 600 },
-  "_rekisterointiluokkaLisakulu": "Lisäkulu katsastus- ja rekisteröintihintaan pickupin luokan mukaan: N1 = takapenkkien poisto ja muutoskatsastus (yhteensä 1 750 €), N2 = 89 km/h nopeudenrajoitin ja todistus (yhteensä 1 950 €).",
+  "rekisterointiluokkaLisakulu": { "N1_REDUCED": 400, "N2": 650 },
+  "_rekisterointiluokkaLisakulu": "Pickupin luokkamuutoksen lisäkulu: N1 = takapenkkien poisto ja muutoskatsastus, N2 = 89 km/h nopeudenrajoitin ja todistus (500 – 800 €).",
   "taso2Mallit": ["POLESTAR|2"],
   "_taso2Mallit": "Mallit, joiden verotusarvoa tarkennetaan Nettiauton hinnoilla (MERKKI|MALLI ilman välilyöntejä). Lisää malli, kun Nettiautossa on siitä riittävästi ilmoituksia."
 }
