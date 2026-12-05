@@ -25,3 +25,4 @@ globalThis.__XE={set:function(o){D=o.core;M=makeAutovero(D);EP=o.epa;AN=o.an;PT=
   X.set({ core: J("autovero_core.json"), epa: J("epa_co2.json"), an: J("analog.json"), pt: J("p_table.json"), same: J("same.json"), c2: J("co2_table.json"), cm: J("co2_model.json") });
   return X;
 }
+export { vehicleFacts, getEligibleVehicleClasses, dutyFor, n1Deduction } from "./vehicle-class.mjs";

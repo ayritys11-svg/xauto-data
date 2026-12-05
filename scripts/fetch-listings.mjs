@@ -10,6 +10,7 @@ import zlib from "node:zlib";
 import { makeNormalizer, buildMarket, tier2, choose, fuelClass, driveClass } from "../tools/valuation.mjs";
 import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
+import { vehicleFacts, getEligibleVehicleClasses, dutyFor, n1Deduction, LABELS } from "./vehicle-class.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8"));
@@ -391,6 +392,7 @@ function calc(L, fx) {
   const vd = VC[vin] || {}, vinKw = vd.EngineKW ? Math.round(+vd.EngineKW) : vd.EngineHP ? Math.round(+vd.EngineHP * 0.7457) : 0;
   const KG = vinKw > 20 ? { kw: vinKw, src: "vin", sp: 0 } : evk ? { kw: evk, src: "ev-versio" } : kwGuess(mk, models, F.t, F.ev ? 0 : cc, F.fu, year), kw = KG.kw;
   const warn = [];
+  const VF = vehicleFacts(vd, { make: v.make, model: v.model, trim: v.trim, ver: L.mx && L.mx.ver, seats: L.mx && L.mx.seats, title: v.trim });
 
   // 1) CO2 ja veroprosentti
   let cons = null, co2 = null, co2lo = null, co2hi = null, co2src = "", p = 0, pSrc = "", pA = [0, 0];
@@ -404,11 +406,20 @@ function calc(L, fx) {
     const e = epaMatch(mk, v, F, cc, year);
     if (e) { co2 = e.v; co2lo = e.lo; co2hi = e.hi; co2src = e.src; cons = e.cons;
       if (e.hi - e.lo > 10) warn.push("EPA-datassa on tälle autolle useita versioita (" + e.lo + " – " + e.hi + " g/km). Tarkka arvo varmistetaan VIN-numerosta tarjousvaiheessa."); }
+    let massW = false;
+    // Raskaat pickupit (esim. F-250, RAM 2500) puuttuvat EPA:sta: CO2 kokonaismassasta (autoverolaki 5 a §), NEDC-taulukko
+    if (co2 == null && VF.pickup && VF.gvwr_kg_lo > 0) {
+      const sub = F.t === "D" ? 49.8 : 5.1;
+      const mc = (kg) => Math.round(kg * 0.1109 - sub) * (kw && kw / kg >= 0.15 ? 1.5 : 1);
+      co2lo = mc(VF.gvwr_kg_lo); co2hi = mc(Math.min(VF.gvwr_kg_hi, VF.gvwr_kg_lo + 1500)); co2 = Math.round((co2lo + co2hi) / 2); massW = true;
+      co2src = "kokonaismassasta " + VF.gvwr_kg_lo + "–" + VF.gvwr_kg_hi + " kg (autoverolaki 5 a §)";
+      warn.push("Tälle mallille ei ole virallista CO₂-arvoa, joten henkilöauton autovero on laskettu kokonaismassasta. Tarkka kokonaismassa näkyy auton tyyppikilvestä.");
+    }
     if (co2 == null) { DBG && console.error("ei CO2", vin, mk, v.model); return null; }
-    const r = M.rate(reg, co2, W, false);
+    const r = M.rate(reg, co2, massW ? false : W, false);
     if (!r || r.p == null) { DBG && console.error("ei prosenttia", vin, co2); return null; }
     p = r.p; pSrc = r.src;
-    pA = [M.rate(reg, co2lo, W, false).p, M.rate(reg, co2hi, W, false).p];
+    pA = [M.rate(reg, co2lo, massW ? false : W, false).p, M.rate(reg, co2hi, massW ? false : W, false).p];
     if (F.phev) warn.push("Lataushybridin CO₂ tarkistetaan erikseen: EPA:n arvo ei suoraan vastaa EU-mittausta.");
   }
 
@@ -518,13 +529,31 @@ function calc(L, fx) {
   const ship = S.lansiosavaltiot.includes(st) ? S.kuljetus.lansi : S.kuljetus.ita;
   const car = priceUsd / fx.rate;
   const usOrigin = /^[145]/.test(vin);
-  // Tulli: USA:ssa valmistettu (VIN 1/4/5) 0 % (EU 2026/1455), muut 10 % auton hinnasta + kuljetuksesta
-  const dutyLo = usOrigin ? 0 : (car + ship) * S.tulli, dutyHi = dutyLo;
+  // Rekisteröintiluokka (pickupit: M1 / N1 alennettu vero / N2) ja tullinimike auton rakenteen mukaan
+  const EC = getEligibleVehicleClasses(VF);
+  const DU = dutyFor(VF, S.tulli);
+  if (VF.pickup && !usOrigin && !DU.sure && VF.cc > 2800) EC.uncertain.push("Tulli: lavan pituuden ja akselivälin suhdetta ei saatu selville. Jos lava on yli puolet akselivälistä, auto tullataan tavara-autona ja tulli on 22 % eikä 10 %.");
+  if (VF.pickup) warn.push(...EC.uncertain);
+  // Tulli: USA:ssa valmistettu (VIN 1/4/5) 0 % (EU 2026/1455), muut 10 % (tavara-auto 8704 yli 2,8 l: 22 %) auton hinnasta + kuljetuksesta
+  const dutyLo = usOrigin ? 0 : (car + ship) * DU.rate, dutyHi = dutyLo;
   const vatLo = (car + ship + dutyLo + S.huolinta) * S.alv, vatHi = (car + ship * S.kuljetusYlarajaKerroin + dutyHi + S.huolinta) * S.alv;
-  const fixed = S.huolinta + S.katsastusJaRekisterointi + S.palvelumaksu;
-  const totLo = car + ship + dutyLo + vatLo + fixed + taxLo;
-  const totHi = car + ship * S.kuljetusYlarajaKerroin + dutyHi + vatHi + fixed + taxHi;
-  const totMid = car + ship + (dutyLo + dutyHi) / 2 + (vatLo + vatHi) / 2 + fixed + tax;
+  // Luokkakohtainen autovero ja muutoskulu. N1: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt (lattia 0 %). N2: ei autoveroa.
+  const XK = S.rekisterointiluokkaLisakulu || { N1_REDUCED: 500, N2: 900 };
+  const vcl = EC.classes.map((k) => {
+    if (k.id === "N2") return { id: k.id, label: k.label, tax: [0, 0], avg: 0, p: 0, extra: XK.N2 || 0 };
+    if (k.id === "N1_REDUCED") {
+      const dHi = n1Deduction(Math.min(VF.gvwr_kg_hi, 3500)), dLo = n1Deduction(VF.gvwr_kg_lo);
+      const pl = Math.max(0, pLo - dHi), ph = Math.max(0, pHi - dLo), pm = Math.max(0, p - (dLo + dHi) / 2);
+      return { id: k.id, label: k.label, tax: [r0(VLo * pl / 100), r0(VHi * ph / 100)], avg: r0(V * pm / 100), p: +pm.toFixed(1), ded: [dLo, dHi], extra: XK.N1_REDUCED || 0 };
+    }
+    return { id: k.id, label: k.label, tax: [r0(taxLo), r0(taxHi)], avg: r0(tax), p, extra: 0 };
+  });
+  const dc = vcl.find((x) => x.id === EC.def) || vcl[0];
+  const tLo = dc.id === "M1" ? taxLo : dc.tax[0], tHi = dc.id === "M1" ? taxHi : dc.tax[1], tMid = dc.id === "M1" ? tax : dc.avg;
+  const fixed = S.huolinta + S.katsastusJaRekisterointi + dc.extra + S.palvelumaksu;
+  const totLo = car + ship + dutyLo + vatLo + fixed + tLo;
+  const totHi = car + ship * S.kuljetusYlarajaKerroin + dutyHi + vatHi + fixed + tHi;
+  const totMid = car + ship + (dutyLo + dutyHi) / 2 + (vatLo + vatHi) / 2 + fixed + tMid;
 
   // 5) Suomen hintataso = verotusarvo (Veron arvio vastaavan auton yleisestä myyntihinnasta Suomessa)
   const saving = noCompare ? null : V - totMid;
@@ -546,8 +575,10 @@ function calc(L, fx) {
       car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, huolinta: S.huolinta,
       vat: [r0(vatLo), r0(vatHi)], reg: S.katsastusJaRekisterointi, fee: S.palvelumaksu,
-      tax: [r0(taxLo), r0(taxHi)]
+      tax: [r0(tLo), r0(tHi)], ...(VF.pickup ? { dutyPct: usOrigin ? 0 : Math.round(DU.rate * 100), cn: DU.cn } : {})
     },
+    ...(VF.pickup ? { vc: { def: EC.def, opts: vcl, regBase: S.katsastusJaRekisterointi, facts: VF, duty: DU, uncertain: EC.uncertain } } : {}),
+    ...(vcl.length > 1 ? { vcl: vcl.map((x) => x.id) } : {}), ...(VF.pickup && L.mx && L.mx.ver ? { ver: L.mx.ver } : {}),
     autovero: {
       V: r10(V), VLo: r10(VLo), VHi: r10(VHi), s: +sPct.toFixed(3), n: best.n, level: best.level,
       cons, econs: F.ev ? evCons(mk, v, year) : null, kw, vfb: Math.round(Vfb), kwSrc: KG.src, kwSp: KG.sp == null ? 99 : KG.sp, cc, co2, co2lo, co2hi, co2src, p, pSrc, pRange: [pA[0], pA[1]],
@@ -598,6 +629,7 @@ else {
     for (let i = 0; i < Q.length; i++) {
       const q = Q[i];
       for (let zi = 0; zi < ZIPS.length; zi++) {
+        if (q.mc === false) continue; // vain auto.dev (säästää MarketCheckin kuukausikiintiötä)
         if (!due(i + zi, zi === 0 ? (S.marketcheckRyhmatNY || 3) : (S.marketcheckRyhmatMuut || 10))) continue;
         const r = await searchMCZip(q, ZIPS[zi]);
         console.log("MC", q.make, q.model, ZIPS[zi], r.rows.length, r.ok ? "" : "(epäonnistui)");
@@ -633,7 +665,7 @@ if (!MOCK && !DISCOVER) {
       if (!RECOMPUTE && c.seen && Date.now() - Date.parse(c.seen) > maxAge) { dropped++; continue; }
       have.add(c.vin); kept++;
       raw.push({ vin: c.vin, createdAt: c.listedAt, seen: c.seen, mz: c.mz, vehicle: { vin: c.vin, year: c.year, make: c.make, model: c.model, trim: c.trim, engine: c.engine, fuel: c.fuel === "Sähkö" ? "Electric" : c.fuel === "Hybridi" ? "Hybrid" : c.fuel === "Lataushybridi" ? "Plug-In Hybrid" : c.fuel === "Diesel" ? "Diesel" : "Gasoline", drivetrain: c.drivetrain, transmission: c.transmission, exteriorColor: c.color, interiorColor: c.interior },
-        retailListing: { price: c.priceUsd, miles: c.miles, state: c.state, city: c.city, primaryImage: c.img, photoCount: c.photos, photoList: c.photoList || readX(c.vin).p } , src: c.src, mcId: c.mcId });
+        retailListing: { price: c.priceUsd, miles: c.miles, state: c.state, city: c.city, primaryImage: c.img, photoCount: c.photos, photoList: c.photoList || readX(c.vin).p } , src: c.src, mcId: c.mcId, ...(c.ver ? { mx: { ver: c.ver } } : {}) });
     }
     console.log(`Edellisestä ajosta säilytetty ${kept}, poistettu myytynä ${gone}, vanhentunut ${dropped}`);
   } catch (e) { console.error("Edelliset autot", e.message); }
@@ -755,6 +787,7 @@ if (!DISCOVER) {
   for (const c of cars) {
     // ilmoitussivun raskaat tiedot omaan tiedostoon; listaan jää vain kortteihin ja suodattimiin tarvittava
     const x = { a: c.autovero, r: c.rows, w: c.warnings || [], q: c.equip || [] };
+    if (c.vc) { x.vc = c.vc; delete c.vc; }
     if (c.photoList && c.photoList.length) x.p = c.photoList;
     if (EX[c.vin]) x.e = EX[c.vin];
     delete c.photoList; delete c.warnings; delete c.equip;

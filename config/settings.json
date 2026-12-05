@@ -77,6 +77,8 @@
   "autodevMaxPerRun": 35,
   "marketcheckExtraPerRun": 2,
   "marketcheckMaxPerMonth": 450,
+  "rekisterointiluokkaLisakulu": { "N1_REDUCED": 500, "N2": 900 },
+  "_rekisterointiluokkaLisakulu": "Pickupin muutoskatsastuksen ja muutostöiden lisäkulu verrattuna henkilöautoon (M1): N1 = takapenkkien poisto ja muutoskatsastus, N2 = 89 km/h nopeudenrajoitin, todistukset ja katsastus. Arvioita, tarkenna kun oikeat hinnat tiedossa.",
   "taso2Mallit": ["POLESTAR|2"],
   "_taso2Mallit": "Mallit, joiden verotusarvoa tarkennetaan Nettiauton hinnoilla (MERKKI|MALLI ilman välilyöntejä). Lisää malli, kun Nettiautossa on siitä riittävästi ilmoituksia."
 }

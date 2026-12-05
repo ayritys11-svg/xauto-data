@@ -112,7 +112,56 @@
    "year": "2020-2024",
    "price": "18000-50000",
    "pages": 1
+  },
+  {
+   "make": "Ford",
+   "model": "F-150",
+   "year": "2018-2024",
+   "price": "20000-70000",
+   "pages": 1,
+   "mc": false
+  },
+  {
+   "make": "Ford",
+   "model": "F-250 Super Duty",
+   "year": "2018-2024",
+   "price": "25000-80000",
+   "pages": 1,
+   "mc": false
+  },
+  {
+   "make": "Ram",
+   "model": "1500",
+   "year": "2019-2024",
+   "price": "20000-70000",
+   "pages": 1,
+   "mc": false
+  },
+  {
+   "make": "Ram",
+   "model": "2500",
+   "year": "2019-2024",
+   "price": "25000-80000",
+   "pages": 1,
+   "mc": false
+  },
+  {
+   "make": "Chevrolet",
+   "model": "Silverado 1500",
+   "year": "2019-2024",
+   "price": "20000-65000",
+   "pages": 1,
+   "mc": false
+  },
+  {
+   "make": "Toyota",
+   "model": "Tundra",
+   "year": "2018-2024",
+   "price": "20000-65000",
+   "pages": 1,
+   "mc": false
   }
  ],
- "_peruste": "Lista valittu 25.11.2026 Traficomin rekisterianalyysin (eniten käytettynä USA:sta tuodut mallit 2021–) ja Suomea halvempien autojen osuuden perusteella. Sivut = montako hakusivua per osavaltio; enemmän sivuja kysytyimmille."
+ "_peruste": "Lista valittu 25.11.2026 Traficomin rekisterianalyysin (eniten käytettynä USA:sta tuodut mallit 2021–) ja Suomea halvempien autojen osuuden perusteella. Sivut = montako hakusivua per osavaltio; enemmän sivuja kysytyimmille.",
+ "_mc": "mc: false = haetaan vain auto.devistä (NY/NJ), ei MarketCheckistä. Pickupit lisätty 5.12.2026 näin, jotta MarketCheckin 450 haun kuukausiraja riittää muille malleille."
 }
