@@ -90,7 +90,21 @@ const FUEL = { GASOLINE: "Gasoline", GAS: "Gasoline", DIESEL: "Diesel", ELECTRIC
 const miDist = (a, b, c, d) => { const R = 3958.8, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 const txt = (x) => (x == null ? "" : typeof x === "string" ? x : x.text || "");
 
+// curious_coder palauttaa Facebookin kentät suoraan (vehicle_*): muunnetaan samaan muotoon kuin memo23
+function std(x) {
+  if (x.vehicle || !("vehicle_make_display_name" in x || "vehicle_title_status" in x)) return x;
+  const lt = String((x.location_text && x.location_text.text) || x.location_text || ""), m = lt.match(/^(.*),\s*([A-Z]{2})$/);
+  return { ...x,
+    vehicle: { make: x.vehicle_make_display_name, model: x.vehicle_model_display_name, trim: x.vehicle_trim_display_name, odometer: x.vehicle_odometer_data,
+      titleStatus: x.vehicle_title_status, sellerType: x.vehicle_seller_type, vin: x.vehicle_identification_number, fuelType: x.vehicle_fuel_type,
+      transmission: x.vehicle_transmission_type, exteriorColor: x.vehicle_exterior_color, interiorColor: x.vehicle_interior_color,
+      numberOfOwners: x.vehicle_number_of_owners, condition: x.vehicle_condition, features: x.vehicle_features, specifications: x.vehicle_specifications || {}, isPaidOff: x.vehicle_is_paid_off },
+    location: { ...(x.location || {}), reverse_geocode: { city: m ? m[1] : null, state: m ? m[2] : null } },
+    moreDetails: { location: x.location, redacted_description: x.redacted_description, listing_photos: x.listing_photos, attribute_data: x.attribute_data, is_sold: x.is_sold },
+  };
+}
 function norm(x) {
+  x = std(x);
   const v = x.vehicle || {}, t = x.marketplace_listing_title || x.listingTitle || x.title || "";
   const md = x.moreDetails || {};
   const year = num(v.year) || num((t.match(/\b(19|20)\d{2}\b/) || [])[0]);
@@ -149,7 +163,11 @@ if (process.env.FBMP_PROBE) {
 const LOCAL = process.env.FBMP_LOCAL ? JSON.parse(fs.readFileSync(process.env.FBMP_LOCAL, "utf8")) : null;
 const before = LOCAL ? null : await usagePct();
 if (before) console.log(`Apify kuukausikäyttö ${before.used.toFixed(2)} / ${before.max} $ (${before.pct.toFixed(0)} %)`);
-const res = LOCAL ? [{ q: "local", status: "LOCAL", usd: 0, items: LOCAL }] : [], queue = LOCAL ? [] : [...C.queries];
+// Kierto: joka ajossa vain queriesPerRun hakua (budjetti), seuraavalla kerralla seuraavat
+const per = Math.min(C.queriesPerRun || C.queries.length, C.queries.length), start = (Math.floor(Date.now() / 864e5) * per) % C.queries.length;
+const pick = Array.from({ length: per }, (_, i) => C.queries[(start + i) % C.queries.length]);
+const res = LOCAL ? [{ q: "local", status: "LOCAL", usd: 0, items: LOCAL }] : [], queue = LOCAL ? [] : pick;
+if (!LOCAL) console.log("Haut tässä ajossa:", pick.join(", "));
 let stop = false;
 async function worker() {
   while (queue.length && !stop) {

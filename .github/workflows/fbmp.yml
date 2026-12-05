@@ -1,7 +1,7 @@
 name: Facebook Marketplace -autot
 on:
   schedule:
-    - cron: "10 5 * * *"        # joka aamu klo 7.10: uudet FB-ilmoitukset NY/NJ (haut config/fbmp.json), sitten sivun autot lasketaan uudelleen
+    - cron: "10 5 */3 * *"      # joka 3. päivä klo 7.10 (budjetti 5 €/kk): uudet FB-ilmoitukset NY/NJ (config/fbmp.json), sitten sivun autot lasketaan uudelleen
   workflow_dispatch:
     inputs:
       probe: { description: "Koehaku tällä hakusanalla (valinnainen)", required: false }
