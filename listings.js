@@ -845,9 +845,10 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   var QL = '<button type="button" class="qh ql" aria-label="Näytä selitys" aria-expanded="false">?</button>';
   var DET = [150, 450]; /* detailing: peruspesu ja sisäpuhdistus / kiillotus, vahaus ja syväpuhdistus */
   /* valikollinen hintarivi: kiinni näkyy lyhyt nimi, auki pitkä; arvo = perushinta + valinnan lisähinta */
-  function opt(t, base, o, info) {
-    return line(t + (info ? " " + QL : ""), '<span class="regw"><span class="regshow">' + o[0][0] + '</span><select class="regsel xo" data-base="' + base + '" aria-label="' + t + '">' +
-      o.map(function (x) { return '<option value="' + x[2] + '" data-s="' + x[0] + '">' + (x[1] + " " + eur(base + x[2])).replace(/ /g, "\u00a0") + "</option>"; }).join("") + "</select></span>" + (info ? '<span class="qht" hidden>' + info + "</span>" : ""), '<span class="xov">' + eur(base + o[0][2]) + "</span>");
+  /* rt: oletusvalinnan oikealla näkyvä teksti (esim. hintahaarukka); x[3] = vaihtoehto ilman hintaa valikossa */
+  function opt(t, base, o, info, rt) {
+    return line(t + (info ? " " + QL : ""), '<span class="regw"><span class="regshow">' + o[0][0] + '</span><select class="regsel xo" data-base="' + base + '"' + (rt ? ' data-rt="' + rt + '"' : "") + ' aria-label="' + t + '">' +
+      o.map(function (x) { return '<option value="' + x[2] + '" data-s="' + x[0] + '">' + (x[3] ? x[1] : x[1] + " " + eur(base + x[2])).replace(/ /g, "\u00a0") + "</option>"; }).join("") + "</select></span>" + (info ? '<span class="qht" hidden>' + info + "</span>" : ""), '<span class="xov">' + (rt || eur(base + o[0][2])) + "</span>");
   }
   /* Tullin selitys selkokielellä: valmistusmaa VIN-koodin ensimmäisestä merkistä */
   function dutyTxt(c) {
@@ -950,7 +951,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       line("Arvonlisävero <span class=\"nw\">25,5 % " + QL + "</span>", '<span class="qht" hidden>Arvonlisävero 25,5 % maksetaan Suomen Tullille auton hinnasta, kuljetuksesta' + (R.duty[0] > 0 ? ", tullista" : "") + ' ja huolinnasta. Yksityisasiakkaan puolesta maksamme arvonlisäveron Tullille ja veloitamme sen samalla laskulla. Yritysasiakkaalla arvonlisävero hoituu normaalisti verotuksen kautta.' + (R.vat[0] !== R.vat[1] ? " Summa vaihtelee hieman sen mukaan, paljonko kuljetus lopulta maksaa." : "") + "</span>", rng(R.vat[0], R.vat[1])) +
       (EVC ? "" : line('Autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', "", '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
       line("Velon palvelumaksu " + QL, 'Auton haku, tarkastus, kaupat, kuljetus ja paperit<span class="qht" hidden><br>Kiinteä palkkiomme koko tuonnista. Siihen sisältyy auton historian ja kunnon tarkistus ennen ostoa, kaupat ja maksu myyjälle, kuljetuksen järjestäminen Suomeen, tullaus, autoveroilmoitus sekä rekisteröinnin paperit. Palkkio on sama auton hinnasta riippumatta.</span>', eur(R.fee)) +
-      (R.eu ? opt("EU-vaatimustenmukaisuus ja valomuutokset", R.euBase || 500, [["Perus", "Perus", 0], ["Itse", "Asiakas hoitaa itse", -(R.euBase || 500)]], "EU:n ulkopuolelta tuotava auto tarvitsee vastaavuustodistuksen ja valomuutokset, kuten keltaiset takavilkut ja takasumuvalon. Hintaan on laskettu perustyö " + eur(R.euBase || 500) + ". <b>Arvio tälle autolle: " + rng(R.eu[0], R.eu[1]) + "</b> (" + esc(R.euWhy || "") + "). Lopullinen hinta tarkentuu, kun auto on nähty, ja laskutetaan todellisten kulujen mukaan. Voit myös hoitaa muutokset itse.") : "") +
+      (R.eu ? opt("EU-vaatimustenmukaisuus ja valomuutokset", R.euBase || 500, [["Perus", "Perus", 0, 1], ["Itse", "Asiakas hoitaa itse", -(R.euBase || 500)]], "EU:n ulkopuolelta tuotava auto tarvitsee vastaavuustodistuksen ja valomuutokset, kuten keltaiset takavilkut ja takasumuvalon. Muutosten hinta on " + rng(R.euBase || 500, 1490) + " auton valotekniikan mukaan. Auton hintaan on laskettu perustyö " + eur(R.euBase || 500) + ". <b>Arvio tälle autolle: " + rng(R.eu[0], R.eu[1]) + "</b> (" + esc(R.euWhy || "") + "). Lopullinen hinta tarkentuu, kun auto on nähty, ja laskutetaan todellisten kulujen mukaan. Jos hoidat muutokset itse, valitse Asiakas hoitaa itse.", rng(R.euBase || 500, 1490)) : "") +
       vclRow(c) +
       opt("Katsastus ja rekisteröinti", R.reg, [["Perus", "Perusrekisteröinti", 0], ["Pika", "Pikarekisteröinti", REG_FAST]], "Rekisteröintikatsastus ja suomalaiset rekisterikilvet." + (c.vc ? " Kuorma-autoksi (N2) tai pakettiautoksi (N1) rekisteröinnin lisäkulu näkyy Rekisteröintiluokka-rivillä." : "")) +
       opt("Detailing", 0, [["Perus", "Peruspesu", 0], ["Laaja", "Laaja detailing", DET[1]]]);
@@ -1034,7 +1035,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
         var vc = se.classList.contains("xvc");
         sL += vc ? +o.getAttribute("data-dl") : v; sH += vc ? +o.getAttribute("data-dh") : v;
         var sh = se.parentNode.querySelector(".regshow"); if (sh) sh.textContent = o.getAttribute("data-s");
-        var ov = w && w.querySelector(".xov"); if (ov) ov.textContent = vc ? eur(+o.getAttribute("data-x")) : eur(+se.getAttribute("data-base") + v);
+        var ov = w && w.querySelector(".xov"); if (ov) ov.textContent = vc ? eur(+o.getAttribute("data-x")) : v === 0 && se.getAttribute("data-rt") ? se.getAttribute("data-rt") : eur(+se.getAttribute("data-base") + v);
         if (vc) { var tx = root.querySelector(".xtax"), t0 = +o.getAttribute("data-t0"), t1 = +o.getAttribute("data-t1"); if (tx) tx.textContent = t1 === 0 ? "0 €" : rng(t0, t1); }
       });
       Array.prototype.forEach.call(root.querySelectorAll(".xtot"), function (el) { el.textContent = rng(+el.getAttribute("data-lo") + sL, +el.getAttribute("data-hi") + sH); });
