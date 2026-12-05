@@ -1,0 +1,171 @@
+// Facebook Marketplace -autot New Yorkin ja New Jerseyn alueelta Apifyn kautta (memo23/facebook-marketplace-scraper-ppe).
+// Asetukset: config/fbmp.json. Avain: env APIFY_TOKEN. Tulos: data/fbmp.json (kaikki suodatetut ehdokkaat).
+// Hinnat, autovero ja Suomen hintavertailu lasketaan scripts/fetch-listings.mjs:ssä, joka myös valitsee sivulle näytettävät autot.
+import fs from "node:fs";
+import zlib from "node:zlib";
+
+const TOKEN = process.env.APIFY_TOKEN;
+if (!TOKEN) { console.error("APIFY_TOKEN puuttuu"); process.exit(1); }
+const ACTOR = "memo23~facebook-marketplace-scraper-ppe";
+const API = "https://api.apify.com/v2";
+const C = JSON.parse(fs.readFileSync("config/fbmp.json", "utf8"));
+const OUT = "data/fbmp.json";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function api(path, opts = {}) {
+  const url = `${API}${path}${path.includes("?") ? "&" : "?"}token=${TOKEN}`;
+  for (let i = 0; ; i++) {
+    let r, err;
+    try { r = await fetch(url, { ...opts, signal: AbortSignal.timeout(120000) }); if (r.ok) return await r.json(); err = `${r.status} ${(await r.text()).slice(0, 300)}`; }
+    catch (e) { err = String(e); }
+    console.log(`Apify-kutsu epäonnistui (${i + 1}): ${err}`);
+    if (i >= 4) throw new Error(`${path.split("?")[0]}: ${err}`);
+    await sleep(5000 * (i + 1));
+  }
+}
+
+// Apifyn kuukausikäyttö: ei aloiteta uusia hakuja, jos raja on lähes täynnä
+async function usagePct() {
+  try {
+    const l = (await api("/users/me/limits")).data;
+    const used = l.current.monthlyUsageUsd, max = l.limits.maxMonthlyUsageUsd;
+    return { used, max, pct: max ? (used / max) * 100 : 0 };
+  } catch (e) { console.log("Käyttörajaa ei saatu:", e.message); return null; }
+}
+
+async function runQuery(q) {
+  const input = {
+    searchQuery: q, marketplaceLocation: C.location, categories: ["vehicles"], sortBy: "creation_time_descend",
+    daysSinceListed: C.daysSinceListed || "0", minPrice: C.minPrice || 0, includeSeller: true, getAllListingPhotos: true, maxItems: C.maxItems || 40,
+  };
+  const r = await api(`/acts/${ACTOR}/runs?memory=1024`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
+  const id = r.data.id;
+  let run; const t0 = Date.now();
+  do { run = (await api(`/actor-runs/${id}?waitForFinish=60`)).data; }
+  while (["READY", "RUNNING"].includes(run.status) && Date.now() - t0 < 40 * 60e3);
+  const items = await api(`/datasets/${run.defaultDatasetId}/items?clean=true&format=json`);
+  console.log(`${q}: ${items.length} ilmoitusta, ${run.status}, ${(run.usageTotalUsd || 0).toFixed(3)} $`);
+  return { q, status: run.status, usd: run.usageTotalUsd || 0, items };
+}
+
+// Mallinimet: tunnetut mallit (sivun autot + Verohallinnon päätösten mallit), pisin osuma alusta voittaa
+const ALIAS = { "CHEVY": "CHEVROLET", "MERCEDES": "MERCEDES-BENZ", "MERCEDES BENZ": "MERCEDES-BENZ", "VW": "VOLKSWAGEN", "LANDROVER": "LAND ROVER" };
+const KNOWN = {}; // MAKE -> Set(MODEL)
+const addK = (mk, md) => { if (!mk || !md) return; mk = String(mk).toUpperCase(); (KNOWN[mk] = KNOWN[mk] || new Map()).set(String(md).toUpperCase(), String(md)); };
+try { for (const c of JSON.parse(fs.readFileSync("data/listings.json", "utf8")).cars) addK(c.make, c.model); } catch (e) {}
+try { for (const s of JSON.parse(fs.readFileSync("config/searches.json", "utf8")).searches) addK(s.make, s.model); } catch (e) {}
+try { for (const c of JSON.parse(zlib.gunzipSync(fs.readFileSync("data/nettiauto.json.gz")))) addK(c.make, c.model); } catch (e) {}
+try {
+  const core = JSON.parse(fs.readFileSync("data/autovero_core.json", "utf8"));
+  for (const t of ["g", "w", "w3"]) for (const k of Object.keys(core[t] || {})) { const [mk, md] = k.split("|"); if (!KNOWN[mk] || !KNOWN[mk].has(md)) addK(mk, md.charAt(0) + md.slice(1).toLowerCase()); }
+} catch (e) {}
+const z = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const tc = (s) => String(s || "").toLowerCase().replace(/(^|[\s\-\/])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Awd|Fwd|Rwd|4wd|Suv|Gt|Ss|Rs|Lt|Ltz|Se|Le|Xle|Sel|Srt|Rt|Zl1|Z06|Z51|Ev|Amg|Hse|Lx|Ex)\b/g, (m) => m.toUpperCase());
+function cleanMake(mk) { const u = String(mk || "").trim().toUpperCase(); return ALIAS[u] || u; }
+function cleanModel(MK, raw, title) {
+  let s = String(raw || "").trim();
+  if (!s && title) s = String(title).replace(/^\s*(19|20)\d{2}\s+/, "").trim();
+  s = s.replace(new RegExp("^" + MK.replace(/[-\s]/g, "[-\\s]?") + "\\s+", "i"), "").replace(/^(chevy|mercedes)\s+/i, "");
+  const S = z(s), M = KNOWN[MK];
+  let best = null;
+  if (M) for (const [U, orig] of M) { const k = z(U); if (k && S.indexOf(k) === 0 && (!best || k.length > best.k.length)) best = { k, orig }; }
+  if (best) {
+    // loppuosa varusteluksi: poistetaan alusta yhtä monta kirjainta/numeroa kuin mallissa
+    let n = 0, i = 0; while (i < s.length && n < best.k.length) { if (/[A-Za-z0-9]/.test(s[i])) n++; i++; }
+    return { model: best.orig, trim: tc(s.slice(i).replace(/^[\s\-,]+/, "")), known: true };
+  }
+  const w = s.split(/\s+/);
+  return { model: tc(w[0] || ""), trim: tc(w.slice(1).join(" ")), known: false };
+}
+
+const num = (v) => { const n = parseFloat(String(v ?? "").replace(/[^0-9.]/g, "")); return isFinite(n) ? n : null; };
+const FUEL = { GASOLINE: "Gasoline", GAS: "Gasoline", DIESEL: "Diesel", ELECTRIC: "Electric", HYBRID: "Hybrid", PLUG_IN_HYBRID: "Plug-In Hybrid", FLEX: "Gasoline" };
+const miDist = (a, b, c, d) => { const R = 3958.8, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+const txt = (x) => (x == null ? "" : typeof x === "string" ? x : x.text || "");
+
+function norm(x) {
+  const v = x.vehicle || {}, t = x.marketplace_listing_title || x.listingTitle || x.title || "";
+  const md = x.moreDetails || {};
+  const year = num(v.year) || num((t.match(/\b(19|20)\d{2}\b/) || [])[0]);
+  let miles = v.odometer ? num(v.odometer.value) : null;
+  if (miles && v.odometer.unit === "KILOMETERS") miles = Math.round(miles / 1.609344);
+  const L = x.location || {}, g = L.reverse_geocode || {}, ML = md.location || {};
+  const lat = ML.latitude ?? L.latitude ?? x.latitude ?? null, lon = ML.longitude ?? L.longitude ?? x.longitude ?? null;
+  const photos = (x.listingPhotos || md.listing_photos || []).map((p) => (typeof p === "string" ? p : p && p.image && p.image.uri)).filter(Boolean);
+  const img = (x.primary_listing_photo && x.primary_listing_photo.photo_image_url) || photos[0] || "";
+  if (img && !photos.includes(img)) photos.unshift(img);
+  const MK = cleanMake(v.make || (t.replace(/^\s*(19|20)\d{2}\s+/, "").split(/\s+/)[0]));
+  const M = cleanModel(MK, v.model, t);
+  if (!M.trim && !v.trim) { const T = cleanModel(MK, "", t); if (T.model === M.model) M.trim = T.trim; }
+  const sp = v.specifications || {};
+  const feats = Array.isArray(v.features) ? v.features.map((f) => (typeof f === "string" ? f : f && (f.name || f.label || f.text))).filter(Boolean) : [];
+  const attrs = (x.listingAttributes || md.attribute_data || []).map((a) => a && a.label && a.attribute_name ? a.attribute_name + ": " + a.label : null).filter(Boolean);
+  const vin = v.vin && /^[A-HJ-NPR-Z0-9]{17}$/i.test(String(v.vin).trim()) ? String(v.vin).trim().toUpperCase() : null;
+  return {
+    fbId: String(x.id), id: vin || "FB" + x.id, vin, src: "fb",
+    year, make: MK ? tc(MK).replace(/^Bmw$/, "BMW").replace(/^Gmc$/, "GMC").replace(/^Mini$/, "MINI") : null, model: M.model || null, trim: M.trim || v.trim || "", modelKnown: M.known,
+    titleRaw: t, miles, priceUsd: num(x.listing_price && x.listing_price.amount) ?? num(x.price),
+    titleStatus: v.titleStatus || null, sellerType: v.sellerType || null, owners: num(v.numberOfOwners), paidOff: v.isPaidOff ?? null,
+    fuel: FUEL[String(v.fuelType || "").toUpperCase()] || (v.fuelType ? tc(v.fuelType) : ""), transmission: v.transmission ? tc(v.transmission) : "",
+    engine: txt(sp.engine_size), hp: num(txt(sp.horse_power)) || null, mpg: txt(sp.gas_mileage_combined) || null,
+    color: v.exteriorColor ? tc(v.exteriorColor) : "", interior: v.interiorColor ? tc(v.interiorColor) : "", condition: v.condition || x.condition || null,
+    features: feats, attrs, description: (txt(md.description) || txt(md.redacted_description) || txt(x.description)).slice(0, 4000),
+    city: g.city || null, state: g.state || null, lat, lon, dist: lat != null && lon != null ? Math.round(miDist(C.center[0], C.center[1], +lat, +lon)) : null, sold: !!(x.is_sold || x.isSold || x.is_pending || x.isPending || md.is_sold),
+    listedAt: x.timestamp || null, img, photoList: photos.slice(0, 40),
+  };
+}
+
+function reason(c) {
+  if (c.sold) return "myyty";
+  if (c.titleStatus !== "CLEAN") return "title";
+  if (!C.states.includes(c.state)) return "osavaltio";
+  if (c.dist == null || c.dist > C.radiusMiles) return "etäisyys";
+  if (!c.year || c.year < C.minYear) return "vuosi";
+  if (!c.priceUsd || c.priceUsd < (C.minPrice || 0)) return "hinta";
+  if (!c.miles || c.miles > C.maxMiles) return "mailit";
+  if (!c.make || !c.model) return "malli";
+  if (/\b(lease|takeover|down ?payment|parts|part out|salvage|rebuilt)\b/i.test(c.titleRaw)) return "teksti";
+  if (/\b(part out|for parts|salvage title|rebuilt title|flood|not running|doesn'?t run|does not run|mechanic special|lease (takeover|transfer))\b/i.test(c.description)) return "teksti";
+  return null;
+}
+
+// Haut
+// FBMP_LOCAL=tiedosto.json: testaus valmiilla Apify-datalla ilman hakuja
+const LOCAL = process.env.FBMP_LOCAL ? JSON.parse(fs.readFileSync(process.env.FBMP_LOCAL, "utf8")) : null;
+const before = LOCAL ? null : await usagePct();
+if (before) console.log(`Apify kuukausikäyttö ${before.used.toFixed(2)} / ${before.max} $ (${before.pct.toFixed(0)} %)`);
+const res = LOCAL ? [{ q: "local", status: "LOCAL", usd: 0, items: LOCAL }] : [], queue = LOCAL ? [] : [...C.queries];
+let stop = false;
+async function worker() {
+  while (queue.length && !stop) {
+    const q = queue.shift();
+    const u = await usagePct();
+    if (u && u.pct >= (C.stopAtUsagePct || 90)) { console.log("Apifyn kuukausiraja lähes käytetty, haut lopetetaan"); stop = true; break; }
+    try { res.push(await runQuery(q)); } catch (e) { console.error(q, "epäonnistui:", e.message); res.push({ q, status: "FAILED", usd: 0, items: [] }); }
+  }
+}
+await Promise.all(Array.from({ length: C.concurrency || 3 }, worker));
+
+// Yhdistäminen edelliseen: autot, joita ei nähty tässä ajossa, säilyvät keepDays päivää (kuvat vanhenevat, ks. fetch-listings)
+const now = new Date().toISOString();
+let prev = [];
+try { prev = JSON.parse(fs.readFileSync(OUT, "utf8")).cars || []; } catch (e) {}
+const by = new Map(), why = {};
+for (const r of res) for (const x of r.items) {
+  if (!x || !x.id || by.has(String(x.id))) continue;
+  const c = norm(x), w = reason(c);
+  if (w) { why[w] = (why[w] || 0) + 1; continue; }
+  c.seen = now; c.q = r.q; by.set(c.fbId, c);
+}
+const fresh = by.size;
+for (const c of prev) if (!by.has(c.fbId) && Date.now() - Date.parse(c.seen) < (C.keepDays || 10) * 864e5) by.set(c.fbId, c);
+const cars = [...by.values()];
+const after = LOCAL ? null : await usagePct();
+const out = {
+  updated: now, source: "facebook-marketplace", radiusMiles: C.radiusMiles,
+  runs: res.map((r) => ({ q: r.q, status: r.status, n: r.items.length, usd: +r.usd.toFixed(3) })),
+  usd: +res.reduce((s, r) => s + r.usd, 0).toFixed(2), apifyMonth: after ? { used: +after.used.toFixed(2), max: after.max } : null,
+  scanned: res.reduce((s, r) => s + r.items.length, 0), rejected: why, fresh, count: cars.length, cars,
+};
+fs.writeFileSync(OUT, JSON.stringify(out));
+console.log(`Valmis: ${fresh} uutta/päivitettyä, yhteensä ${cars.length}. Hylätyt:`, JSON.stringify(why), `Kulut ${out.usd} $`);

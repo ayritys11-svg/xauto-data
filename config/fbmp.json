@@ -1,0 +1,22 @@
+{
+ "_ohje": "Facebook Marketplace -autot New Yorkin ja New Jerseyn alueelta (tools/fetch-fbmp.mjs, ajo .github/workflows/fbmp.yml joka päivä). Haut: yksi Apify-ajo per hakusana. maxItems = autoja per haku (Apifyn ilmainen tili: enintään 60). Kulut noin 0,0025 $ per auto + 0,005 $ per haku. Ajo pysähtyy itsestään, jos Apifyn kuukausiraja on lähes käytetty (stopAtUsagePct).",
+ "location": "nyc",
+ "center": [40.7128, -74.006],
+ "radiusMiles": 70,
+ "states": ["NY", "NJ"],
+ "minYear": 2014,
+ "minPrice": 4000,
+ "maxMiles": 150000,
+ "daysSinceListed": "30",
+ "maxItems": 40,
+ "concurrency": 4,
+ "stopAtUsagePct": 90,
+ "keepDays": 10,
+ "queries": [
+  "Chevrolet Corvette", "Chevrolet Camaro", "Ford Mustang", "Dodge Challenger", "Dodge Charger",
+  "Range Rover Sport", "Range Rover", "Range Rover Velar", "Polestar 2", "Porsche Cayenne",
+  "Porsche Macan", "Porsche 911", "BMW X5", "Audi Q7", "Jeep Grand Cherokee",
+  "Jeep Wrangler", "Cadillac Escalade", "Ford F-150", "Ram 1500", "Chevrolet Silverado",
+  "Tesla Model 3", "Tesla Model Y", "Toyota Highlander", "Ford Explorer", "Mercedes-Benz"
+ ]
+}

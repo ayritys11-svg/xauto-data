@@ -397,7 +397,7 @@ function calc(L, fx) {
   const priceUsd = +rl.price || 0, miles = +rl.miles || +rl.mileage || +L.miles || 0;
   const year = +v.year;
   if (S.osavaltiot && S.osavaltiot.length && ![...S.osavaltiot, ...(S.marketcheckOsavaltiot || [])].includes(String(rl.state || "").toUpperCase())) return null;
-  if (!vin || !priceUsd || !year || year < S.minVuosi) { DBG && console.error("perustiedot puuttuu", vin); return null; }
+  if (!vin || !priceUsd || !year || year < (L.src === "fb" ? S.fbMinVuosi || S.minVuosi : S.minVuosi)) { DBG && console.error("perustiedot puuttuu", vin); return null; }
   const mk = up(v.make), F = fuelOf(v), cc = ccOf(v), models = veroModels(v.model);
   const reg = (year - 1) + "-10-01"; // USA:n mallivuosi alkaa tyypillisesti edellisenä syksynä
   const km = Math.round(miles * 1.609344);
@@ -601,6 +601,7 @@ function calc(L, fx) {
     total: { lo: r100(totLo), hi: r100(totHi), mid: r100(totMid) },
     fleet: fleetCount(mk, models), fiPrice: noCompare ? null : r100(V), saving: saving == null ? null : r100(saving), sure: saving != null && saving > 0 && conf !== "matala", savingPct: saving == null ? null : +(saving / V * 100).toFixed(1), noCompare,
     confidence: conf, warnings: [...new Set(warn)].slice(0, 4),
+    ...(L.fb ? { fb: L.fb } : {}),
     listedAt: L.createdAt || "", updatedAt: L.updatedAt || "",
     seen: L.seen || today.toISOString().slice(0, 10), mz: L.mz || ""
   };
@@ -688,6 +689,7 @@ if (!MOCK && !DISCOVER) {
     const maxAge = (S.maxIkaPaivaa || 14) * 864e5;
     let dropped = 0, gone = 0;
     for (const c of prev) {
+      if (c.src === "fb") continue; // Facebook-autot tulevat aina tuoreina data/fbmp.json:sta (alla)
       const key = (c.make + "|" + c.model).toUpperCase(), isMC = c.src === "mc", z = c.mz || ZIPS[0];
       // Haku tehtiin ja onnistui, mutta auto ei enää löytynyt: myyty tai poistettu, ei säilytetä
       const refreshed = RECOMPUTE ? false : isMC ? doneMC.has(key + "|" + z) : doneAD.has(key);
@@ -702,9 +704,33 @@ if (!MOCK && !DISCOVER) {
     console.log(`Edellisestä ajosta säilytetty ${kept}, poistettu myytynä ${gone}, vanhentunut ${dropped}`);
   } catch (e) { console.error("Edelliset autot", e.message); }
 }
+// Facebook Marketplace -autot (tools/fetch-fbmp.mjs): yksityisten myyjien autot NY/NJ-alueelta.
+// Kuvalinkit vanhenevat muutamassa päivässä: auto jätetään pois, kun pääkuvan linkki vanhenee alle vuorokauden päästä.
+const fbExp = (u) => { const m = String(u || "").match(/[?&]oe=([0-9A-F]{8})/i); return m ? parseInt(m[1], 16) * 1000 : Infinity; };
+const FBH = {}; // hp myyjän ilmoituksesta, kun VIN puuttuu
+if (!MOCK && !DISCOVER && S.fbMax > 0) {
+  try {
+    const F = JSON.parse(fs.readFileSync(path.join(ROOT, "data/fbmp.json"), "utf8")).cars || [];
+    let n = 0, exp = 0;
+    for (const f of F) {
+      if (fbExp(f.img) < Date.now() + 864e5) { exp++; continue; }
+      const photos = (f.photoList || []).filter((u) => fbExp(u) > Date.now() + 864e5);
+      if (!f.vin && f.hp) FBH[f.id] = f.hp;
+      raw.push({ vin: f.id, src: "fb", createdAt: f.listedAt, seen: (f.seen || "").slice(0, 10),
+        vehicle: { vin: f.id, year: f.year, make: f.make, model: f.model, trim: f.trim, engine: f.engine, fuel: f.fuel, transmission: f.transmission, exteriorColor: f.color, interiorColor: f.interior },
+        retailListing: { price: f.priceUsd, miles: f.miles, state: f.state, city: f.city, primaryImage: f.img, photoCount: photos.length, photoList: photos },
+        fb: { id: f.fbId, title: "CLEAN", seller: f.sellerType === "PRIVATE_SELLER" ? "private" : f.sellerType ? "dealer" : "", owners: f.owners, cond: f.condition, mpg: f.mpg, hp: f.hp, realVin: !!f.vin },
+        fbx: { d: f.description || "", f: [...(f.features || []), ...(f.attrs || [])] } });
+      n++;
+    }
+    console.log(`Facebook Marketplace: ${n} ehdokasta, ${exp} pois vanhentuneiden kuvien takia`);
+  } catch (e) { console.error("Facebook-autot", e.message); }
+}
 let skipped = 0, common = 0;
 // VIN-dekoodaus ennen laskentaa: valmistajan ilmoittama teho on tarkempi kuin rekisteristä arvattu
-const VC = (!MOCK && !DISCOVER) ? await decodeVins(ROOT, raw.map((L) => (L.vehicle && L.vehicle.vin) || L.vin)) : {};
+const VC = (!MOCK && !DISCOVER) ? await decodeVins(ROOT, raw.map((L) => (L.vehicle && L.vehicle.vin) || L.vin).filter((v) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(String(v || "")))) : {};
+for (const k of Object.keys(FBH)) if (!VC[k]) VC[k] = { EngineHP: FBH[k] };
+const FBX = {}; // Facebook-ilmoituksen kuvaus ja varusteet ilmoitussivulle (data/x)
 for (const L of raw) {
   const vin = (L.vehicle && L.vehicle.vin) || L.vin;
   if (!vin || seen.has(vin)) continue;
@@ -713,6 +739,7 @@ for (const L of raw) {
   let c = null;
   try { c = calc(L, fx); } catch (e) { console.error(vin, e.message); }
   if (!c) { skipped++; continue; }
+  if (L.fbx) FBX[c.vin] = L.fbx;
   if (S.naytaVainKannattavat && c.saving <= 0) continue;
   c.rare = c.fleet < (S.yleinenRaja || 3000);
   if (!DISCOVER && !S.naytaKaikki && !c.rare && !(c.saving > 0)) { common++; continue; } // yleinen malli, ei halvempi -> ei näytetä
@@ -766,6 +793,17 @@ if (!MOCK && !DISCOVER) {
 if (!DISCOVER) {
   const NA = loadNettiauto(ROOT);
   for (const c of cars) { const m = fiMarket(NA, c); if (m) c.fiMkt = m; else delete c.fiMkt; }
+}
+// Facebook-autoista sivulle vain Suomeen tuotuna kannattavimmat: kokonaishinta alle Suomen hintatason (Arvo Suomessa)
+// ja alle Nettiauton saman mallin mediaanin, jos se tiedetään. Enintään fbMax autoa, suurin säästö ensin.
+if (!DISCOVER) {
+  // Yli fbMaxSavingPct %:n säästö on lähes aina virhe (esim. väärä vuosimalli tai huijausilmoitus), joten ne jätetään pois.
+  // Varmat (luotettavuus keskitaso tai korkea) ensin, sitten epävarmemmat.
+  const minPct = S.fbMinSavingPct ?? 0, maxPct = S.fbMaxSavingPct ?? 35;
+  const ok = (c) => c.saving != null && c.savingPct >= minPct && c.savingPct <= maxPct && !(c.fiMkt && c.fiMkt.n >= 3 && c.total.mid > c.fiMkt.med);
+  const fb = cars.filter((c) => c.src === "fb"), keep = new Set(fb.filter(ok).sort((a, b) => (a.confidence === "matala") - (b.confidence === "matala") || b.saving - a.saving).slice(0, S.fbMax || 0));
+  const all = cars.length; for (let i = cars.length - 1; i >= 0; i--) if (cars[i].src === "fb" && !keep.has(cars[i])) cars.splice(i, 1);
+  if (fb.length) console.log(`Facebook-autoja laskettu ${fb.length}, sivulle ${keep.size} (kannattavuusraja ${minPct} %), pois ${all - cars.length}`);
 }
 const out = { updated: today.toISOString(), fx, mock: MOCK, count: cars.length, keptFromPrevious: kept, failedSearches: [...FAILED], scanned: total, limit: LIMIT, skipped, common, searches: counts, cars };
 if (DISCOVER) {
@@ -822,6 +860,7 @@ if (!DISCOVER) {
     if (c.vc) { x.vc = c.vc; delete c.vc; }
     if (c.photoList && c.photoList.length) x.p = c.photoList;
     if (EX[c.vin]) x.e = EX[c.vin];
+    if (FBX[c.vin]) { if (FBX[c.vin].d) x.d = FBX[c.vin].d; if (FBX[c.vin].f.length) x.e = { f: FBX[c.vin].f }; }
     delete c.photoList; delete c.warnings; delete c.equip;
     const A = c.autovero || {};
     c.autovero = { avg: A.avg, VLo: A.VLo, VHi: A.VHi };

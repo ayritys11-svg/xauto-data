@@ -928,6 +928,11 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
         return '<option value="' + dm + '" data-dl="' + dl + '" data-dh="' + dh + '" data-x="' + x.extra + '" data-t0="' + x.tax[0] + '" data-t1="' + x.tax[1] + '" data-s="' + esc(x.label) + '">' + (x.label + (x.extra ? " +" + eur(x.extra) : "") + (x.id === "N2" ? " · autovero 0 €" : "")).replace(/ /g, "\u00a0") + "</option>";
       }).join("") + "</select></span>" + VCL_INFO, '<span class="xov">' + (d.extra ? eur(d.extra) : "0 €") + "</span>");
   }
+  /* Yksityisen myyjän oma ilmoitusteksti (Facebook Marketplace), alkuperäisellä kielellä */
+  function descHtml(c) {
+    if (!c.desc) return "";
+    return '<section class="sec sec-desc"><h2>Myyjän kuvaus</h2><p class="lead" style="white-space:pre-line">' + esc(c.desc) + '</p><p class="eqn">Myyjän oma ilmoitusteksti englanniksi. Tarkistamme tiedot ja auton kunnon ennen ostoa.</p></section>';
+  }
   function detail(c) {
     var keepY = DETC && DETC.id === c.id && DP && !DP.hidden ? window.scrollY : null;
     pane("d");
@@ -962,7 +967,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       .concat(has("Veto") ? [] : [["Veto", ({ AWD: "Neliveto (AWD)", "4WD": "Neliveto (4WD)", FWD: "Etuveto", RWD: "Takaveto" })[c.drivetrain] || c.drivetrain]])
       .concat(SP)
       .concat(has("Teho (valmistaja)") || !(c.hp || A.kw) ? [] : [["Teho", tehoTxt(c, A, 1)]])
-      .concat([["Teho autoverolaskennassa", A.kw ? (kwHvOk(c, A) ? Math.round(A.kw / 0.7355) + " hv / " : "") + A.kw + " kW" : ""], ["Sama malli Suomessa" + ((function () { var AB = { "bensiini": "bens.", "diesel": "dies.", "hybridi": "hybr.", "avoauto": "avo", "farmari": "farm.", "viistoperä": "viistop.", "sedan": "sedan" }; var w = (c.gen ? ["kori " + c.gen[0] + (c.gen[1] < 2090 ? " – " + c.gen[1] : " –")] : []).concat((c.fleetWhy || []).map(function (x) { return AB[x] || x; })).slice(0, 3); return w.length ? " (" + w.join(", ") + ")" : ""; })()), c.fleet != null ? fleetTxt(c) : ""], ["Koko malli Suomessa", c.fleetModel != null ? (c.fleetModel === 0 ? "ei yhtään" : fmt(c.fleetModel) + " kpl") : ""], ["Myynnissä Suomessa (Nettiauto)", c.fiMkt ? c.fiMkt.n + " kpl, pyyntihinta yleensä " + (c.fiMkt.lo === c.fiMkt.hi ? eur(c.fiMkt.med) : fmt(c.fiMkt.lo) + " – " + eur(c.fiMkt.hi)) : ""], ["Sijainti", [c.city, c.state].filter(Boolean).join(", ")], ["VIN", c.vin]])
+      .concat([["Teho autoverolaskennassa", A.kw ? (kwHvOk(c, A) ? Math.round(A.kw / 0.7355) + " hv / " : "") + A.kw + " kW" : ""], ["Sama malli Suomessa" + ((function () { var AB = { "bensiini": "bens.", "diesel": "dies.", "hybridi": "hybr.", "avoauto": "avo", "farmari": "farm.", "viistoperä": "viistop.", "sedan": "sedan" }; var w = (c.gen ? ["kori " + c.gen[0] + (c.gen[1] < 2090 ? " – " + c.gen[1] : " –")] : []).concat((c.fleetWhy || []).map(function (x) { return AB[x] || x; })).slice(0, 3); return w.length ? " (" + w.join(", ") + ")" : ""; })()), c.fleet != null ? fleetTxt(c) : ""], ["Koko malli Suomessa", c.fleetModel != null ? (c.fleetModel === 0 ? "ei yhtään" : fmt(c.fleetModel) + " kpl") : ""], ["Myynnissä Suomessa (Nettiauto)", c.fiMkt ? c.fiMkt.n + " kpl, pyyntihinta yleensä " + (c.fiMkt.lo === c.fiMkt.hi ? eur(c.fiMkt.med) : fmt(c.fiMkt.lo) + " – " + eur(c.fiMkt.hi)) : ""], ["Sijainti", [c.city, c.state].filter(Boolean).join(", ")], ["VIN", /^[A-HJ-NPR-Z0-9]{17}$/i.test(c.vin) ? c.vin : ""]])
+      .concat(c.fb ? [["Myyjä", c.fb.seller === "private" ? "Yksityishenkilö" : ""], ["Omistajia", c.fb.owners || ""], ["Title (USA)", c.fb.title === "CLEAN" ? "Puhdas (clean title)" : ""]] : [])
       .filter(function (f) { return f[1]; });
     if (c.extra && c.extra.msrp) facts.push(["Uushinta USA:ssa (MSRP)", fmt(Math.round(c.extra.msrp / (+c.fx || (DATA && DATA.fx && DATA.fx.rate) || 1.08) / 100) * 100) + " €"]);
     /* Tärkeysjärjestys: ostajan tärkeimmät tiedot ensin */
@@ -995,7 +1001,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<section class="sec"><h2><b>2</b>Loppuhinta ja vertailu Suomeen</h2><div class="cmp"><div><small>Tuotuna ja rekisteröitynä</small><b><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></b></div>" + (noCmp(c) ? "" : "<div><small>Arvo Suomessa</small><b>" + fiR(c) + "</b></div>") + (noCmp(c) ? '<div class="rare"><small>Sama malli Suomessa (Traficom 9/2026)</small><b>' + (c.fleet === 0 ? "Ei yhtään" : fmt(c.fleet) + " kpl") + "</b>" : c.saving == null ? "<div><small>Ero</small><b>–</b>" : "<div><small>Säästät</small><b style=\"color:var(--good)\">" + eur(Math.abs(c.saving)) + "</b>") + "</div></div>" +
       (EVC ? '<p class="lead" style="margin-top:12px">Hinta on arvio. Kuljetuksen tarkka hinta selviää tarjouksessa, ennen kuin mitään ostetaan.</p>' + (plainWarn(c.warnings, c.fuel === "Sähkö").length ? '<ul class="warn">' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") : '<p class="lead" style="margin-top:12px">Hinta on arvio. Hinta vaihtelee, koska autoveron, tullin ja kuljetuksen tarkat summat selviävät vasta tarjouksessa. Saat tarkan hinnan ennen kuin mitään ostetaan. Lopullisen autoveron päättää Verohallinto.</p>') + '</section>' +
       rahoHtml(c) +
-      '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + extraHtml(c) + equipHtml(c) + "</section>" + reportHtml(c);
+      '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + extraHtml(c) + equipHtml(c) + "</section>" + descHtml(c) + reportHtml(c);
     bindGallery(c); bindReport(c); bindRaho(root, c);
     var single = root.querySelector(".gal .ph:not(.gtr) img");
     if (single) { single.style.cursor = "zoom-in"; single.addEventListener("click", function () { openLB([c.img], 0, c.title); }); }
@@ -1264,7 +1270,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function loadX(c) {
     if (c._xp) return c._xp;
     c._xp = fetch(base + "data/x/" + encodeURIComponent(c.vin) + ".json?v=" + encodeURIComponent((DATA && DATA.updated) || "")).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (x) {
-      c._x = 1; if (x.p) c.photoList = x.p; if (x.e) c.extra = x.e;
+      c._x = 1; if (x.p) c.photoList = x.p; if (x.e) c.extra = x.e; if (x.d) c.desc = x.d;
       if (x.a) c.autovero = x.a; if (x.r) c.rows = x.r; if (x.vc) c.vc = x.vc; c.warnings = x.w || []; c.equip = x.q || [];
     });
     c._xp.catch(function () { c._xp = null; });

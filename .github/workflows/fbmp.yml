@@ -1,0 +1,41 @@
+name: Facebook Marketplace -autot
+on:
+  schedule:
+    - cron: "10 5 * * *"        # joka aamu klo 7.10: uudet FB-ilmoitukset NY/NJ (haut config/fbmp.json), sitten sivun autot lasketaan uudelleen
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["config/fbmp.json", "tools/fetch-fbmp.mjs"]
+permissions:
+  contents: write
+concurrency:
+  group: fbmp
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hae Facebook Marketplace -autot Apifyllä
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN_2 || secrets.APIFY_TOKEN }}
+        run: node tools/fetch-fbmp.mjs
+      - name: Laske sivun autot uudelleen (ei API-hakuja)
+        run: |
+          git pull -q --rebase origin main || true
+          node scripts/fetch-listings.mjs --recompute
+      - name: Tallenna
+        run: |
+          git config user.name "xauto-bot"
+          git config user.email "xauto-bot@users.noreply.github.com"
+          git add -A data/fbmp.json data/listings.json data/vin_cache.json data/x
+          git diff --cached --quiet || git commit -m "Facebook Marketplace -autot $(date -u +%F) [skip ci]"
+          git pull --rebase -q origin main || true
+          git push
+      - name: Tyhjennä jsDelivr-välimuisti
+        run: |
+          for f in data/listings.json listings.js listings.css; do curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" > /dev/null || true; done
