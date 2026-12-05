@@ -274,6 +274,28 @@ function evKw(mk, models, v) {
   if (/STANDARD|\bSR\b|LIGHT\b(?!.*LONG)/.test(t)) return ks[0];
   return ks[Math.floor((ks.length - 1) / 2)];
 }
+// Teho versionimestä, kun VIN puuttuu (Facebook): esim. trim "M60i" -> Veron päätösten malli "X5 M60I XDRIVE" -> 390 kW
+function trimKw(mk, models, trim) {
+  const tw = String(trim || "").toUpperCase().split(/[\s\/-]+/).filter((w) => w.length >= 3 && /\d/.test(w) && /[A-Z]/.test(w) && !/^(4MATIC|4MOTION|4WD|2WD|4X4|4X2|AWD)$/.test(w));
+  if (!tw.length) return 0;
+  const cnt = {};
+  for (const k of Object.keys(AN.d)) {
+    const p = k.split("|"); if (p[0] !== mk || !models.some((m) => p[1].startsWith(up(m) + " "))) continue;
+    if (!p[1].split(/[\s\/-]+/).some((w) => tw.includes(w))) continue;
+    for (const [kw, r] of Object.entries(AN.d[k].kw || {})) cnt[kw] = (cnt[kw] || 0) + r[0];
+  }
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  return top ? +top[0] : 0;
+}
+// Veron päätösten ikäväli (v) annetulla teholla (±10 kW) mallin vertailuaineistossa, tai null jos ei tietoa
+function anAges(mk, names, w) {
+  let lo = Infinity, hi = -Infinity;
+  for (const k of Object.keys(AN.d)) {
+    const p = k.split("|"); if (p[0] !== mk || !nameHit(p[1], names)) continue;
+    for (const [kw, r] of Object.entries(AN.d[k].kw || {})) if (Math.abs(+kw - w) <= 10) { lo = Math.min(lo, r[4]); hi = Math.max(hi, r[5]); }
+  }
+  return lo <= hi ? [lo, hi] : null;
+}
 function kwGuess(mk, models, t, cc, fu, year) {
   const cnt = {}, any = {};
   for (const b of ["w", "n"]) for (const k of Object.keys(C2[b])) {
@@ -349,9 +371,9 @@ function epaMatch(mk, v, F, cc, year) {
     const nm = up(r[3]), hy = /HYBRID|\d{3}H\b|PLUG/.test(nm);
     if (!!(F.t === "HB" || F.t === "PB") !== hy && !(F.t === "B" && hy && /HYBRID/.test(md))) continue;
     if (/PLUG|PRIME/.test(nm) !== !!F.phev) continue;
-    if ((r[5] === "4WD") !== awd && (r[5] === "4WD" || r[5] === "FWD" || r[5] === "RWD")) continue;
+    if ((v.drivetrain || awd) && (r[5] === "4WD") !== awd && (r[5] === "4WD" || r[5] === "FWD" || r[5] === "RWD")) continue; // vetotapa tuntematon (Facebook) -> ei rajata
     if (/^M/.test(r[4]) !== man) continue;
-    const extra = nm.split(/[\s\/-]+/).filter((w) => w && !words.has(w) && !["AWD","FWD","RWD","4WD","2WD"].includes(w) && !md.includes(w));
+    const extra = nm.split(/[\s\/-]+/).filter((w) => w && !words.has(w) && !["AWD","FWD","RWD","4WD","2WD","XDRIVE"].includes(w) && !md.includes(w));
     const nmW = new Set(nm.split(/[\s\/-]+/)), miss = md.split(/\s+/).filter((w) => w.length > 1 && !nmW.has(w)).length;
     R.push({ v: r[2], ex: extra.length, miss, nm: r[3], mpg: [r[8] || 0, r[9] || 0, r[10] || 0] });
   }
@@ -404,7 +426,8 @@ function calc(L, fx) {
   const W = reg >= "2018-09-01"; // WLTP-taulukko vain 1.9.2018 alkaen rekisteröidyille
   const evk = F.ev ? evKw(mk, models, v) : 0;
   const vd = VC[vin] || {}, vinKw = vd.EngineKW ? Math.round(+vd.EngineKW) : vd.EngineHP ? Math.round(+vd.EngineHP * 0.7457) : 0;
-  const KG = vinKw > 20 ? { kw: vinKw, src: "vin", sp: 0 } : evk ? { kw: evk, src: "ev-versio" } : kwGuess(mk, models, F.t, F.ev ? 0 : cc, F.fu, year), kw = KG.kw;
+  const tk = vinKw > 20 || evk || /^[A-HJ-NPR-Z0-9]{17}$/i.test(vin) ? 0 : trimKw(mk, models, v.trim); // vain ilman oikeaa VIN:iä (Facebook)
+  const KG = vinKw > 20 ? { kw: vinKw, src: "vin", sp: 0 } : evk ? { kw: evk, src: "ev-versio" } : tk ? { kw: tk, src: "versio", sp: 0 } : kwGuess(mk, models, F.t, F.ev ? 0 : cc, F.fu, year), kw = KG.kw;
   const warn = [];
   const VF = vehicleFacts(vd, { make: v.make, model: v.model, trim: v.trim, ver: L.mx && L.mx.ver, seats: L.mx && L.mx.seats, title: v.trim });
 
@@ -468,6 +491,9 @@ function calc(L, fx) {
     const near = [...cand].filter((w) => Math.abs(w - kw) / kw <= 0.12).sort((a, b) => Math.abs(a - kw) - Math.abs(b - kw));
     for (const w of near) {
       const e = M.estimate({ reg, co2: F.ev ? 100 : (co2 || 0), wltp: W, ev: false, make: mk, model: best.md, kw: w, km, fu: F.fu });
+      // Lähin tehoryhmä kelpaa vain, jos sen päätökset koskevat samanikäisiä autoja (esim. 2025 X5 M60i ei saa käyttää 2008 X5 4.8i:n 261 kW ryhmää)
+      const ag = anAges(mk, [best.md, ...models], w);
+      if (ag && e && e.age != null && (e.age < ag[0] - 2 || e.age > ag[1] + 2)) continue;
       if (e && !e.error && e.V && (e.n || 0) >= 10) { best = Object.assign(e, { md: best.md }); warn.push(F.ev && p === 0 ? "Vertailuhinta Suomessa on laskettu lähimmästä yleisestä versiosta (" + w + " kW), koska tästä tehoversiosta (" + kw + " kW) on vähän tietoa." : "Tästä tehoversiosta (" + kw + " kW) on vähän verotuspäätöksiä, joten auton arvo Suomessa on laskettu lähimmästä yleisestä versiosta (" + w + " kW)."); break; }
     }
   }
