@@ -243,8 +243,14 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if ((c.total && c.total.mid || 0) > 60000) s += 8000;
     return s;
   }
+  /* Suositeltu-järjestyksen portaat (Patrik 5.12.2026): 1) Suomea halvemmat, 2) Suomessa halutut (pickupit ja Suomessa yleiset mallit), 3) muut. Ei karsi autoja. */
+  function wanted(c) { return !!(c.vcl || /avolava|pickup/i.test(c.body || "") || (c.fleetModel || 0) >= 3000); }
+  function recTier(c) { return c.saving > 0 ? 200000 : wanted(c) ? 100000 : 0; }
   function recScore(c) {
     if (c.lowPrice) return -1e9;
+    return recTier(c) + recBase(c);
+  }
+  function recBase(c) {
     var cf = c.confidence === "korkea" ? 1 : c.confidence === "keskitaso" ? .8 : .55, s = (c.saving > 0 ? Math.min(c.saving, 30000) : 0) * cf;
     if ((+c.photos || 1) >= 8) s += 4000;
     if (c.confidence === "korkea") s += 3000;
@@ -259,6 +265,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       for (var i = 0, lim = Math.min(rest.length, 80); i < lim; i++) {
         var c = rest[i];
         if (!a) { pick = 0; break; }
+        if (recTier(c) !== recTier(rest[0])) break; /* sekoitus vain saman portaan sisällä: halvemmat ensin, sitten halutut */
         if (c.make !== a.make && c.model !== a.model && (!b || c.make !== b.make)) { pick = i; break; }
         if (alt < 0 && c.make !== a.make) alt = i;
       }
