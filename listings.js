@@ -189,13 +189,16 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   function origin(c) { return (c.country === "CA" || /^(ON|QC|BC|AB)$/.test(c.state || "") ? "KANADA" : "USA") + (c.state ? " · " + c.state : ""); }
 
-  var TXT = ["q", "make", "model", "trim", "body", "fuel", "gear", "drive", "loc", "color", "doors", "steer", "vcl"], NUM = ["pmin", "pmax", "ymin", "ymax", "kmin", "kmax", "dmin", "dmax", "hpmin", "hpmax", "co2max", "smin", "cmax", "emax", "rmin", "mmax"], EXTRA = ["trim", "body", "gear", "drive", "loc", "color", "pmin", "pmax", "ymin", "ymax", "kmin", "kmax", "dmin", "dmax"], TECH = ["vcl", "steer", "hpmin", "hpmax", "co2max", "smin", "doors", "cmax", "emax", "rmin", "mmax"], OPEN = false;
+  var TXT = ["q", "make", "model", "trim", "body", "fuel", "gear", "drive", "loc", "color", "doors", "steer", "vcl", "seller"], NUM = ["pmin", "pmax", "ymin", "ymax", "kmin", "kmax", "dmin", "dmax", "hpmin", "hpmax", "co2max", "smin", "cmax", "emax", "rmin", "mmax"], EXTRA = ["trim", "body", "gear", "drive", "loc", "color", "seller", "pmin", "pmax", "ymin", "ymax", "kmin", "kmax", "dmin", "dmax"], TECH = ["vcl", "steer", "hpmin", "hpmax", "co2max", "smin", "doors", "cmax", "emax", "rmin", "mmax"], OPEN = false;
   // tekninen arvo ilmoituksen teknisistä tiedoista; vaihteluvälistä keskiarvo
   function massKg(c) { var s = (c.spec || []).filter(function (x) { return x[0] === "Omamassa (valmistaja)"; })[0]; if (!s) return null; var n = parseInt(String(s[1]).replace(/[\s\u00a0]/g, ""), 10); return isNaN(n) ? null : n; }
   function sv(c, key) { var s = (c.spec || []).filter(function (x) { return x[0] === key; })[0]; if (!s) return null; var m = String(s[1]).match(/\d+(?:,\d+)?/g); if (!m) return null; var a = m.slice(0, 2).map(function (x) { return parseFloat(x.replace(",", ".")); }); return /–/.test(s[1]) ? (a[0] + a[1]) / 2 : a[0]; }
   function fuelCons(c) { return c.fuel === "Sähkö" ? null : sv(c, "Keskikulutus (EPA)"); }
   function evCons(c) { return c.fuel === "Sähkö" ? sv(c, "Keskikulutus (EPA)") : null; }
   function steerOf(c) { var s = String(c.steering || "").toLowerCase(); if (/right|oikea|rhd/.test(s)) return "Oikealta ohjattava"; if (/left|vasen|lhd/.test(s)) return "Vasemmalta ohjattava"; return /^(JP|GB|UK|IE|AU|NZ)$/.test(c.country || "") ? "Oikealta ohjattava" : "Vasemmalta ohjattava"; }
+  /* Myyjän tyyppi: MarketCheck ja auto.dev ovat autoliikkeiden ilmoituksia, Facebookissa myyjä kerrotaan ilmoituksessa. Huutokauppa on tulossa. */
+  var SELLER_SOON = "Huutokauppa (tulossa pian)";
+  function sellerOf(c) { if (c.fb) return c.fb.seller === "private" ? "Yksityinen myyjä" : c.fb.seller === "dealer" ? "Autoliike" : ""; return "Autoliike"; }
   function doorsOf(c) { var d = sv(c, "Ovet"); return d ? String(d) : ""; }
   function modelName(c) { return /^\d/.test(c.model || "") ? c.make + " " + c.model : c.model || ""; }
   function driveFi(d) { return ({ AWD: "Neliveto", "4WD": "Neliveto", FWD: "Etuveto", RWD: "Takaveto" })[d] || ""; }
@@ -224,7 +227,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function inR(v, lo, hi) { lo = num(lo); hi = num(hi); if (lo == null) { if (hi == null) return true; } if (v == null) return true; /* puuttuva tieto ei piilota autoa */ if (lo != null) { if (v < lo) return false; } if (hi != null) { if (v > hi) return false; } return true; }
   function pass(c, skip) {
     var t = function (k, val) { return k === skip || !val || match(val, F[k], k); }; /* puuttuva tieto ei piilota autoa */
-    return words(c, F.q) && t("make", c.make) && t("model", modelName(c)) && t("trim", c.trim) && t("body", bodyOf(c)) && t("fuel", c.fuel) && t("gear", gear(c.transmission)) && t("drive", driveFi(c.drivetrain)) && t("loc", locFi(c)) && t("color", colorFi(c.color)) && t("doors", doorsOf(c)) && t("steer", steerOf(c)) && t("vcl", vclOf(c)) &&
+    return words(c, F.q) && t("make", c.make) && t("model", modelName(c)) && t("trim", c.trim) && t("body", bodyOf(c)) && t("fuel", c.fuel) && t("gear", gear(c.transmission)) && t("drive", driveFi(c.drivetrain)) && t("loc", locFi(c)) && t("color", colorFi(c.color)) && t("doors", doorsOf(c)) && t("steer", steerOf(c)) && t("seller", sellerOf(c)) && t("vcl", vclOf(c)) &&
       inR(c.total && c.total.mid, F.pmin, F.pmax) && inR(c.year, F.ymin, F.ymax) && inR(c.km, F.kmin, F.kmax) && inR(displ(c), F.dmin, F.dmax) &&
       inR(c.hp ? hvHp(c.hp) : null, F.hpmin, F.hpmax) && inR(sv(c, "CO₂ (EPA)"), null, F.co2max) && inR(sv(c, "Istumapaikat"), F.smin, null) && inR(fuelCons(c), null, F.cmax) && inR(massKg(c), null, F.mmax) && inR(evCons(c), null, F.emax) && inR(sv(c, "Toimintamatka (EPA)"), F.rmin, null) &&
       (skip === "good" || !F.good || ok(c)) && (skip === "rare" || !F.rare || isRare(c)) && (skip === "fav" || !F.fav || isFav(c.id));
@@ -358,7 +361,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   function pkMobile() { return window.matchMedia("(max-width: 767px)").matches; }
   function pkSplit(v) { return String(v || "").split(/[|,]/).map(function (x) { return x.trim(); }).filter(Boolean); }
-  var PKL = { trim: "Mallitarkennus", body: "Korimalli", fuel: "Käyttövoima", gear: "Vaihteisto", drive: "Vetotapa", loc: "Sijainti", color: "Väri", doors: "Ovien lukumäärä", steer: "Ohjauslaite", vcl: "Rekisteröintiluokka",
+  var PKL = { trim: "Mallitarkennus", body: "Korimalli", fuel: "Käyttövoima", gear: "Vaihteisto", drive: "Vetotapa", loc: "Sijainti", color: "Väri", doors: "Ovien lukumäärä", steer: "Ohjauslaite", seller: "Myyjä", vcl: "Rekisteröintiluokka",
     co2max: "CO₂-päästöt", smin: "Henkilömäärä", cmax: "Polttoaineen kulutus", emax: "Sähkönkulutus", rmin: "Toimintamatka", mmax: "Omamassa" };
   var PKU = { co2max: ["enintään ", " g/km"], smin: ["vähintään ", " henkeä"], cmax: ["enintään ", " l/100 km"], emax: ["enintään ", " kWh/100 km"], rmin: ["vähintään ", " km"], mmax: ["enintään ", " kg"] };
   function pkRow(label, value, set) {
@@ -392,6 +395,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var cnt = {}, order = null;
     if (num) { var d = document.getElementById("xl-" + k + "s"); order = d ? Array.prototype.map.call(d.options, function (x) { return x.value; }) : []; order.forEach(function (x) { cnt[x] = 0; }); }
     else { var src = (LASTO && LASTO[k]) || {}; Object.keys(src).forEach(function (n) { cnt[n] = src[n]; }); }
+    if (k === "seller") order = ["Autoliike", "Yksityinen myyjä", SELLER_SOON];
     picker({ title: PKL[k], cnt: cnt, order: order, sel: num ? (F[k] ? [String(F[k])] : []) : pkSplit(F[k]), allLabel: "Ei väliä", single: num,
       noCount: num || k === "color" || k === "steer", fmt: num ? function (x) { return PKU[k][0] + x + PKU[k][1]; } : null,
       onOk: function (sel) { var y = window.scrollY; F[k] = sel.join(", "); list(); window.scrollTo(0, y); } });
@@ -485,17 +489,17 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var cars = DATA.cars.slice();
     var sig = JSON.stringify(F); if (lastSig) { if (sig !== lastSig) { SHOWN = PAGE; try { sessionStorage.setItem(SHK, String(PAGE)); } catch (e) {} } } lastSig = sig;
     // vaihtoehdot rajautuvat muiden valintojen mukaan (esim. merkki → mallit)
-    var O = {}; ["make", "model", "trim", "body", "fuel", "gear", "drive", "loc", "color", "doors", "steer"].forEach(function (k) { O[k] = {}; });
-    var val = { make: function (c) { return c.make; }, model: modelName, trim: function (c) { return c.trim; }, body: bodyOf, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf };
+    var O = {}; ["make", "model", "trim", "body", "fuel", "gear", "drive", "loc", "color", "doors", "steer", "seller"].forEach(function (k) { O[k] = {}; });
+    var val = { make: function (c) { return c.make; }, model: modelName, trim: function (c) { return c.trim; }, body: bodyOf, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf, seller: sellerOf };
     Object.keys(O).forEach(function (k) { cars.forEach(function (c) { var x = val[k](c); if (x) { if (pass(c, k)) O[k][x] = (O[k][x] || 0) + 1; } }); });
     ["Musta", "Valkoinen", "Harmaa", "Hopea", "Sininen", "Punainen", "Vihreä", "Ruskea", "Beige", "Keltainen", "Oranssi"].forEach(function (k) { O.color[k] = 1; }); /* värit aina valittavissa */
-    O.steer["Vasemmalta ohjattava"] = 1; O.steer["Oikealta ohjattava"] = 1; // molemmat aina valittavissa (Japanin autot oikealta ohjattavia)
+    O.steer["Vasemmalta ohjattava"] = 1; O.steer["Oikealta ohjattava"] = 1; ["Autoliike", "Yksityinen myyjä", SELLER_SOON].forEach(function (k) { if (O.seller && !O.seller[k]) O.seller[k] = 0; }); // molemmat aina valittavissa (Japanin autot oikealta ohjattavia)
     vclCount(O, cars);
     var v = cars.filter(function (c) { return pass(c); });
     v.sort(S[F.sort] || S.rec);
     if (!F.sort || F.sort === "rec") v = mixMakes(v);
     function dl(id, o, keep) { var ks = keep ? o : Object.keys(o).sort(function (a, b) { return a.localeCompare(b, "fi"); }); return '<datalist id="' + id + '">' + ks.map(function (k) { return '<option value="' + esc(k) + '">'; }).join("") + "</datalist>"; }
-    function cb(k, ph, o) { return '<div class="cb" data-k="' + k + '"><input id="xl-' + k + '" data-f="' + k + '" ' + (Object.keys(o).length ? 'data-list="xl-' + k + 's" ' : "") + (/^(fuel|gear|drive|vcl)$/.test(k) ? 'readonly data-ro inputmode="none" ' : "") + 'type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + (F[k] ? '<button type="button" class="x" data-k="' + k + '" aria-label="Tyhjennä">×</button>' : "") + dl("xl-" + k + "s", o) + "</div>"; }
+    function cb(k, ph, o) { return '<div class="cb" data-k="' + k + '"><input id="xl-' + k + '" data-f="' + k + '" ' + (Object.keys(o).length ? 'data-list="xl-' + k + 's" ' : "") + (/^(fuel|gear|drive|vcl|seller)$/.test(k) ? 'readonly data-ro inputmode="none" ' : "") + 'type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + (F[k] ? '<button type="button" class="x" data-k="' + k + '" aria-label="Tyhjennä">×</button>' : "") + dl("xl-" + k + "s", o) + "</div>"; }
     function nb(k, ph, steps) { return '<div class="cb n" data-k="' + k + '"><input id="xl-' + k + '" data-f="' + k + '" data-list="xl-' + k + 's" inputmode="decimal" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(F[k] || "") + '">' + dl("xl-" + k + "s", steps, true) + "</div>"; }
     function rg(a, b) { return '<div class="rg">' + a + b + "</div>"; }
     // Vaihteluväli (min – max): napautus avaa alapaneelin numeronäppäimistöllä
@@ -519,7 +523,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       cb("q", "Hakusana", {}) + cb("make", "Kaikki merkit", O.make) + cb("model", "Kaikki mallit", O.model) + cb("fuel", "Kaikki käyttövoimat", O.fuel) +
       '<div class="sech" data-s="tek">Tekniset tiedot</div><div class="sech" data-s="muut">Muut asetukset</div><div class="sech" data-s="hs">Hakusana</div>' +
             '<div class="ext">' +
-      cb("trim", "Mallitarkennus", O.trim) + cb("body", "Korimalli", O.body) + cb("gear", "Vaihteisto", O.gear) + cb("drive", "Veto", O.drive) + cb("loc", "Sijainti", O.loc) + cb("color", "Väri", O.color) + rb("kmin", "kmax", "Mittarilukema", "km") +
+      cb("trim", "Mallitarkennus", O.trim) + cb("body", "Korimalli", O.body) + cb("gear", "Vaihteisto", O.gear) + cb("drive", "Veto", O.drive) + cb("loc", "Sijainti", O.loc) + cb("color", "Väri", O.color) + cb("seller", "Myyjä", O.seller) + rb("kmin", "kmax", "Mittarilukema", "km") +
       rb("pmin", "pmax", "Hinta", "€") + rb("ymin", "ymax", "Vuosimalli", "") + rb("dmin", "dmax", "Moottorin tilavuus", "l") +
       "</div>" +
       '<div class="tech">' +
@@ -596,10 +600,10 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     opts: function (cars, f) {
       var save = F; F = Object.assign({}, f);
       try {
-        var O = {}, val = { trim: function (c) { return c.trim; }, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf };
+        var O = {}, val = { trim: function (c) { return c.trim; }, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf, seller: sellerOf };
         Object.keys(val).forEach(function (k) { O[k] = {}; cars.forEach(function (c) { var x = val[k](c); if (x) { if (pass(c, k)) O[k][x] = (O[k][x] || 0) + 1; } }); });
         ["Musta", "Valkoinen", "Harmaa", "Hopea", "Sininen", "Punainen", "Vihreä", "Ruskea", "Beige", "Keltainen", "Oranssi"].forEach(function (k) { O.color[k] = 1; });
-        O.steer["Vasemmalta ohjattava"] = 1; O.steer["Oikealta ohjattava"] = 1;
+        O.steer["Vasemmalta ohjattava"] = 1; O.steer["Oikealta ohjattava"] = 1; ["Autoliike", "Yksityinen myyjä", SELLER_SOON].forEach(function (k) { if (O.seller && !O.seller[k]) O.seller[k] = 0; });
         vclCount(O, cars);
         var good = 0, rare = 0; cars.forEach(function (c) { if (pass(c, "good")) { if (ok(c)) good++; } if (pass(c, "rare")) { if (isRare(c)) rare++; } });
         O._good = good; O._rare = rare; O._rareN = RARE;
@@ -630,7 +634,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   var EXACT = {};
   function exactSet(k) {
     if (EXACT[k]) return EXACT[k];
-    var VF = { make: function (c) { return c.make; }, model: modelName, trim: function (c) { return c.trim; }, body: bodyOf, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf };
+    var VF = { make: function (c) { return c.make; }, model: modelName, trim: function (c) { return c.trim; }, body: bodyOf, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf, seller: sellerOf };
     var f = VF[k]; if (!f) return null;
     var o = {}; ((DATA && DATA.cars) || []).forEach(function (c) { var x = f(c); if (x) o[String(x).toLowerCase()] = 1; });
     if (DATA && DATA.cars && DATA.cars.length) EXACT[k] = o; return o;
