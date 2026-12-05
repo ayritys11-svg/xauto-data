@@ -46,7 +46,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   function gear(t){ return !t ? "" : (/MANUAL|MT\b|STICK/i.test(t) ? "Manuaali" : "Automaatti"); }
   function drive(d){ return ({AWD:"Neliveto","4WD":"Neliveto",FWD:"Etuveto",RWD:"Takaveto"})[d]||""; }
   function mn(c){ return /^\d/.test(c.model||"") ? c.make+" "+c.model : (c.model||""); }
-  function fill(d,keys,keep){ d.innerHTML=""; (keep ? keys : keys.sort()).forEach(function(k){ d.appendChild(opt(k)); }); }
+  function fill(d,keys){ d.innerHTML=""; keys.sort().forEach(function(k){ d.appendChild(opt(k)); }); }
 
   /* perushaku */
   var MK=combo("vh-make","Merkki"), MD=combo("vh-model","Malli");
@@ -70,7 +70,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     q:txt("vh-q","Hakusana"),
     trim:combo("vh-trim","Mallitarkennus"),
     fuel:ro(combo("vh-fuel","Käyttövoima")), gear:ro(combo("vh-gear","Vaihteisto")), drive:ro(combo("vh-drive","Veto")),
-    loc:combo("vh-loc","Sijainti"), color:combo("vh-color","Väri"), seller:ro(combo("vh-seller","Myyjä")),
+    loc:combo("vh-loc","Sijainti"), color:combo("vh-color","Väri"),
     co2max:pick("CO₂-päästöt max",steps(100,400,50,function(v){return v+" g/km"})),
     smin:pick("Henkilömäärä vähintään",[[2,"2"],[4,"4"],[5,"5"],[7,"7"]]),
     doors:ro(combo("vh-doors","Ovien lukumäärä")), steer:ro(combo("vh-steer","Ohjauslaite")),
@@ -81,7 +81,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   };
   var wrap=el("div","vmore"), inner=el("div","vmore-in"), grid=el("div","vmore-grid");
   var YR=rbtn("ymin","ymax","Vuosimalli",""), KM=rbtn("kmin","kmax","Mittarilukema","km"), DS=rbtn("dmin","dmax","Moottorin tilavuus","l",true), HP=rbtn("hpmin","hpmax","Teho","hv");
-  [X.q,X.trim,X.fuel,X.gear,X.drive,YR,KM,HP,DS,X.loc,X.color,X.seller,X.doors,X.steer,X.smin,X.co2max,X.cmax,X.emax,X.rmin].forEach(function(o){ grid.appendChild(o.w); });
+  [X.q,X.trim,X.fuel,X.gear,X.drive,YR,KM,HP,DS,X.loc,X.color,X.doors,X.steer,X.smin,X.co2max,X.cmax,X.emax,X.rmin].forEach(function(o){ grid.appendChild(o.w); });
   var chks=el("div","vchks"); chks.appendChild(X.good.w); chks.appendChild(X.rare.w);
   inner.appendChild(grid); inner.appendChild(chks); wrap.appendChild(inner); fields.parentNode.insertBefore(wrap,fields.nextSibling);
   wrap.setAttribute("aria-hidden","true");
@@ -114,8 +114,6 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     var n=CARS.length ? (window.VeloAPI ? window.VeloAPI.count(CARS,state()) : CARS.filter(ok).length) : 0;
     go.textContent="Hae autoja"+(CARS.length ? " ("+n+")" : "");
     if(window.VeloAPI){ if(CARS.length){ var O=window.VeloAPI.opts(CARS,state()); ["trim","fuel","gear","drive","loc","color","doors","steer"].forEach(function(k){ fill(X[k].d,Object.keys(O[k])); });
-      /* Myyjä samassa järjestyksessä kuin Autot-sivulla: autoliike, yksityinen, huutokauppa */
-      if(O.seller){ fill(X.seller.d,Object.keys(O.seller).sort(function(a,b){ var o=["Autoliike","Yksityinen myyjä"]; var i=o.indexOf(a), j=o.indexOf(b); return (i<0?9:i)-(j<0?9:j); }),true); }
       X.good.sp.textContent=X.good.lab+" ("+O._good+")"; X.rare.sp.textContent="Vain harvinaiset mallit Suomessa ("+O._rare+")"; } }
   }
   function models(){ var o={}; CARS.forEach(function(c){ if(hasStrict(c.make,MK.get())){ o[mn(c)]=1; } }); fill(MD.d,Object.keys(o)); }
