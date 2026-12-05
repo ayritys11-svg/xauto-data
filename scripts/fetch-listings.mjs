@@ -711,9 +711,13 @@ const FBH = {}; // hp myyjän ilmoituksesta, kun VIN puuttuu
 if (!MOCK && !DISCOVER && S.fbMax > 0) {
   try {
     const F = JSON.parse(fs.readFileSync(path.join(ROOT, "data/fbmp.json"), "utf8")).cars || [];
-    let n = 0, exp = 0;
+    let n = 0, exp = 0, dup = 0;
+    const same = new Set(); // sama auto usein ilmoitettu useaan kertaan eri paikkakunnilta
     for (const f of F) {
       if (fbExp(f.img) < Date.now() + 864e5) { exp++; continue; }
+      const sk = [f.year, f.make, f.model, f.miles, f.priceUsd].join("|");
+      if (same.has(sk)) { dup++; continue; } same.add(sk);
+      f.trim = String(f.trim || "").replace(new RegExp("^" + String(f.model).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b\\s*", "i"), "").trim();
       const photos = (f.photoList || []).filter((u) => fbExp(u) > Date.now() + 864e5);
       if (!f.vin && f.hp) FBH[f.id] = f.hp;
       raw.push({ vin: f.id, src: "fb", createdAt: f.listedAt, seen: (f.seen || "").slice(0, 10),
@@ -723,7 +727,7 @@ if (!MOCK && !DISCOVER && S.fbMax > 0) {
         fbx: { d: f.description || "", f: [...(f.features || []), ...(f.attrs || [])] } });
       n++;
     }
-    console.log(`Facebook Marketplace: ${n} ehdokasta, ${exp} pois vanhentuneiden kuvien takia`);
+    console.log(`Facebook Marketplace: ${n} ehdokasta, ${exp} pois vanhentuneiden kuvien takia, ${dup} tuplailmoitusta`);
   } catch (e) { console.error("Facebook-autot", e.message); }
 }
 let skipped = 0, common = 0;
