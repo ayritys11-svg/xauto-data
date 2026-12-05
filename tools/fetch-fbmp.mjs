@@ -6,7 +6,10 @@ import zlib from "node:zlib";
 
 const TOKEN = process.env.APIFY_TOKEN;
 if (!TOKEN) { console.error("APIFY_TOKEN puuttuu"); process.exit(1); }
-const ACTOR = "memo23~facebook-marketplace-scraper-ppe";
+const C0 = JSON.parse(fs.readFileSync("config/fbmp.json", "utf8"));
+// curious_coder on noin 2,5 kertaa halvempi (0,001 $ / auto tietoineen) kuin memo23 (0,0025 $ + 0,005 $ / ajo)
+const ACTOR = (process.env.FBMP_ACTOR || C0.actor || "memo23/facebook-marketplace-scraper-ppe").replace("/", "~");
+const CC = ACTOR.startsWith("curious_coder");
 const API = "https://api.apify.com/v2";
 const C = JSON.parse(fs.readFileSync("config/fbmp.json", "utf8"));
 const OUT = "data/fbmp.json";
@@ -34,7 +37,11 @@ async function usagePct() {
 }
 
 async function runQuery(q) {
-  const input = {
+  const input = CC ? {
+    searchKeyword: q, latitude: C.center[0], longitude: C.center[1], radiusKm: Math.round(C.radiusMiles * 1.609), sortBy: "creation_time_descend",
+    ...(C.daysSinceListed && C.daysSinceListed !== "0" ? { daysSinceListed: C.daysSinceListed } : {}), minPrice: C.minPrice || 0,
+    getListingDetails: true, getAllListingPhotos: true, strictFiltering: true, maxPagesPerUrl: C.maxPages || 2, proxy: { useApifyProxy: true, apifyProxyCountry: "US" },
+  } : {
     searchQuery: q, marketplaceLocation: C.location, categories: ["vehicles"], sortBy: "creation_time_descend",
     daysSinceListed: C.daysSinceListed || "0", minPrice: C.minPrice || 0, includeSeller: true, getAllListingPhotos: true, maxItems: C.maxItems || 40,
   };
@@ -131,6 +138,13 @@ function reason(c) {
 }
 
 // Haut
+// FBMP_PROBE=hakusana: yksi pieni koehaku, raakadata tiedostoon data/fbmp_probe.json (uuden actorin kenttien selvitys)
+if (process.env.FBMP_PROBE) {
+  C.maxPages = 1; C.maxItems = 20;
+  const r = await runQuery(process.env.FBMP_PROBE);
+  fs.writeFileSync("data/fbmp_probe.json", JSON.stringify({ actor: ACTOR, status: r.status, usd: r.usd, n: r.items.length, items: r.items.slice(0, 8) }, null, 1));
+  process.exit(0);
+}
 // FBMP_LOCAL=tiedosto.json: testaus valmiilla Apify-datalla ilman hakuja
 const LOCAL = process.env.FBMP_LOCAL ? JSON.parse(fs.readFileSync(process.env.FBMP_LOCAL, "utf8")) : null;
 const before = LOCAL ? null : await usagePct();
