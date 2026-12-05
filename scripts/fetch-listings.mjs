@@ -10,6 +10,7 @@ import zlib from "node:zlib";
 import { makeNormalizer, buildMarket, tier2, choose, fuelClass, driveClass } from "../tools/valuation.mjs";
 import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
+import { modCosts } from "./mods.mjs";
 import { vehicleFacts, getEligibleVehicleClasses, dutyFor, n1Deduction, LABELS } from "./vehicle-class.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -580,17 +581,14 @@ function calc(L, fx) {
   // Luokkakohtainen autovero ja muutoskulu. N1: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt (lattia 0 %). N2: ei autoveroa.
   const XK = S.rekisterointiluokkaLisakulu || { N1_REDUCED: 400, N2: 650 };
   const REG = S.katsastusJaRekisterointi;
-  // EU-vaatimustenmukaisuus ja valomuutokset (EU:n ulkopuolelta tuotava auto): vastaavuustodistus + siirtolupa + valomuutokset, arvio per auto
-  const EUM = S.euMuutos || { perus: 500, vastaavuus: [350, 550], siirtolupa: 20, valotEU: [200, 500], valotUusi: [600, 900], valotVanha: [400, 650] };
+  // USA-auton muutoskulut (EU:n ulkopuolelta tuotava auto), arvio per auto: vastaavuustodistus, EU-valomuutokset, N2-nopeudenrajoitin
   const EU = /^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE)$/;
   const cntry = /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US";
   let eu = null;
   if (!EU.test(cntry)) {
-    const euro = /^(POLESTAR|LAND ROVER|VOLVO|BMW|MERCEDES-BENZ|AUDI|PORSCHE|VOLKSWAGEN|JAGUAR|MINI|FIAT|ALFA ROMEO|MASERATI)$/.test(mk);
-    const led = /LED/i.test(vd.LowerBeamHeadlampLightSource || "") || year >= 2020;
-    const L = euro ? EUM.valotEU : led ? EUM.valotUusi : EUM.valotVanha;
-    eu = { base: EUM.perus || 500, lo: Math.max(EUM.perus || 500, EUM.vastaavuus[0] + EUM.siirtolupa + L[0]), hi: EUM.vastaavuus[1] + EUM.siirtolupa + L[1],
-      why: euro ? "eurooppalainen merkki, takavilkut usein valmiiksi keltaiset" : led ? "LED-valot tai uudempi malli: umpioiden tai johtosarjan muutos" : "perinteiset valot: vilkkujen ja takasumuvalon muutos" };
+    const n2 = !!(VF.pickup && VF.gvwr_kg_lo != null && VF.gvwr_kg_lo > 3500);
+    eu = modCosts({ year, make: v.make, model: v.model, trim: v.trim, text: [v.make, v.model, v.trim, L.fbx && L.fbx.d].filter(Boolean).join(" "), n2, M: S.muutoskulut });
+    if (eu.mod) warn.push("Ilmoituksen tekstissä on muutokseen viittaava sana (" + eu.mod + "). Viritetty tai muutettu auto vaatii lisäselvityksiä, mikä on huomioitu vastaavuustodistuksen hinnassa.");
   }
   const vcl = EC.classes.map((k) => {
     if (k.id === "N2") return { id: k.id, label: k.label, tax: [0, 0], avg: 0, p: 0, extra: XK.N2 || 0 };
@@ -604,9 +602,9 @@ function calc(L, fx) {
   const dc = vcl.find((x) => x.id === EC.def) || vcl[0];
   const tLo = dc.id === "M1" ? taxLo : dc.tax[0], tHi = dc.id === "M1" ? taxHi : dc.tax[1], tMid = dc.id === "M1" ? tax : dc.avg;
   const fixed = S.huolinta + REG + dc.extra + S.palvelumaksu;
-  const totLo = car + ship + dutyLo + vatLo + fixed + tLo + (eu ? eu.base : 0);
-  const totHi = car + ship * S.kuljetusYlarajaKerroin + dutyHi + vatHi + fixed + tHi + (eu ? eu.base : 0);
-  const totMid = car + ship + (dutyLo + dutyHi) / 2 + (vatLo + vatHi) / 2 + fixed + tMid + (eu ? eu.base : 0);
+  const totLo = car + ship + dutyLo + vatLo + fixed + tLo + (eu ? eu.lo : 0);
+  const totHi = car + ship * S.kuljetusYlarajaKerroin + dutyHi + vatHi + fixed + tHi + (eu ? eu.hi : 0);
+  const totMid = car + ship + (dutyLo + dutyHi) / 2 + (vatLo + vatHi) / 2 + fixed + tMid + (eu ? eu.mid : 0);
 
   // 5) Suomen hintataso = verotusarvo (Veron arvio vastaavan auton yleisestä myyntihinnasta Suomessa)
   const saving = noCompare ? null : V - totMid;
@@ -627,7 +625,7 @@ function calc(L, fx) {
     rows: {
       car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, huolinta: S.huolinta,
-      vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { eu: [eu.lo, eu.hi], euBase: eu.base, euWhy: eu.why } : {}),
+      vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),
       tax: [r0(tLo), r0(tHi)], ...(VF.pickup ? { dutyPct: usOrigin ? 0 : Math.round(DU.rate * 100), cn: DU.cn } : {})
     },
     ...(VF.pickup ? { vc: { def: EC.def, opts: vcl, regBase: REG, facts: VF, duty: DU, uncertain: EC.uncertain } } : {}),

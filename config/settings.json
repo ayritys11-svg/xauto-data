@@ -24,8 +24,8 @@
   "kuljetusYlarajaKerroin": 1.15,
   "huolinta": 150,
   "katsastusJaRekisterointi": 450,
-  "euMuutos": { "perus": 500, "vastaavuus": [350, 550], "siirtolupa": 20, "valotEU": [200, 500], "valotUusi": [600, 900], "valotVanha": [400, 650] },
-  "_euMuutos": "EU-vaatimustenmukaisuus ja valomuutokset EU:n ulkopuolelta tuotavalle autolle (arvio per auto): vastaavuustodistus + siirtolupa + valomuutokset. valotEU = eurooppalainen merkki (takavilkut usein valmiiksi keltaiset), valotUusi = LED-valot tai vuosimalli 2020-, valotVanha = muut. Hintaan lasketaan perus (500 €, oletus); asiakas voi valita hoitavansa itse (0 €). Haarukka näytetään infossa, alaraja vähintään perus. Patrik 5.12.2026.",
+  "muutoskulut": { "coc": [180, 300], "cocVanha": [100, 200], "cocN2": [250, 450], "muutosLisa": [400, 1200], "valotHalpa": [400, 900], "valotKeski": [900, 1800], "valotKallis": [1200, 2500], "rajoitin": [450, 800] },
+  "_muutoskulut": "USA-auton muutoskulut per auto (Patrik 5.12.2026), laskenta scripts/mods.mjs. coc = vaatimustenmukaisuus- ja vastaavuustodistus (GVWR <= 3 500 kg), cocVanha = ennen 2001, cocN2 = GVWR > 3 500 kg pickup, muutosLisa = ilmoitustekstissa tuned/supercharged/lift kit/straight pipe/delete/modified. Valot: valotHalpa = ohjelmoitavat (RAM, F-sarja, Mustang 2015-23, Charger/Challenger/Durango/Grand Cherokee 2011-21, GM perusmallit, alle 2008), valotKallis = huippuvarustelu, urheilu- ja erikoismallit, 2024-, tuntematon; valotKeski = tuntematon 2008-2017. rajoitin = 89 km/h nopeudenrajoitin ja todistus vain N2. Asiakas voi valita hoitavansa itse (0 €).",
   "palvelumaksu": 1500,
   "alv": 0.255,
   "tulli": 0.1,
@@ -89,8 +89,8 @@
   "autodevMaxPerRun": 35,
   "marketcheckExtraPerRun": 2,
   "marketcheckMaxPerMonth": 450,
-  "rekisterointiluokkaLisakulu": { "N1_REDUCED": 400, "N2": 650 },
-  "_rekisterointiluokkaLisakulu": "Pickupin luokkamuutoksen lisäkulu: N1 = takapenkkien poisto ja muutoskatsastus, N2 = 89 km/h nopeudenrajoitin ja todistus (500 – 800 €).",
+  "rekisterointiluokkaLisakulu": { "N1_REDUCED": 400, "N2": 0 },
+  "_rekisterointiluokkaLisakulu": "Pickupin luokkamuutoksen lisäkulu: N1 = takapenkkien poisto ja muutoskatsastus, N2 = 0, koska 89 km/h nopeudenrajoitin ja todistus ovat omalla rivillään (muutoskulut.rajoitin).",
   "taso2Mallit": ["POLESTAR|2"],
   "_taso2Mallit": "Mallit, joiden verotusarvoa tarkennetaan Nettiauton hinnoilla (MERKKI|MALLI ilman välilyöntejä). Lisää malli, kun Nettiautossa on siitä riittävästi ilmoituksia."
 }
