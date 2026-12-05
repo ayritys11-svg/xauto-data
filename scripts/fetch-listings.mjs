@@ -736,7 +736,7 @@ if (!MOCK && !DISCOVER && S.fbMax > 0) {
       raw.push({ vin: f.id, src: "fb", createdAt: f.listedAt, seen: (f.seen || "").slice(0, 10),
         vehicle: { vin: f.id, year: f.year, make: f.make, model: f.model, trim: f.trim, engine: f.engine, fuel: f.fuel, transmission: f.transmission, exteriorColor: f.color, interiorColor: f.interior },
         retailListing: { price: f.priceUsd, miles: f.miles, state: f.state, city: f.city, primaryImage: f.img, photoCount: photos.length, photoList: photos },
-        fb: { id: f.fbId, title: "CLEAN", seller: f.sellerType === "PRIVATE_SELLER" ? "private" : f.sellerType ? "dealer" : "", owners: f.owners, cond: f.condition, mpg: f.mpg, hp: f.hp, realVin: !!f.vin },
+        fb: { id: f.fbId, title: f.titleStatus || "", seller: f.sellerType === "PRIVATE_SELLER" ? "private" : f.sellerType ? "dealer" : "", owners: f.owners, cond: f.condition, mpg: f.mpg, hp: f.hp, realVin: !!f.vin },
         fbx: { d: f.description || "", f: [...(f.features || []), ...(f.attrs || [])] } });
       n++;
     }
@@ -815,12 +815,16 @@ if (!DISCOVER) {
 // ja alle Nettiauton saman mallin mediaanin, jos se tiedetään. Enintään fbMax autoa, suurin säästö ensin.
 if (!DISCOVER) {
   // Yli fbMaxSavingPct %:n säästö on lähes aina virhe (esim. väärä vuosimalli tai huijausilmoitus), joten ne jätetään pois.
-  // Varmat (luotettavuus keskitaso tai korkea) ensin, sitten epävarmemmat.
+  // Järjestys (Patrik 5.12.: määrä tärkein, clean title ensisijainen): 1) Suomea halvemmat clean title, 2) Suomea halvemmat title tuntematon,
+  // 3) muut clean title lähimpänä Suomen hintaa, 4) muut. Varmat ennen epävarmoja. Enintään fbMax.
   const minPct = S.fbMinSavingPct ?? 0, maxPct = S.fbMaxSavingPct ?? 35;
-  const ok = (c) => c.saving != null && c.savingPct >= minPct && c.savingPct <= maxPct && !(c.fiMkt && c.fiMkt.n >= 3 && c.total.mid > c.fiMkt.med);
-  const fb = cars.filter((c) => c.src === "fb"), keep = new Set(fb.filter(ok).sort((a, b) => (a.confidence === "matala") - (b.confidence === "matala") || b.saving - a.saving).slice(0, S.fbMax || 0));
+  const good = (c) => c.saving != null && c.savingPct >= minPct && !(c.fiMkt && c.fiMkt.n >= 3 && c.total.mid > c.fiMkt.med);
+  const sane = (c) => c.saving == null || c.savingPct <= maxPct;
+  const rank = (c) => (good(c) ? 0 : 2) + (c.fb && c.fb.title === "CLEAN" ? 0 : 1);
+  const fb = cars.filter((c) => c.src === "fb" && sane(c) && (S.fbFill !== false || good(c)));
+  const keep = new Set(fb.sort((a, b) => rank(a) - rank(b) || (a.confidence === "matala") - (b.confidence === "matala") || (b.savingPct ?? -999) - (a.savingPct ?? -999)).slice(0, S.fbMax || 0));
   const all = cars.length; for (let i = cars.length - 1; i >= 0; i--) if (cars[i].src === "fb" && !keep.has(cars[i])) cars.splice(i, 1);
-  if (fb.length) console.log(`Facebook-autoja laskettu ${fb.length}, sivulle ${keep.size} (kannattavuusraja ${minPct} %), pois ${all - cars.length}`);
+  const kk = [...keep]; if (fb.length) console.log(`Facebook-autoja sivulle ${keep.size}: Suomea halvempia ${kk.filter(good).length}, clean title ${kk.filter((c) => c.fb && c.fb.title === "CLEAN").length}; pois ${all - cars.length}`);
 }
 const out = { updated: today.toISOString(), fx, mock: MOCK, count: cars.length, keptFromPrevious: kept, failedSearches: [...FAILED], scanned: total, limit: LIMIT, skipped, common, searches: counts, cars };
 if (DISCOVER) {

@@ -79,6 +79,8 @@
   "fbMinVuosi": 2014,
   "fbMinSavingPct": 0,
   "fbMaxSavingPct": 35,
+  "fbFill": true,
+  "_fbFill": "true = sivu täytetään fbMax-määrään myös autoilla, jotka eivät ole Suomea halvempia (halvemmat ja clean title ensin). false = vain Suomea halvemmat.",
   "_fbMinSavingPct": "Facebook-auto näytetään vain, jos kokonaishinta Suomeen on vähintään näin monta prosenttia alle Suomen hintatason (0 = halvempi kuin Suomessa).",
   "maxIkaPaivaa": 14,
   "_maxIkaPaivaa": "Auto poistetaan sivulta, jos sitä ei ole vahvistettu myynnissä näin monen päivän aikana. Jos haku onnistuu eikä autoa enää löydy, auto poistetaan heti.",

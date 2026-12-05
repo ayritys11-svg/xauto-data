@@ -117,7 +117,8 @@ function norm(x) {
 
 function reason(c) {
   if (c.sold) return "myyty";
-  if (c.titleStatus !== "CLEAN") return "title";
+  // Clean title ensisijainen, mutta myös autot, joiden title-tietoa myyjä ei kertonut, otetaan mukaan (merkitään sivulla).
+  if (c.titleStatus && c.titleStatus !== "CLEAN") return "title";
   if (!C.states.includes(c.state)) return "osavaltio";
   if (c.dist == null || c.dist > C.radiusMiles) return "etäisyys";
   if (!c.year || c.year < C.minYear) return "vuosi";
