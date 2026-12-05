@@ -924,7 +924,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var srt = [d].concat(o.filter(function (x) { return x !== d; }));
     return line("Rekisteröintiluokka " + QL, '<span class="regw"><span class="regshow">' + esc(d.label) + '</span><select class="regsel xo xvc" data-base="0" aria-label="Rekisteröintiluokka">' +
       srt.map(function (x) {
-        var dm = mid(x) - mid(d), dl = x.tax[0] + x.extra - d.tax[0] - d.extra, dh = x.tax[1] + x.extra - d.tax[1] - d.extra;
+        var r1 = function (n) { return Math.round(n / 100) * 100; }, dm = r1(mid(x) - mid(d)), dl = r1(x.tax[0] + x.extra - d.tax[0] - d.extra), dh = r1(x.tax[1] + x.extra - d.tax[1] - d.extra);
         return '<option value="' + dm + '" data-dl="' + dl + '" data-dh="' + dh + '" data-x="' + x.extra + '" data-t0="' + x.tax[0] + '" data-t1="' + x.tax[1] + '" data-s="' + esc(x.label) + '">' + (x.label + (x.extra ? " +" + eur(x.extra) : "") + (x.id === "N2" ? " · autovero 0 €" : "")).replace(/ /g, "\u00a0") + "</option>";
       }).join("") + "</select></span>" + VCL_INFO, '<span class="xov">' + (d.extra ? eur(d.extra) : "0 €") + "</span>");
   }
