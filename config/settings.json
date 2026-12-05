@@ -79,6 +79,8 @@
   "fbMinVuosi": 2014,
   "fbMinSavingPct": 0,
   "fbMaxSavingPct": 35,
+  "fbMinArvoPct": 25,
+  "_fbMinArvoPct": "Facebook-auto jätetään pois, jos auton hinta on alle näin monta prosenttia Verohallinnon arvioimasta verotusarvosta (alaraja). Estää käsirahat ja huijausilmoitukset.",
   "fbFill": true,
   "_fbFill": "true = sivu täytetään fbMax-määrään myös autoilla, jotka eivät ole Suomea halvempia (halvemmat ja clean title ensin). false = vain Suomea halvemmat.",
   "_fbMinSavingPct": "Facebook-auto näytetään vain, jos kokonaishinta Suomeen on vähintään näin monta prosenttia alle Suomen hintatason (0 = halvempi kuin Suomessa).",

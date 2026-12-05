@@ -845,7 +845,10 @@ if (!DISCOVER) {
   // 3) muut clean title lähimpänä Suomen hintaa, 4) muut. Varmat ennen epävarmoja. Enintään fbMax.
   const minPct = S.fbMinSavingPct ?? 0, maxPct = S.fbMaxSavingPct ?? 35;
   const good = (c) => c.saving != null && c.savingPct >= minPct && !(c.fiMkt && c.fiMkt.n >= 3 && c.total.mid > c.fiMkt.med);
-  const sane = (c) => c.saving == null || c.savingPct <= maxPct;
+  // Auton hinta alle fbMinArvoPct %:n Verohallinnon arvion alarajasta on lähes aina käsiraha, kuukausierä tai huijaus (esim. 2025 Cayenne 8 995 $).
+  const minArvo = (S.fbMinArvoPct ?? 25) / 100;
+  const priceOk = (c) => !(c.autovero && c.autovero.VLo > 0) || c.priceUsd / c.fx >= minArvo * c.autovero.VLo;
+  const sane = (c) => priceOk(c) && (c.saving == null || c.savingPct <= maxPct);
   const rank = (c) => (good(c) ? 0 : 2) + (c.fb && c.fb.title === "CLEAN" ? 0 : 1);
   const fb = cars.filter((c) => c.src === "fb" && sane(c) && (S.fbFill !== false || good(c)));
   const keep = new Set(fb.sort((a, b) => rank(a) - rank(b) || (a.confidence === "matala") - (b.confidence === "matala") || (b.savingPct ?? -999) - (a.savingPct ?? -999)).slice(0, S.fbMax || 0));
