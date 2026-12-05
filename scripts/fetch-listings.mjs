@@ -54,6 +54,20 @@ function fleetCount(mk, models) {
   }
   return best;
 }
+// Mallin kokonaismäärä Suomessa kaikista ajoneuvoluokista (fleet_detail.json: M1, N1 ja N2), esim. pickupit ovat usein pakettiautoja.
+// Käytetään vain hakujärjestykseen (ei vaikuta Arvo Suomessa -laskentaan).
+function fleetAll(mk, models) {
+  const z = (x) => String(x).toUpperCase().replace(/[\s\-\.\/]/g, "");
+  let best = 0;
+  for (const md of models) {
+    const k0 = z(md).slice(0, 14); let n = 0;
+    for (const m of new Set([mk, mk.replace(/ /g, "-"), ...(mk === "RAM" ? ["DODGE"] : [])])) for (const [k, rows] of Object.entries(FD[m] || {})) {
+      if (k.indexOf(mk === "RAM" && m === "DODGE" ? "RAM" + k0 : k0) === 0) for (const r of rows) n += r[5];
+    }
+    best = Math.max(best, n);
+  }
+  return best;
+}
 // Tarkempi liikennemäärä: sama malli, korimalli, käyttövoima ja moottoriversio (kW), lähivuosimallit
 const FD = JSON.parse(fs.readFileSync(path.join(ROOT, "data/fleet_detail.json"), "utf8")).d;
 const BODY_CODES = { "Sedan": ["AA"], "Viistoperä": ["AB"], "Farmari": ["AC"], "Coupé": ["AD"], "Avoauto": ["AE"], "Maastoauto (SUV)": ["AC", "AF"], "Tila-auto": ["AF"], "Avolava": ["BA", "BB"], "Pakettiauto": ["BB", "BC"] };
@@ -621,7 +635,7 @@ const QORD = (() => {
   const prio = (q) => {
     const o = st[MK(q)], share = o && o.n >= 5 ? o.cheap / o.n : 0;
     if (share >= 0.05) return 2 + share;
-    if (q.haluttu || fleetCount(up(q.make), veroModels(q.model)) >= (S.yleinenRaja || 3000)) return 1;
+    if (q.haluttu || Math.max(fleetCount(up(q.make), veroModels(q.model)), fleetAll(up(q.make), veroModels(q.model))) >= (S.yleinenRaja || 3000)) return 1;
     return share;
   };
   return Q.map((q, i) => ({ i, p: prio(q) })).sort((a, b) => b.p - a.p || a.i - b.i).map((x) => x.i);

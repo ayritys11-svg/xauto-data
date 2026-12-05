@@ -56,6 +56,15 @@
    "haluttu": true
   },
   {
+   "make": "Ford",
+   "model": "Ranger",
+   "year": "2019-2024",
+   "price": "15000-50000",
+   "pages": 2,
+   "mc": false,
+   "haluttu": true
+  },
+  {
    "make": "Chevrolet",
    "model": "Corvette",
    "year": "2016-2024",
