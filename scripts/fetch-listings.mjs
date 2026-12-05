@@ -552,7 +552,11 @@ function calc(L, fx) {
   const dutyLo = usOrigin ? 0 : (car + ship) * DU.rate, dutyHi = dutyLo;
   const vatLo = (car + ship + dutyLo + S.huolinta) * S.alv, vatHi = (car + ship * S.kuljetusYlarajaKerroin + dutyHi + S.huolinta) * S.alv;
   // Luokkakohtainen autovero ja muutoskulu. N1: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt (lattia 0 %). N2: ei autoveroa.
-  const XK = S.rekisterointiluokkaLisakulu || { N1_REDUCED: 500, N2: 900 };
+  const XK = S.rekisterointiluokkaLisakulu || { N1_REDUCED: 400, N2: 600 };
+  // Katsastus ja rekisteröinti: EU-auto 450 €, muualta (USA, Kanada, Japani, Korea) vastaavuustodistus ja valomuutokset -> 1 350 €
+  const EU = /^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE)$/;
+  const cntry = /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US";
+  const REG = EU.test(cntry) ? S.katsastusJaRekisterointi : (S.katsastusJaRekisterointiMuu || S.katsastusJaRekisterointi);
   const vcl = EC.classes.map((k) => {
     if (k.id === "N2") return { id: k.id, label: k.label, tax: [0, 0], avg: 0, p: 0, extra: XK.N2 || 0 };
     if (k.id === "N1_REDUCED") {
@@ -564,7 +568,7 @@ function calc(L, fx) {
   });
   const dc = vcl.find((x) => x.id === EC.def) || vcl[0];
   const tLo = dc.id === "M1" ? taxLo : dc.tax[0], tHi = dc.id === "M1" ? taxHi : dc.tax[1], tMid = dc.id === "M1" ? tax : dc.avg;
-  const fixed = S.huolinta + S.katsastusJaRekisterointi + dc.extra + S.palvelumaksu;
+  const fixed = S.huolinta + REG + dc.extra + S.palvelumaksu;
   const totLo = car + ship + dutyLo + vatLo + fixed + tLo;
   const totHi = car + ship * S.kuljetusYlarajaKerroin + dutyHi + vatHi + fixed + tHi;
   const totMid = car + ship + (dutyLo + dutyHi) / 2 + (vatLo + vatHi) / 2 + fixed + tMid;
@@ -588,10 +592,10 @@ function calc(L, fx) {
     rows: {
       car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, huolinta: S.huolinta,
-      vat: [r0(vatLo), r0(vatHi)], reg: S.katsastusJaRekisterointi, fee: S.palvelumaksu,
+      vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu,
       tax: [r0(tLo), r0(tHi)], ...(VF.pickup ? { dutyPct: usOrigin ? 0 : Math.round(DU.rate * 100), cn: DU.cn } : {})
     },
-    ...(VF.pickup ? { vc: { def: EC.def, opts: vcl, regBase: S.katsastusJaRekisterointi, facts: VF, duty: DU, uncertain: EC.uncertain } } : {}),
+    ...(VF.pickup ? { vc: { def: EC.def, opts: vcl, regBase: REG, facts: VF, duty: DU, uncertain: EC.uncertain } } : {}),
     ...(vcl.length > 1 ? { vcl: vcl.map((x) => x.id) } : {}), ...(VF.pickup && L.mx && L.mx.ver ? { ver: L.mx.ver } : {}),
     autovero: {
       V: r10(V), VLo: r10(VLo), VHi: r10(VHi), s: +sPct.toFixed(3), n: best.n, level: best.level,

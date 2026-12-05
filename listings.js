@@ -841,9 +841,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   var QL = '<button type="button" class="qh ql" aria-label="Näytä selitys" aria-expanded="false">?</button>';
   var DET = [150, 450]; /* detailing: peruspesu ja sisäpuhdistus / kiillotus, vahaus ja syväpuhdistus */
   /* valikollinen hintarivi: kiinni näkyy lyhyt nimi, auki pitkä; arvo = perushinta + valinnan lisähinta */
-  function opt(t, base, o) {
-    return line(t, '<span class="regw"><span class="regshow">' + o[0][0] + '</span><select class="regsel xo" data-base="' + base + '" aria-label="' + t + '">' +
-      o.map(function (x) { return '<option value="' + x[2] + '" data-s="' + x[0] + '">' + (x[1] + " " + eur(base + x[2])).replace(/ /g, "\u00a0") + "</option>"; }).join("") + "</select></span>", '<span class="xov">' + eur(base + o[0][2]) + "</span>");
+  function opt(t, base, o, info) {
+    return line(t + (info ? " " + QL : ""), '<span class="regw"><span class="regshow">' + o[0][0] + '</span><select class="regsel xo" data-base="' + base + '" aria-label="' + t + '">' +
+      o.map(function (x) { return '<option value="' + x[2] + '" data-s="' + x[0] + '">' + (x[1] + " " + eur(base + x[2])).replace(/ /g, "\u00a0") + "</option>"; }).join("") + "</select></span>" + (info ? '<span class="qht" hidden>' + info + "</span>" : ""), '<span class="xov">' + eur(base + o[0][2]) + "</span>");
   }
   /* Tullin selitys selkokielellä: valmistusmaa VIN-koodin ensimmäisestä merkistä */
   function dutyTxt(c) {
@@ -947,7 +947,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       (EVC ? "" : line('Autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', "", '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
       line("Velon palvelumaksu " + QL, 'Auton haku, tarkastus, kaupat, kuljetus ja paperit<span class="qht" hidden><br>Kiinteä palkkiomme koko tuonnista. Siihen sisältyy auton historian ja kunnon tarkistus ennen ostoa, kaupat ja maksu myyjälle, kuljetuksen järjestäminen Suomeen, tullaus, autoveroilmoitus sekä rekisteröinnin paperit. Palkkio on sama auton hinnasta riippumatta.</span>', eur(R.fee)) +
       vclRow(c) +
-      opt("Katsastus ja rekisteröinti", R.reg, [["Perus", "Perusrekisteröinti", 0], ["Pika", "Pikarekisteröinti", REG_FAST]]) +
+      opt("Katsastus ja rekisteröinti", R.reg, [["Perus", "Perusrekisteröinti", 0], ["Pika", "Pikarekisteröinti", REG_FAST]], "<b>Katsastus ja rekisteröinti (arvio):</b> sisältää rekisteröintikatsastuksen, suomalaiset rekisterikilvet sekä EU:n ulkopuolelta tuotavissa autoissa vaadittavan vastaavuustodistuksen ja valomuutokset (keltaiset takavilkut ja takasumuvalo). Lopullinen hinta määräytyy auton mallin ja valotekniikan mukaan ja laskutetaan todellisten kulujen perusteella." + (c.vc ? " Kuorma-autoksi (N2) tai pakettiautoksi (N1) rekisteröinnin lisäkulu näkyy Rekisteröintiluokka-rivillä." : "")) +
       opt("Detailing", 0, [["Perus", "Peruspesu", 0], ["Laaja", "Laaja detailing", DET[1]]]);
     var s2;
     if (A.p === 0) {

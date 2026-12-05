@@ -24,6 +24,8 @@
   "kuljetusYlarajaKerroin": 1.15,
   "huolinta": 150,
   "katsastusJaRekisterointi": 450,
+  "katsastusJaRekisterointiMuu": 1350,
+  "_katsastusJaRekisterointi": "450 € = EU-auto (CoC, ei valomuutoksia). Muu = USA, Kanada, Japani, Korea: vastaavuustodistus, valomuutokset ja rekisteröintikatsastus (Patrik 5.12.2026: tyypillisesti 1 100 – 1 800 €).",
   "palvelumaksu": 1500,
   "alv": 0.255,
   "tulli": 0.1,
@@ -83,8 +85,8 @@
   "autodevMaxPerRun": 35,
   "marketcheckExtraPerRun": 2,
   "marketcheckMaxPerMonth": 450,
-  "rekisterointiluokkaLisakulu": { "N1_REDUCED": 500, "N2": 900 },
-  "_rekisterointiluokkaLisakulu": "Pickupin muutoskatsastuksen ja muutostöiden lisäkulu verrattuna henkilöautoon (M1): N1 = takapenkkien poisto ja muutoskatsastus, N2 = 89 km/h nopeudenrajoitin, todistukset ja katsastus. Arvioita, tarkenna kun oikeat hinnat tiedossa.",
+  "rekisterointiluokkaLisakulu": { "N1_REDUCED": 400, "N2": 600 },
+  "_rekisterointiluokkaLisakulu": "Lisäkulu katsastus- ja rekisteröintihintaan pickupin luokan mukaan: N1 = takapenkkien poisto ja muutoskatsastus (yhteensä 1 750 €), N2 = 89 km/h nopeudenrajoitin ja todistus (yhteensä 1 950 €).",
   "taso2Mallit": ["POLESTAR|2"],
   "_taso2Mallit": "Mallit, joiden verotusarvoa tarkennetaan Nettiauton hinnoilla (MERKKI|MALLI ilman välilyöntejä). Lisää malli, kun Nettiautossa on siitä riittävästi ilmoituksia."
 }
