@@ -1388,3 +1388,10 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 .xl .car .ph .ctrack{contain:layout paint}
 .xl .car .ph .ctrack .cs img{transform:translateZ(0)}
 .xl .ln .d .regw + .qht:not([hidden]){display:block;margin-top:8px}
+
+/* Myyjä: etusivulta pois (tietokone ja puhelin); Autot-sivulla vasta Lisää…-painikkeen takana */
+.xl.xl-hb .bar [data-k="seller"]{display:none!important}
+.xl:not(#xh-feat) .xl-lp > .bar:not(.open) [data-k="seller"]{display:none!important}
+@media(max-width:767px){
+ .xl:not(#xh-feat) .xl-lp > .bar.open [data-k="seller"]{order:32!important}
+}
