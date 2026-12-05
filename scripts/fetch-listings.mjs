@@ -609,6 +609,24 @@ let raw = [];
 const counts = {};
 const MK = (q) => (q.make + "|" + q.model).toUpperCase(), ZIPS = S.marketcheckZips && S.marketcheckZips.length ? S.marketcheckZips : [S.marketcheckZip || "10001"];
 const doneAD = new Set(), doneMC = new Set(); // haut, jotka onnistuivat tässä ajossa
+// Hakujen järjestys, kun kiintiö (auto.dev ajon raja, MarketCheckin kuukausiraja) ei riitä kaikkeen (Patrik 5.12.2026):
+// 1) mallit, joista edellinen ajo löysi Suomea halvempia autoja (suurin osuus ensin), 2) Suomessa halutut
+// (searches.json "haluttu": true, esim. pickupit, tai Suomessa yli yleinenRaja kpl), 3) muut. Ei karsi mitään sivulta:
+// vuorottelu (mikä malli haetaan minäkin päivänä) pysyy ennallaan, vain saman ajon hakujen järjestys muuttuu.
+const QORD = (() => {
+  let prev = [];
+  try { prev = JSON.parse(fs.readFileSync(path.join(ROOT, "data/listings.json"), "utf8")).cars || []; } catch (e) {}
+  const st = {};
+  for (const c of prev) { const k = (c.make + "|" + c.model).toUpperCase(); const o = st[k] || (st[k] = { n: 0, cheap: 0 }); o.n++; if (c.saving > 0) o.cheap++; }
+  const prio = (q) => {
+    const o = st[MK(q)], share = o && o.n >= 5 ? o.cheap / o.n : 0;
+    if (share >= 0.05) return 2 + share;
+    if (q.haluttu || fleetCount(up(q.make), veroModels(q.model)) >= (S.yleinenRaja || 3000)) return 1;
+    return share;
+  };
+  return Q.map((q, i) => ({ i, p: prio(q) })).sort((a, b) => b.p - a.p || a.i - b.i).map((x) => x.i);
+})();
+if (!MOCK) console.log("Hakujärjestys:", QORD.map((i) => Q[i].make + " " + Q[i].model).join(", "));
 if (MOCK) raw = MOCK_DATA;
 else {
   if (!KEY && !MCKEY && !RECOMPUTE) { console.error("AUTODEV_KEY ja MARKETCHECK_KEY puuttuvat"); process.exit(1); }
@@ -618,7 +636,7 @@ else {
   const ALL = process.argv.includes("--all"), dayN = Math.floor(Date.now() / 864e5);
   const due = (i, G) => ALL || G <= 1 || dayN % G === i % G;
   if (!RECOMPUTE) {
-    for (let i = 0; i < Q.length; i++) {
+    for (const i of QORD) {
       const q = Q[i];
       if (!due(i, DISCOVER ? 1 : (S.autodevRyhmat || 3))) continue;
       for (const st of STATES) { const r = await search(q, st); console.log(q.make, q.model, st || "kaikki", r.length); counts[q.make + " " + q.model + " " + (st || "")] = r.length; raw.push(...r); }
@@ -626,7 +644,7 @@ else {
     }
   }
   if (!RECOMPUTE && MCKEY && !DISCOVER) {
-    for (let i = 0; i < Q.length; i++) {
+    for (const i of QORD) {
       const q = Q[i];
       for (let zi = 0; zi < ZIPS.length; zi++) {
         if (q.mc === false) continue; // vain auto.dev (säästää MarketCheckin kuukausikiintiötä)
