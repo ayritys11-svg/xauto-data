@@ -1395,3 +1395,8 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 @media(max-width:767px){
  .xl:not(#xh-feat) .xl-lp > .bar.open [data-k="seller"]{order:32!important}
 }
+
+/* Myyjän kuvaus: Käännä suomeksi -painike */
+.xl .sec-desc .desc-tr{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin:0 0 10px;border:1px solid #15181C;border-radius:10px;background:#fff;color:#15181C;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.xl .sec-desc .desc-tr:hover{background:#F5F6F8}
+.xl .sec-desc .desc-tr:disabled{opacity:.6;cursor:wait}

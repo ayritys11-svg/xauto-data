@@ -936,8 +936,29 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Yksityisen myyjän oma ilmoitusteksti (Facebook Marketplace), alkuperäisellä kielellä */
   function descHtml(c) {
     if (!c.desc) return "";
-    return '<section class="sec sec-desc"><h2>Myyjän kuvaus</h2><p class="lead" style="white-space:pre-line">' + esc(c.desc) + '</p><p class="eqn">Myyjän oma ilmoitusteksti englanniksi. Tarkistamme tiedot ja auton kunnon ennen ostoa.</p></section>';
+    return '<section class="sec sec-desc"><h2>Myyjän kuvaus</h2><p class="lead" style="white-space:pre-line">' + esc(c.desc) + '</p>' +
+      '<button type="button" class="desc-tr">Käännä suomeksi</button>' +
+      '<p class="eqn">Myyjän oma ilmoitusteksti alkuperäisellä kielellä. Tarkistamme tiedot ja auton kunnon ennen ostoa.</p></section>';
   }
+  /* Myyjän kuvauksen käännös: painike vaihtaa suomennoksen ja alkuperäisen välillä.
+     Käännös haetaan Googlen ilmaisesta käännöspalvelusta vasta painettaessa (ei avaimia selaimessa).
+     Jos palvelu ei vastaa, avataan Google-kääntäjä uuteen välilehteen. */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".desc-tr") : null; if (!b) return;
+    var sec = b.closest(".sec-desc"), p = sec.querySelector(".lead"), note = sec.querySelector(".eqn");
+    if (!b._orig) { b._orig = p.textContent; b._noteOrig = note.textContent; }
+    if (b._fi && p.textContent === b._fi) { p.textContent = b._orig; note.textContent = b._noteOrig; b.textContent = "Käännä suomeksi"; return; }
+    function show(t) { b._fi = t; p.textContent = t; note.textContent = "Konekäännös suomeksi, voi sisältää virheitä. Tarkistamme tiedot ja auton kunnon ennen ostoa."; b.textContent = "Näytä alkuperäinen"; b.disabled = false; }
+    if (b._fi) { show(b._fi); return; }
+    b.disabled = true; b.textContent = "Käännetään…";
+    fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=fi&dt=t&q=" + encodeURIComponent(b._orig))
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { var t = (j[0] || []).map(function (x) { return x[0] || ""; }).join(""); if (!t) throw new Error("tyhjä"); show(t); })
+      .catch(function () {
+        b.disabled = false; b.textContent = "Käännä suomeksi";
+        window.open("https://translate.google.com/?sl=auto&tl=fi&op=translate&text=" + encodeURIComponent(b._orig), "_blank", "noopener");
+      });
+  });
   function detail(c) {
     var keepY = DETC && DETC.id === c.id && DP && !DP.hidden ? window.scrollY : null;
     pane("d");
