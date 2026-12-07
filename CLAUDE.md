@@ -1,0 +1,35 @@
+# XAUTO-DATA – PROJEKTIN PYSYVÄT SÄÄNNÖT (CLAUDE.md)
+
+## 1. EHDOTTOMAT KIELLOT JA KIINTIÖN SÄÄSTÖ
+- **ÄLÄ KOSKAAN** poista, yksinkertaista tai ylikirjoita olemassa olevia laskureita, kaavoja, suodattimia tai näkymiä ilman nimenomaista lupaa.
+- **ÄLÄ LUE `data/`-kansion isoja JSON-tiedostoja** (säästää käyttörajaa). Jos tarvitset rakenteen, lue vain tiedoston ensimmäiset 20 riviä.
+- **LASKENTAMOOTTORI (`calc.js` + `calc-data.js` ↔ `scripts/engine.mjs`):** Yöajo (`scripts/fetch-listings.mjs` → `scripts/engine.mjs`) ajaa selainkoodin ilman selainta rajapinnan `XAUTO_ENGINE()` kautta (`calc-data.js` julkaisee `XAUTO_DATA`:n). Älä nimeä näitä uudelleen äläkä poista `set()`-avaimia. Aja jokaisen `calc.js`/`calc-data.js`-muutoksen jälkeen:
+  1. `node scripts/engine-test.mjs` (pitää tulostaa `OK`; vertaa `tests/engine-golden.json`-tiedostoon)
+  2. `node scripts/fetch-listings.mjs --mock` (yöajon savutesti; aja repon kopiossa, koska kirjoittaa `data/`-kansioon)
+  3. Laskurisivu (`calc.html`) selaimessa: Esimerkki-nappi + USA-auto (versionvalinta) ilman konsolivirheitä.
+  `--update` golden-tiedostoon vain, kun kaavaa on muutettu käyttäjän luvalla. Huom: tulos riippuu myös `data/`-aineistosta. Jos aineisto on päivittynyt (esim. kuukausittainen Vero-ajo), luo golden ensin uudelleen muuttamattomalla koodilla ja tee vasta sitten koodimuutos.
+- Lue aina `KARTTA.md` ennen isoja muutoksia nähdäksesi missä tiedostossa mikäkin toiminto sijaitsee.
+
+## 2. VEROTUSARVO- JA KOKONAISHINTALASKURI
+- **Verotusarvo:** Perustuu Suomen yleiseen vähittäismyyntiarvoon: 1) Verohallinnon viimeisen 12 kk päätökset (mallinimet normalisoitu, esim. F-150 / F150), 2) Nettiauto-verrokkien mediaani miinus Verohallinnon pyyntihintavähennys (~5–8 %), 3) suhdeluku harvinaisille USA-malleille. Näytä aina **hintahaarukka (min–max)**, älä yhtä lukua.
+- **Lisävarusteet:** Huomioi ilmoituksesta poimitut kalliit varusteet (esim. neliveto, kattoluukku, nahat, vetopaketti) verotusarvon laskennassa.
+- **Tulli (USA):** 10 % (henkilöautot ja 5-paikkaiset lyhytlavapickupit) tai 22 % (tavara-autot / pickupit, joiden lava > 50 % akselivälistä tai N2 > 3 500 kg). ALV 25,5 % lasketaan (hinta + rahti + tulli) -summasta.
+- **Autovero:** CO₂-taulukon mukaan (M1 ja 5-paikkainen N1). Yli 3 500 kg N2-kuorma-autoilla autovero on **0 €**.
+
+## 3. EU-MUUTOSTYÖT JA HINTA-ERITTELY (TARKAT SÄÄNNÖT)
+- **Pois laskuista:** ÄLÄ laske mukaan rekisteröinti-/yksittäishyväksyntäkatsastuksen hintaa äläkä sähköautojen (BEV) latausmuutoksia.
+- **Vaatimustenmukaisuus- ja vastaavuustodistus:** Oletus **180–300 €** (vanhemmat pre-2001: 100–200 €; N2 > 3 500 kg: 250–450 €; viritetyt/muutetut *tuned/lift kit/modified*: +400–1 200 €).
+- **EU-valomuutokset (osat + työ):**
+  - Edullinen luokka (**400–900 €**): RAM 1500/2500/3500, Ford F-sarja (perus/Lariat), Mustang (2015–2023), Charger/Challenger (2014 ja vanhemmat: 500–900 €), perus-Silverado/Sierra, kaikki pre-2008 USA-autot.
+  - Keskiluokka (**900–1 500 €**): Dodge Charger & Challenger (2015–2023 LED-takavalot).
+  - Kallis luokka (**1 200–2 500 €**): Full-LED/Matrix-huipputrimmit (*Platinum, King Ranch, Raptor, High Country, Denali*), Corvette, Bronco, Wrangler JL, Mustang 2024+ ja muut tuntemattomat uudet mallit.
+- **Nopeudenrajoitin (89 km/h) + todistus:** **450–800 €** vain N2-kuorma-autoille (`GVWR > 3 500 kg`). Muille 0 € (piilota rivi).
+- **UI-vaatimus:** Jokainen kuluerä (palvelumaksu, autovero, vastaavuustodistus, valomuutokset, nopeudenrajoitin) on näytettävä hintaerittelyssä **omalla erillisellä rivillään**.
+
+## 4. HISTORIARAPORTTI (2,00 € SUPER-RAPORTTI)
+- **Asiakashinta:** **2,00 €** (kertamaksu, ei tilausansaa). Tukkukulu alle 0,60 € (One Auto API *US Vehicle History Report Lite* + ilmaiset NHTSA vPIC, Recalls, Safety Ratings ja EPA).
+- **Ei etukäteishakuja:** Maksullinen API kutsutaan vasta onnistuneen maksun jälkeen (*on-demand*), ja tulos tallennetaan tietokantaan VIN-numerolla (uudelleenostot 0 € API-kululla).
+
+## 5. SKAALAUTUVUUS JA KANSAINVÄLISYYS (500 000+ AUTON VALMIUS)
+- Pidä korttilista kevyenä (CDN + 48 auton sivutus) ja hae autot aina yhden selkeän hakufunktion kautta (valmius siirtää tausta myöhemmin Cloudflare D1 -tietokantaan).
+- Tallenna jokaiselle autolle lähtömaa (`origin_country`, esim. `US`, `JP`, `DE`, `SE`) tulevia kansainvälisiä lähteitä ja maakohtaisia tulli-/verosääntöjä varten.
