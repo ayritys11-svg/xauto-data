@@ -1,20 +1,432 @@
 {
-  "appIdShape": {
-    "len": 36,
-    "prd": true,
-    "sbx": false,
-    "uuid": false
+ "at": "2026-12-07T21:14:15.732Z",
+ "fx": {
+  "rate": 1.0865,
+  "date": "2026-12-07",
+  "src": "EKP"
+ },
+ "ebay": {
+  "rows": 14,
+  "shown": 6,
+  "calls": {
+   "search": 2,
+   "items": 0,
+   "item": 40
   },
-  "certIdShape": {
-    "len": 36,
-    "prd": true,
-    "sbx": false,
-    "uuid": false
+  "done": 0,
+  "slices": 0,
+  "pending": 0,
+  "stop": "",
+  "filtered": {
+   "osavaltio": 213,
+   "vuosi": 141,
+   "title": 8,
+   "mailit": 4,
+   "ei VIN": 3
+  }
+ },
+ "skipped": 8,
+ "cars": [
+  {
+   "ebayId": "v1|147714295252|0",
+   "title": "2022 Tesla Model S",
+   "vin": "5YJSA1E6XNF487788",
+   "state": "FL",
+   "miles": 61000,
+   "priceUsd": 54980,
+   "origin_country": "US",
+   "kw": 568,
+   "co2": 0,
+   "vero": [
+    0,
+    0
+   ],
+   "luokka": "M1",
+   "rivit": {
+    "car": 50603,
+    "ship": 2000,
+    "shipHi": 2300,
+    "duty": [
+     0,
+     0
+    ],
+    "usOrigin": true,
+    "huolinta": 150,
+    "vat": [
+     13452,
+     13528
+    ],
+    "reg": 450,
+    "fee": 1500,
+    "coc": [
+     180,
+     300
+    ],
+    "lights": [
+     1200,
+     2500
+    ],
+    "lightsWhy": "malli ei ole valmiiden ratkaisujen listalla: arvioitu umpioiden vaihdon mukaan",
+    "tax": [
+     0,
+     0
+    ],
+    "grp": {
+     "bind": [
+      54253,
+      54553
+     ],
+     "est": [
+      15282,
+      16778
+     ]
+    }
+   },
+   "total": {
+    "lo": 69500,
+    "hi": 71300,
+    "mid": 70300
+   },
+   "fiPrice": 32800,
+   "saving": -37500,
+   "confidence": "keskitaso",
+   "warnings": []
   },
-  "at": "2026-12-07T16:44:21.930Z",
-  "appIdSet": true,
-  "certIdSet": true,
-  "sandboxKey": false,
-  "tokenStatus": 401,
-  "error": "Token epäonnistui: invalid_client client authentication failed"
+  {
+   "ebayId": "v1|287785740498|0",
+   "title": "2026 Chevrolet Corvette Z06 2LZ",
+   "vin": "1G1YE2D32T5602046",
+   "state": "FL",
+   "miles": 1950,
+   "priceUsd": 132999,
+   "origin_country": "US",
+   "kw": 295,
+   "co2": 371,
+   "vero": [
+    43864,
+    55145
+   ],
+   "luokka": "M1",
+   "rivit": {
+    "car": 122410,
+    "ship": 2000,
+    "shipHi": 2300,
+    "duty": [
+     0,
+     0
+    ],
+    "usOrigin": true,
+    "huolinta": 150,
+    "vat": [
+     31763,
+     31839
+    ],
+    "reg": 450,
+    "fee": 1500,
+    "coc": [
+     180,
+     300
+    ],
+    "lights": [
+     1200,
+     2500
+    ],
+    "lightsWhy": "urheilu- tai erikoismalli: umpioiden vaihto tai johtosarjamuutos",
+    "tax": [
+     43864,
+     55145
+    ],
+    "grp": {
+     "bind": [
+      126060,
+      126360
+     ],
+     "est": [
+      77457,
+      90235
+     ]
+    }
+   },
+   "total": {
+    "lo": 203500,
+    "hi": 216600,
+    "mid": 209600
+   },
+   "fiPrice": 100600,
+   "saving": -109000,
+   "confidence": "keskitaso",
+   "warnings": []
+  },
+  {
+   "ebayId": "v1|168911850869|0",
+   "title": "2022 Porsche 911 GT3",
+   "vin": "WP0AC2A94NS270266",
+   "state": "FL",
+   "miles": 5566,
+   "priceUsd": 275995,
+   "origin_country": "US",
+   "kw": 374,
+   "co2": 355,
+   "vero": [
+    151519,
+    236951
+   ],
+   "luokka": "M1",
+   "rivit": {
+    "car": 254022,
+    "ship": 2000,
+    "shipHi": 2300,
+    "duty": [
+     25602,
+     25602
+    ],
+    "usOrigin": false,
+    "huolinta": 150,
+    "vat": [
+     71852,
+     71929
+    ],
+    "reg": 450,
+    "fee": 1500,
+    "coc": [
+     180,
+     300
+    ],
+    "lights": [
+     200,
+     500
+    ],
+    "lightsWhy": "eurooppalainen merkki: takavilkut usein valmiiksi keltaiset",
+    "tax": [
+     151519,
+     236951
+    ],
+    "grp": {
+     "bind": [
+      257672,
+      257972
+     ],
+     "est": [
+      249803,
+      335733
+     ]
+    }
+   },
+   "total": {
+    "lo": 507500,
+    "hi": 593700,
+    "mid": 545700
+   },
+   "fiPrice": 389100,
+   "saving": -156600,
+   "confidence": "matala",
+   "warnings": [
+    "Tästä tehoversiosta (374 kW) on vähän verotuspäätöksiä, joten auton arvo Suomessa on laskettu lähimmästä yleisestä versiosta (368 kW)."
+   ]
+  },
+  {
+   "ebayId": "v1|168911849190|0",
+   "title": "2023 Audi R8 V10 performance",
+   "vin": "WUA4BCFXXP7901205",
+   "state": "FL",
+   "miles": 10106,
+   "priceUsd": 209995,
+   "origin_country": "US",
+   "kw": 449,
+   "co2": 322,
+   "vero": [
+    103472,
+    177325
+   ],
+   "luokka": "M1",
+   "rivit": {
+    "car": 193277,
+    "ship": 2000,
+    "shipHi": 2300,
+    "duty": [
+     19528,
+     19528
+    ],
+    "usOrigin": false,
+    "huolinta": 150,
+    "vat": [
+     54813,
+     54890
+    ],
+    "reg": 450,
+    "fee": 1500,
+    "coc": [
+     180,
+     300
+    ],
+    "lights": [
+     200,
+     500
+    ],
+    "lightsWhy": "eurooppalainen merkki: takavilkut usein valmiiksi keltaiset",
+    "tax": [
+     103472,
+     177325
+    ],
+    "grp": {
+     "bind": [
+      196927,
+      197227
+     ],
+     "est": [
+      178643,
+      252992
+     ]
+    }
+   },
+   "total": {
+    "lo": 375600,
+    "hi": 450200,
+    "mid": 407700
+   },
+   "fiPrice": null,
+   "saving": null,
+   "confidence": "matala",
+   "warnings": [
+    "Mallia on verotettu harvoin, joten verotusarvo on arvioitu 4 lähimmästä päätöksestä (sama malli ja sama teho (449 kW)). Arvio on epävarmempi kuin yleisillä malleilla."
+   ]
+  },
+  {
+   "ebayId": "v1|257889215349|0",
+   "title": "2025 Genesis GV80 2.5T Standard Sport Utility 4D",
+   "vin": "KMUHFESB0SU242616",
+   "state": "FL",
+   "miles": 46253,
+   "priceUsd": 28400,
+   "origin_country": "US",
+   "kw": 0,
+   "co2": 282,
+   "vero": [
+    15535,
+    35222
+   ],
+   "luokka": "M1",
+   "rivit": {
+    "car": 26139,
+    "ship": 2000,
+    "shipHi": 2300,
+    "duty": [
+     2814,
+     2814
+    ],
+    "usOrigin": false,
+    "huolinta": 150,
+    "vat": [
+     7931,
+     8008
+    ],
+    "reg": 450,
+    "fee": 1500,
+    "coc": [
+     180,
+     300
+    ],
+    "lights": [
+     1200,
+     2500
+    ],
+    "lightsWhy": "uusi vuosimalli: CAN-väyläohjatut LED-valot, ohjelmointi ei yksin riitä",
+    "tax": [
+     15535,
+     35222
+    ],
+    "grp": {
+     "bind": [
+      29789,
+      30089
+     ],
+     "est": [
+      28110,
+      49293
+     ]
+    }
+   },
+   "total": {
+    "lo": 57900,
+    "hi": 79400,
+    "mid": 66700
+   },
+   "fiPrice": null,
+   "saving": null,
+   "confidence": "matala",
+   "warnings": [
+    "EPA-datassa on tälle autolle useita versioita (265 – 298 g/km). Tarkka arvo varmistetaan VIN-numerosta tarjousvaiheessa.",
+    "Verohallinnolla ei ole päätöksiä tästä mallista, joten auton arvo Suomessa on arvioitu tuontihinnasta. Suosittelemme pyytämään Verohallinnolta ennakkoratkaisun ennen ostoa.",
+    "Moottorin tehoa ei löytynyt Traficomin rekisteristä. Auton arvo Suomessa on arvioitu koko mallin päätöksistä, joten vaihteluväli on leveä."
+   ]
+  },
+  {
+   "ebayId": "v1|168911849117|0",
+   "title": "2025 Porsche 718 RS",
+   "vin": "WP0CE2A86SK238117",
+   "state": "FL",
+   "miles": 412,
+   "priceUsd": 199995,
+   "origin_country": "US",
+   "kw": 368,
+   "co2": 340,
+   "vero": [
+    78038,
+    137280
+   ],
+   "luokka": "M1",
+   "rivit": {
+    "car": 184073,
+    "ship": 2000,
+    "shipHi": 2300,
+    "duty": [
+     18607,
+     18607
+    ],
+    "usOrigin": false,
+    "huolinta": 150,
+    "vat": [
+     52232,
+     52308
+    ],
+    "reg": 450,
+    "fee": 1500,
+    "coc": [
+     180,
+     300
+    ],
+    "lights": [
+     200,
+     500
+    ],
+    "lightsWhy": "eurooppalainen merkki: takavilkut usein valmiiksi keltaiset",
+    "tax": [
+     78038,
+     137280
+    ],
+    "grp": {
+     "bind": [
+      187723,
+      188023
+     ],
+     "est": [
+      149706,
+      209446
+     ]
+    }
+   },
+   "total": {
+    "lo": 337400,
+    "hi": 397500,
+    "mid": 363100
+   },
+   "fiPrice": null,
+   "saving": null,
+   "confidence": "matala",
+   "warnings": [
+    "Auton arvo Suomessa poikkeaa paljon saman mallin muista päätöksistä (90000 €). Moottoriversio ja teho varmistetaan VIN-numerosta tarjousvaiheessa.",
+    "Mallia on verotettu harvoin, joten verotusarvo on arvioitu 4 lähimmästä päätöksestä (sama malli, eri tehot). Arvio on epävarmempi kuin yleisillä malleilla."
+   ]
+  }
+ ]
 }
