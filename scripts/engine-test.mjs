@@ -25,6 +25,8 @@ for (const [mk, md, kw, reg, fu] of CARS) {
 }
 // 2) Kultainen testipaketti: USA-autojen koko hintaerittely (scripts/price.mjs + mods.mjs + vehicle-class.mjs) kiinteillä syötteillä.
 //    Luvut tarkistettu käsin CLAUDE.md:n sääntöjä vasten 7.12.2026. Vertailu: tests/price-golden.json.
+//    Tulli 7.12.2026 (Patrik): aina ilman alkuperäetuutta, N2 22 %. USA-valmisteisille (VIN 1/4/5, ei vPIC-tietoa testissä) usSave = mahdollinen
+//    säästö alkuperätodistuksella (tulli + ALV tullista), ei vähennetä hinnasta.
 const { priceBreakdown } = await import("./price.mjs");
 const { vehicleFacts } = await import("./vehicle-class.mjs");
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8")), FX = 1.10;
@@ -59,11 +61,16 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const B = priceBreakdown({ S, VF, vin, state: st, car, ship, year, make: mk, model: md, trim, text: [mk, md, trim, txt].filter(Boolean).join(" "),
     p, pLo: p, pHi: p, V: e.V, VLo: e.VLow, VHi: e.VHigh, taxLo: e.taxLow, taxHi: e.taxHigh, tax: e.tax });
   const R = (a) => a.map(Math.round);
-  price.push({ name, ...(e.vMake ? { vero: e.vMake + " " + e.vModel } : {}), luokka: B.dc.id, tulli: B.usOrigin ? 0 : Math.round(B.DU.rate * 100), duty: Math.round(B.dutyLo), vat: R([B.vatLo, B.vatHi]), p, autovero: R([B.tLo, B.tHi]),
+  price.push({ name, ...(e.vMake ? { vero: e.vMake + " " + e.vModel } : {}), luokka: B.dc.id, tulli: Math.round(B.DU.rate * 100), duty: Math.round(B.dutyLo), valmistus: B.made.fi, usSave: B.usSave, vat: R([B.vatLo, B.vatHi]), p, autovero: R([B.tLo, B.tHi]),
     coc: B.eu.coc, lights: B.eu.lights, lim: B.eu.lim, mod: B.eu.mod, grp: B.grp, total: R([B.totLo, B.totHi, B.totMid]), warn: B.warn.length });
 }
+// Valmistusmaa: vPIC PlantCountry voittaa VIN-koodin (esim. USA-merkkinen auto Meksikon tehtaalta ja päinvastoin)
+{ const { madeIn } = await import("./price.mjs");
+  const T = [[["1GCUYDED5MZ000001", "MEXICO"], false, "Meksiko"], [["3C6UR5DL5LG000003", "UNITED STATES (USA)"], true, "Yhdysvallat"],
+    [["1FTEW1E53KFA00001", ""], true, "Yhdysvallat"], [["2C3CDZBT8JH000004", ""], false, "Kanada"], [["WP0AB2A9XPS000001", "GERMANY"], false, "Saksa"], [["7SAYGDEE0PF000003", ""], true, "Yhdysvallat"]];
+  for (const [a, us, fi] of T) { const m = madeIn(...a); if (m.us !== us || m.fi !== fi) { console.error("VIRHE (valmistusmaa):", a, JSON.stringify(m)); process.exit(1); } } }
 const gotP = JSON.stringify(price).replace(/},/g, "},\n"), fileP = path.join(ROOT, "tests/price-golden.json");
-if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–") })));
+if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", tulliEur: x.duty, valmistus: x.valmistus, usSave: x.usSave, autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–") })));
 
 const got = JSON.stringify(out, null, 0).replace(/},/g, "},\n"), file = path.join(ROOT, "tests/engine-golden.json");
 if (process.argv.includes("--update") || !fs.existsSync(file)) { fs.writeFileSync(file, got); console.log("Tallennettu", file, out.length, "tulosta"); }

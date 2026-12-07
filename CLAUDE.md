@@ -14,7 +14,8 @@
 - **Verotusarvo:** Perustuu Suomen yleiseen vähittäismyyntiarvoon: 1) Verohallinnon viimeisen 12 kk päätökset (mallinimet normalisoitu, esim. F-150 / F150), 2) Nettiauto-verrokkien mediaani miinus Verohallinnon pyyntihintavähennys (~5–8 %), 3) suhdeluku harvinaisille USA-malleille. Näytä aina **hintahaarukka (min–max)**, älä yhtä lukua.
 - **Merkkialiakset (RAM → DODGE):** Verohallinnon aineistossa RAM-autot ovat merkillä `DODGE` ja mallilla `RAM 1500`/`RAM 2500`. `calc-vero.js`:n `veroNames()` hakee RAM-autolle järjestyksessä RAM "1500" → DODGE "RAM 1500" → DODGE "1500" (`estimate`, `anP`, `sameCar`). Tulos kertoo käytetyn nimen (`vMake`, `vModel`). Uudet merkkialiakset lisätään samaan funktioon.
 - **Lisävarusteet:** Huomioi ilmoituksesta poimitut kalliit varusteet (esim. neliveto, kattoluukku, nahat, vetopaketti) verotusarvon laskennassa.
-- **Tulli (USA):** 10 % (henkilöautot ja 5-paikkaiset lyhytlavapickupit) tai 22 % (tavara-autot / pickupit, joiden lava > 50 % akselivälistä tai N2 > 3 500 kg). ALV 25,5 % lasketaan (hinta + rahti + tulli) -summasta.
+- **Tulli (USA):** 10 % (henkilöautot ja 5-paikkaiset lyhytlavapickupit) tai 22 % (tavara-autot / pickupit, joiden lava > 50 % akselivälistä, ja **aina** N2-pickupit, GVWR-luokan alaraja > 3 500 kg, esim. RAM 2500/3500, F-250/F-350). ALV 25,5 % lasketaan (hinta + rahti + tulli) -summasta.
+- **Tulli lasketaan aina ilman alkuperäetuutta (katteen suojaus, Patrik 7.12.2026).** Valmistusmaa: NHTSA vPIC `PlantCountry`, muuten VIN-koodi (1, 4, 5 ja 7F–79 = USA; 2 Kanada, 3 Meksiko, W Saksa …), `scripts/price.mjs` → `madeIn()`. Autolle tallennetaan `manufactured_in_us` ja hintaerittelyyn `rows.made`, `rows.madeSrc`, `rows.usSave`. USA:ssa valmistetun tullirivillä näytetään huomautus EU:n USA-alkuperäetuuskohtelusta (asetus EU 2026/1455: 0 % alkuperätodistuksella ja suoralla kuljetuksella) ja arvioitu säästö (tulli + sen ALV), mutta säästöä ei vähennetä hinnasta. Muille näytetään valmistusmaa ja normaali 10/22 %.
 - **Autovero:** CO₂-taulukon mukaan (M1 ja 5-paikkainen N1). Yli 3 500 kg N2-kuorma-autoilla autovero on **0 €**.
 
 ## 3. EU-MUUTOSTYÖT JA HINTA-ERITTELY (TARKAT SÄÄNNÖT)
@@ -32,6 +33,14 @@
 ## 4. HISTORIARAPORTTI (2,00 € SUPER-RAPORTTI)
 - **Asiakashinta:** **2,00 €** (kertamaksu, ei tilausansaa). Tukkukulu alle 0,60 € (One Auto API *US Vehicle History Report Lite* + ilmaiset NHTSA vPIC, Recalls, Safety Ratings ja EPA).
 - **Ei etukäteishakuja:** Maksullinen API kutsutaan vasta onnistuneen maksun jälkeen (*on-demand*), ja tulos tallennetaan tietokantaan VIN-numerolla (uudelleenostot 0 € API-kululla).
+
+## 4 b. EBAY MOTORS US -LÄHDE
+- Haku `scripts/ebay-fetcher.mjs` (`fetchEbay()`), kytkentä `scripts/fetch-listings.mjs`, asetukset `config/settings.json` → `ebay`. Avaimet vain GitHub Secretsistä (`EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`): älä koskaan kirjoita niitä koodiin, lokeihin tai committeihin.
+- eBay-autot kulkevat saman `calc()`- ja `price.mjs`-putken läpi; eBay-lähdettä varten ei saa tehdä omia hinta- tai verokaavoja.
+- Browse API:n rajat: 10 000 tulosta / haku (siksi pilkonta), `limit` ≤ 200, yksi kategoria / haku, oletuskiintiö 5 000 hakua (+ `getItem`) + 5 000 `getItems`-kutsua / vrk. `getItems` palauttaa näillä avaimilla 403 (vaatii eBayltä erillisen oikeuden), joten tiedot haetaan `getItem`-kutsulla yksi ilmoitus kerrallaan. Älä nosta `ebay.*Max*`-rajoja yli eBayn kiintiön.
+- **eBayn käyttöehdot:** eBay-auton ilmoitussivulla näkyy aina alkuperäinen kohdelinkki ("Näytä ilmoitus eBayssa", `ebayUrl`, muodostetaan vain numerosta) ja hinnan päivitysaika (`priceAt`), `listings.js` → `ebayBox()`.
+- **Osavaltiorajaus pidetään ennallaan (Patrik 7.12.2026):** eBay-autot noudattavat samaa rajausta kuin muut (`osavaltiot` + `marketcheckOsavaltiot`); `ebay.osavaltiot` jätetään tyhjäksi.
+- Testaa muutokset ilman avaimia: `node scripts/ebay-fetcher.mjs --mock` ja `node scripts/fetch-listings.mjs --mock --ebay-mock` (repon kopiossa). Pelkkä `--mock` ei saa muuttua eBayn takia.
 
 ## 5. SKAALAUTUVUUS JA KANSAINVÄLISYYS (500 000+ AUTON VALMIUS)
 - Pidä korttilista kevyenä (CDN + 48 auton sivutus) ja hae autot aina yhden selkeän hakufunktion kautta (valmius siirtää tausta myöhemmin Cloudflare D1 -tietokantaan).
