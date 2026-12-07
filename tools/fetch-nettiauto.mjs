@@ -1,11 +1,15 @@
 // Hakee Nettiauton henkilöautoilmoitukset Apifyn kautta (automation_craft/nettiauto-scraper)
 // ja tallentaa ne tiiviinä: data/nettiauto.json.gz + data/nettiauto_meta.json.
 // Asetukset: config/nettiauto.json. Avain: env APIFY_TOKEN.
-// Täysi ajo (nettiauto.yml, kuun 1., 11. ja 21. päivä): node tools/fetch-nettiauto.mjs
+// Täysi ajo (nettiauto.yml, kuun 1. päivä):          node tools/fetch-nettiauto.mjs
 // Jatka kesken jäänyttä ajoa:                          node tools/fetch-nettiauto.mjs <runId>
 // Uusien mallien pikahaku (listings.yml, joka yö):     node tools/fetch-nettiauto.mjs --uudet
 //   Hakee vain mallit, joita on sivulla mutta joille ei ole Nettiauto-dataa. Tiukat rajat:
-//   config/nettiauto.json → uudetMallit (mallia / yö, rivejä / yö, USD / kk, sama malli uudelleen vasta X päivän päästä).
+//   config/nettiauto.json → uudetMallit (mallia / yö, rivejä / yö, sama malli uudelleen vasta X päivän päästä).
+// Budjetti (config/nettiauto.json → budjetti): yhteinen katto kalenterikuukaudelle (kkMaxUsd, ~4 €), josta pikahaulle varattu
+//   osuus (pikahakuVarausUsd, ~2 €) on etusijalla: täysi ajo saa käyttää vain sen, mikä jää varauksen jälkeen, ja enintään
+//   taysiAjoMaxUsd / ajo. Jokainen Apify-ajo käynnistetään kulukatolla (maxTotalChargeUsd), joten katto ei ylity kesken ajon.
+//   Kun kuukauden raha on käytetty, Apifya ei kutsuta ennen seuraavaa kuuta; vanha data säilyy.
 // Tila: data/nettiauto_state.json (hylätyt mallinimet, kokeillut mallit, kulutus kuukausittain).
 // Tuntematon mallinimi (Nettiauto hylkää koko haun, maksu 0,01 $) poistetaan tai lyhennetään ja haku käynnistetään uudelleen.
 import fs from "node:fs";
@@ -36,6 +40,17 @@ async function api(path, opts = {}) {
 
 const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, "utf8")) : {};
 state.refused ||= {}; state.tried ||= {}; state.usd ||= {};
+for (const [k, v] of Object.entries(state.usd)) if (typeof v === "number") state.usd[k] = { pika: 0, taysi: v };
+const B = { kkMaxUsd: 4.3, pikahakuVarausUsd: 2.15, taysiAjoMaxUsd: 2.15, minAjoUsd: 0.05, ...(cfg.budjetti || {}) };
+const kk = (state.usd[month] ||= { pika: 0, taysi: 0 });
+const r4 = (x) => Math.round(x * 1e4) / 1e4;
+// Paljonko tämä ajo saa enintään maksaa (USD): pikahaku ensin varauksestaan ja sen jälkeen yhteisestä jäännöksestä, täysi ajo vain varauksen ulkopuolelta
+function budget(kind) {
+  const left = B.kkMaxUsd - kk.pika - kk.taysi;
+  if (kind === "pika") return Math.max(0, left);
+  const reserved = Math.max(0, B.pikahakuVarausUsd - kk.pika);
+  return Math.max(0, Math.min(B.taysiAjoMaxUsd, left - reserved));
+}
 // Hylätty nimi kokeillaan uudelleen 90 päivän päästä (Nettiauto voi lisätä mallin listaansa)
 for (const [k, d] of Object.entries(state.refused)) if (now - new Date(d) > 90 * DAY) delete state.refused[k];
 const saveState = () => fs.writeFileSync(STATE, JSON.stringify(state, null, 1));
@@ -60,18 +75,20 @@ async function items(datasetId) {
 }
 
 // Käynnistää haun; jos Nettiauto hylkää mallinimen, se lyhennetään (Ford F-250 Super Duty → Ford F-250) tai poistetaan ja haku käynnistetään uudelleen.
-async function search(models, maxItems, maxRunSeconds, limitMs, known = () => false) {
+async function search(models, maxItems, maxRunSeconds, limitMs, capUsd, known = () => false) {
   models = models.filter(m => !state.refused[m]);
   let usd = 0;
   for (let i = 0; i < (cfg.maxHylkays || 15) && models.length; i++) {
+    const cap = r4(capUsd - usd);
+    if (cap < B.minAjoUsd) { console.log(`Budjetti ei riitä uuteen ajoon (${cap} USD jäljellä)`); break; }
     const input = {
       models,
       ...(cfg.minYear ? { minYear: cfg.minYear } : {}),
       vehicleKinds: ["car"], status: "forSale", sort: cfg.sort || "priceAsc",
       includeDetails: !!cfg.includeDetails, maxItems, maxRunSeconds,
     };
-    const r = await api(`/acts/${ACTOR}/runs?memory=1024`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
-    console.log("Ajo käynnistetty:", r.data.id, "mallit:", models.join(", "));
+    const r = await api(`/acts/${ACTOR}/runs?memory=1024&maxTotalChargeUsd=${cap}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
+    console.log("Ajo käynnistetty:", r.data.id, `kulukatto ${cap} USD, mallit:`, models.join(", "));
     const run = await waitRun(r.data.id, limitMs);
     usd += run.usageTotalUsd || 0;
     const rows = await items(run.defaultDatasetId);
@@ -111,8 +128,8 @@ if (UUDET) {
   const stop = (why) => { console.log("Pikahaku ohitettu:", why); saveState(); process.exit(0); };
   if (!U.paalla) stop("pois päältä (config/nettiauto.json → uudetMallit.paalla)");
   if ((U.ohitaPaivat || []).includes(now.getUTCDate())) stop("täyden ajon päivä");
-  const spent = state.usd[month] || 0;
-  if (spent >= (U.maxUsdKk ?? 1)) stop(`kuukauden budjetti käytetty (${spent.toFixed(2)} / ${U.maxUsdKk} USD)`);
+  const cap = budget("pika");
+  if (cap < B.minAjoUsd) stop(`kuukauden budjetti käytetty (pikahaku ${kk.pika} + täysi ${kk.taysi} / ${B.kkMaxUsd} USD)`);
   const prev = readData();
   const have = new Set(prev.map(c => norm(c.make) + "|" + norm(c.model)));
   const fresh = (m) => !state.tried[m] || now - new Date(state.tried[m]) > (U.uudelleenPaivat || 30) * DAY;
@@ -122,8 +139,8 @@ if (UUDET) {
   const pick = missing.slice(0, U.maxMalliaYo || 3);
   for (const m of pick) state.tried[m] = now.toISOString().slice(0, 10);
   console.log(`Uudet mallit ilman hintadataa: ${missing.length}, haetaan nyt: ${pick.join(", ")}`);
-  const res = await search(pick, U.maxItems || 150, U.maxRunSeconds || 900, 25 * 60e3, known);
-  state.usd[month] = +(spent + res.usd).toFixed(4);
+  const res = await search(pick, U.maxItems || 150, U.maxRunSeconds || 900, 25 * 60e3, cap, known);
+  kk.pika = r4(kk.pika + res.usd);
   const cars = toCars(res.rows);
   if (cars.length) {
     const byId = new Map(prev.map(c => [c.id, c]));
@@ -131,7 +148,7 @@ if (UUDET) {
     fs.writeFileSync(DATA, zlib.gzipSync(JSON.stringify([...byId.values()])));
   }
   saveState();
-  console.log(`Pikahaku: ${cars.length} autoa lisätty, kustannus ${res.usd.toFixed(4)} USD, kuukausi ${state.usd[month]} / ${U.maxUsdKk} USD`);
+  console.log(`Pikahaku: ${cars.length} autoa lisätty, kustannus ${res.usd.toFixed(4)} USD, kuukausi: pikahaku ${kk.pika} + täysi ${kk.taysi} / ${B.kkMaxUsd} USD`);
   process.exit(0);
 }
 
@@ -141,13 +158,15 @@ const resume = process.argv.slice(2).find(a => !a.startsWith("--")) || cfg.resum
 if (resume) {
   run = await waitRun(resume, 5.6 * 3600e3);
   rows = await items(run.defaultDatasetId);
-  state.usd[month] = +((state.usd[month] || 0) + (run.usageTotalUsd || 0)).toFixed(4);
+  kk.taysi = r4(kk.taysi + (run.usageTotalUsd || 0));
 } else {
+  const cap = budget("taysi");
+  if (cap < B.minAjoUsd) { console.log(`Täysi ajo ohitettu: kuukauden budjetti ei riitä (pikahaku ${kk.pika} + täysi ${kk.taysi} / ${B.kkMaxUsd} USD, pikahaulle varattu ${B.pikahakuVarausUsd}). Vanha data säilyy.`); saveState(); process.exit(0); }
   const models = siteModels();
   console.log("Mallit:", models.join(", "));
-  const res = await search(models, cfg.maxItems, 5 * 3600, 5.6 * 3600e3);
+  const res = await search(models, cfg.maxItems, 5 * 3600, 5.6 * 3600e3, cap);
   ({ run, rows } = res);
-  state.usd[month] = +((state.usd[month] || 0) + res.usd).toFixed(4);
+  kk.taysi = r4(kk.taysi + res.usd);
   for (const m of res.models) state.tried[m] = now.toISOString().slice(0, 10);
 }
 saveState();
