@@ -4,8 +4,7 @@
 //
 // Ryhmät (Patrik 7.12.2026, katteen suojaus):
 //   sitovat  = auton hinta, kuljetus satamaan, huolinta ja palvelumaksu (kiinteät, tiedossa ennen ostoa)
-//   arviot   = tulli, ALV, autovero, EU-muutostyöt, rekisteröintiluokan lisäkulu: veloitetaan toteutuneen mukaan
-// Katsastus ja rekisteröinti (450 €) ei ole mukana laskussa eikä erittelyssä (Patrik 7.12.2026).
+//   arviot   = tulli, ALV, autovero, EU-muutostyöt, rekisteröinti(luokka): veloitetaan toteutuneen mukaan
 import { modCosts } from "./mods.mjs";
 import { getEligibleVehicleClasses, dutyFor, n1Deduction } from "./vehicle-class.mjs";
 
@@ -28,6 +27,7 @@ export function priceBreakdown({ S, VF, vin, state, car, ship, year, make, model
   const vatLo = (car + ship + dutyLo + S.huolinta) * S.alv, vatHi = (car + ship * S.kuljetusYlarajaKerroin + dutyHi + S.huolinta) * S.alv;
   // Luokkakohtainen autovero ja muutoskulu. N1: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt (lattia 0 %). N2: ei autoveroa.
   const XK = S.rekisterointiluokkaLisakulu || { N1_REDUCED: 400, N2: 650 };
+  const REG = S.katsastusJaRekisterointi;
   // USA-auton muutoskulut (EU:n ulkopuolelta tuotava auto), arvio per auto: vastaavuustodistus, EU-valomuutokset, N2-nopeudenrajoitin
   const cntry = /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US";
   let eu = null;
@@ -47,12 +47,12 @@ export function priceBreakdown({ S, VF, vin, state, car, ship, year, make, model
   });
   const dc = vcl.find((x) => x.id === EC.def) || vcl[0];
   const tLo = dc.id === "M1" ? taxLo : dc.tax[0], tHi = dc.id === "M1" ? taxHi : dc.tax[1], tMid = dc.id === "M1" ? tax : dc.avg;
-  const fixed = S.huolinta + dc.extra + S.palvelumaksu;
+  const fixed = S.huolinta + REG + dc.extra + S.palvelumaksu;
   const totLo = car + ship + dutyLo + vatLo + fixed + tLo + (eu ? eu.lo : 0);
   const totHi = car + ship * S.kuljetusYlarajaKerroin + dutyHi + vatHi + fixed + tHi + (eu ? eu.hi : 0);
   const totMid = car + ship + (dutyLo + dutyHi) / 2 + (vatLo + vatHi) / 2 + fixed + tMid + (eu ? eu.mid : 0);
   // Ryhmien summat (min–max): sitovat kiinteät erät ja viranomais- ja muutostyöarviot. Yhteensä = totLo / totHi.
   const bind = [car + ship + S.huolinta + S.palvelumaksu, car + ship * S.kuljetusYlarajaKerroin + S.huolinta + S.palvelumaksu];
   const est = [totLo - bind[0], totHi - bind[1]];
-  return { usOrigin, EC, DU, dutyLo, dutyHi, vatLo, vatHi, eu, vcl, dc, tLo, tHi, tMid, fixed, totLo, totHi, totMid, grp: { bind: bind.map(r0), est: est.map(r0) }, warn };
+  return { usOrigin, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, dc, tLo, tHi, tMid, fixed, totLo, totHi, totMid, grp: { bind: bind.map(r0), est: est.map(r0) }, warn };
 }
