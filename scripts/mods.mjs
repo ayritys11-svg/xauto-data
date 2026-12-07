@@ -60,7 +60,7 @@ export function modCosts({ year, make, model, trim, text, n2, M }) {
   else if ((mk === "DODGE" && /^DURANGO/.test(md) || mk === "JEEP" && /^GRAND CHEROKEE/.test(md)) && y >= 2011 && y <= 2021) { lights = CHEAP; why = "valot ohjelmoidaan AlfaOBD:llä"; }
   else if (gmFamily) { lights = CHEAP; why = "perus- tai keskitason valot: ohjelmointi tai polttimomuutos"; }
   else if (mk === "DODGE" && /^DURANGO/.test(md) || mk === "JEEP" && /^GRAND CHEROKEE/.test(md)) { lights = y >= 2008 && y <= 2017 ? MID : DEAR; why = "vuosimalli ei kuulu valmiin koodausratkaisun vuosiin 2011–2021, varovainen arvio"; }
-  else if (y >= 2008 && y <= 2017) { lights = MID; why = "malli ei ole valmiiden ratkaisujen listalla, varovainen arvio"; }
+  // Tuntematon malli: kallis luokka vuosimallista riippumatta (Patrik 7.12.2026, katteen suojaus; aiemmin 2008–2017 valotKeski)
   else { lights = DEAR; why = "malli ei ole valmiiden ratkaisujen listalla: arvioitu umpioiden vaihdon mukaan"; }
 
   // 3) Nopeudenrajoitin 89 km/h ja asennustodistus: vain N2 (GVWR > 3 500 kg)

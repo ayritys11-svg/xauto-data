@@ -830,6 +830,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (kwHvOk(c, A)) { var hv = Math.round(A.kw / 0.7355); return hv + " hv" + (both ? " / " + A.kw + " kW" : ""); }
     return A.kw + " kW";
   }
+  /* Ryhmän otsikkorivi hintaerittelyssä (summa ilman valintojen vaikutusta) */
+  function grpHead(t, note, r, g) { return '<div class="ln grp" data-g="' + g + '"><div class="t">' + t + '</div><div class="d">' + note + '</div><div class="v">' + (r ? '<span class="xgrp" data-lo="' + r[0] + '" data-hi="' + r[1] + '">' + rng(r[0], r[1]) + "</span>" : "") + "</div></div>"; }
+  var GRP_NOTE = "Arvio. Tulli, arvonlisävero ja autovero maksetaan viranomaisille, ja EU-muutostyöt korjaamolle. Nämä kulut veloitetaan toteutuneen mukaan, eli lopullinen summa voi poiketa arviosta kumpaankin suuntaan.";
   function line(t, d, v, chip) { return '<div class="ln"><div class="t">' + t + (chip ? '<span class="chip">' + chip + "</span>" : "") + '</div><div class="d">' + d + '</div><div class="v">' + v + "</div></div>"; }
   var REG_FAST = 200; /* pikarekisteröinnin (48 h) lisähinta perusrekisteröintiin */
   /* täysvakuutus kuljetukselle: 1,5 % auton hinnasta, vähintään 150 € */
@@ -878,15 +881,15 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   /* USA-auton muutoskulut omille riveilleen: vastaavuustodistus, EU-valomuutokset ja N2-nopeudenrajoitin.
      Valikko vasemmalla (Perus / Asiakas hoitaa itse), summa oikealla. Hintaan on laskettu haarukka min – max. */
-  function modOpt(t, r, info) {
+  function modOpt(t, r, info, warn) {
     return line(t + " " + QL, '<span class="regw"><span class="regshow">Perus</span><select class="regsel xo xmod" data-base="0" data-rt="' + rng(r[0], r[1]) + '" aria-label="' + t + '">' +
       '<option value="0" data-dl="0" data-dh="0" data-s="Perus">Perus</option><option value="' + -Math.round((r[0] + r[1]) / 2) + '" data-dl="' + -r[0] + '" data-dh="' + -r[1] + '" data-s="Itse">' + "Asiakas hoitaa itse 0 €".replace(/ /g, "\u00a0") + "</option></select></span>" +
-      '<span class="qht" hidden>' + info + "</span>", '<span class="xov">' + rng(r[0], r[1]) + "</span>");
+      '<span class="qht" hidden>' + info + "</span>" + (warn ? '<span class="modw">⚠ ' + warn + "</span>" : ""), '<span class="xov">' + rng(r[0], r[1]) + "</span>");
   }
   var MOD_END = " Lopullinen hinta tarkentuu, kun auto on nähty, ja laskutetaan todellisten kulujen mukaan. Jos hoidat tämän itse, valitse Asiakas hoitaa itse.";
   function modRows(R) {
     if (!R.coc) return "";
-    return modOpt("EU-vaatimustenmukaisuus ja vastaavuustodistus", R.coc, "EU:n ulkopuolelta tuotava auto tarvitsee vaatimustenmukaisuus- ja vastaavuustodistuksen ennen rekisteröintiä. Vakiokuntoinen auto " + rng(180, 300) + ", ennen vuotta 2001 käyttöön otettu " + rng(100, 200) + " ja yli 3 500 kg:n kuorma-auto tai pickup (N2) " + rng(250, 450) + ", sisältäen N2-luokan vastaavuus- ja kuormankiinnitystodistukset. Viritetty tai muutettu auto +" + rng(400, 1200) + " lisäselvityksiin ja testeihin." + (R.mod ? " <b>Ilmoituksen tekstissä on muutokseen viittaava sana (" + esc(R.mod) + "), joten auto voi olla viritetty tai muutettu. Lisäselvitykset on laskettu mukaan.</b>" : "") + MOD_END) +
+    return modOpt("EU-vaatimustenmukaisuus ja vastaavuustodistus", R.coc, "EU:n ulkopuolelta tuotava auto tarvitsee vaatimustenmukaisuus- ja vastaavuustodistuksen ennen rekisteröintiä. Vakiokuntoinen auto " + rng(180, 300) + ", ennen vuotta 2001 käyttöön otettu " + rng(100, 200) + " ja yli 3 500 kg:n kuorma-auto tai pickup (N2) " + rng(250, 450) + ", sisältäen N2-luokan vastaavuus- ja kuormankiinnitystodistukset. Viritetty tai muutettu auto +" + rng(400, 1200) + " lisäselvityksiin ja testeihin." + (R.mod ? " <b>Ilmoituksen tekstissä on muutokseen viittaava sana (" + esc(R.mod) + "), joten auto voi olla viritetty tai muutettu. Lisäselvitykset on laskettu mukaan.</b>" : "") + MOD_END, R.mod ? "Ilmoituksessa mainitaan " + esc(R.mod) + ": auto voi olla viritetty tai muutettu. Hintaan on lisätty " + rng(400, 1200) + " lisäselvityksiin." : "") +
       modOpt("EU-valomuutokset (osat ja työ)", R.lights, "Valot muutetaan EU-määräysten mukaisiksi, esimerkiksi keltaiset takavilkut ja takasumuvalo. Ohjelmoinnilla tai polttimomuutoksella selviävät mallit " + rng(400, 900) + ", umpioiden vaihtoa tai johtosarjamuutoksia vaativat " + rng(1200, 2500) + ". Eurooppalaisissa merkeissä takavilkut ovat usein valmiiksi keltaiset (" + rng(200, 500) + "). <b>Tälle autolle " + rng(R.lights[0], R.lights[1]) + "</b> (" + esc(R.lightsWhy || "") + ")." + MOD_END) +
       (R.lim ? modOpt("Nopeudenrajoitin (89 km/h) ja todistus", R.lim, "Yli 3 500 kg:n kuorma-autoksi (N2) rekisteröitävään autoon asennetaan 89 km/h nopeudenrajoitin ja asennustodistus." + MOD_END) : "");
   }
@@ -1002,18 +1005,25 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     pane("d");
     var EVC = c.fuel === "Sähkö"; /* täyssähköauto: ei autoveroa, ei autoverolaatikkoa */
     var R = c.rows, A = c.autovero;
+    /* Hintaerittely kahdessa ryhmässä (katteen suojaus, Patrik 7.12.2026):
+       1) Sitovat kiinteät erät: auton hinta, kuljetus satamaan, huolinta ja palvelumaksu (+ valinnainen detailing).
+       2) Viranomais- ja muutostyöarviot: tulli, ALV, autovero, EU-muutostyöt ja rekisteröinti, veloitetaan toteutuneen mukaan.
+       Jokainen kuluerä omalla rivillään. Ryhmän summat: rows.grp (scripts/price.mjs). */
+    var G = R.grp || (function (b) { return { bind: b, est: [c.total.lo - b[0], c.total.hi - b[1]] }; })([R.car + R.ship + R.huolinta + R.fee, R.car + R.shipHi + R.huolinta + R.fee]);
     var s1 =
+      grpHead("Sitovat kiinteät erät", "Kiinteät erät, jotka sovitaan kanssasi ennen ostoa.", G.bind, "b") +
       line("Auton hinta", "", eur(R.car)) +
       line("Kuljetus " + (c.city || c.state ? esc([c.city, c.state].filter(Boolean).join(", ")) : (origin(c).indexOf("KANADA") === 0 ? "Kanada" : "USA")) + " → Vantaa", "", rng(R.ship, R.shipHi)) +
       line("Huolinta ja satamamaksut", "", eur(R.huolinta)) +
+      line("Velon palvelumaksu " + QL, 'Auton haku, tarkastus, kaupat, kuljetus ja paperit<span class="qht" hidden><br>Kiinteä palkkiomme koko tuonnista. Siihen sisältyy auton historian ja kunnon tarkistus ennen ostoa, kaupat ja maksu myyjälle, kuljetuksen järjestäminen Suomeen, tullaus, autoveroilmoitus sekä rekisteröinnin paperit. Palkkio on sama auton hinnasta riippumatta.</span>', eur(R.fee)) +
+      opt("Detailing", 0, [["Perus", "Peruspesu", 0], ["Laaja", "Laaja detailing", DET[1]]]) +
+      grpHead("Viranomais- ja muutostyöarviot", GRP_NOTE, G.est, "e") +
       (R.duty[0] > 0 ? line("Tulli " + (R.dutyPct || 10) + " % " + QL, '<span class="qht" hidden>' + dutyTxt(c) + "</span>", eur(R.duty[0])) : "") +
       line("Arvonlisävero <span class=\"nw\">25,5 % " + QL + "</span>", '<span class="qht" hidden>Arvonlisävero 25,5 % maksetaan Suomen Tullille auton hinnasta, kuljetuksesta' + (R.duty[0] > 0 ? ", tullista" : "") + ' ja huolinnasta. Yksityisasiakkaan puolesta maksamme arvonlisäveron Tullille ja veloitamme sen samalla laskulla. Yritysasiakkaalla arvonlisävero hoituu normaalisti verotuksen kautta.' + (R.vat[0] !== R.vat[1] ? " Summa vaihtelee hieman sen mukaan, paljonko kuljetus lopulta maksaa." : "") + "</span>", rng(R.vat[0], R.vat[1])) +
-      line("Velon palvelumaksu " + QL, 'Auton haku, tarkastus, kaupat, kuljetus ja paperit<span class="qht" hidden><br>Kiinteä palkkiomme koko tuonnista. Siihen sisältyy auton historian ja kunnon tarkistus ennen ostoa, kaupat ja maksu myyjälle, kuljetuksen järjestäminen Suomeen, tullaus, autoveroilmoitus sekä rekisteröinnin paperit. Palkkio on sama auton hinnasta riippumatta.</span>', eur(R.fee)) +
       (EVC ? "" : line('Arvioitu autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', "", '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
       modRows(R) +
       vclRow(c) +
       opt("Katsastus ja rekisteröinti", R.reg, [["Perus", "Perusrekisteröinti", 0], ["Pika", "Pikarekisteröinti", REG_FAST]], "Rekisteröintikatsastus ja suomalaiset rekisterikilvet." + (c.vc ? " Kuorma-autoksi (N2) tai pakettiautoksi (N1) rekisteröinnin lisäkulu näkyy Rekisteröintiluokka-rivillä." : "")) +
-      opt("Detailing", 0, [["Perus", "Peruspesu", 0], ["Laaja", "Laaja detailing", DET[1]]]) +
       '<div class="ln sum"><div class="t">Kokonaishinta Suomeen tuotuna (arvio)</div><div class="d">Yhteensä</div><div class="v"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>";
     var s2;
     if (A.p === 0) {
@@ -1088,16 +1098,19 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     taxModal(root.querySelector("#xl-sec2"), root.querySelector(".qm"));
     // Valikolliset rivit (vakuutus, rekisteröinti, tarkastus, detailing) päivittävät rivinsä ja loppuhinnat heti
     var xos = root.querySelectorAll(".xo");
+    var estH = root.querySelector('.ln.grp[data-g="e"]');
     function upd() {
-      var sL = 0, sH = 0;
+      var sL = 0, sH = 0, gS = { b: [0, 0], e: [0, 0] };
       Array.prototype.forEach.call(xos, function (se) {
         var v = +se.value || 0, o = se.options[se.selectedIndex], w = se.closest(".ln");
         var vc = se.classList.contains("xvc");
-        var dl = o.getAttribute("data-dl"); sL += dl != null ? +dl : v; sH += dl != null ? +o.getAttribute("data-dh") : v;
+        var dl = o.getAttribute("data-dl"), aL = dl != null ? +dl : v, aH = dl != null ? +o.getAttribute("data-dh") : v; sL += aL; sH += aH;
+        var gk = estH && w && (estH.compareDocumentPosition(w) & 4) ? "e" : "b"; gS[gk][0] += aL; gS[gk][1] += aH;
         var sh = se.parentNode.querySelector(".regshow"); if (sh) sh.textContent = o.getAttribute("data-s");
         var ov = w && w.querySelector(".xov"); if (ov) ov.textContent = vc ? eur(+o.getAttribute("data-x")) : se.classList.contains("xmod") ? (+dl === 0 ? se.getAttribute("data-rt") : "0 €") : v === 0 && se.getAttribute("data-rt") ? se.getAttribute("data-rt") : eur(+se.getAttribute("data-base") + v);
         if (vc) { var tx = root.querySelector(".xtax"), t0 = +o.getAttribute("data-t0"), t1 = +o.getAttribute("data-t1"); if (tx) tx.textContent = t1 === 0 ? "0 €" : rng(t0, t1); }
       });
+      Array.prototype.forEach.call(root.querySelectorAll(".xgrp"), function (el) { var g = gS[el.closest(".grp").getAttribute("data-g")]; el.textContent = rng(+el.getAttribute("data-lo") + g[0], +el.getAttribute("data-hi") + g[1]); });
       Array.prototype.forEach.call(root.querySelectorAll(".xtot"), function (el) { el.textContent = rng(+el.getAttribute("data-lo") + sL, +el.getAttribute("data-hi") + sH); });
       Array.prototype.forEach.call(root.querySelectorAll(".xmid"), function (el) { el.textContent = eur(Math.round((+el.getAttribute("data-lo") + +el.getAttribute("data-hi") + sL + sH) / 200) * 100); });
     }
