@@ -1,4 +1,4 @@
-// eBay-testihaku: hakee sovellustokenin (App ID + Cert ID) ja tekee Browse API -haun eBay Motorsista.
+// eBay-testihaku (ajo 7.12. klo 18.45): hakee sovellustokenin (App ID + Cert ID) ja tekee Browse API -haun eBay Motorsista.
 // Tulos tallennetaan data/ebay-test.json. Avaimia ei koskaan kirjoiteta tiedostoon tai lokiin.
 import { writeFileSync } from "node:fs";
 const id = (process.env.EBAY_APP_ID || process.env.EBAY_CLIENT_ID || "").trim();
