@@ -282,23 +282,33 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   S.pop = function (a, b) { return popScore(b) - popScore(a); };
   S.rec = function (a, b) { return recScore(b) - recScore(a); };
   var SORTOPTS = '<option value="rec">Suositeltu</option><option value="pop">Katsotuimmat</option><option value="save">Tarkin hinta-arvio ensin</option><option value="saveonly">Suurin säästö</option><option value="rare">Harvinaisin Suomessa</option><option value="low">Halvin ensin</option><option value="high">Kallein ensin</option><option value="new">Uusin ensin</option><option value="old">Vanhin ensin</option><option value="km">Vähiten ajettu</option><option value="kmhi">Eniten ajettu</option>';
-  /* Autolista sivuttain: piirretään 24 korttia kerrallaan, loput "Näytä lisää" -napista tai automaattisesti alas vieritettäessä.
-     Hitaat puhelimet eivät jaksa satoja kortteja kerralla. Näytettyjen määrä muistetaan, jotta paluu listaan palaa samaan kohtaan. */
-  var PAGE = 24, SHOWN = PAGE, lastSig = "", LASTV = [], SHK = "velo-shown:" + location.pathname + location.search, moreIO = null;
-  try { var ss0 = +sessionStorage.getItem(SHK); if (ss0 > PAGE) SHOWN = ss0; } catch (e) {}
-  function moreBtn(v) { return v.length > SHOWN ? '<button type="button" class="morecars" id="xl-morecars">Näytä lisää autoja (' + (v.length - SHOWN) + ")</button>" : ""; }
-  function showMore() {
-    var g = root.querySelector(".grid"), b = root.querySelector("#xl-morecars"); if (!g || !b) return;
-    var from = SHOWN; SHOWN = Math.min(LASTV.length, SHOWN + PAGE);
-    g.insertAdjacentHTML("beforeend", LASTV.slice(from, SHOWN).map(card).join(""));
-    try { sessionStorage.setItem(SHK, String(SHOWN)); } catch (e) {}
-    if (SHOWN >= LASTV.length) { if (moreIO) moreIO.disconnect(); b.remove(); } else b.textContent = "Näytä lisää autoja (" + (LASTV.length - SHOWN) + ")";
+  /* Autolista sivuttain: 48 korttia sivulla, sivunumerot (1, 2, 3 …) listan alla. Sivun vaihto piirtää uudet kortit
+     ja vierittää listan alkuun. Sivunumero muistetaan, jotta paluu ilmoituksesta palaa samalle sivulle. */
+  var PAGE = 48, PG = 1, lastSig = "", LASTV = [], SHK = "velo-page:" + location.pathname + location.search;
+  try { var ss0 = +sessionStorage.getItem(SHK); if (ss0 > 1) PG = ss0; } catch (e) {}
+  function pages(v) { return Math.max(1, Math.ceil(v.length / PAGE)); }
+  function pageSlice(v) { if (PG > pages(v)) PG = pages(v); return v.slice((PG - 1) * PAGE, PG * PAGE); }
+  function pager(v) {
+    var n = pages(v); if (n < 2) return "";
+    var L = [], i, last = 0;
+    for (i = 1; i <= n; i++) if (i === 1 || i === n || Math.abs(i - PG) <= 2) { if (last && i - last > 1) L.push('<span class="pgg">…</span>'); L.push(i === PG ? '<b class="pgn on" aria-current="page">' + i + "</b>" : '<button type="button" class="pgn" data-pg="' + i + '">' + i + "</button>"); last = i; }
+    return '<nav class="pager" id="xl-pager" aria-label="Sivut">' +
+      (PG > 1 ? '<button type="button" class="pgs" data-pg="' + (PG - 1) + '" aria-label="Edellinen sivu">‹ Edellinen</button>' : "") + L.join("") +
+      (PG < n ? '<button type="button" class="pgs" data-pg="' + (PG + 1) + '" aria-label="Seuraava sivu">Seuraava ›</button>' : "") + "</nav>";
+  }
+  function goPage(p) {
+    var g = root.querySelector(".grid"), nv = root.querySelector("#xl-pager"); if (!g) return;
+    PG = Math.max(1, Math.min(pages(LASTV), p));
+    try { sessionStorage.setItem(SHK, String(PG)); } catch (e) {}
+    g.innerHTML = pageSlice(LASTV).map(card).join("");
+    if (nv) nv.outerHTML = pager(LASTV);
+    bindMore();
+    var y = g.getBoundingClientRect().top + (window.pageYOffset || 0) - 90;
+    window.scrollTo(0, Math.max(0, y));
   }
   function bindMore() {
-    if (moreIO) { moreIO.disconnect(); moreIO = null; }
-    var b = root.querySelector("#xl-morecars"); if (!b) return;
-    b.addEventListener("click", showMore);
-    if ("IntersectionObserver" in window) { moreIO = new IntersectionObserver(function (en) { if (en[0].isIntersecting) showMore(); }, { rootMargin: "2500px 0px" }); moreIO.observe(b); }
+    var nv = root.querySelector("#xl-pager"); if (!nv) return;
+    nv.addEventListener("click", function (e) { var t = e.target.closest ? e.target.closest("[data-pg]") : null; if (t) goPage(+t.getAttribute("data-pg")); });
   }
   /* Puhelin: hakuehdot toimivat Nettiauton tapaan. Jokainen rivi näyttää nimen vasemmalla ja valinnan oikealla,
      ja painallus avaa koko ruudun valintasivun (takaisin, otsikko, OK; "Ei väliä" ja kytkimet).
@@ -496,7 +506,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var RT = MODE === "featured" ? HB : root; CUR_RT = RT;
     LDATA = DATA; LSIG = JSON.stringify(F);
     var cars = DATA.cars.slice();
-    var sig = JSON.stringify(F); if (lastSig) { if (sig !== lastSig) { SHOWN = PAGE; try { sessionStorage.setItem(SHK, String(PAGE)); } catch (e) {} } } lastSig = sig;
+    var sig = JSON.stringify(F); if (lastSig) { if (sig !== lastSig) { PG = 1; try { sessionStorage.setItem(SHK, "1"); } catch (e) {} } } lastSig = sig;
     // vaihtoehdot rajautuvat muiden valintojen mukaan (esim. merkki → mallit)
     var O = {}; ["make", "model", "trim", "body", "fuel", "gear", "drive", "loc", "color", "doors", "steer", "seller"].forEach(function (k) { O[k] = {}; });
     var val = { make: function (c) { return c.make; }, model: modelName, trim: function (c) { return c.trim; }, body: bodyOf, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf, seller: sellerOf };
@@ -550,7 +560,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<div class="top"><div><h1>Löydä autosi</h1><p>Hinnassa kaikki kulut Suomeen asti. Edullisimmat Suomen hintoihin verrattuna ensin.</p></div></div>' +
       (DATA.mock ? '<div class="note">Testidata: nämä neljä autoa ovat esimerkkejä hakuohjelman testaamiseen.</div>' : "")  + BARH + '<div class="sortbox"><label for="xl-sort">Järjestys</label><select id="xl-sort" aria-label="Järjestys">' + SORTOPTS + '</select>' + "</div>" +
       '<p class="cnt">' + (v.length < cars.length ? "Näytetään " + v.length + " / " + cars.length + ' autoa · <button type="button" id="xl-clear" class="clr">Tyhjennä suodattimet</button>' : v.length + " autoa") + " · päivitetty " + new Date(DATA.updated).toLocaleDateString("fi-FI") + "</p>" +
-      (v.length ? '<div class="grid">' + v.slice(0, SHOWN).map(card).join("") + "</div>" + moreBtn(v) : '<div class="empty">' + (F.fav ? (FAV.length ? "Suosikeistasi yksikään ei vastaa valittuja ehtoja." : "Sinulla ei ole vielä suosikkeja. Tallenna auto suosikiksi painamalla autokortin tähteä.") : "Valituilla ehdoilla ei löytynyt autoja.") + "</div>");
+      (v.length ? '<div class="grid">' + pageSlice(v).map(card).join("") + "</div>" + pager(v) : '<div class="empty">' + (F.fav ? (FAV.length ? "Suosikeistasi yksikään ei vastaa valittuja ehtoja." : "Sinulla ei ole vielä suosikkeja. Tallenna auto suosikiksi painamalla autokortin tähteä.") : "Valituilla ehdoilla ei löytynyt autoja.") + "</div>");
     LASTV = v; LASTO = O; bindMore(); barSpan(); pkBind(); if (MODE === "featured") { syncTypes(); quickSync(); }
     var xs = RT.querySelector("#xl-sort"); if (xs) { xs.value = F.sort; xs.addEventListener("change", function (e) { F.sort = e.target.value; keep(); list(); }); }
     Array.prototype.forEach.call(RT.querySelectorAll("input[data-f]"), function (el) {

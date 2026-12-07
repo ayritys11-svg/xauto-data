@@ -1412,3 +1412,11 @@ html body .xl.xl.xl .bar label.tg input{flex:none}
   html body .xl .car .row.arvo.r1 span,html body .xl .car .row.arvo.r1 b,html body .xl .car .row.arvo.r1 b.rc{display:inline!important;font:inherit!important;font-weight:400!important;color:var(--muted)!important;background:none!important;padding:0!important;margin:0!important;border-radius:0!important}
   html body .xl .car .row.arvo.r1 b{margin-left:.3em!important;white-space:nowrap!important}
 }
+
+/* Sivunumerot autolistan alla (korvaa Näytä lisää -napin) (7.12.2026) */
+.xl .pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:22px 0 10px}
+.xl .pager .pgn,.xl .pager .pgs{min-width:44px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:600 15px var(--font-head,inherit);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.xl .pager .pgn:hover,.xl .pager .pgs:hover{border-color:#15181C}
+.xl .pager .pgn.on{background:#15181C;border-color:#15181C;color:#fff;cursor:default}
+.xl .pager .pgg{padding:0 4px;color:var(--muted)}
+@media (max-width:480px){.xl .pager{gap:4px}.xl .pager .pgn,.xl .pager .pgs{min-width:38px;height:40px;padding:0 8px;font-size:14px}}
