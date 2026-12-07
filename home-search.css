@@ -123,3 +123,6 @@ html body .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .cb,html body .x
 .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .hb-more{justify-self:center;width:auto!important}
 .xh .stage-card .vq .vq-sb{font-size:9px!important}
 }
+/* Suodatinvalinnat: kevyempi fontti, luku samalla rivillä tekstin kanssa (7.12.2026) */
+html body .xh .vchk{font-weight:400!important;font-size:clamp(13px,3.8vw,16px)!important;max-width:100%}
+html body .xh .vchk span{font-weight:400!important;white-space:nowrap}

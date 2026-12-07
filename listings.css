@@ -1400,3 +1400,8 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 .xl .sec-desc .desc-tr{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin:0 0 10px;border:1px solid #15181C;border-radius:10px;background:#fff;color:#15181C;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .xl .sec-desc .desc-tr:hover{background:#F5F6F8}
 .xl .sec-desc .desc-tr:disabled{opacity:.6;cursor:wait}
+/* Suodatinvalinnat "Vain Suomen hintaa halvemmat (n)" ja "Vain harvinaiset mallit Suomessa (n)": kevyempi fontti, luku samalla rivillä (7.12.2026) */
+html body .xl.xl.xl .bar label.tg,html body .xl.xl.xl:not(#xh-feat) .xl-lp > .bar label.tg{font-weight:400!important;font-size:clamp(13px,3.8vw,16px)!important;white-space:nowrap!important;flex-wrap:nowrap!important;gap:8px!important}
+html body .xl.xl.xl .bar label.tg .tgt{font-weight:400!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body .xl.xl.xl .bar label.tg .tgn{font-weight:400!important;flex:none;color:var(--muted);margin-left:-4px}
+html body .xl.xl.xl .bar label.tg input{flex:none}
