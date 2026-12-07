@@ -1,0 +1,721 @@
+{
+ "_ohje": "Testiaineisto scripts/ebay-fetcher.mjs --mock -tilalle (ei oikeita ilmoituksia). fakeCounts/fakeTotals pakottavat Fordin pilkonnan hintaluokkiin (yli 10 000 tulosta). gone = ilmoitus poistunut ennen tietokutsua. vpic = NHTSA vPIC -kentät, joita --mock käyttää VIN-dekooderin sijaan.",
+ "fakeCounts": {
+  "6001": {
+   "Ford": 12000
+  }
+ },
+ "fakeTotals": [
+  {
+   "cat": 6001,
+   "make": "Ford",
+   "price": false,
+   "total": 12000
+  }
+ ],
+ "gone": [
+  "v1|110000000006|0"
+ ],
+ "items": [
+  {
+   "itemId": "v1|110000000001|0",
+   "cat": 6001,
+   "make": "Ford",
+   "title": "2019 Ford F-150 Lariat SuperCrew 4x4",
+   "price": {
+    "value": "20000.00",
+    "currency": "USD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "postalCode": "117**",
+    "country": "US",
+    "city": "Hicksville"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/mock1/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/mock1b/s-l1600.jpg"
+    }
+   ],
+   "itemCreationDate": "2026-11-30T10:00:00.000Z",
+   "localizedAspects": [
+    {
+     "type": "STRING",
+     "name": "VIN (Vehicle Identification Number)",
+     "value": "1FTEW1E4XKFA00001"
+    },
+    {
+     "type": "STRING",
+     "name": "Year",
+     "value": "2019"
+    },
+    {
+     "type": "STRING",
+     "name": "Make",
+     "value": "Ford"
+    },
+    {
+     "type": "STRING",
+     "name": "Model",
+     "value": "F-150"
+    },
+    {
+     "type": "STRING",
+     "name": "Trim",
+     "value": "Lariat"
+    },
+    {
+     "type": "STRING",
+     "name": "Mileage",
+     "value": "45,120"
+    },
+    {
+     "type": "STRING",
+     "name": "Engine",
+     "value": "5.0L V8"
+    },
+    {
+     "type": "STRING",
+     "name": "Fuel Type",
+     "value": "Gasoline"
+    },
+    {
+     "type": "STRING",
+     "name": "Drive Type",
+     "value": "4WD"
+    },
+    {
+     "type": "STRING",
+     "name": "Transmission",
+     "value": "Automatic"
+    },
+    {
+     "type": "STRING",
+     "name": "Body Type",
+     "value": "Pickup"
+    },
+    {
+     "type": "STRING",
+     "name": "Vehicle Title",
+     "value": "Clean"
+    },
+    {
+     "type": "STRING",
+     "name": "Exterior Color",
+     "value": "White"
+    }
+   ],
+   "vpic": {
+    "BodyClass": "Pickup",
+    "GVWR": "Class 2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+    "EngineHP": "395",
+    "DriveType": "4WD/4-Wheel Drive/4x4",
+    "DisplacementL": "5.0",
+    "FuelTypePrimary": "Gasoline"
+   }
+  },
+  {
+   "itemId": "v1|110000000002|0",
+   "cat": 6001,
+   "make": "Ram",
+   "title": "2020 Ram 3500 Tradesman Crew Cab Diesel",
+   "price": {
+    "value": "38500.00",
+    "currency": "USD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE",
+    "BEST_OFFER"
+   ],
+   "itemLocation": {
+    "postalCode": "070**",
+    "country": "US",
+    "city": "Newark",
+    "stateOrProvince": "NJ"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/mock2/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/mock2b/s-l1600.jpg"
+    }
+   ],
+   "itemCreationDate": "2026-11-30T10:00:00.000Z",
+   "localizedAspects": [
+    {
+     "type": "STRING",
+     "name": "VIN (Vehicle Identification Number)",
+     "value": "3C63R3GL0LG000002"
+    },
+    {
+     "type": "STRING",
+     "name": "Year",
+     "value": "2020"
+    },
+    {
+     "type": "STRING",
+     "name": "Make",
+     "value": "Ram"
+    },
+    {
+     "type": "STRING",
+     "name": "Model",
+     "value": "3500"
+    },
+    {
+     "type": "STRING",
+     "name": "Trim",
+     "value": "Tradesman"
+    },
+    {
+     "type": "STRING",
+     "name": "Mileage",
+     "value": "61000"
+    },
+    {
+     "type": "STRING",
+     "name": "Engine",
+     "value": "6.7L I6 Diesel"
+    },
+    {
+     "type": "STRING",
+     "name": "Fuel Type",
+     "value": "Diesel"
+    },
+    {
+     "type": "STRING",
+     "name": "Drive Type",
+     "value": "4WD"
+    },
+    {
+     "type": "STRING",
+     "name": "Transmission",
+     "value": "Automatic"
+    },
+    {
+     "type": "STRING",
+     "name": "Body Type",
+     "value": "Pickup"
+    },
+    {
+     "type": "STRING",
+     "name": "Vehicle Title",
+     "value": "Clean"
+    }
+   ],
+   "vpic": {
+    "BodyClass": "Pickup",
+    "GVWR": "Class 3: 10,001 - 14,000 lb (4,536 - 6,350 kg)",
+    "EngineHP": "370",
+    "DriveType": "4WD/4-Wheel Drive/4x4",
+    "DisplacementL": "6.7",
+    "FuelTypePrimary": "Diesel"
+   }
+  },
+  {
+   "itemId": "v1|110000000003|0",
+   "cat": 6001,
+   "make": "Toyota",
+   "title": "2018 Toyota Tacoma TRD Off-Road",
+   "price": {
+    "value": "15000.00",
+    "currency": "USD"
+   },
+   "buyingOptions": [
+    "AUCTION"
+   ],
+   "itemLocation": {
+    "postalCode": "112**",
+    "country": "US",
+    "city": "Brooklyn"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/mock3/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/mock3b/s-l1600.jpg"
+    }
+   ],
+   "itemCreationDate": "2026-11-30T10:00:00.000Z",
+   "localizedAspects": [
+    {
+     "type": "STRING",
+     "name": "VIN (Vehicle Identification Number)",
+     "value": "3TMCZ5AN0JM000003"
+    },
+    {
+     "type": "STRING",
+     "name": "Year",
+     "value": "2018"
+    },
+    {
+     "type": "STRING",
+     "name": "Make",
+     "value": "Toyota"
+    },
+    {
+     "type": "STRING",
+     "name": "Model",
+     "value": "Tacoma"
+    },
+    {
+     "type": "STRING",
+     "name": "Mileage",
+     "value": "50000"
+    },
+    {
+     "type": "STRING",
+     "name": "Vehicle Title",
+     "value": "Clean"
+    }
+   ]
+  },
+  {
+   "itemId": "v1|110000000004|0",
+   "cat": 6001,
+   "make": "Toyota",
+   "title": "2021 Toyota Camry SE",
+   "price": {
+    "value": "9000.00",
+    "currency": "USD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "postalCode": "104**",
+    "country": "US",
+    "city": "Bronx"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/mock4/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/mock4b/s-l1600.jpg"
+    }
+   ],
+   "itemCreationDate": "2026-11-30T10:00:00.000Z",
+   "localizedAspects": [
+    {
+     "type": "STRING",
+     "name": "VIN (Vehicle Identification Number)",
+     "value": "4T1G11AK0MU000004"
+    },
+    {
+     "type": "STRING",
+     "name": "Year",
+     "value": "2021"
+    },
+    {
+     "type": "STRING",
+     "name": "Make",
+     "value": "Toyota"
+    },
+    {
+     "type": "STRING",
+     "name": "Model",
+     "value": "Camry"
+    },
+    {
+     "type": "STRING",
+     "name": "Trim",
+     "value": "SE"
+    },
+    {
+     "type": "STRING",
+     "name": "Mileage",
+     "value": "30000"
+    },
+    {
+     "type": "STRING",
+     "name": "Engine",
+     "value": "2.5L I4"
+    },
+    {
+     "type": "STRING",
+     "name": "Fuel Type",
+     "value": "Gasoline"
+    },
+    {
+     "type": "STRING",
+     "name": "Vehicle Title",
+     "value": "Salvage"
+    }
+   ]
+  },
+  {
+   "itemId": "v1|110000000005|0",
+   "cat": 6001,
+   "make": "Ford",
+   "title": "2017 Ford Mustang GT",
+   "price": {
+    "value": "24000.00",
+    "currency": "USD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "postalCode": "432**",
+    "country": "US",
+    "city": "Columbus"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/mock5/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/mock5b/s-l1600.jpg"
+    }
+   ],
+   "itemCreationDate": "2026-11-30T10:00:00.000Z",
+   "localizedAspects": [
+    {
+     "type": "STRING",
+     "name": "VIN (Vehicle Identification Number)",
+     "value": "1FA6P8CF0H5000005"
+    },
+    {
+     "type": "STRING",
+     "name": "Year",
+     "value": "2017"
+    },
+    {
+     "type": "STRING",
+     "name": "Make",
+     "value": "Ford"
+    },
+    {
+     "type": "STRING",
+     "name": "Model",
+     "value": "Mustang"
+    },
+    {
+     "type": "STRING",
+     "name": "Trim",
+     "value": "GT"
+    },
+    {
+     "type": "STRING",
+     "name": "Mileage",
+     "value": "40000"
+    },
+    {
+     "type": "STRING",
+     "name": "Engine",
+     "value": "5.0L V8"
+    },
+    {
+     "type": "STRING",
+     "name": "Vehicle Title",
+     "value": "Clean"
+    }
+   ]
+  },
+  {
+   "itemId": "v1|110000000006|0",
+   "cat": 6001,
+   "make": "Toyota",
+   "title": "2022 Toyota RAV4 Hybrid XLE",
+   "price": {
+    "value": "29000.00",
+    "currency": "USD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "postalCode": "105**",
+    "country": "US",
+    "city": "Yonkers"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/mock6/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/mock6b/s-l1600.jpg"
+    }
+   ],
+   "itemCreationDate": "2026-11-30T10:00:00.000Z",
+   "localizedAspects": [
+    {
+     "type": "STRING",
+     "name": "VIN (Vehicle Identification Number)",
+     "value": "2T3RWRFV0NW000006"
+    },
+    {
+     "type": "STRING",
+     "name": "Year",
+     "value": "2022"
+    },
+    {
+     "type": "STRING",
+     "name": "Make",
+     "value": "Toyota"
+    },
+    {
+     "type": "STRING",
+     "name": "Model",
+     "value": "RAV4 Hybrid"
+    },
+    {
+     "type": "STRING",
+     "name": "Mileage",
+     "value": "20000"
+    },
+    {
+     "type": "STRING",
+     "name": "Vehicle Title",
+     "value": "Clean"
+    }
+   ]
+  },
+  {
+   "itemId": "v1|110000000007|0",
+   "cat": 6737,
+   "make": "Winnebago",
+   "title": "2019 Winnebago View 24D Class C",
+   "price": {
+    "value": "89000.00",
+    "currency": "USD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "postalCode": "088**",
+    "country": "US",
+    "city": "Edison",
+    "stateOrProvince": "NJ"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/mock7/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/mock7b/s-l1600.jpg"
+    }
+   ],
+   "itemCreationDate": "2026-11-30T10:00:00.000Z",
+   "localizedAspects": [
+    {
+     "type": "STRING",
+     "name": "VIN (Vehicle Identification Number)",
+     "value": "3C6LWBAG0KE000007"
+    },
+    {
+     "type": "STRING",
+     "name": "Year",
+     "value": "2019"
+    },
+    {
+     "type": "STRING",
+     "name": "Make",
+     "value": "Winnebago"
+    },
+    {
+     "type": "STRING",
+     "name": "Model",
+     "value": "View"
+    },
+    {
+     "type": "STRING",
+     "name": "Trim",
+     "value": "24D"
+    },
+    {
+     "type": "STRING",
+     "name": "Mileage",
+     "value": "22000"
+    },
+    {
+     "type": "STRING",
+     "name": "Engine",
+     "value": "3.0L V6 Diesel"
+    },
+    {
+     "type": "STRING",
+     "name": "Fuel Type",
+     "value": "Diesel"
+    },
+    {
+     "type": "STRING",
+     "name": "Vehicle Title",
+     "value": "Clean"
+    }
+   ],
+   "vpic": {
+    "BodyClass": "Incomplete - Commercial Chassis",
+    "GVWR": "Class 3: 10,001 - 14,000 lb (4,536 - 6,350 kg)",
+    "DisplacementL": "3.0",
+    "FuelTypePrimary": "Diesel"
+   }
+  },
+  {
+   "itemId": "v1|110000000008|0",
+   "cat": 6727,
+   "make": "Ford",
+   "title": "2019 Ford Transit 250 Cargo Van High Roof",
+   "price": {
+    "value": "27500.00",
+    "currency": "USD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "postalCode": "076**",
+    "country": "US",
+    "city": "Hackensack",
+    "stateOrProvince": "NJ"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/mock8/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/mock8b/s-l1600.jpg"
+    }
+   ],
+   "itemCreationDate": "2026-11-30T10:00:00.000Z",
+   "localizedAspects": [
+    {
+     "type": "STRING",
+     "name": "VIN (Vehicle Identification Number)",
+     "value": "1FTYR2XM0KKA00008"
+    },
+    {
+     "type": "STRING",
+     "name": "Year",
+     "value": "2019"
+    },
+    {
+     "type": "STRING",
+     "name": "Make",
+     "value": "Ford"
+    },
+    {
+     "type": "STRING",
+     "name": "Model",
+     "value": "Transit"
+    },
+    {
+     "type": "STRING",
+     "name": "Trim",
+     "value": "250"
+    },
+    {
+     "type": "STRING",
+     "name": "Mileage",
+     "value": "58000"
+    },
+    {
+     "type": "STRING",
+     "name": "Engine",
+     "value": "3.7L V6"
+    },
+    {
+     "type": "STRING",
+     "name": "Fuel Type",
+     "value": "Gasoline"
+    },
+    {
+     "type": "STRING",
+     "name": "Drive Type",
+     "value": "RWD"
+    },
+    {
+     "type": "STRING",
+     "name": "Transmission",
+     "value": "Automatic"
+    },
+    {
+     "type": "STRING",
+     "name": "Body Type",
+     "value": "Cargo Van"
+    },
+    {
+     "type": "STRING",
+     "name": "Vehicle Title",
+     "value": "Clean"
+    }
+   ],
+   "vpic": {
+    "BodyClass": "Cargo Van",
+    "GVWR": "Class 2H: 8,501 - 9,000 lb (3,856 - 4,082 kg)",
+    "EngineHP": "275",
+    "DriveType": "RWD/Rear-Wheel Drive",
+    "DisplacementL": "3.7",
+    "FuelTypePrimary": "Gasoline"
+   }
+  },
+  {
+   "itemId": "v1|110000000009|0",
+   "cat": 6001,
+   "make": "Ford",
+   "title": "2012 Ford Explorer XLT",
+   "price": {
+    "value": "8000.00",
+    "currency": "USD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "postalCode": "110**",
+    "country": "US",
+    "city": "Queens"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/mock9/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/mock9b/s-l1600.jpg"
+    }
+   ],
+   "itemCreationDate": "2026-11-30T10:00:00.000Z",
+   "localizedAspects": [
+    {
+     "type": "STRING",
+     "name": "VIN (Vehicle Identification Number)",
+     "value": "1FMHK8D80CGA00009"
+    },
+    {
+     "type": "STRING",
+     "name": "Year",
+     "value": "2012"
+    },
+    {
+     "type": "STRING",
+     "name": "Make",
+     "value": "Ford"
+    },
+    {
+     "type": "STRING",
+     "name": "Model",
+     "value": "Explorer"
+    },
+    {
+     "type": "STRING",
+     "name": "Mileage",
+     "value": "120000"
+    },
+    {
+     "type": "STRING",
+     "name": "Vehicle Title",
+     "value": "Clean"
+    }
+   ]
+  }
+ ]
+}

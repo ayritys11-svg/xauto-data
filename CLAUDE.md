@@ -33,6 +33,12 @@
 - **Asiakashinta:** **2,00 €** (kertamaksu, ei tilausansaa). Tukkukulu alle 0,60 € (One Auto API *US Vehicle History Report Lite* + ilmaiset NHTSA vPIC, Recalls, Safety Ratings ja EPA).
 - **Ei etukäteishakuja:** Maksullinen API kutsutaan vasta onnistuneen maksun jälkeen (*on-demand*), ja tulos tallennetaan tietokantaan VIN-numerolla (uudelleenostot 0 € API-kululla).
 
+## 4 b. EBAY MOTORS US -LÄHDE
+- Haku `scripts/ebay-fetcher.mjs` (`fetchEbay()`), kytkentä `scripts/fetch-listings.mjs`, asetukset `config/settings.json` → `ebay`. Avaimet vain GitHub Secretsistä (`EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`): älä koskaan kirjoita niitä koodiin, lokeihin tai committeihin.
+- eBay-autot kulkevat saman `calc()`- ja `price.mjs`-putken läpi; eBay-lähdettä varten ei saa tehdä omia hinta- tai verokaavoja.
+- Browse API:n rajat: 10 000 tulosta / haku (siksi pilkonta), `limit` ≤ 200, yksi kategoria / haku, oletuskiintiö 5 000 hakua + 5 000 `getItems`-kutsua / vrk. Älä nosta `ebay.*Max*`-rajoja yli eBayn kiintiön.
+- Testaa muutokset ilman avaimia: `node scripts/ebay-fetcher.mjs --mock` ja `node scripts/fetch-listings.mjs --mock --ebay-mock` (repon kopiossa). Pelkkä `--mock` ei saa muuttua eBayn takia.
+
 ## 5. SKAALAUTUVUUS JA KANSAINVÄLISYYS (500 000+ AUTON VALMIUS)
 - Pidä korttilista kevyenä (CDN + 48 auton sivutus) ja hae autot aina yhden selkeän hakufunktion kautta (valmius siirtää tausta myöhemmin Cloudflare D1 -tietokantaan).
 - Tallenna jokaiselle autolle lähtömaa (`origin_country`, esim. `US`, `JP`, `DE`, `SE`) tulevia kansainvälisiä lähteitä ja maakohtaisia tulli-/verosääntöjä varten.
