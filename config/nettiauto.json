@@ -6,5 +6,20 @@
  "run": 5,
  "sort": "priceAsc",
  "merge": false,
- "_extraModels": "Ei käytössä: yksikin tuntematon mallinimi (esim. Grand Cherokee 4xe) kaataa koko Nettiauto-haun. Kuukausiajo: kuun 1. päivä klo 3.15."
+ "_extraModels": "Ei käytössä. Tuntemattomat mallinimet (esim. Grand Cherokee 4xe) eivät enää kaada hakua: fetch-nettiauto.mjs lyhentää tai poistaa hylätyn nimen ja käynnistää haun uudelleen (enintään maxHylkays kertaa, 0,01 $ / kerta). Täysi ajo: kuun 1., 11. ja 21. päivä klo 3.15.",
+ "maxHylkays": 15,
+ "_uudetMallit": "Uusien mallien pikahaku joka yö listings.yml:ssä ennen ilmoitusten laskentaa: vain mallit, joita on sivulla mutta ei Nettiauto-dataa. Enintään maxMalliaYo mallia ja maxItems autoa / yö, maxUsdKk dollaria / kk (yli → ohitetaan), sama malli uudelleen vasta uudelleenPaivat päivän päästä. ohitaPaivat = täyden ajon päivät.",
+ "uudetMallit": {
+  "paalla": true,
+  "maxMalliaYo": 3,
+  "maxItems": 150,
+  "maxRunSeconds": 900,
+  "maxUsdKk": 1,
+  "uudelleenPaivat": 30,
+  "ohitaPaivat": [
+   1,
+   11,
+   21
+  ]
+ }
 }
