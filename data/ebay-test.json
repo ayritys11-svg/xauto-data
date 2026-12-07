@@ -1,32 +1,175 @@
 {
- "at": "2026-12-07T21:14:15.732Z",
+ "at": "2026-12-07T21:44:14.986Z",
  "fx": {
   "rate": 1.0865,
   "date": "2026-12-07",
   "src": "EKP"
  },
  "ebay": {
-  "rows": 14,
+  "rows": 10,
   "shown": 6,
   "calls": {
    "search": 2,
    "items": 0,
-   "item": 40
+   "item": 44
   },
   "done": 0,
   "slices": 0,
   "pending": 0,
   "stop": "",
   "filtered": {
-   "osavaltio": 213,
+   "osavaltio": 227,
    "vuosi": 141,
    "title": 8,
-   "mailit": 4,
+   "mailit": 7,
    "ei VIN": 3
   }
  },
- "skipped": 8,
+ "skipped": 4,
  "cars": [
+  {
+   "ebayId": "v1|880187049404|0",
+   "title": "2023 Nissan Maxima SV Sedan 4D",
+   "vin": "1N4AA6CV0PC504834",
+   "state": "FL",
+   "miles": 34247,
+   "priceUsd": 9980,
+   "origin_country": "US",
+   "kw": 216,
+   "co2": 231,
+   "vero": [
+    5870,
+    9952
+   ],
+   "luokka": "M1",
+   "rivit": {
+    "car": 9185,
+    "ship": 2000,
+    "shipHi": 2300,
+    "duty": [
+     1119,
+     1119
+    ],
+    "usOrigin": true,
+    "dutyPct": 10,
+    "made": "Yhdysvallat",
+    "madeSrc": "vPIC",
+    "usSave": 1404,
+    "huolinta": 150,
+    "vat": [
+     3176,
+     3252
+    ],
+    "reg": 450,
+    "fee": 1500,
+    "coc": [
+     180,
+     300
+    ],
+    "lights": [
+     1200,
+     2500
+    ],
+    "lightsWhy": "malli ei ole valmiiden ratkaisujen listalla: arvioitu umpioiden vaihdon mukaan",
+    "tax": [
+     5870,
+     9952
+    ],
+    "grp": {
+     "bind": [
+      12835,
+      13135
+     ],
+     "est": [
+      11994,
+      17573
+     ]
+    }
+   },
+   "total": {
+    "lo": 24800,
+    "hi": 30700,
+    "mid": 27400
+   },
+   "fiPrice": 21500,
+   "saving": -5800,
+   "confidence": "matala",
+   "warnings": [
+    "Auton arvo Suomessa poikkeaa paljon saman mallin muista päätöksistä (34400 €). Moottoriversio ja teho varmistetaan VIN-numerosta tarjousvaiheessa.",
+    "Mallia on verotettu harvoin, joten verotusarvo on arvioitu 1 lähimmästä päätöksestä (sama malli ja tehoryhmä (210 – 219 kW)). Arvio on epävarmempi kuin yleisillä malleilla."
+   ]
+  },
+  {
+   "ebayId": "v1|128239010681|0",
+   "title": "2024 Jeep Wrangler SAHARA",
+   "vin": "1C4PJXEG1RW320139",
+   "state": "FL",
+   "miles": 21500,
+   "priceUsd": 39000,
+   "origin_country": "US",
+   "kw": 213,
+   "co2": 276,
+   "vero": [
+    20065,
+    26613
+   ],
+   "luokka": "M1",
+   "rivit": {
+    "car": 35895,
+    "ship": 2000,
+    "shipHi": 2300,
+    "duty": [
+     3790,
+     3790
+    ],
+    "usOrigin": true,
+    "dutyPct": 10,
+    "made": "Yhdysvallat",
+    "madeSrc": "vPIC",
+    "usSave": 4756,
+    "huolinta": 150,
+    "vat": [
+     10668,
+     10744
+    ],
+    "reg": 450,
+    "fee": 1500,
+    "coc": [
+     180,
+     300
+    ],
+    "lights": [
+     1200,
+     2500
+    ],
+    "lightsWhy": "urheilu- tai erikoismalli: umpioiden vaihto tai johtosarjamuutos",
+    "tax": [
+     20065,
+     26613
+    ],
+    "grp": {
+     "bind": [
+      39545,
+      39845
+     ],
+     "est": [
+      36352,
+      44397
+     ]
+    }
+   },
+   "total": {
+    "lo": 75900,
+    "hi": 84200,
+    "mid": 79700
+   },
+   "fiPrice": 54800,
+   "saving": -24900,
+   "confidence": "keskitaso",
+   "warnings": [
+    "Tästä tehoversiosta (213 kW) on vähän verotuspäätöksiä, joten auton arvo Suomessa on laskettu lähimmästä yleisestä versiosta (205 kW)."
+   ]
+  },
   {
    "ebayId": "v1|147714295252|0",
    "title": "2022 Tesla Model S",
@@ -47,14 +190,18 @@
     "ship": 2000,
     "shipHi": 2300,
     "duty": [
-     0,
-     0
+     5260,
+     5260
     ],
     "usOrigin": true,
+    "dutyPct": 10,
+    "made": "Yhdysvallat",
+    "madeSrc": "vPIC",
+    "usSave": 6602,
     "huolinta": 150,
     "vat": [
-     13452,
-     13528
+     14793,
+     14870
     ],
     "reg": 450,
     "fee": 1500,
@@ -77,49 +224,53 @@
       54553
      ],
      "est": [
-      15282,
-      16778
+      21884,
+      23380
      ]
     }
    },
    "total": {
-    "lo": 69500,
-    "hi": 71300,
-    "mid": 70300
+    "lo": 76100,
+    "hi": 77900,
+    "mid": 76900
    },
    "fiPrice": 32800,
-   "saving": -37500,
+   "saving": -44100,
    "confidence": "keskitaso",
    "warnings": []
   },
   {
-   "ebayId": "v1|287785740498|0",
-   "title": "2026 Chevrolet Corvette Z06 2LZ",
-   "vin": "1G1YE2D32T5602046",
+   "ebayId": "v1|287785799871|0",
+   "title": "2024 Ford F-150 RAPTOR",
+   "vin": "1FTFW1RG9RFC21086",
    "state": "FL",
-   "miles": 1950,
-   "priceUsd": 132999,
+   "miles": 20000,
+   "priceUsd": 86499,
    "origin_country": "US",
-   "kw": 295,
-   "co2": 371,
+   "kw": 272,
+   "co2": 345,
    "vero": [
-    43864,
-    55145
+    46374,
+    78628
    ],
    "luokka": "M1",
    "rivit": {
-    "car": 122410,
+    "car": 79613,
     "ship": 2000,
     "shipHi": 2300,
     "duty": [
-     0,
-     0
+     8161,
+     8161
     ],
     "usOrigin": true,
+    "dutyPct": 10,
+    "made": "Yhdysvallat",
+    "madeSrc": "vPIC",
+    "usSave": 10242,
     "huolinta": 150,
     "vat": [
-     31763,
-     31839
+     22931,
+     23007
     ],
     "reg": 450,
     "fee": 1500,
@@ -131,164 +282,35 @@
      1200,
      2500
     ],
-    "lightsWhy": "urheilu- tai erikoismalli: umpioiden vaihto tai johtosarjamuutos",
+    "lightsWhy": "huippuvarustelu: sinetöidyt täys-LED-takavalot tai USA-projektoriumpiot",
     "tax": [
-     43864,
-     55145
+     46374,
+     78628
     ],
     "grp": {
      "bind": [
-      126060,
-      126360
+      83263,
+      83563
      ],
      "est": [
-      77457,
-      90235
+      79296,
+      113046
      ]
-    }
+    },
+    "cn": "8703"
    },
    "total": {
-    "lo": 203500,
-    "hi": 216600,
-    "mid": 209600
-   },
-   "fiPrice": 100600,
-   "saving": -109000,
-   "confidence": "keskitaso",
-   "warnings": []
-  },
-  {
-   "ebayId": "v1|168911850869|0",
-   "title": "2022 Porsche 911 GT3",
-   "vin": "WP0AC2A94NS270266",
-   "state": "FL",
-   "miles": 5566,
-   "priceUsd": 275995,
-   "origin_country": "US",
-   "kw": 374,
-   "co2": 355,
-   "vero": [
-    151519,
-    236951
-   ],
-   "luokka": "M1",
-   "rivit": {
-    "car": 254022,
-    "ship": 2000,
-    "shipHi": 2300,
-    "duty": [
-     25602,
-     25602
-    ],
-    "usOrigin": false,
-    "huolinta": 150,
-    "vat": [
-     71852,
-     71929
-    ],
-    "reg": 450,
-    "fee": 1500,
-    "coc": [
-     180,
-     300
-    ],
-    "lights": [
-     200,
-     500
-    ],
-    "lightsWhy": "eurooppalainen merkki: takavilkut usein valmiiksi keltaiset",
-    "tax": [
-     151519,
-     236951
-    ],
-    "grp": {
-     "bind": [
-      257672,
-      257972
-     ],
-     "est": [
-      249803,
-      335733
-     ]
-    }
-   },
-   "total": {
-    "lo": 507500,
-    "hi": 593700,
-    "mid": 545700
-   },
-   "fiPrice": 389100,
-   "saving": -156600,
-   "confidence": "matala",
-   "warnings": [
-    "Tästä tehoversiosta (374 kW) on vähän verotuspäätöksiä, joten auton arvo Suomessa on laskettu lähimmästä yleisestä versiosta (368 kW)."
-   ]
-  },
-  {
-   "ebayId": "v1|168911849190|0",
-   "title": "2023 Audi R8 V10 performance",
-   "vin": "WUA4BCFXXP7901205",
-   "state": "FL",
-   "miles": 10106,
-   "priceUsd": 209995,
-   "origin_country": "US",
-   "kw": 449,
-   "co2": 322,
-   "vero": [
-    103472,
-    177325
-   ],
-   "luokka": "M1",
-   "rivit": {
-    "car": 193277,
-    "ship": 2000,
-    "shipHi": 2300,
-    "duty": [
-     19528,
-     19528
-    ],
-    "usOrigin": false,
-    "huolinta": 150,
-    "vat": [
-     54813,
-     54890
-    ],
-    "reg": 450,
-    "fee": 1500,
-    "coc": [
-     180,
-     300
-    ],
-    "lights": [
-     200,
-     500
-    ],
-    "lightsWhy": "eurooppalainen merkki: takavilkut usein valmiiksi keltaiset",
-    "tax": [
-     103472,
-     177325
-    ],
-    "grp": {
-     "bind": [
-      196927,
-      197227
-     ],
-     "est": [
-      178643,
-      252992
-     ]
-    }
-   },
-   "total": {
-    "lo": 375600,
-    "hi": 450200,
-    "mid": 407700
+    "lo": 162600,
+    "hi": 196600,
+    "mid": 177300
    },
    "fiPrice": null,
    "saving": null,
    "confidence": "matala",
    "warnings": [
-    "Mallia on verotettu harvoin, joten verotusarvo on arvioitu 4 lähimmästä päätöksestä (sama malli ja sama teho (449 kW)). Arvio on epävarmempi kuin yleisillä malleilla."
+    "Kokonaismassa voi olla yli 3 500 kg (NHTSA:n painoluokka 3175–3629 kg). N2-luokka tarkistetaan valmistajan kilvestä.",
+    "Tulli: lavan pituuden ja akselivälin suhdetta ei saatu selville. Jos lava on yli puolet akselivälistä, auto tullataan tavara-autona ja tulli on 22 % eikä 10 %.",
+    "Mallia on verotettu harvoin, joten verotusarvo on arvioitu 3 lähimmästä päätöksestä (sama malli ja sama teho (272 kW)). Arvio on epävarmempi kuin yleisillä malleilla."
    ]
   },
   {
@@ -315,6 +337,10 @@
      2814
     ],
     "usOrigin": false,
+    "dutyPct": 10,
+    "made": "Etelä-Korea",
+    "madeSrc": "vPIC",
+    "usSave": 0,
     "huolinta": 150,
     "vat": [
      7931,
@@ -361,33 +387,37 @@
    ]
   },
   {
-   "ebayId": "v1|168911849117|0",
-   "title": "2025 Porsche 718 RS",
-   "vin": "WP0CE2A86SK238117",
+   "ebayId": "v1|168911849190|0",
+   "title": "2023 Audi R8 V10 performance",
+   "vin": "WUA4BCFXXP7901205",
    "state": "FL",
-   "miles": 412,
-   "priceUsd": 199995,
+   "miles": 10106,
+   "priceUsd": 209995,
    "origin_country": "US",
-   "kw": 368,
-   "co2": 340,
+   "kw": 449,
+   "co2": 322,
    "vero": [
-    78038,
-    137280
+    103472,
+    177324
    ],
    "luokka": "M1",
    "rivit": {
-    "car": 184073,
+    "car": 193277,
     "ship": 2000,
     "shipHi": 2300,
     "duty": [
-     18607,
-     18607
+     19528,
+     19528
     ],
     "usOrigin": false,
+    "dutyPct": 10,
+    "made": "Saksa",
+    "madeSrc": "vPIC",
+    "usSave": 0,
     "huolinta": 150,
     "vat": [
-     52232,
-     52308
+     54813,
+     54890
     ],
     "reg": 450,
     "fee": 1500,
@@ -401,31 +431,30 @@
     ],
     "lightsWhy": "eurooppalainen merkki: takavilkut usein valmiiksi keltaiset",
     "tax": [
-     78038,
-     137280
+     103472,
+     177324
     ],
     "grp": {
      "bind": [
-      187723,
-      188023
+      196927,
+      197227
      ],
      "est": [
-      149706,
-      209446
+      178643,
+      252991
      ]
     }
    },
    "total": {
-    "lo": 337400,
-    "hi": 397500,
-    "mid": 363100
+    "lo": 375600,
+    "hi": 450200,
+    "mid": 407700
    },
    "fiPrice": null,
    "saving": null,
    "confidence": "matala",
    "warnings": [
-    "Auton arvo Suomessa poikkeaa paljon saman mallin muista päätöksistä (90000 €). Moottoriversio ja teho varmistetaan VIN-numerosta tarjousvaiheessa.",
-    "Mallia on verotettu harvoin, joten verotusarvo on arvioitu 4 lähimmästä päätöksestä (sama malli, eri tehot). Arvio on epävarmempi kuin yleisillä malleilla."
+    "Mallia on verotettu harvoin, joten verotusarvo on arvioitu 4 lähimmästä päätöksestä (sama malli ja sama teho (449 kW)). Arvio on epävarmempi kuin yleisillä malleilla."
    ]
   }
  ]
