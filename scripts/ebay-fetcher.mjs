@@ -100,12 +100,15 @@ export function mapDetail(it, cfg, S) {
   };
 }
 
+// Kohdelinkki ilmoitustunnuksesta (v1|<numero>|0 → https://www.ebay.com/itm/<numero>), vain numerot → turvallinen sivulle
+export function ebayUrl(id) { const m = String(id || "").match(/^v1\|(\d+)\|/); return m ? "https://www.ebay.com/itm/" + m[1] : ""; }
 // Muistin rivi + tuore hakutulos → yöajon raakarivi (sama muoto kuin auto.dev / MarketCheck)
 export function toRow(id, d, sum, es) {
   const loc = sum.itemLocation || {};
   const st = String(loc.stateOrProvince || "").toUpperCase().slice(0, 2) || zipState(loc.postalCode) || d.state;
   return {
     vin: d.vin, src: "ebay", ebayId: id, es, origin_country: "US", createdAt: d.created || null,
+    ebayUrl: ebayUrl(id), priceAt: new Date().toISOString(), // eBayn käyttöehdot: alkuperäinen kohdelinkki ja hinnan päivitysaika näkyviin
     vehicle: { vin: d.vin, year: d.year, make: d.make, model: d.model, trim: d.trim, engine: d.engine, fuel: d.fuel,
       drivetrain: d.drivetrain, transmission: d.transmission, exteriorColor: d.color, interiorColor: d.interior },
     retailListing: { price: num(sum.price && sum.price.value), miles: d.miles, city: loc.city || d.city, state: st,

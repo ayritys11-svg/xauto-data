@@ -11,19 +11,44 @@ import { getEligibleVehicleClasses, dutyFor, n1Deduction } from "./vehicle-class
 const r0 = (n) => Math.round(n);
 const EU_COUNTRY = /^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE)$/;
 
+// Valmistusmaa: NHTSA vPIC PlantCountry (tarkin), muuten VIN-koodin ensimmäinen merkki (WMI-alue).
+// Palauttaa { us: true/false, fi: maan nimi suomeksi (esim. "Meksiko"), src: "vPIC" | "VIN" }.
+const PLANT_FI = [[/UNITED STATES|USA/i, "Yhdysvallat"], [/MEXICO/i, "Meksiko"], [/CANADA/i, "Kanada"], [/GERMANY/i, "Saksa"], [/JAPAN/i, "Japani"],
+  [/KOREA/i, "Etelä-Korea"], [/CHINA/i, "Kiina"], [/UNITED KINGDOM|ENGLAND/i, "Iso-Britannia"], [/SWEDEN/i, "Ruotsi"], [/ITALY/i, "Italia"],
+  [/FRANCE/i, "Ranska"], [/SPAIN/i, "Espanja"], [/AUSTRIA/i, "Itävalta"], [/HUNGARY/i, "Unkari"], [/SLOVAKIA/i, "Slovakia"], [/FINLAND/i, "Suomi"],
+  [/BELGIUM/i, "Belgia"], [/NETHERLANDS/i, "Alankomaat"], [/SOUTH AFRICA/i, "Etelä-Afrikka"], [/BRAZIL/i, "Brasilia"], [/INDIA/i, "Intia"], [/THAILAND/i, "Thaimaa"]];
+const VIN_FI = { "1": "Yhdysvallat", "4": "Yhdysvallat", "5": "Yhdysvallat", "2": "Kanada", "3": "Meksiko", J: "Japani", K: "Etelä-Korea", L: "Kiina",
+  S: "Iso-Britannia", W: "Saksa", Y: "Ruotsi tai Suomi", Z: "Italia", V: "Ranska tai Espanja", T: "Sveitsi tai Unkari" };
+export function madeIn(vin, plant) {
+  const p = String(plant || "").trim();
+  if (p) { const h = PLANT_FI.find(([re]) => re.test(p)); return { us: /UNITED STATES|USA/i.test(p), fi: h ? h[1] : p, src: "vPIC" }; }
+  const v = String(vin || "").toUpperCase(), c = v.charAt(0);
+  // WMI-alue: 1, 4, 5 ja 7F–79 = Yhdysvallat (esim. Tesla 7SA, Honda 7FA); 7A–7E = Uusi-Seelanti
+  const us = /^[145]/.test(v) || /^7[F-Z0-9]/.test(v);
+  return { us, fi: us ? "Yhdysvallat" : c === "7" ? "Uusi-Seelanti" : VIN_FI[c] || "", src: "VIN" };
+}
+
 // S = config/settings.json, VF = vehicleFacts(), p/pLo/pHi = veroprosentti ja vaihteluväli, V/VLo/VHi = verotusarvo,
-// taxLo/taxHi/tax = M1-autovero (min, max, keskiarvo). text = ilmoitusteksti muutossanojen hakuun.
-export function priceBreakdown({ S, VF, vin, state, car, ship, year, make, model, trim, text, p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax }) {
+// taxLo/taxHi/tax = M1-autovero (min, max, keskiarvo). text = ilmoitusteksti muutossanojen hakuun. plant = vPIC PlantCountry.
+//
+// Tulli (Patrik 7.12.2026, katteen suojaus): lasketaan AINA ilman alkuperäetuutta. N2 (pickup, GVWR-luokan alaraja > 3 500 kg) 22 %,
+// muut dutyFor():n mukaan (henkilöauto 10 %, pitkälavainen tavara-auto > 2,8 l 22 %). Jos auto on valmistettu USA:ssa
+// (vPIC PlantCountry, muuten VIN 1/4/5), hintaerittelyssä näytetään mahdollinen EU:n USA-alkuperäetuuskohtelu (asetus EU 2026/1455:
+// 0 % alkuperätodistuksella ja suoralla kuljetuksella) ja arvioitu säästö usSave (tulli + sen osuus ALV:sta), mutta se ei vähennä hintaa.
+export function priceBreakdown({ S, VF, vin, state, car, ship, year, make, model, trim, text, p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant }) {
   const warn = [];
   const st = String(state || "").toUpperCase();
-  const usOrigin = /^[145]/.test(vin);
+  const MI = madeIn(vin, plant), usOrigin = MI.us;
   // Rekisteröintiluokka (pickupit: M1 / N1 alennettu vero / N2) ja tullinimike auton rakenteen mukaan
   const EC = getEligibleVehicleClasses(VF);
-  const DU = dutyFor(VF, S.tulli);
-  if (VF.pickup && !usOrigin && !DU.sure && VF.cc > 2800) EC.uncertain.push("Tulli: lavan pituuden ja akselivälin suhdetta ei saatu selville. Jos lava on yli puolet akselivälistä, auto tullataan tavara-autona ja tulli on 22 % eikä 10 %.");
+  const n2 = !!(VF.pickup && VF.gvwr_kg_lo != null && VF.gvwr_kg_lo > 3500);
+  const DU0 = dutyFor(VF, S.tulli);
+  const DU = n2 ? { cn: "8704", rate: 0.22, sure: true, n2: true } : DU0;
+  if (VF.pickup && !n2 && !DU.sure && VF.cc > 2800) EC.uncertain.push("Tulli: lavan pituuden ja akselivälin suhdetta ei saatu selville. Jos lava on yli puolet akselivälistä, auto tullataan tavara-autona ja tulli on 22 % eikä 10 %.");
   if (VF.pickup) warn.push(...EC.uncertain);
-  // Tulli: USA:ssa valmistettu (VIN 1/4/5) 0 % (EU 2026/1455), muut 10 % (tavara-auto 8704 yli 2,8 l: 22 %) auton hinnasta + kuljetuksesta
-  const dutyLo = usOrigin ? 0 : (car + ship) * DU.rate, dutyHi = dutyLo;
+  // Tulli auton hinnasta + kuljetuksesta ilman alkuperäetuutta (ks. yllä). Säästö alkuperätodistuksella: tulli + ALV tullista.
+  const dutyLo = (car + ship) * DU.rate, dutyHi = dutyLo;
+  const usSave = usOrigin ? Math.round(dutyLo * (1 + S.alv)) : 0;
   const vatLo = (car + ship + dutyLo + S.huolinta) * S.alv, vatHi = (car + ship * S.kuljetusYlarajaKerroin + dutyHi + S.huolinta) * S.alv;
   // Luokkakohtainen autovero ja muutoskulu. N1: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt (lattia 0 %). N2: ei autoveroa.
   const XK = S.rekisterointiluokkaLisakulu || { N1_REDUCED: 400, N2: 650 };
@@ -32,7 +57,6 @@ export function priceBreakdown({ S, VF, vin, state, car, ship, year, make, model
   const cntry = /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US";
   let eu = null;
   if (!EU_COUNTRY.test(cntry)) {
-    const n2 = !!(VF.pickup && VF.gvwr_kg_lo != null && VF.gvwr_kg_lo > 3500);
     eu = modCosts({ year, make, model, trim, text, n2, M: S.muutoskulut });
     if (eu.mod) warn.push("Ilmoituksen tekstissä on muutokseen viittaava sana (" + eu.mod + "). Viritetty tai muutettu auto vaatii lisäselvityksiä, mikä on huomioitu vastaavuustodistuksen hinnassa.");
   }
@@ -54,5 +78,5 @@ export function priceBreakdown({ S, VF, vin, state, car, ship, year, make, model
   // Ryhmien summat (min–max): sitovat kiinteät erät ja viranomais- ja muutostyöarviot. Yhteensä = totLo / totHi.
   const bind = [car + ship + S.huolinta + S.palvelumaksu, car + ship * S.kuljetusYlarajaKerroin + S.huolinta + S.palvelumaksu];
   const est = [totLo - bind[0], totHi - bind[1]];
-  return { usOrigin, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, dc, tLo, tHi, tMid, fixed, totLo, totHi, totMid, grp: { bind: bind.map(r0), est: est.map(r0) }, warn };
+  return { usOrigin, made: MI, usSave, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, dc, tLo, tHi, tMid, fixed, totLo, totHi, totMid, grp: { bind: bind.map(r0), est: est.map(r0) }, warn };
 }

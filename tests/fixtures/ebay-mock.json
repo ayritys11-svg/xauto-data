@@ -116,7 +116,8 @@
     "EngineHP": "395",
     "DriveType": "4WD/4-Wheel Drive/4x4",
     "DisplacementL": "5.0",
-    "FuelTypePrimary": "Gasoline"
+    "FuelTypePrimary": "Gasoline",
+    "PlantCountry": "UNITED STATES (USA)"
    }
   },
   {
@@ -215,7 +216,8 @@
     "EngineHP": "370",
     "DriveType": "4WD/4-Wheel Drive/4x4",
     "DisplacementL": "6.7",
-    "FuelTypePrimary": "Diesel"
+    "FuelTypePrimary": "Diesel",
+    "PlantCountry": "MEXICO"
    }
   },
   {
@@ -557,7 +559,8 @@
     "BodyClass": "Incomplete - Commercial Chassis",
     "GVWR": "Class 3: 10,001 - 14,000 lb (4,536 - 6,350 kg)",
     "DisplacementL": "3.0",
-    "FuelTypePrimary": "Diesel"
+    "FuelTypePrimary": "Diesel",
+    "PlantCountry": "MEXICO"
    }
   },
   {
@@ -655,7 +658,8 @@
     "EngineHP": "275",
     "DriveType": "RWD/Rear-Wheel Drive",
     "DisplacementL": "3.7",
-    "FuelTypePrimary": "Gasoline"
+    "FuelTypePrimary": "Gasoline",
+    "PlantCountry": "UNITED STATES (USA)"
    }
   },
   {

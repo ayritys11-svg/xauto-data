@@ -7,7 +7,8 @@
 //   Avolavan 1 850 mm:n vähimmäispituus EI ole vahvistettu lähteistä -> merkitään epävarmaksi.
 // - N2 / kuorma-auto (kokonaismassa yli 3 500 kg): ei autoveroa.
 // - NHTSA:n GVWR on painoluokka (väli), ei tarkka massa. N2 vain jos luokan alaraja on yli 3 500 kg.
-// - Tulli: 8703 henkilöauto 10 %; 8704 käytetty tavara-auto > 2 800 cm3 22 %, muuten 10 %. USA-valmisteinen 0 % (EU 2026/1455).
+// - Tulli: 8703 henkilöauto 10 %; 8704 käytetty tavara-auto > 2 800 cm3 22 %, muuten 10 %. USA-valmisteinen voi saada 0 % (EU 2026/1455)
+//   alkuperätodistuksella, mutta hinta lasketaan ilman sitä (scripts/price.mjs, N2 aina 22 %).
 //   Usean penkkirivin auto siirtyy nimikkeeseen 8704, jos tavaratilan pituus on yli 50 % akselivälistä (HS-selitys 8703, UK tariff notice 21).
 //   Soveltuvuus avolava-autoihin on tulkinta -> merkitään epävarmaksi, jos lavan tai akselivälin pituus puuttuu.
 

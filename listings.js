@@ -873,11 +873,32 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     return line(t + (info ? " " + QL : ""), '<span class="regw"><span class="regshow">' + o[0][0] + '</span><select class="regsel xo" data-base="' + base + '"' + (rt ? ' data-rt="' + rt + '"' : "") + ' aria-label="' + t + '">' +
       o.map(function (x) { return '<option value="' + x[2] + '" data-s="' + x[0] + '">' + (x[3] ? x[1] : x[1] + " " + eur(base + x[2])).replace(/ /g, "\u00a0") + "</option>"; }).join("") + "</select></span>" + (info ? '<span class="qht" hidden>' + info + "</span>" : ""), '<span class="xov">' + (rt || eur(base + o[0][2])) + "</span>");
   }
-  /* Tullin selitys selkokielellä: valmistusmaa VIN-koodin ensimmäisestä merkistä */
+  /* Tullin selitys selkokielellä (Patrik 7.12.2026): tulli lasketaan aina ilman alkuperäetuutta (N2 22 %). Valmistusmaa: rows.made
+     (NHTSA vPIC PlantCountry tai VIN-koodi). USA:ssa valmistetulle näytetään mahdollinen EU:n USA-alkuperäetuus ja säästö rows.usSave. */
+  function madeName(c) {
+    var R = c.rows || {};
+    if (R.made) return R.made;
+    if (/^7[F-Z0-9]/i.test(c.vin || "")) return "Yhdysvallat";
+    return { "1": "Yhdysvallat", "4": "Yhdysvallat", "5": "Yhdysvallat", "2": "Kanada", "3": "Meksiko", J: "Japani", K: "Etelä-Korea", L: "Kiina", S: "Iso-Britannia", W: "Saksa", Y: "Ruotsi", Z: "Italia", V: "Ranska tai Espanja" }[String(c.vin || "").charAt(0).toUpperCase()] || "";
+  }
   function dutyTxt(c) {
-    var m = { "2": "Kanadassa", "3": "Meksikossa", J: "Japanissa", K: "Etelä-Koreassa", L: "Kiinassa", S: "Iso-Britanniassa", W: "Saksassa", Y: "Ruotsissa", Z: "Italiassa", V: "Ranskassa tai Espanjassa" }[String(c.vin || "").charAt(0).toUpperCase()];
-    var pct = (c.rows && c.rows.dutyPct) || 10;
-    return "Tulli on " + pct + " % auton hinnasta ja kuljetuksesta, ja se maksetaan Suomen Tullille." + (pct === 22 ? " Avolava-auto, jonka lava on pitkä akseliväliin nähden, tullataan tavara-autona (nimike 8704), ja yli 2,8 litran moottorilla tulli on 22 %." : "") + " USA:ssa valmistetuista autoista tullia ei makseta, mutta tämä auto on valmistettu " + (m || "USA:n ulkopuolella") + ", vaikka se ostetaan USA:sta. Valmistusmaa näkyy VIN-koodista.";
+    var R = c.rows || {}, pct = R.dutyPct || 10, mn = madeName(c);
+    var t = "Tulli on " + pct + " % auton hinnasta ja kuljetuksesta, ja se maksetaan Suomen Tullille." +
+      (pct === 22 ? (R.cn === "8704" && (c.vcl || []).indexOf("N2") >= 0 ? " Yli 3 500 kg:n kuorma-auto tai pickup (N2) tullataan tavara-autona (nimike 8704), jolloin tulli on 22 %." : " Avolava-auto, jonka lava on pitkä akseliväliin nähden, tullataan tavara-autona (nimike 8704), ja yli 2,8 litran moottorilla tulli on 22 %.") : "");
+    if (R.usSave > 0) return t + " Auto on valmistettu Yhdysvalloissa" + (R.madeSrc === "vPIC" ? " (NHTSA:n tehdastieto)" : " (VIN-koodi)") + ". EU:n USA-alkuperäetuuskohtelun (asetus EU 2026/1455) ansiosta tulli voi olla 0 %, jos autolle saadaan alkuperätodistus ja se kuljetetaan suoraan USA:sta. Silloin säästö on noin " + eur(R.usSave) + " (tulli ja sen arvonlisävero). Hinnassa tulli on mukana, koska etuus varmistuu vasta tullauksessa.";
+    return t + (mn ? " Auto on valmistettu maassa " + mn + ", vaikka se ostetaan USA:sta, joten siihen sovelletaan normaalia tullia." : " Valmistusmaata ei saatu selville, joten tulli on laskettu normaalina.") + (R.madeSrc === "vPIC" ? " Tieto on NHTSA:n tehdasrekisteristä." : " Valmistusmaa näkyy VIN-koodista.");
+  }
+  function dutyNote(c) {
+    var R = c.rows || {}, mn = madeName(c);
+    if (R.usSave > 0) return "Valmistettu USA:ssa: alkuperätodistuksella 0 % (EU 2026/1455), säästö n. " + eur(R.usSave);
+    return mn && R.made ? "Valmistusmaa " + esc(mn) : "";
+  }
+  /* eBay-ilmoitus: alkuperäinen kohdelinkki ja hinnan päivitysaika (eBayn käyttöehdot) */
+  function ebayBox(c) {
+    if (c.src !== "ebay" || !/^https:\/\/www\.ebay\.com\/itm\/\d+$/.test(c.ebayUrl || "")) return "";
+    var t = c.priceAt ? new Date(c.priceAt) : null;
+    return '<p class="ebl" style="margin:10px 0 0"><a href="' + esc(c.ebayUrl) + '" target="_blank" rel="noopener nofollow">Näytä ilmoitus eBayssa</a>' +
+      (t && !isNaN(t) ? '<br><small style="color:var(--muted)">Hinta päivitetty eBaysta ' + t.toLocaleDateString("fi-FI") + " klo " + t.toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" }) + "</small>" : "") + "</p>";
   }
   /* USA-auton muutoskulut omille riveilleen: vastaavuustodistus, EU-valomuutokset ja N2-nopeudenrajoitin.
      Valikko vasemmalla (Perus / Asiakas hoitaa itse), summa oikealla. Hintaan on laskettu haarukka min – max. */
@@ -1018,7 +1039,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       line("Velon palvelumaksu " + QL, 'Auton haku, tarkastus, kaupat, kuljetus ja paperit<span class="qht" hidden><br>Kiinteä palkkiomme koko tuonnista. Siihen sisältyy auton historian ja kunnon tarkistus ennen ostoa, kaupat ja maksu myyjälle, kuljetuksen järjestäminen Suomeen, tullaus, autoveroilmoitus sekä rekisteröinnin paperit. Palkkio on sama auton hinnasta riippumatta.</span>', eur(R.fee)) +
       opt("Detailing", 0, [["Perus", "Peruspesu", 0], ["Laaja", "Laaja detailing", DET[1]]]) +
       grpHead("Viranomais- ja muutostyöarviot", GRP_NOTE, G.est, "e") +
-      (R.duty[0] > 0 ? line("Tulli " + (R.dutyPct || 10) + " % " + QL, '<span class="qht" hidden>' + dutyTxt(c) + "</span>", eur(R.duty[0])) : "") +
+      (R.duty[0] > 0 ? line("Tulli " + (R.dutyPct || 10) + " % " + QL, dutyNote(c) + '<span class="qht" hidden>' + dutyTxt(c) + "</span>", eur(R.duty[0])) : "") +
       line("Arvonlisävero <span class=\"nw\">25,5 % " + QL + "</span>", '<span class="qht" hidden>Arvonlisävero 25,5 % maksetaan Suomen Tullille auton hinnasta, kuljetuksesta' + (R.duty[0] > 0 ? ", tullista" : "") + ' ja huolinnasta. Yksityisasiakkaan puolesta maksamme arvonlisäveron Tullille ja veloitamme sen samalla laskulla. Yritysasiakkaalla arvonlisävero hoituu normaalisti verotuksen kautta.' + (R.vat[0] !== R.vat[1] ? " Summa vaihtelee hieman sen mukaan, paljonko kuljetus lopulta maksaa." : "") + "</span>", rng(R.vat[0], R.vat[1])) +
       (EVC ? "" : line('Arvioitu autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', "", '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
       modRows(R) +
@@ -1069,7 +1090,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<a class="back" href="#" aria-label="Takaisin kaikkiin autoihin"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>' +
       '<div class="hd">' + gallery(c) + '<div class="info"><div class="ttl"><h1>' + esc(cardName(c)) + '</h1>' + favBtn(c) + "</div>" + '<p class="spec dsp">' + [fmt(c.km) + " km", c.fuel, (cardEng(c) ? cardEng(c).replace(/[()]/g, "").replace(".", ",") + " l" : ""), tehoTxt(c, A, 0)].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" +
       '<div><small style="color:var(--muted)">Hinta Suomessa rekisteröitynä</small><div class="big"><span class="xmid" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</span>' + alkHtml(c, 1) + '</div><div class="bigr"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>" + saveBadge(c, 1) + conf(c) +
-      '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title)) + '">Kysy lisätietoa</a>' +
+      '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title)) + '">Kysy lisätietoa</a>' + ebayBox(c) +
       "</div></div>" +
       '<section class="sec"><h2><b>1</b>Mistä hinta koostuu</h2>' + s1 + "</section>" +
       (EVC ? "" : '<section class="sec sec2" id="xl-sec2"><h2><span>Mistä autoveroarvio koostuu</span><button type="button" class="qh qr" aria-label="Näytä selitys" aria-expanded="false">?</button></h2><p class="lead qht" hidden>Autovero = auton arvo Suomessa × veroprosentti. Auton arvo Suomessa on arvioitu Verohallinnon omista päätöksistä, veroprosentti CO₂-taulukosta ja valmiista päätöksistä.</p>' + s2 +
