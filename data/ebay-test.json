@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-07T10:30:18.898Z",
+  "appIdSet": true,
+  "certIdSet": true,
+  "sandboxKey": false,
+  "tokenStatus": 401,
+  "error": "Token epäonnistui: invalid_client client authentication failed"
+}
