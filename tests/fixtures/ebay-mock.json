@@ -1,5 +1,5 @@
 {
- "_ohje": "Testiaineisto scripts/ebay-fetcher.mjs --mock -tilalle (ei oikeita ilmoituksia). fakeCounts/fakeTotals pakottavat Fordin pilkonnan hintaluokkiin (yli 10 000 tulosta). gone = ilmoitus poistunut ennen tietokutsua. vpic = NHTSA vPIC -kentät, joita --mock käyttää VIN-dekooderin sijaan.",
+ "_ohje": "Testiaineisto scripts/ebay-fetcher.mjs --mock -tilalle (ei oikeita ilmoituksia). fakeCounts/fakeTotals pakottavat Fordin pilkonnan hintaluokkiin (yli 10 000 tulosta). gone = ilmoitus poistunut ennen tietokutsua. vpic = NHTSA vPIC -kentät, joita --mock käyttää VIN-dekooderin sijaan. getItems403 = eBay palauttaa getItems-kutsulle 403 (kuten tuotannossa 7.12.2026), jolloin koodi hakee getItem-kutsulla yksitellen.",
  "fakeCounts": {
   "6001": {
    "Ford": 12000
@@ -717,5 +717,6 @@
     }
    ]
   }
- ]
+ ],
+ "getItems403": true
 }

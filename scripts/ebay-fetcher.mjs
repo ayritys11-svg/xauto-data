@@ -40,6 +40,7 @@ const DEF = {
   osavaltiot: [],
   hintaRajat: [0, 5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000],
   muistiPaivaa: 30,
+  yksittaisetMaxAjo: 1500,
 };
 const CAP = 9800; // Browse API palauttaa enintään 10 000 tulosta yhdelle haulle (offset 0–9 999)
 const PAGE = 200;
@@ -118,7 +119,12 @@ function mockApi(root) {
   const F = JSON.parse(fs.readFileSync(path.join(root, "tests/fixtures/ebay-mock.json"), "utf8"));
   return async (url) => {
     const u = new URL(url);
+    if (/\/item\/v1/.test(decodeURIComponent(u.pathname))) {
+      const iid = decodeURIComponent(u.pathname.split("/item/")[1]), it = F.items.find((x) => x.itemId === iid && !F.gone.includes(iid));
+      return it ? { status: 200, json: it } : { status: 404, json: { errors: [{ errorId: 11001 }] } };
+    }
     if (u.pathname.endsWith("/item/")) {
+      if (F.getItems403) return { status: 403, json: { errors: [{ errorId: 1100 }] } };
       const ids = (u.searchParams.get("item_ids") || "").split(",");
       return { status: 200, json: { items: F.items.filter((x) => ids.includes(x.itemId) && !F.gone.includes(x.itemId)) } };
     }
@@ -151,36 +157,41 @@ async function token(id, sec) {
 
 export async function fetchEbay({ root, S, mock = false, sample = 0, log = console.log } = {}) {
   const cfg = Object.assign({}, DEF, S.ebay || {});
-  const res = { rows: [], done: new Set(), pending: new Set(), ok: false, calls: { search: 0, items: 0 }, stats: { found: 0, dup: 0, filtered: {}, cached: 0, gone: 0, slices: 0, truncated: 0, notDone: 0 } };
+  const res = { rows: [], done: new Set(), pending: new Set(), ok: false, calls: { search: 0, items: 0, item: 0 }, stats: { found: 0, dup: 0, filtered: {}, cached: 0, gone: 0, slices: 0, truncated: 0, notDone: 0 } };
   if (!cfg.kaytossa && !mock && !sample) { log("eBay: pois käytöstä (settings.json ebay.kaytossa)"); return res; }
   const id = (process.env.EBAY_CLIENT_ID || "").trim(), sec = (process.env.EBAY_CLIENT_SECRET || "").trim();
   if (!mock && (!id || !sec)) { log("eBay: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET puuttuu, ohitetaan"); return res; }
 
   // Vuorokauden käyttö (UTC-päivä, eBayn raja nollautuu vuorokausittain)
   const usageP = path.join(root, "data/ebay_usage.json"), day = new Date().toISOString().slice(0, 10);
-  let usage = { day, search: 0, items: 0 };
-  if (!mock && !sample) try { const u = JSON.parse(fs.readFileSync(usageP, "utf8")); if (u.day === day) usage = u; } catch (e) {}
+  let usage = { day, search: 0, items: 0, item: 0 };
+  if (!mock && !sample) try { const u = JSON.parse(fs.readFileSync(usageP, "utf8")); if (u.day === day) usage = Object.assign(usage, u); } catch (e) {}
   const maxS = Math.min(cfg.hakuKutsujaMaxAjo, Math.max(0, cfg.hakuKutsujaMaxVrk - usage.search));
   const maxI = Math.min(cfg.tiedotKutsujaMaxAjo, Math.max(0, cfg.tiedotKutsujaMaxVrk - usage.items));
 
   const api = mock ? mockApi(root) : null;
-  let tok = null, mkt = cfg.marketplace, stop = "";
+  let tok = null, mkt = cfg.marketplace, stop = "", status = 0;
+  // getItem (yksi ilmoitus / kutsu) jakaa eBayn 5 000 kutsun vuorokausikiintiön haun kanssa → raja yhteinen usage.search + usage.item
+  const full = (kind) => kind === "search" ? res.calls.search >= maxS || usage.search + usage.item >= cfg.hakuKutsujaMaxVrk
+    : kind === "items" ? res.calls.items >= maxI : res.calls.item >= cfg.yksittaisetMaxAjo || usage.search + usage.item >= cfg.hakuKutsujaMaxVrk;
   async function call(kind, url) {
-    if (kind === "search" ? res.calls.search >= maxS : res.calls.items >= maxI) { stop = stop || (kind === "search" ? "hakukutsujen raja" : "tietokutsujen raja"); return null; }
+    status = 0;
+    if (full(kind)) { stop = stop || (kind === "search" ? "hakukutsujen raja" : "tietokutsujen raja"); return null; }
     res.calls[kind]++; usage[kind]++;
-    if (api) return (await api(url)).json;
+    if (api) { const a = await api(url); status = a.status; return a.status === 200 ? a.json : null; }
     tok = tok || await token(id, sec);
     for (let k = 0; k < 2; k++) {
       await new Promise((r) => setTimeout(r, 120));
       const r = await fetch(url, { headers: { Authorization: "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": mkt, "Accept-Language": "en-US" } });
       const j = await r.json().catch(() => ({}));
+      status = r.status;
       if (r.ok) return j;
       const codes = (j.errors || []).map((e) => e.errorId);
       // Markkinapaikkaa ei tueta tälle kutsulle → kerran uudestaan EBAY_US:lla (sama kategoria 6001 on eBay Motors)
       if (k === 0 && mkt !== "EBAY_US" && codes.some((c) => c === 11011 || c === 12001)) { log("eBay: markkinapaikka", mkt, "ei kelpaa, käytetään EBAY_US"); mkt = "EBAY_US"; continue; }
       if (r.status === 429) { stop = "eBay 429 (kutsuraja täynnä)"; return null; }
       if (r.status === 401 && k === 0) { tok = await token(id, sec); continue; }
-      log("eBay HTTP", r.status, JSON.stringify(j.errors || j).slice(0, 300));
+      if (r.status !== 404) log("eBay HTTP", r.status, JSON.stringify(j.errors || j).slice(0, 300));
       return null;
     }
     return null;
@@ -240,7 +251,7 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
   try {
     if (sample) {
       // Pieni testierä: yksi kategoria (6001), ei pilkontaa eikä poistoja
-      for (let off = 0; off < 2000 && seen.size < sample * 6; off += PAGE) {
+      for (let off = 0; off < 2000 && seen.size < sample * 20; off += PAGE) {
         const j = await call("search", q({ category_ids: "6001", filter: filt(), fieldgroups: "MATCHING_ITEMS,EXTENDED", limit: String(PAGE), offset: String(off) }));
         if (!j) break;
         for (const s of j.itemSummaries || []) take(s, "sample");
@@ -282,21 +293,32 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
       if (m) { m.t = day; if (m.x) { drop(m.x); continue; } res.stats.cached++; res.rows.push(toRow(iid, m.d, sum, es)); continue; }
       todo.push(iid);
     }
-    // Uusien ilmoitusten tiedot getItems-kutsulla (20 / kutsu)
+    // Uusien ilmoitusten tiedot: getItems (20 / kutsu). eBay rajaa getItemsin erikseen haettavaksi oikeudeksi (403 Access denied,
+    // todettu 7.12.2026 tuotantoavaimilla) → silloin getItem yksi kerrallaan (sama 5 000 / vrk -kiintiö kuin haulla).
+    const use = (iid, it) => {
+      if (!it) { res.stats.gone++; return; } // poistunut haun ja tietokutsun välillä
+      const d = mapDetail(it, cfg, S);
+      if (d.x) { MEM[iid] = { t: day, x: d.x }; drop(d.x); return; }
+      if (allowSt && d.state && !allowSt.has(d.state)) { MEM[iid] = { t: day, x: "osavaltio" }; drop("osavaltio"); return; }
+      MEM[iid] = { t: day, d };
+      res.rows.push(toRow(iid, d, seen.get(iid).sum, seen.get(iid).es));
+    };
+    let single = false;
     for (let i = 0; i < todo.length; i += 20) {
       const ids = todo.slice(i, i + 20);
-      const j = await call("items", BASE + "item/?" + new URLSearchParams({ item_ids: ids.join(",") }).toString());
-      // Kiintiö loppui: ilmoitus on yhä myynnissä, mutta tietoja ei haettu → haetaan seuraavassa ajossa, edellisen ajon auto säilyy
-      if (!j) { for (const x of ids) res.pending.add(x); continue; }
-      const got = new Map((j.items || []).map((x) => [x.itemId, x]));
-      for (const iid of ids) {
-        const it = got.get(iid);
-        if (!it) { res.stats.gone++; continue; } // poistunut haun ja tietokutsun välillä
-        const d = mapDetail(it, cfg, S);
-        if (d.x) { MEM[iid] = { t: day, x: d.x }; drop(d.x); continue; }
-        if (allowSt && d.state && !allowSt.has(d.state)) { MEM[iid] = { t: day, x: "osavaltio" }; drop("osavaltio"); continue; }
-        MEM[iid] = { t: day, d };
-        res.rows.push(toRow(iid, d, seen.get(iid).sum, seen.get(iid).es));
+      if (!single) {
+        const j = await call("items", BASE + "item/?" + new URLSearchParams({ item_ids: ids.join(",") }).toString());
+        if (j) { const got = new Map((j.items || []).map((x) => [x.itemId, x])); for (const iid of ids) use(iid, got.get(iid)); }
+        else if (status === 403) { single = true; res.calls.items--; usage.items--; log("eBay: getItems ei sallittu (403), haetaan ilmoitukset yksitellen getItem-kutsulla"); }
+        // Kiintiö loppui: ilmoitus on yhä myynnissä, mutta tietoja ei haettu → haetaan seuraavassa ajossa, edellisen ajon auto säilyy
+        else { for (const x of ids) res.pending.add(x); continue; }
+      }
+      if (single) for (const iid of ids) {
+        if (sample && res.rows.length >= sample) break;
+        const it = await call("item", BASE + "item/" + encodeURIComponent(iid));
+        if (it) use(iid, it);
+        else if (status === 404) use(iid, null);
+        else res.pending.add(iid);
       }
       if (sample && res.rows.length >= sample) break;
     }
@@ -317,7 +339,7 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
   }
   res.stop = stop;
   log(`eBay: ${res.rows.length} autoa (${res.stats.cached} muistista), hakutuloksia ${res.stats.found}, duplikaatteja ${res.stats.dup}, ` +
-    `odottaa tietoja ${res.pending.size}, valmiita osia ${res.done.size}/${res.stats.slices}, kutsut haku ${res.calls.search}/${maxS} + tiedot ${res.calls.items}/${maxI}` +
+    `odottaa tietoja ${res.pending.size}, valmiita osia ${res.done.size}/${res.stats.slices}, kutsut haku ${res.calls.search}/${maxS} + tiedot ${res.calls.items}/${maxI} + yksittäiset ${res.calls.item}/${cfg.yksittaisetMaxAjo}` +
     (stop ? ` · KESKEN: ${stop}` : "") + ` · pois: ${JSON.stringify(res.stats.filtered)}`);
   return res;
 }

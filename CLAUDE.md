@@ -36,7 +36,7 @@
 ## 4 b. EBAY MOTORS US -LÄHDE
 - Haku `scripts/ebay-fetcher.mjs` (`fetchEbay()`), kytkentä `scripts/fetch-listings.mjs`, asetukset `config/settings.json` → `ebay`. Avaimet vain GitHub Secretsistä (`EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`): älä koskaan kirjoita niitä koodiin, lokeihin tai committeihin.
 - eBay-autot kulkevat saman `calc()`- ja `price.mjs`-putken läpi; eBay-lähdettä varten ei saa tehdä omia hinta- tai verokaavoja.
-- Browse API:n rajat: 10 000 tulosta / haku (siksi pilkonta), `limit` ≤ 200, yksi kategoria / haku, oletuskiintiö 5 000 hakua + 5 000 `getItems`-kutsua / vrk. Älä nosta `ebay.*Max*`-rajoja yli eBayn kiintiön.
+- Browse API:n rajat: 10 000 tulosta / haku (siksi pilkonta), `limit` ≤ 200, yksi kategoria / haku, oletuskiintiö 5 000 hakua (+ `getItem`) + 5 000 `getItems`-kutsua / vrk. `getItems` palauttaa näillä avaimilla 403 (vaatii eBayltä erillisen oikeuden), joten tiedot haetaan `getItem`-kutsulla yksi ilmoitus kerrallaan. Älä nosta `ebay.*Max*`-rajoja yli eBayn kiintiön.
 - Testaa muutokset ilman avaimia: `node scripts/ebay-fetcher.mjs --mock` ja `node scripts/fetch-listings.mjs --mock --ebay-mock` (repon kopiossa). Pelkkä `--mock` ei saa muuttua eBayn takia.
 
 ## 5. SKAALAUTUVUUS JA KANSAINVÄLISYYS (500 000+ AUTON VALMIUS)
