@@ -1338,7 +1338,9 @@ html body .xl .xl-lp > .bar .cb,html body .xl .xl-lp > .bar .cb input,html body 
 
 /* Autot-sivu, tietokone: suodatin pysyy kiinni vasemmassa reunassa */
 @media (min-width:1024px){
-  .xl:not(#xh-feat) .xl-lp > .bar{position:sticky!important;top:12px!important;align-self:start!important;max-height:calc(100vh - 24px)!important;overflow-y:auto!important}
+  .xl:not(#xh-feat) .xl-lp > .bar{position:sticky!important;top:64px!important;align-self:start!important;max-height:calc(100vh - 80px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin;scrollbar-gutter:stable}
+  .xl:not(#xh-feat) .xl-lp > .bar > *{flex-shrink:0!important}
+  .admin-bar .xl:not(#xh-feat) .xl-lp > .bar{top:96px!important;max-height:calc(100vh - 112px)!important}
 }
 
 /* Autokortin oikea puoli levitetty (hinta ja rivit), tietokone ja tabletti */
