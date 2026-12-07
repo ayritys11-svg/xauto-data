@@ -1,5 +1,17 @@
 {
-  "at": "2026-12-07T10:30:18.898Z",
+  "appIdShape": {
+    "len": 36,
+    "prd": true,
+    "sbx": false,
+    "uuid": false
+  },
+  "certIdShape": {
+    "len": 36,
+    "prd": false,
+    "sbx": false,
+    "uuid": false
+  },
+  "at": "2026-12-07T10:31:49.332Z",
   "appIdSet": true,
   "certIdSet": true,
   "sandboxKey": false,
