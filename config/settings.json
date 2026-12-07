@@ -38,13 +38,18 @@
   ],
   "_osavaltiot": "Vain näiden osavaltioiden autot haetaan ja näytetään (lyhenteet). Tyhjä lista = kaikki.",
   "yleinenRaja": 3000,
-  "_yleinenRaja": "Malli on Suomessa yleinen, jos sitä on liikenteessä vähintään näin monta (Traficom). Yleiset mallit näytetään vain, jos ne ovat halvempia kuin Suomessa.",
+  "_yleinenRaja": "Vain hakujärjestykseen (yleiset mallit haetaan ensin) ja kenttään rare. Ei enää päätä, näytetäänkö auto: se on julkaisu-säännön tehtävä (7.12.2026).",
+  "julkaisu": {
+    "hintaKerroin": 1.15,
+    "harvinainenRaja": 2000
+  },
+  "_julkaisu": "Julkaisusääntö (Patrik 7.12.2026, scripts/julkaisu.mjs): auto näytetään, jos loppuhinta Suomeen tuotuna <= Suomen vertailuhinta × hintaKerroin TAI mallia/sukupolvea on Suomessa alle harvinainenRaja kpl (Traficom M1+N1+N2) tai Suomen vertailuhintaa ei ole. Syy kenttään julkaisusyy.",
   "halvempienOsuus": 0,
   "_halvempienOsuus": "Tavoiteosuus Suomen hintaa halvemmille autoille. Muita autoja näytetään enintään niin monta, että tämä osuus täyttyy (harvinaisimmat ensin). 0 = ei rajausta.",
   "hakuKoko": 20,
   "_hakuKoko": "Montako autoa yksi haku palauttaa. auto.devin ilmaisversio palauttaa enintään 20.",
-  "naytaKaikki": true,
-  "_naytaKaikki": "true = kaikki haetut autot näytetään (halvemmat ensin). false = Suomessa yleiset mallit näytetään vain, jos ne ovat halvempia.",
+  "naytaKaikki": false,
+  "_naytaKaikki": "false = julkaisu-sääntö on voimassa (oletus 7.12.2026 alkaen). true = sääntö ohitetaan ja kaikki haetut autot näytetään (vain vianetsintään).",
   "marketcheckRadius": 100,
   "_marketcheckRadius": "Hakusäde mailia jokaisesta alla olevasta hakupisteestä.",
   "marketcheckOsavaltiot": [

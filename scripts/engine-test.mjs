@@ -69,6 +69,14 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const T = [[["1GCUYDED5MZ000001", "MEXICO"], false, "Meksiko"], [["3C6UR5DL5LG000003", "UNITED STATES (USA)"], true, "Yhdysvallat"],
     [["1FTEW1E53KFA00001", ""], true, "Yhdysvallat"], [["2C3CDZBT8JH000004", ""], false, "Kanada"], [["WP0AB2A9XPS000001", "GERMANY"], false, "Saksa"], [["7SAYGDEE0PF000003", ""], true, "Yhdysvallat"]];
   for (const [a, us, fi] of T) { const m = madeIn(...a); if (m.us !== us || m.fi !== fi) { console.error("VIRHE (valmistusmaa):", a, JSON.stringify(m)); process.exit(1); } } }
+// Julkaisusääntö (scripts/julkaisu.mjs, Patrik 7.12.2026): rajatapaukset +15 % ja 2 000 kpl
+{ const { julkaisuSyy } = await import("./julkaisu.mjs"), J = S.julkaisu;
+  if (!J || J.hintaKerroin !== 1.15 || J.harvinainenRaja !== 2000 || S.naytaKaikki) { console.error("VIRHE (julkaisu): settings.json julkaisu pitää olla 1,15 / 2000 ja naytaKaikki false", JSON.stringify(J), S.naytaKaikki); process.exit(1); }
+  const car = (mid, fi, kpl, nc) => ({ total: { mid }, fiPrice: nc ? null : fi, noCompare: !!nc, julkaisuKpl: kpl });
+  const T = [[car(30000, 40000, 9000), "halvempi"], [car(40000, 40000, 9000), "max +15 %"], [car(46000, 40000, 9000), "max +15 %"],
+    [car(46100, 40000, 9000), null], [car(46100, 40000, 1999), "harvinainen < 2 000 kpl"], [car(46100, 40000, 2000), null],
+    [car(30000, 40000, 500), "halvempi"], [car(46100, 0, 9000, true), "ei Suomen vertailuhintaa"], [car(46100, 0, 0, true), "harvinainen < 2 000 kpl"]];
+  for (const [c, want] of T) { const got = julkaisuSyy(c, J); if (got !== want) { console.error("VIRHE (julkaisu):", JSON.stringify(c), "→", got, "odotettu", want); process.exit(1); } } }
 const gotP = JSON.stringify(price).replace(/},/g, "},\n"), fileP = path.join(ROOT, "tests/price-golden.json");
 if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", tulliEur: x.duty, valmistus: x.valmistus, usSave: x.usSave, autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–") })));
 

@@ -4,6 +4,7 @@
 // eBay Motors US (scripts/ebay-fetcher.mjs, avaimet EBAY_CLIENT_ID + EBAY_CLIENT_SECRET): --mock --ebay-mock lisää testiaineiston
 // eBay-autot, --ebay-sample 20 hakee pienen oikean erän ja kirjoittaa vain data/ebay-test.json (ei listings.json:ia eikä data/x:ää).
 import { loadNettiauto, fiMarket } from "./nettiauto-match.mjs";
+import { julkaisuSyy } from "./julkaisu.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,6 +70,22 @@ function fleetAll(mk, models) {
     const k0 = z(md).slice(0, 14); let n = 0;
     for (const m of new Set([mk, mk.replace(/ /g, "-"), ...(mk === "RAM" ? ["DODGE"] : [])])) for (const [k, rows] of Object.entries(FD[m] || {})) {
       if (k.indexOf(mk === "RAM" && m === "DODGE" ? "RAM" + k0 : k0) === 0) for (const r of rows) n += r[5];
+    }
+    best = Math.max(best, n);
+  }
+  return best;
+}
+// Julkaisusäännön kappalemäärä (Patrik 7.12.2026, scripts/julkaisu.mjs): Traficom, kaikki ajoneuvoluokat (M1, N1, N2).
+// Sukupolvi tunnetaan (GEN): saman korimallin autot (käyttöönottovuosi korimallin vuosimallit ±1). Muuten koko malli.
+function fleetGen(c) {
+  const mk = up(c.make), models = veroModels(c.model), g = genOf(c);
+  if (!g) return Math.max(fleetCount(mk, models), fleetAll(mk, models));
+  const z = (x) => String(x).toUpperCase().replace(/[\s\-\.\/]/g, "");
+  let best = 0;
+  for (const md of models) {
+    const k0 = z(md).slice(0, 14); let n = 0;
+    for (const m of new Set([mk, mk.replace(/ /g, "-"), ...(mk === "RAM" ? ["DODGE"] : [])])) for (const [k, rows] of Object.entries(FD[m] || {})) {
+      if (k.indexOf(mk === "RAM" && m === "DODGE" ? "RAM" + k0 : k0) === 0) for (const r of rows) if (r[0] && r[0] >= g[0] - 1 && r[0] <= g[1] + 1) n += r[5];
     }
     best = Math.max(best, n);
   }
@@ -773,7 +790,6 @@ for (const L of raw) {
   if (L.fbx) FBX[c.vin] = L.fbx;
   if (S.naytaVainKannattavat && c.saving <= 0) continue;
   c.rare = c.fleet < (S.yleinenRaja || 3000);
-  if (!DISCOVER && !S.naytaKaikki && !c.rare && !(c.saving > 0)) { common++; continue; } // yleinen malli, ei halvempi -> ei näytetä
   cars.push(c);
 }
 // Hinta selvästi alle saman mallin ja vuosimallin muiden ilmoitusten: auto on todennäköisesti vaurioitunut (huutokauppa-auto).
@@ -788,6 +804,20 @@ for (const L of raw) {
       c.warnings = [...new Set([...(c.warnings || []), "Hinta on selvästi alle saman mallin muiden ilmoitusten. Auto voi olla vaurioitunut, joten Suomen hintaan ei verrata."])].slice(0, 4);
     }
   }
+}
+// Julkaisusääntö (Patrik 7.12.2026, scripts/julkaisu.mjs): näytetään, jos loppuhinta <= Suomen vertailuhinta × 1,15
+// TAI malli/sukupolvi on Suomessa harvinainen (< 2 000 kpl) tai Suomen vertailuhintaa ei ole. Syy tallennetaan kenttään julkaisusyy.
+// Ajetaan vaurioepäilyn jälkeen, koska se poistaa vertailuhinnan. naytaKaikki: true ohittaa säännön (vain vianetsintään).
+{
+  const J = S.julkaisu || {}, why = {};
+  for (let i = cars.length - 1; i >= 0; i--) {
+    const c = cars[i];
+    c.julkaisuKpl = fleetGen(c);
+    c.julkaisusyy = julkaisuSyy(c, J);
+    why[c.julkaisusyy || "ei julkaista"] = (why[c.julkaisusyy || "ei julkaista"] || 0) + 1;
+    if (!c.julkaisusyy && !DISCOVER && !EBAY_SAMPLE && !S.naytaKaikki) { cars.splice(i, 1); common++; }
+  }
+  console.log("Julkaisusyyt:", JSON.stringify(why));
 }
 cars.sort((a, b) => (b.saving ?? -1e9) - (a.saving ?? -1e9));
 // Koostumus: halvempia vähintään tavoiteosuus, loput harvinaisimmista
@@ -849,7 +879,7 @@ const out = { updated: today.toISOString(), fx, mock: MOCK, count: cars.length, 
 if (EBAY_SAMPLE) {
   const brief = cars.map((c) => ({ ebayId: c.ebayId, title: c.title, vin: c.vin, state: c.state, miles: c.miles, priceUsd: c.priceUsd, origin_country: c.origin_country,
     kw: c.autovero && c.autovero.kw, co2: c.autovero && c.autovero.co2, vero: c.rows && c.rows.tax, luokka: c.vc ? c.vc.def : "M1",
-    rivit: c.rows, total: c.total, fiPrice: c.fiPrice, saving: c.saving, confidence: c.confidence, warnings: c.warnings }));
+    rivit: c.rows, total: c.total, fiPrice: c.fiPrice, saving: c.saving, julkaisusyy: c.julkaisusyy, julkaisuKpl: c.julkaisuKpl, confidence: c.confidence, warnings: c.warnings }));
   fs.writeFileSync(path.join(ROOT, "data/ebay-test.json"), JSON.stringify({ at: today.toISOString(), fx, ebay: ebayInfo, skipped, cars: brief }, null, 1));
   console.log("eBay-testierä:", cars.length, "autoa laskettu,", skipped, "ohitettu → data/ebay-test.json"); process.exit(0);
 }
@@ -916,4 +946,4 @@ if (!DISCOVER) {
   }
 }
 fs.writeFileSync(path.join(ROOT, "data/listings.json"), JSON.stringify(out));
-console.log("Valmis:", cars.length, "autoa,", skipped, "ohitettu,", common, "yleistä ei-kannattavaa pois");
+console.log("Valmis:", cars.length, "autoa,", skipped, "ohitettu,", common, "pois julkaisusäännön takia (yli +15 % eikä harvinainen)");
