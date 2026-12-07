@@ -1,5 +1,5 @@
 // X-auto: hakee autoilmoitukset auto.devistä, laskee jokaiselle hinnan Suomeen
-// (kuljetus, tulli, ALV, autovero, rekisteröinti, palvelumaksu) ja kirjoittaa data/listings.json.
+// (kuljetus, tulli, ALV, autovero, palvelumaksu) ja kirjoittaa data/listings.json.
 // Ajo: AUTODEV_KEY=... node scripts/fetch-listings.mjs   (tai --mock testidatalla)
 import { loadNettiauto, fiMarket } from "./nettiauto-match.mjs";
 import fs from "node:fs";
@@ -483,17 +483,19 @@ function calc(L, fx) {
   // Jos tehoryhmässä on vähän päätöksiä, käytetään lähintä saman mallin tehoryhmää (±12 %), jossa niitä on riittävästi
   // Myös kun arvio on jouduttu laskemaan koko mallin kaikista tehoversioista (iso heitto)
   if (best && ((best.n || 0) < 10 || /eri tehot/.test(best.level || "")) && kw) {
+    // RAM: Verohallinnon aineistossa merkki on DODGE ja malli "RAM 1500" (calc-vero.js veroNames palauttaa nimen vMake/vModel)
+    const vmk = best.vMake || mk, vnm = [best.vModel || best.md, best.md, ...models];
     const cand = new Set();
     for (const src of [CORE.wf, CORE.w, CORE.g]) for (const k of Object.keys(src || {})) {
-      const p = k.split("|"); if (p[0] !== mk || p.length < 3 || !nameHit(p[1], [best.md, ...models])) continue;
+      const p = k.split("|"); if (p[0] !== vmk || p.length < 3 || !nameHit(p[1], vnm)) continue;
       if (src[k][0] >= 10) cand.add(+p[2] * 10 + 5);
     }
-    for (const k of Object.keys(AN.d)) { const p = k.split("|"); if (p[0] !== mk || !nameHit(p[1], [best.md, ...models])) continue; for (const w of Object.keys(AN.d[k].kw || {})) if (AN.d[k].kw[w][0] >= 10) cand.add(+w); }
+    for (const k of Object.keys(AN.d)) { const p = k.split("|"); if (p[0] !== vmk || !nameHit(p[1], vnm)) continue; for (const w of Object.keys(AN.d[k].kw || {})) if (AN.d[k].kw[w][0] >= 10) cand.add(+w); }
     const near = [...cand].filter((w) => Math.abs(w - kw) / kw <= 0.12).sort((a, b) => Math.abs(a - kw) - Math.abs(b - kw));
     for (const w of near) {
       const e = M.estimate({ reg, co2: F.ev ? 100 : (co2 || 0), wltp: W, ev: false, make: mk, model: best.md, kw: w, km, fu: F.fu });
       // Lähin tehoryhmä kelpaa vain, jos sen päätökset koskevat samanikäisiä autoja (esim. 2025 X5 M60i ei saa käyttää 2008 X5 4.8i:n 261 kW ryhmää)
-      const ag = anAges(mk, [best.md, ...models], w);
+      const ag = anAges(vmk, vnm, w);
       if (ag && e && e.age != null && (e.age < ag[0] - 2 || e.age > ag[1] + 2)) continue;
       if (e && !e.error && e.V && (e.n || 0) >= 10) { best = Object.assign(e, { md: best.md }); warn.push(F.ev && p === 0 ? "Vertailuhinta Suomessa on laskettu lähimmästä yleisestä versiosta (" + w + " kW), koska tästä tehoversiosta (" + kw + " kW) on vähän tietoa." : "Tästä tehoversiosta (" + kw + " kW) on vähän verotuspäätöksiä, joten auton arvo Suomessa on laskettu lähimmästä yleisestä versiosta (" + w + " kW)."); break; }
     }
@@ -572,7 +574,7 @@ function calc(L, fx) {
   // Tulli, ALV, rekisteröintiluokka, EU-muutostyöt ja kokonaishinta: scripts/price.mjs (sama kaava kuin regressiotestissä)
   const PB = priceBreakdown({ S, VF, vin, state: st, car, ship, year, make: v.make, model: v.model, trim: v.trim, text: [v.make, v.model, v.trim, L.fbx && L.fbx.d].filter(Boolean).join(" "), p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax });
   warn.push(...PB.warn);
-  const { usOrigin, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, tLo, tHi, totLo, totHi, totMid } = PB;
+  const { usOrigin, EC, DU, dutyLo, dutyHi, vatLo, vatHi, eu, vcl, tLo, tHi, totLo, totHi, totMid } = PB;
 
   // 5) Suomen hintataso = verotusarvo (Veron arvio vastaavan auton yleisestä myyntihinnasta Suomessa)
   const saving = noCompare ? null : V - totMid;
@@ -593,10 +595,10 @@ function calc(L, fx) {
     rows: {
       car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, huolinta: S.huolinta,
-      vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),
+      vat: [r0(vatLo), r0(vatHi)], fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),
       tax: [r0(tLo), r0(tHi)], grp: PB.grp, ...(VF.pickup ? { dutyPct: usOrigin ? 0 : Math.round(DU.rate * 100), cn: DU.cn } : {})
     },
-    ...(VF.pickup ? { vc: { def: EC.def, opts: vcl, regBase: REG, facts: VF, duty: DU, uncertain: EC.uncertain } } : {}),
+    ...(VF.pickup ? { vc: { def: EC.def, opts: vcl, facts: VF, duty: DU, uncertain: EC.uncertain } } : {}),
     ...(vcl.length > 1 ? { vcl: vcl.map((x) => x.id) } : {}), ...(VF.pickup && L.mx && L.mx.ver ? { ver: L.mx.ver } : {}),
     autovero: {
       V: r10(V), VLo: r10(VLo), VHi: r10(VHi), s: +sPct.toFixed(3), n: best.n, level: best.level,

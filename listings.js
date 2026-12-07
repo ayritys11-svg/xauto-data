@@ -834,7 +834,6 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function grpHead(t, note, r, g) { return '<div class="ln grp" data-g="' + g + '"><div class="t">' + t + '</div><div class="d">' + note + '</div><div class="v">' + (r ? '<span class="xgrp" data-lo="' + r[0] + '" data-hi="' + r[1] + '">' + rng(r[0], r[1]) + "</span>" : "") + "</div></div>"; }
   var GRP_NOTE = "Arvio. Tulli, arvonlisävero ja autovero maksetaan viranomaisille, ja EU-muutostyöt korjaamolle. Nämä kulut veloitetaan toteutuneen mukaan, eli lopullinen summa voi poiketa arviosta kumpaankin suuntaan.";
   function line(t, d, v, chip) { return '<div class="ln"><div class="t">' + t + (chip ? '<span class="chip">' + chip + "</span>" : "") + '</div><div class="d">' + d + '</div><div class="v">' + v + "</div></div>"; }
-  var REG_FAST = 200; /* pikarekisteröinnin (48 h) lisähinta perusrekisteröintiin */
   /* täysvakuutus kuljetukselle: 1,5 % auton hinnasta, vähintään 150 € */
   function taxModal(sec, btn) {
     var old = document.getElementById("xl-taxm"); if (old) old.parentNode.removeChild(old);
@@ -1007,7 +1006,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var R = c.rows, A = c.autovero;
     /* Hintaerittely kahdessa ryhmässä (katteen suojaus, Patrik 7.12.2026):
        1) Sitovat kiinteät erät: auton hinta, kuljetus satamaan, huolinta ja palvelumaksu (+ valinnainen detailing).
-       2) Viranomais- ja muutostyöarviot: tulli, ALV, autovero, EU-muutostyöt ja rekisteröinti, veloitetaan toteutuneen mukaan.
+       2) Viranomais- ja muutostyöarviot: tulli, ALV, autovero, EU-muutostyöt ja rekisteröintiluokka, veloitetaan toteutuneen mukaan.
+       Katsastus ja rekisteröinti (450 €) ei ole erittelyssä eikä loppuhinnassa (Patrik 7.12.2026).
        Jokainen kuluerä omalla rivillään. Ryhmän summat: rows.grp (scripts/price.mjs). */
     var G = R.grp || (function (b) { return { bind: b, est: [c.total.lo - b[0], c.total.hi - b[1]] }; })([R.car + R.ship + R.huolinta + R.fee, R.car + R.shipHi + R.huolinta + R.fee]);
     var s1 =
@@ -1023,7 +1023,6 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       (EVC ? "" : line('Arvioitu autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', "", '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
       modRows(R) +
       vclRow(c) +
-      opt("Katsastus ja rekisteröinti", R.reg, [["Perus", "Perusrekisteröinti", 0], ["Pika", "Pikarekisteröinti", REG_FAST]], "Rekisteröintikatsastus ja suomalaiset rekisterikilvet." + (c.vc ? " Kuorma-autoksi (N2) tai pakettiautoksi (N1) rekisteröinnin lisäkulu näkyy Rekisteröintiluokka-rivillä." : "")) +
       '<div class="ln sum"><div class="t">Kokonaishinta Suomeen tuotuna (arvio)</div><div class="d">Yhteensä</div><div class="v"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>";
     var s2;
     if (A.p === 0) {
@@ -1096,7 +1095,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     });
     // Autoveron erittely (osio "Mistä autoveroarvio koostuu") aukeaa omana koko näytön näkymänään Autovero-rivin ?-napista
     taxModal(root.querySelector("#xl-sec2"), root.querySelector(".qm"));
-    // Valikolliset rivit (vakuutus, rekisteröinti, tarkastus, detailing) päivittävät rivinsä ja loppuhinnat heti
+    // Valikolliset rivit (vakuutus, rekisteröintiluokka, tarkastus, detailing) päivittävät rivinsä ja loppuhinnat heti
     var xos = root.querySelectorAll(".xo");
     var estH = root.querySelector('.ln.grp[data-g="e"]');
     function upd() {

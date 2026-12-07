@@ -6,17 +6,25 @@
    anResolve    = mallinimen tulkinta Verohallinnon nimeksi
    anP          = lähimmän päätöksen verotusarvoprosentti
    sameCar      = saman auton (malli, teho, ensirekisteröinti) aiemmat päätökset
+   veroNames    = merkkialiakset (RAM -> DODGE "RAM 1500"), käytössä estimate-, anP- ja sameCar-hauissa
    anEst/anReg  = harvinaisten mallien arvio (lähimmät päätökset + ridge-regressio) */
 (function(G){
 G.XAUTO_VERO=function(){
 /* Harvinaisten mallien arvio: lähimmät päätökset + yhteiset korjauskertoimet (kalibroitu takaisintestissä) */
 var AN=null,SC=null;
 function set(o){if("an" in o)AN=o.an;if("same" in o)SC=o.same;}
+/* Merkkialiakset (Patrik 7.12.2026): Verohallinnon aineistossa RAM-merkkiset autot ovat merkillä DODGE ja mallinimellä "RAM 1500".
+   veroNames palauttaa haettavat [merkki, malli] -parit järjestyksessä: ensin ilmoituksen nimi, sitten DODGE "RAM 1500" ja DODGE "1500". */
+function up(x){return String(x||"").trim().toUpperCase().replace(/\s+/g," ");}
+function veroNames(make,model){var mk=up(make),md=up(model),L=[[mk,md]];if(mk!=="RAM")return L;
+  var b=md.replace(/^RAM[\s-]*/,"");[["RAM",b],["DODGE","RAM "+b],["DODGE",b]].forEach(function(x){if(x[1]&&!L.some(function(y){return y[0]===x[0]&&y[1]===x[1];}))L.push(x);});return L;}
+/* Ajaa haun jokaisella nimiparilla, kunnes tulos löytyy (ok(r) = kelpaa) */
+function byName(f,make,model,ok){var L=veroNames(make,model),r=null;for(var j=0;j<L.length;j++){r=f(L[j][0],L[j][1]);if(ok(r))return{r:r,n:L[j],j:j};}return{r:r,n:L[0],j:0};}
 function anResolve(mk,md,kw){if(!AN)return null;var kb=kw?Math.floor(kw/10):-1,best=null,bs=-1;
   Object.keys(AN.d).forEach(function(k){var p=k.split("|");if(p[0]!==mk)return;var m=p[1],e=AN.d[k];
     if(!(m===md||md.indexOf(m+" ")===0||m.indexOf(md+" ")===0||md.replace(/[\s-]/g,"")===m.replace(/[\s-]/g,"")))return;
     var sc=(m===md&&e.m[0]>=5?3.5e6:0)+(kw&&e.kw[kw]?2e6:0)+(kb>=0&&e.kb[kb]?1e6:0)+e.m[0];if(sc>bs){bs=sc;best=m;}});return best;}
-function anP(make,model,kw,reg){
+function anP1(make,model,kw,reg){
   if(!AN||!kw)return null;var mk=String(make).trim().toUpperCase().replace(/\s+/g," "),md=String(model).trim().toUpperCase().replace(/\s+/g," ");
   md=anResolve(mk,md,kw)||md;var e=AN.d[mk+"|"+md];if(!e||!e.x)return null;var kb=Math.floor(kw/10),y=+reg.slice(0,4)+(+reg.slice(5,7)-1)/12,R=[];
   [kb,kb-1,kb+1].forEach(function(b){(e.x[b]||[]).forEach(function(x){var ry=+x[1].slice(0,4)+(+x[1].slice(5,7)-1)/12;
@@ -25,7 +33,7 @@ function anP(make,model,kw,reg){
   var ps=R.map(function(r){return r.p;});
   return{p:R[0].p,lo:Math.min.apply(null,ps),hi:Math.max.apply(null,ps),n:R.length,yr:+R[0].x[1].slice(0,4),kw:R[0].kw,level:"lähin päätös, "+md,tier:"matala",fallback:true,rows:R.map(function(r){return r.x;})};
 }
-function sameCar(make,model,kw,reg){
+function sameCar1(make,model,kw,reg){
   if(!SC||!kw||!reg)return null;var mk=String(make).trim().toUpperCase().replace(/\s+/g," "),md=String(model).trim().toUpperCase().replace(/\s+/g," ");
   var e=SC.d[mk+"|"+md];if(!e||!e[kw]){var m2=anResolve(mk,md,kw);if(m2)e=SC.d[mk+"|"+m2];}
   if(!e||!e[kw])return{none:true};var rm=+reg.slice(0,4)*12+(+reg.slice(5,7)),E=e[kw],T=[["T1",6,3],["T2",12,3],["T3",12,1]];
@@ -35,6 +43,8 @@ function sameCar(make,model,kw,reg){
     return{p:med,n:n,tier:T[t][0],dm:T[t][1],lo:L[0][0]/10,hi:L[L.length-1][0]/10,e:SC.stat[T[t][0]==="T3"?"T2":T[t][0]]};}
   return{none:true};
 }
+function anP(make,model,kw,reg){return byName(function(a,b){return anP1(a,b,kw,reg);},make,model,function(r){return r!=null;}).r;}
+function sameCar(make,model,kw,reg){return byName(function(a,b){return sameCar1(a,b,kw,reg);},make,model,function(r){return r!=null;}).r;}
 function anReg(e,kw,age,k,t){
   if(!e.x)return null;var Y=function(s){return +s.slice(0,4)+(+s.slice(5,7)-1)/12},c=AN.co[e.s],rows=[],kws={};
   Object.keys(e.x).forEach(function(b){e.x[b].forEach(function(x){if(x[4]>0&&x[0]>20){rows.push(x);kws[x[0]]=1;}});});
@@ -107,7 +117,7 @@ function makeAutovero(D){
     if(p===null){p=y<2003?19:23;src="mallia ei vertailuveroluettelossa, käytetty tyypillistä efektiivistä prosenttia";return{p:p,src:src,rough:true};}
     return{p:p,src:src};
   }
-  function estimate(i){
+  function estimate1(i){
     var today=new Date(),res={warnings:[]};
     var r=rate(i.reg,i.co2,!!i.wltp,!!i.ev);
     if(r===null){r=oldRate(i);if(r.rough)res.warnings.push("Mallia ei löytynyt vertailuveroluettelosta (tai tehoa ei annettu), joten veroprosentti on karkea. Arvio on epävarma.");res.warnings.push("Ennen 2008 verotettujen autojen vero lasketaan mallikohtaisesta vertailuverosta, ja todellinen vero poikkeaa listasta tyypillisesti noin 5 %, joskus yli 20 %.");}
@@ -141,8 +151,12 @@ function makeAutovero(D){
     if(km>k98)res.warnings.push("Ajokilometrit ovat suuremmat kuin useimmissa vastaavissa päätöksissä, joten arvio on epävarma.");
     return res;
   }
+  /* RAM-autot: jos ilmoituksen nimellä ei löydy arviota, haetaan Verohallinnon nimellä (DODGE "RAM 1500") */
+  function estimate(i){var B=byName(function(a,b){return estimate1(Object.assign({},i,{make:a,model:b}));},i.make,i.model,function(r){return r&&!r.error;});
+    if(B.j>0&&B.r&&!B.r.error){B.r.vMake=B.n[0];B.r.vModel=B.n[1];B.r.warnings.push("Merkki ja malli tulkittiin Verohallinnon nimeksi "+B.n[0]+" "+B.n[1]+".");}
+    return B.r;}
   return{rate:rate,estimate:estimate};
 }
-return{set:set,makeAutovero:makeAutovero,anResolve:anResolve,anP:anP,sameCar:sameCar,anEst:anEst,anReg:anReg};
+return{set:set,veroNames:veroNames,makeAutovero:makeAutovero,anResolve:anResolve,anP:anP,sameCar:sameCar,anEst:anEst,anReg:anReg};
 };
 })(typeof globalThis!=="undefined"?globalThis:window);
