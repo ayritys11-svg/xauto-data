@@ -1,13 +1,24 @@
-/* X-auto autoverolaskuri: lataa laskurin HTML ja käynnistää sen */
+/* X-auto autoverolaskuri: lataa apufunktiot (calc-data.js) ja laskurin HTML:n ja käynnistää sen.
+   Yöajo (scripts/engine.mjs) käyttää samaa laskentamoottoria rajapinnan XAUTO_ENGINE() kautta, ei tekstikorvauksilla. */
 (function(){
+var G=typeof globalThis!=="undefined"?globalThis:window;
+/* Rajapinta Nodelle: palauttaa laskentamoottorin funktiot ilman lomaketta ja verkkohakuja. */
+G.XAUTO_ENGINE=function(){return XAUTO_MAIN(true);};
+if(G.XAUTO_HEADLESS)return;
 var root=document.querySelector(".xac");if(!root)return;
 var base=root.dataset.base||"";
-fetch(base+"calc.html").then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(h){root.innerHTML=h;XAUTO_MAIN();}).catch(function(){root.innerHTML='<p style="padding:16px">Laskurin lataus epäonnistui. Lataa sivu uudelleen.</p>';});
-function XAUTO_MAIN(){var XAB=((document.querySelector(".xac")||{dataset:{}}).dataset.base||"")+"data/";
+function fail(){root.innerHTML='<p style="padding:16px">Laskurin lataus epäonnistui. Lataa sivu uudelleen.</p>';}
+function start(){fetch(base+"calc.html").then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(h){root.innerHTML=h;XAUTO_MAIN();}).catch(fail);}
+if(G.XAUTO_DATA)start();else{var sd=document.createElement("script");sd.src=base+"calc-data.js";sd.onload=start;sd.onerror=fail;document.head.appendChild(sd);}
+function XAUTO_MAIN(headless){var XAB=((document.querySelector(".xac")||{dataset:{}}).dataset.base||"")+"data/";
 var D=null,$=function(i){return document.getElementById(i)};
-function fmt(n){return new Intl.NumberFormat('fi-FI',{maximumFractionDigits:0}).format(Math.round(n))}
-function fmtp(n){return new Intl.NumberFormat('fi-FI',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n)}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var XD=G.XAUTO_DATA;
+/* Moottoritila (scripts/engine.mjs): aineisto annetaan set()-kutsulla, lomaketta ei kytketä. */
+if(headless)return{set:function(o){D=o.core;M=makeAutovero(D);EP=o.epa;AN=o.an;PT=o.pt;SC=o.same;C2=o.c2;CM=o.cm;},
+ M:function(){return M},epaLookup:epaLookup,anP:anP,lookupCo2:lookupCo2,sameCar:sameCar,empP:empP,anResolve:anResolve};
+function fmt(n){return XD.fmt(n)}
+function fmtp(n){return XD.fmtp(n)}
+function esc(s){return XD.esc(s)}
 var M=null,makes=[],byMake={};
 /* Harvinaisten mallien arvio: lähimmät päätökset + yhteiset korjauskertoimet (kalibroitu takaisintestissä) */
 var AN=null;
@@ -431,12 +442,8 @@ $("clr").addEventListener("click",function(){setTimeout(function(){applyUnits();
 $("sample").addEventListener("click",function(){
   $("units").value="eu";applyUnits();$("make").value="TOYOTA";updModels();$("model").value="RAV4 HYBRID";$("kw").value=131;$("reg").value="2021-04-13";$("km").value=60000;$("co2").value="";$("basis").value="wltp";$("ev").checked=false;calc();
 });
-var SC=null;fetch(XAB+"same.json").then(function(r){return r.ok?r.json():null}).then(function(j){SC=j;}).catch(function(){});
-fetch(XAB+"epa_co2.json").then(function(r){return r.ok?r.json():null}).then(function(j){EP=j;}).catch(function(){});
-fetch(XAB+"analog.json").then(function(r){return r.ok?r.json():null}).then(function(j){AN=j;}).catch(function(){});
-fetch(XAB+"p_table.json").then(function(r){return r.ok?r.json():null}).then(function(j){PT=j;}).catch(function(){});
-fetch(XAB+"co2_model.json").then(function(r){return r.ok?r.json():null}).then(function(j){CM=j;}).catch(function(){});
-fetch(XAB+"co2_table.json").then(function(r){return r.ok?r.json():null}).then(function(j){C2=j;}).catch(function(){});
-fetch(XAB+"autovero_core.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(init).catch(function(){$("load").className="note b";$("load").textContent="Aineiston lataus epäonnistui. Lataa sivu uudelleen.";});
+var SC=null;
+XD.load(XAB,{same:function(j){SC=j;},epa:function(j){EP=j;},an:function(j){AN=j;},pt:function(j){PT=j;},cm:function(j){CM=j;},c2:function(j){C2=j;},
+  core:init,fail:function(){$("load").className="note b";$("load").textContent="Aineiston lataus epäonnistui. Lataa sivu uudelleen.";}});
 }
 })();
