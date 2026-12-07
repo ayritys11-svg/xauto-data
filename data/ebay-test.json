@@ -7,11 +7,11 @@
   },
   "certIdShape": {
     "len": 36,
-    "prd": false,
+    "prd": true,
     "sbx": false,
     "uuid": false
   },
-  "at": "2026-12-07T10:31:49.332Z",
+  "at": "2026-12-07T10:38:07.948Z",
   "appIdSet": true,
   "certIdSet": true,
   "sandboxKey": false,
