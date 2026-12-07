@@ -12,7 +12,7 @@
 "total":[74567,98300,84060],"warn":0},
 {"name":"Jeep Grand Cherokee 4xe","luokka":"M1","tulli":0,"duty":0,"vat":[10285,10361],"p":4.3,"autovero":[1621,3319],"coc":[180,300],"lights":[1200,2500],"lim":null,"mod":null,"grp":{"bind":[41832,42132],"est":[13735,16930]},
 "total":[55567,59062,57014],"warn":0},
-{"name":"RAM 1500 viritetty + lift kit","luokka":"M1","tulli":0,"duty":0,"vat":[8894,8970],"p":44.8,"autovero":[20853,37579],"coc":[580,1500],"lights":[400,900],"lim":null,"mod":"lift kit","grp":{"bind":[36377,36677],"est":[31176,49400]},
+{"name":"RAM 1500 viritetty + lift kit","vero":"DODGE RAM 1500","luokka":"M1","tulli":0,"duty":0,"vat":[8894,8970],"p":44.8,"autovero":[20853,37579],"coc":[580,1500],"lights":[400,900],"lim":null,"mod":"lift kit","grp":{"bind":[36377,36677],"est":[31176,49400]},
 "total":[67554,86077,75443],"warn":2},
 {"name":"Chevrolet Corvette C8","luokka":"M1","tulli":0,"duty":0,"vat":[14921,14997],"p":43.8,"autovero":[42520,54761],"coc":[180,300],"lights":[1200,2500],"lim":null,"mod":null,"grp":{"bind":[60014,60314],"est":[59271,73009]},
 "total":[119284,133322,125767],"warn":0},

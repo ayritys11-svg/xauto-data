@@ -48,19 +48,18 @@ const USA = [
   ["Ford Mustang GT 1999 (pre-2001)", "1FAFP42X3XF000014", "NJ", 1999, "FORD", "MUSTANG", "GT 4.6L V8", 9000, 194, 300, "B", "", {}],
   ["Tesla Model 3 (BEV)", "5YJ3E1EA6PF000015", "CA", 2023, "TESLA", "MODEL 3", "Long Range AWD", 30000, 324, 0, "E", "", {}],
 ];
-// Verohallinnon aineistossa RAM on nimellä DODGE "RAM 1500" (autoveron haku). Muutoskulut lasketaan ilmoituksen nimillä (RAM 1500).
-const VERO_NAME = { "RAM|1500": ["DODGE", "RAM 1500"], "RAM|2500": ["DODGE", "RAM 2500"] };
+// RAM-autot haetaan ilmoituksen nimellä (RAM 1500): calc-vero.js etsii itse myös Verohallinnon nimen DODGE "RAM 1500" (veroNames).
 const price = [];
 for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA) {
   const reg = (year - 1) + "-10-01", W = reg >= "2018-09-01", ev = fu === "E";
   // Ennen 2008 käyttöön otetut: ei CO2-taulukkoa, prosentti estimate():n vertailuverosta (oldRate). Yöajo ei näytä näitä (minVuosi).
-  const r = M.rate(reg, co2, W, false), [vmk, vmd] = VERO_NAME[mk + "|" + md] || [mk, md], e = M.estimate({ reg, co2, wltp: W, ev, make: vmk, model: vmd, kw, km: 60000, fu });
+  const r = M.rate(reg, co2, W, false), e = M.estimate({ reg, co2, wltp: W, ev, make: mk, model: md, kw, km: 60000, fu });
   const p = r ? r.p : e.p, VF = vehicleFacts(vp, { make: mk, model: md, trim, title: trim });
   const car = usd / FX, ship = S.lansiosavaltiot.includes(st) ? S.kuljetus.lansi : S.kuljetus.ita;
   const B = priceBreakdown({ S, VF, vin, state: st, car, ship, year, make: mk, model: md, trim, text: [mk, md, trim, txt].filter(Boolean).join(" "),
     p, pLo: p, pHi: p, V: e.V, VLo: e.VLow, VHi: e.VHigh, taxLo: e.taxLow, taxHi: e.taxHigh, tax: e.tax });
   const R = (a) => a.map(Math.round);
-  price.push({ name, luokka: B.dc.id, tulli: B.usOrigin ? 0 : Math.round(B.DU.rate * 100), duty: Math.round(B.dutyLo), vat: R([B.vatLo, B.vatHi]), p, autovero: R([B.tLo, B.tHi]),
+  price.push({ name, ...(e.vMake ? { vero: e.vMake + " " + e.vModel } : {}), luokka: B.dc.id, tulli: B.usOrigin ? 0 : Math.round(B.DU.rate * 100), duty: Math.round(B.dutyLo), vat: R([B.vatLo, B.vatHi]), p, autovero: R([B.tLo, B.tHi]),
     coc: B.eu.coc, lights: B.eu.lights, lim: B.eu.lim, mod: B.eu.mod, grp: B.grp, total: R([B.totLo, B.totHi, B.totMid]), warn: B.warn.length });
 }
 const gotP = JSON.stringify(price).replace(/},/g, "},\n"), fileP = path.join(ROOT, "tests/price-golden.json");
