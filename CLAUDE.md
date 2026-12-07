@@ -30,6 +30,14 @@
 - **Katteen suojaus (ryhmät):** Hintaerittely jaetaan kahteen ryhmään: **Sitovat kiinteät erät** (auton hinta, rahti satamaan, huolinta, palvelumaksu) ja **Viranomais- ja muutostyöarviot** (tulli 10/22 %, ALV 25,5 %, autovero-haarukka, EU-muutostyöt-haarukka, katsastus ja rekisteröinti 450 €, rekisteröintiluokan lisäkulu). Arvioryhmän alla aina huomautus: viranomais- ja korjaamokulut veloitetaan toteutuneen mukaan. Laskenta `scripts/price.mjs` (`grp`), näyttö `listings.js`.
 - **Kultainen testipaketti:** `tests/price-golden.json` (15 USA-autoa). Uusia golden-arvoja saa tallentaa vain, kun luvut on tarkistettu käsin näitä sääntöjä vasten.
 
+## 3b. JULKAISUSÄÄNTÖ (MITKÄ AUTOT NÄKYVÄT SIVULLA) – LUKITTU 7.12.2026
+- Auto näytetään, jos **vähintään toinen** ehto täyttyy:
+  1. **Hinta:** loppuhinta Suomeen tuotuna (`total.mid`, kaikki kulut) **<= Suomen vertailuhinta (`fiPrice`) × 1,15**.
+  2. **Harvinaisuus:** mallia / sukupolvea on Suomessa **alle 2 000 kpl** (Traficom M1+N1+N2; sukupolvi `GEN`-taulukosta, muuten koko malli) **tai** Suomen vertailuhintaa ei ole (`noCompare`).
+- Syy tallennetaan autolle kenttään `julkaisusyy` (`"halvempi"`, `"max +15 %"`, `"harvinainen < 2 000 kpl"`, `"ei Suomen vertailuhintaa"`) ja käytetty kappalemäärä kenttään `julkaisuKpl`.
+- Koodi: `scripts/julkaisu.mjs` (`julkaisuSyy`), kappalemäärä `fetch-listings.mjs` `fleetGen()`, raja-arvot `config/settings.json` → `julkaisu` (`hintaKerroin` 1.15, `harvinainenRaja` 2000). `naytaKaikki` pidetään `false` (true ohittaa säännön, vain vianetsintään). `engine-test.mjs` tarkistaa rajatapaukset ja asetukset.
+- Älä muuta raja-arvoja ilman Patrikin lupaa. Facebook-autojen lisärajaus (`fbMax`, `fbMaxSavingPct`, hinnan järkevyys) ja eBayn esisuodatus (huutokauppa, osavaltio, vuosi) pysyvät ennallaan tämän säännön lisäksi.
+
 ## 4. HISTORIARAPORTTI (2,00 € SUPER-RAPORTTI)
 - **Asiakashinta:** **2,00 €** (kertamaksu, ei tilausansaa). Tukkukulu alle 0,60 € (One Auto API *US Vehicle History Report Lite* + ilmaiset NHTSA vPIC, Recalls, Safety Ratings ja EPA).
 - **Ei etukäteishakuja:** Maksullinen API kutsutaan vasta onnistuneen maksun jälkeen (*on-demand*), ja tulos tallennetaan tietokantaan VIN-numerolla (uudelleenostot 0 € API-kululla).
