@@ -1,4 +1,4 @@
-/* X-auto autoverolaskuri: lataa apufunktiot (calc-data.js) ja laskurin HTML:n ja käynnistää sen.
+/* X-auto autoverolaskuri: lataa apufunktiot (calc-data.js, calc-co2.js) ja laskurin HTML:n ja käynnistää sen.
    Yöajo (scripts/engine.mjs) käyttää samaa laskentamoottoria rajapinnan XAUTO_ENGINE() kautta, ei tekstikorvauksilla. */
 (function(){
 var G=typeof globalThis!=="undefined"?globalThis:window;
@@ -9,12 +9,17 @@ var root=document.querySelector(".xac");if(!root)return;
 var base=root.dataset.base||"";
 function fail(){root.innerHTML='<p style="padding:16px">Laskurin lataus epäonnistui. Lataa sivu uudelleen.</p>';}
 function start(){fetch(base+"calc.html").then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(h){root.innerHTML=h;XAUTO_MAIN();}).catch(fail);}
-if(G.XAUTO_DATA)start();else{var sd=document.createElement("script");sd.src=base+"calc-data.js";sd.onload=start;sd.onerror=fail;document.head.appendChild(sd);}
+/* Apumoduulit ladataan ennen laskuria, ellei sivu ole jo ladannut niitä. */
+var need=[["XAUTO_DATA","calc-data.js"],["XAUTO_CO2","calc-co2.js"]].filter(function(x){return!G[x[0]]});
+function next(){var x=need.shift();if(!x)return start();var sd=document.createElement("script");sd.src=base+x[1];sd.onload=next;sd.onerror=fail;document.head.appendChild(sd);}
+next();
 function XAUTO_MAIN(headless){var XAB=((document.querySelector(".xac")||{dataset:{}}).dataset.base||"")+"data/";
 var D=null,$=function(i){return document.getElementById(i)};
 var XD=G.XAUTO_DATA;
+/* CO2-haut (calc-co2.js): puhtaat funktiot, aineisto annetaan CO2.set()-kutsulla, teho parametrina. */
+var CO2=G.XAUTO_CO2(),lookupCo2=CO2.lookupCo2,epaLookup=CO2.epaLookup,empP=CO2.empP,estCo2=CO2.estCo2;
 /* Moottoritila (scripts/engine.mjs): aineisto annetaan set()-kutsulla, lomaketta ei kytketä. */
-if(headless)return{set:function(o){D=o.core;M=makeAutovero(D);EP=o.epa;AN=o.an;PT=o.pt;SC=o.same;C2=o.c2;CM=o.cm;},
+if(headless)return{set:function(o){D=o.core;M=makeAutovero(D);AN=o.an;SC=o.same;CO2.set({epa:o.epa,pt:o.pt,c2:o.c2,cm:o.cm});},
  M:function(){return M},epaLookup:epaLookup,anP:anP,lookupCo2:lookupCo2,sameCar:sameCar,empP:empP,anResolve:anResolve};
 function fmt(n){return XD.fmt(n)}
 function fmtp(n){return XD.fmtp(n)}
@@ -44,22 +49,6 @@ function sameCar(make,model,kw,reg){
     L.sort(function(a,b){return a[0]-b[0]});var c=0,med=null;for(var k=0;k<L.length;k++){c+=L[k][1];if(c>=n/2){med=L[k][0]/10;break;}}
     return{p:med,n:n,tier:T[t][0],dm:T[t][1],lo:L[0][0]/10,hi:L[L.length-1][0]/10,e:SC.stat[T[t][0]==="T3"?"T2":T[t][0]]};}
   return{none:true};
-}
-var EP=null;
-function epaLookup(make,model,reg,cc){
-  if(!EP||!reg)return null;var mk=String(make).trim().toUpperCase().replace(/\s+/g," "),md=String(model).trim().toUpperCase().replace(/\s+/g," ");
-  var mks=[mk];if(mk==="DODGE"&&/^RAM/.test(md))mks.push("RAM");if(mk==="RAM")mks.push("DODGE");
-  var best=null,bmk=null;mks.forEach(function(m){var D=EP.d[m];if(!D)return;Object.keys(D).forEach(function(b){var md2=md.replace(/^RAM\s*/,"");
-    if((md===b||md.indexOf(b+" ")===0||md2===b||md2.indexOf(b+" ")===0)&&(!best||b.length>best.length)){best=b;bmk=m;}});});
-  if(!best)return{none:true};
-  var y=+reg.slice(0,4),mo=+reg.slice(5,7),ys=mo>=7?[y,y+1]:[y],L=EP.d[bmk][best].filter(function(r){return ys.indexOf(r[0])>=0&&(!cc||Math.abs(r[1]*1000-cc)<=150);});
-  if(!L.length)return{none:true,model:best};
-  var vs=L.map(function(r){return r[2]}).sort(function(a,b){return a-b}),lo=vs[0],hi=vs[vs.length-1],med=vs[Math.floor(vs.length/2)],W=reg>="2018-09-01";
-  var base={epa:true,lo:lo,hi:hi,n:L.length,wltp:W,t:"",kw:KW(),cc:cc||0,name:bmk+" "+best};
-  if(hi-lo<=6)return Object.assign(base,{v:med,variants:L});
-  var seen={},opts=[];L.sort(function(a,b){return a[2]-b[2]}).forEach(function(r){var k=r[3]+r[1]+r[4]+r[5]+r[2];if(seen[k])return;seen[k]=1;
-    opts.push(Object.assign({},base,{v:r[2],lo:r[2],hi:r[2],n:1,name:r[3]+", "+r[1].toFixed(1).replace(".",",")+" l, "+r[4]+", "+r[5]+" (EPA "+r[0]+")",cc:Math.round(r[1]*1000),y0:r[0],y1:r[0]}));});
-  return{choose:opts.slice(0,12),epa:true};
 }
 function anReg(e,kw,age,k,t){
   if(!e.x)return null;var Y=function(s){return +s.slice(0,4)+(+s.slice(5,7)-1)/12},c=AN.co[e.s],rows=[],kws={};
@@ -176,61 +165,13 @@ function init(d){
   $("makes").innerHTML=makes.map(function(m){return'<option value="'+esc(m)+'">'}).join("");
   $("load").hidden=true;
 }
-var C2=null,forced=null,TL={B:"bensiini",D:"diesel",HB:"bensiinihybridi (mild/täys, ei ladattava)",HD:"dieselhybridi (mild/täys, ei ladattava)",PB:"lataushybridi (bensiini)",PD:"lataushybridi (diesel)",E:"täyssähkö",G:"kaasu/muu"};
-function lookupCo2(make,model,kw,reg,type,cc){
-  if(!C2)return null;
-  var mk=make.trim().toUpperCase().replace(/\s+/g," "),md=model.trim().toUpperCase().replace(/\s+/g," "),y=+reg.slice(0,4),wf=reg>="2018-09-01",V={},tol=Math.max(3,kw*0.03);
-  ["w","n"].forEach(function(b){Object.keys(C2[b]).forEach(function(k){
-    var p=k.split("|");if(p[0]!==mk)return;
-    if(!(p[1]===md||p[1].indexOf(md+" ")===0||md.indexOf(p[1]+" ")===0))return;
-    var vk=p[1]+"|"+p[2]+"|"+p[3]+"|"+p[4];(V[vk]=V[vk]||{name:p[1],t:p[2],kw:+p[3],cc:+p[4]})[b]=C2[b][k];});});
-  var all=[];
-  Object.keys(V).forEach(function(k){
-    var x=V[k];if(type&&x.t!==type&&!(type==="B"&&x.t==="HB")&&!(type==="D"&&x.t==="HD"))return;
-    var hyb=x.t.charAt(0)==="H"||x.t.charAt(0)==="P";
-    if(!hyb&&kw&&Math.abs(x.kw-kw)>tol)return;
-    if(cc>0&&x.cc>0&&Math.abs(x.cc-cc)>cc*0.04)return;
-    var v=wf?(x.w||x.n):(x.n||x.w),isW=wf?!!x.w:!x.n;
-    if(!v)return;
-    if(y<v[4]-1||y>v[5]+1)return;
-    all.push({name:x.name,t:x.t,kw:x.kw,cc:x.cc,v:v[0],lo:v[1],hi:v[2],n:v[3],y0:v[4],y1:v[5],wltp:isW,swap:isW!==wf,d:kw?Math.abs(x.kw-kw):0});});
-  if(kw){var ex=all.filter(function(a){return a.kw===kw;});if(ex.length)all=ex;}
-  all.sort(function(a,b){return b.n-a.n;});
-  if(!all.length)return{none:true};
-  if(all.length>1){var rest=0;for(var q=1;q<all.length;q++)rest+=all[q].n;if(all[0].n>=5*rest){all[0].dominant=rest;return all[0];}}
-  var vs=all.map(function(a){return a.v;}),mx=Math.max.apply(null,vs),mn=Math.min.apply(null,vs);
-  if(all.length===1||(mx-mn)<=Math.max(8,mx*0.06))return all[0];
-  return{choose:all.slice(0,8)};
-}
-var PT=null;
-function empP(make,model,kw,reg){
-  if(!PT||reg<"2012-04-01")return null;
-  var yr=+reg.slice(0,4),mk=make.trim().toUpperCase().replace(/\s+/g," "),md=model.trim().toUpperCase().replace(/\s+/g," "),ys=[yr],best=null;
-  if(yr>=2019)ys.push(yr-1,yr+1,yr-2);
-  function mk2(v,lvl,y,kwu){var sp=v[3]-v[2];return{p:v[1],lo:v[2],hi:v[3],n:v[0],sp:sp,share:v[4],yr:y,kw:kwu,level:lvl,tier:(v[0]>=4&&sp<=0.3)?"korkea":(v[0]>=4&&sp<=1)?"keskitaso":"matala"};}
-  for(var a=0;a<ys.length&&!best;a++){
-    var c=[];[0,-1,1,-2,2].forEach(function(d){if(!kw)return;var v=PT.kw[mk+"|"+md+"|"+(kw+d)+"|"+ys[a]];if(v)c.push(mk2(v,"malli ja teho",ys[a],kw+d));});
-    c.sort(function(x,y){return y.n-x.n;});
-    if(c.length)best=c[0];}
-  if(!best||best.tier==="matala"){for(var b=0;b<ys.length;b++){var v=PT.m[mk+"|"+md+"|"+ys[b]];if(v&&v[0]>=8){var m=mk2(v,"vain malli",ys[b],0);if(m.tier!=="matala"){best=m;break;}if(!best)best=m;}}}
-  return best;
-}
-var CM=null;
+var forced=null,TL={B:"bensiini",D:"diesel",HB:"bensiinihybridi (mild/täys, ei ladattava)",HD:"dieselhybridi (mild/täys, ei ladattava)",PB:"lataushybridi (bensiini)",PD:"lataushybridi (diesel)",E:"täyssähkö",G:"kaasu/muu"};
 function US(){return $("units").value==="us";}
 function KW(){var v=+$("kw").value||0;return Math.round(US()?v*0.7457:v);}
 function KM(){var v=+$("km").value||0;return Math.round(US()?v*1.609344:v);}
 function MASS(){var v=+$("mass").value||0;return Math.round(US()?v*0.45359:v);}
 function CC(){var v=+$("cc").value||0;return v>0&&v<20?Math.round(v*1000):v;}
 function applyUnits(){var u=US();$("kwl").textContent=u?"Teho (hp)":"Teho (kW)";$("kml").textContent=u?"Ajomailit (mi)":"Ajokilometrit";$("massl").textContent=u?"Omamassa (lb, valinnainen)":"Omamassa (kg, valinnainen)";}
-function estCo2(i){
-  if(!CM)return null;
-  var m=i.mass>0?CM.m:CM.nm,die=i.die?1:0,W=i.reg>="2019-01-01"?1:0,yr=+i.reg.slice(0,4);
-  var x=m.f.map(function(f){return{iskutilavuus:i.cc,suurinNettoteho:i.kw,cyl:i.cyl||(i.cc>4500?8:i.cc>2500?6:4),turbo:i.turbo?1:0,die:die,W:W,yr:yr,mass:i.mass}[f];});
-  var s=m.b;
-  for(var k=0;k<m.t.length;k++){var t=m.t[k],j=0;for(;;){var n=t[j];if(n[5]){s+=n[4];break;}j=x[n[0]]<=n[1]?n[2]:n[3];}}
-  var v=Math.exp(s),q=i.cc>3500?m.q.b:m.q.s;
-  return{v:Math.round(v),lo:Math.round(v*Math.exp(q[0])),hi:Math.round(v*Math.exp(q[1])),est:true,wltp:W===1,t:"",withMass:i.mass>0};
-}
 function updModels(){
   var m=$("make").value.trim().toUpperCase().replace(/\s+/g," "),o=byMake[m]?Object.keys(byMake[m]).sort():[];
   $("models").innerHTML=o.map(function(x){return'<option value="'+esc(x)+'">'}).join("");
@@ -391,9 +332,9 @@ function calc(e){
   if(forced){co2src=forced;forced=null;co2=co2src.v;basisW=co2src.wltp;needCo2=true;}
   else if(usedEmp){co2="100";basisW=false;}
   else if(needCo2){co2src=null;
-    if(US()&&!$("ev").checked){var ep=epaLookup($("make").value,$("model").value,reg,CC());if(ep&&!ep.none)co2src=ep;}
+    if(US()&&!$("ev").checked){var ep=epaLookup($("make").value,$("model").value,reg,CC(),KW());if(ep&&!ep.none)co2src=ep;}
     if(!co2src)co2src=lookupCo2($("make").value,$("model").value,KW(),reg,$("ptype").value,CC());
-    if((!co2src||co2src.none)&&!$("ev").checked){var ep2=epaLookup($("make").value,$("model").value,reg,CC());if(ep2&&!ep2.none)co2src=ep2;}
+    if((!co2src||co2src.none)&&!$("ev").checked){var ep2=epaLookup($("make").value,$("model").value,reg,CC(),KW());if(ep2&&!ep2.none)co2src=ep2;}
     if((!co2src||co2src.none)&&CC()>0&&KW()>0&&["HB","HD","PB","PD"].indexOf($("ptype").value)<0){
       var es=estCo2({cc:CC(),kw:KW(),cyl:+$("cyl").value||0,turbo:$("turbo").checked,die:$("ptype").value==="D",mass:MASS(),reg:reg});
       if(es)co2src=es;}
@@ -443,7 +384,7 @@ $("sample").addEventListener("click",function(){
   $("units").value="eu";applyUnits();$("make").value="TOYOTA";updModels();$("model").value="RAV4 HYBRID";$("kw").value=131;$("reg").value="2021-04-13";$("km").value=60000;$("co2").value="";$("basis").value="wltp";$("ev").checked=false;calc();
 });
 var SC=null;
-XD.load(XAB,{same:function(j){SC=j;},epa:function(j){EP=j;},an:function(j){AN=j;},pt:function(j){PT=j;},cm:function(j){CM=j;},c2:function(j){C2=j;},
+XD.load(XAB,{same:function(j){SC=j;},epa:function(j){CO2.set({epa:j});},an:function(j){AN=j;},pt:function(j){CO2.set({pt:j});},cm:function(j){CO2.set({cm:j});},c2:function(j){CO2.set({c2:j});},
   core:init,fail:function(){$("load").className="note b";$("load").textContent="Aineiston lataus epäonnistui. Lataa sivu uudelleen.";}});
 }
 })();

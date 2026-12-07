@@ -1,5 +1,5 @@
 // Laskentamoottorin regressiotesti: ajaa calc.js:n moottorin (engine.mjs) kiinteillä syötteillä ja vertaa
-// tuloksia tallennettuun tulokseen tests/engine-golden.json. Aja aina calc.js/calc-data.js-muutosten jälkeen.
+// tuloksia tallennettuun tulokseen tests/engine-golden.json. Aja aina calc.js/calc-data.js/calc-co2.js-muutosten jälkeen.
 //   node scripts/engine-test.mjs           -> vertaa (exit 1 jos ero)
 //   node scripts/engine-test.mjs --update  -> tallentaa uuden vertailutuloksen (vain kun kaavaa on tarkoituksella muutettu)
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
