@@ -180,7 +180,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function priceAcc(c) {
     var t = c.total || {}, lo = +t.lo || 0, hi = +t.hi || 0, mid = (lo + hi) / 2;
     var pct = mid > 0 ? Math.max(1, Math.round((hi - lo) / 2 / mid * 100)) : 0;
-    var cls = CONFP[c.confidence] ? c.confidence : pct <= 5 ? "korkea" : pct <= 10 ? "keskitaso" : "matala";
+    /* Merkintä seuraa näytettyä heittoprosenttia (ennen datan confidence ohitti sen: ±5 % saattoi näkyä epätarkkana ja ±10 % kohtalaisena) */
+    var cls = pct <= 5 ? "korkea" : pct <= 10 ? "keskitaso" : "matala";
     return { pct: pct, cls: cls };
   }
   function conf(c) {
