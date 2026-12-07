@@ -63,6 +63,12 @@ font-family:var(--font-body);color:var(--fg);font-size:15px;line-height:1.5;widt
 .xl .ln .d{grid-column:1;color:var(--muted);font-size:13px}
 .xl .ln .v{grid-column:2;grid-row:1/span 2;align-self:center;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .xl .ln.sum{border-top:2px solid var(--fg);border-bottom:0;margin-top:4px}
+.xl .ln.grp{border-bottom:1px solid var(--fg);padding-top:18px}
+.xl .ln.grp:first-child{padding-top:4px}
+.xl .ln.grp .t{font-family:var(--font-head);font-size:16px;font-weight:600}
+.xl .ln.grp .d{font-size:12.5px}
+.xl .ln.grp .v{font-weight:600;color:var(--muted)}
+.xl .ln .modw{display:block;margin-top:4px;color:#b45309;font-weight:500}
 .xl .ln.sum .t,.xl .ln.sum .v{font-family:var(--font-head);font-size:20px}
 .xl .chip{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-left:6px;color:var(--muted);vertical-align:2px}
 .xl .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}

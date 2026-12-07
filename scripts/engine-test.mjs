@@ -2,6 +2,8 @@
 // tuloksia tallennettuun tulokseen tests/engine-golden.json. Aja aina calc.js/calc-data.js/calc-co2.js/calc-vero.js-muutosten jälkeen.
 //   node scripts/engine-test.mjs           -> vertaa (exit 1 jos ero)
 //   node scripts/engine-test.mjs --update  -> tallentaa uuden vertailutuloksen (vain kun kaavaa on tarkoituksella muutettu)
+//   node scripts/engine-test.mjs --update-price -> tallentaa vain hintaerittelyn (tests/price-golden.json)
+//   node scripts/engine-test.mjs --price-table  -> tulostaa USA-autojen hintaerittelyn taulukkona tarkistusta varten
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const RD = Date, T0 = RD.parse("2026-12-07T12:00:00Z"); // päivä kiinnitetty: arvio riippuu tämän päivän päivämäärästä
 globalThis.Date = class extends RD { constructor(...a) { super(...(a.length ? a : [T0])); } static now() { return T0; } };
@@ -21,9 +23,58 @@ for (const [mk, md, kw, reg, fu] of CARS) {
   out.push(M.estimate({ reg, co2: 100, wltp: W, ev: fu === "E", make: mk, model: md, kw, km: 30000, price: 30000 }));
   out.push(X.anP(mk, md, kw, reg), X.sameCar(mk, md, kw, reg), X.empP(mk, md, kw, reg), X.epaLookup(mk, md, reg, 0), X.lookupCo2(mk, md, kw, reg, fu, 0), X.anResolve(mk, md, kw));
 }
+// 2) Kultainen testipaketti: USA-autojen koko hintaerittely (scripts/price.mjs + mods.mjs + vehicle-class.mjs) kiinteillä syötteillä.
+//    Luvut tarkistettu käsin CLAUDE.md:n sääntöjä vasten 7.12.2026. Vertailu: tests/price-golden.json.
+const { priceBreakdown } = await import("./price.mjs");
+const { vehicleFacts } = await import("./vehicle-class.mjs");
+const S = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8")), FX = 1.10;
+// [nimi, vin, osavaltio, vuosi, merkki, malli, varustelu, USD, kW, CO2 g/km, käyttövoima, ilmoitusteksti, vPIC {GVWR, BodyClass, DisplacementL, CabType, BedLengthIN, WheelBaseShort}]
+const PU = (gvwr, l, cab, bed, wb) => ({ GVWR: gvwr, BodyClass: "Pickup", DisplacementL: l, CabType: cab, BedLengthIN: bed, WheelBaseShort: wb });
+const C2 = "Class 2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)", C3 = "Class 3: 10,001 - 14,000 lb (4,536 - 6,350 kg)";
+const USA = [
+  ["F-150 5.0 V8 Lariat", "1FTEW1E53KFA00001", "NJ", 2019, "FORD", "F150", "Lariat SuperCrew 5.0L V8", 38000, 295, 330, "B", "", PU(C2, 5.0, "Crew Cab", 66.5, 145)],
+  ["F-150 King Ranch (huippuvarustelu)", "1FTFW1E8XMFA00002", "NY", 2021, "FORD", "F150", "King Ranch", 52000, 298, 300, "B", "", PU(C2, 3.5, "Crew Cab", 66.5, 145)],
+  ["RAM 2500 Cummins N2 > 3 500 kg", "3C6UR5DL5LG000003", "TX", 2020, "RAM", "2500", "Laramie Crew Cab 6.7L Cummins", 48000, 276, 380, "D", "", PU(C3, 6.7, "Crew Cab", 76.3, 149)],
+  ["Dodge Challenger 2018 R/T V8", "2C3CDZBT8JH000004", "NJ", 2018, "DODGE", "CHALLENGER", "R/T 5.7L V8", 26000, 278, 320, "B", "", {}],
+  ["Ford Mustang GT 2019", "1FA6P8CF4K5000005", "FL", 2019, "FORD", "MUSTANG", "GT 5.0L V8", 30000, 336, 290, "B", "", {}],
+  ["Ford Mustang GT 2024", "1FA6P8CF2R5000006", "GA", 2024, "FORD", "MUSTANG", "GT", 45000, 358, 300, "B", "", {}],
+  ["Jeep Grand Cherokee 4xe", "1C4RJYB60N8000007", "NJ", 2022, "JEEP", "GRAND CHEROKEE", "4xe Trailhawk", 42000, 280, 60, "HB", "", {}],
+  ["RAM 1500 viritetty + lift kit", "1C6SRFFT5LN000008", "TX", 2020, "RAM", "1500", "Rebel Crew Cab 5.7L Hemi", 36000, 295, 300, "B", "6 inch lift kit, tuned, 35s", PU(C2, 5.7, "Crew Cab", 67.4, 144.5)],
+  ["Chevrolet Corvette C8", "1G1YB2D48M5000009", "FL", 2021, "CHEVROLET", "CORVETTE", "Stingray 1LT", 62000, 370, 290, "B", "", {}],
+  ["Ford Bronco 2.7", "1FMEE5DP4NL000010", "NY", 2022, "FORD", "BRONCO", "Badlands", 44000, 246, 290, "B", "", {}],
+  ["Jeep Wrangler JL Rubicon", "1C4HJXFG1LW000011", "NJ", 2020, "JEEP", "WRANGLER", "Unlimited Rubicon", 35000, 209, 290, "B", "", {}],
+  ["Dodge Charger 2012 (2014 ja vanhempi)", "2C3CDXCT6CH000012", "NJ", 2012, "DODGE", "CHARGER", "R/T 5.7L V8", 12000, 276, 280, "B", "", {}],
+  ["Chevrolet Tahoe 2006 (pre-2008)", "1GNEK13Z36R000013", "PA", 2006, "CHEVROLET", "TAHOE", "LT 5.3L V8", 9000, 239, 330, "B", "", {}],
+  ["Ford Mustang GT 1999 (pre-2001)", "1FAFP42X3XF000014", "NJ", 1999, "FORD", "MUSTANG", "GT 4.6L V8", 9000, 194, 300, "B", "", {}],
+  ["Tesla Model 3 (BEV)", "5YJ3E1EA6PF000015", "CA", 2023, "TESLA", "MODEL 3", "Long Range AWD", 30000, 324, 0, "E", "", {}],
+];
+// Verohallinnon aineistossa RAM on nimellä DODGE "RAM 1500" (autoveron haku). Muutoskulut lasketaan ilmoituksen nimillä (RAM 1500).
+const VERO_NAME = { "RAM|1500": ["DODGE", "RAM 1500"], "RAM|2500": ["DODGE", "RAM 2500"] };
+const price = [];
+for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA) {
+  const reg = (year - 1) + "-10-01", W = reg >= "2018-09-01", ev = fu === "E";
+  // Ennen 2008 käyttöön otetut: ei CO2-taulukkoa, prosentti estimate():n vertailuverosta (oldRate). Yöajo ei näytä näitä (minVuosi).
+  const r = M.rate(reg, co2, W, false), [vmk, vmd] = VERO_NAME[mk + "|" + md] || [mk, md], e = M.estimate({ reg, co2, wltp: W, ev, make: vmk, model: vmd, kw, km: 60000, fu });
+  const p = r ? r.p : e.p, VF = vehicleFacts(vp, { make: mk, model: md, trim, title: trim });
+  const car = usd / FX, ship = S.lansiosavaltiot.includes(st) ? S.kuljetus.lansi : S.kuljetus.ita;
+  const B = priceBreakdown({ S, VF, vin, state: st, car, ship, year, make: mk, model: md, trim, text: [mk, md, trim, txt].filter(Boolean).join(" "),
+    p, pLo: p, pHi: p, V: e.V, VLo: e.VLow, VHi: e.VHigh, taxLo: e.taxLow, taxHi: e.taxHigh, tax: e.tax });
+  const R = (a) => a.map(Math.round);
+  price.push({ name, luokka: B.dc.id, tulli: B.usOrigin ? 0 : Math.round(B.DU.rate * 100), duty: Math.round(B.dutyLo), vat: R([B.vatLo, B.vatHi]), p, autovero: R([B.tLo, B.tHi]),
+    coc: B.eu.coc, lights: B.eu.lights, lim: B.eu.lim, mod: B.eu.mod, grp: B.grp, total: R([B.totLo, B.totHi, B.totMid]), warn: B.warn.length });
+}
+const gotP = JSON.stringify(price).replace(/},/g, "},\n"), fileP = path.join(ROOT, "tests/price-golden.json");
+if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–") })));
+
 const got = JSON.stringify(out, null, 0).replace(/},/g, "},\n"), file = path.join(ROOT, "tests/engine-golden.json");
-if (process.argv.includes("--update") || !fs.existsSync(file)) { fs.writeFileSync(file, got); console.log("Tallennettu", file, out.length, "tulosta"); process.exit(0); }
-const want = fs.readFileSync(file, "utf8");
-if (got === want) { console.log("OK: moottori laskee", out.length, "tulosta täsmälleen kuten ennen."); process.exit(0); }
-const g = got.split("\n"), w = want.split("\n"), i = g.findIndex((l, k) => l !== w[k]);
-console.error("VIRHE: tulos muuttui (rivi " + (i + 1) + ")\n  ennen: " + (w[i] || "").slice(0, 300) + "\n  nyt:   " + (g[i] || "").slice(0, 300)); process.exit(1);
+if (process.argv.includes("--update") || !fs.existsSync(file)) { fs.writeFileSync(file, got); console.log("Tallennettu", file, out.length, "tulosta"); }
+if (process.argv.includes("--update") || process.argv.includes("--update-price") || !fs.existsSync(fileP)) { fs.writeFileSync(fileP, gotP); console.log("Tallennettu", fileP, price.length, "autoa"); }
+if (process.argv.some((a) => /^--update/.test(a))) process.exit(0);
+let bad = 0;
+for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], [gotP, fs.readFileSync(fileP, "utf8"), "hintaerittely"]]) {
+  if (g0 === w0) continue;
+  const g = g0.split("\n"), w = w0.split("\n"), i = g.findIndex((l, k) => l !== w[k]);
+  console.error("VIRHE (" + what + "): tulos muuttui (rivi " + (i + 1) + ")\n  ennen: " + (w[i] || "").slice(0, 300) + "\n  nyt:   " + (g[i] || "").slice(0, 300)); bad++;
+}
+if (bad) process.exit(1);
+console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");

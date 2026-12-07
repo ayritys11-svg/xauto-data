@@ -4,7 +4,7 @@
 - **ÄLÄ KOSKAAN** poista, yksinkertaista tai ylikirjoita olemassa olevia laskureita, kaavoja, suodattimia tai näkymiä ilman nimenomaista lupaa.
 - **ÄLÄ LUE `data/`-kansion isoja JSON-tiedostoja** (säästää käyttörajaa). Jos tarvitset rakenteen, lue vain tiedoston ensimmäiset 20 riviä.
 - **LASKENTAMOOTTORI (`calc.js` + `calc-data.js` + `calc-co2.js` + `calc-vero.js` ↔ `scripts/engine.mjs`):** Yöajo (`scripts/fetch-listings.mjs` → `scripts/engine.mjs`) ajaa selainkoodin ilman selainta rajapinnan `XAUTO_ENGINE()` kautta (`calc-data.js` julkaisee `XAUTO_DATA`:n, `calc-co2.js` `XAUTO_CO2`:n, `calc-vero.js` `XAUTO_VERO`:n). Verotusarvokaavat ovat `calc-vero.js`:ssä, eivät enää `calc.js`:ssä. Älä nimeä näitä uudelleen äläkä poista `set()`-avaimia. `calc-co2.js` ja `calc-vero.js` eivät saa lukea lomaketta eikä DOM:ia: arvot (esim. teho) tulevat parametreina. Uusi moduulitiedosto lisätään sekä `scripts/engine.mjs`:n tiedostolistaan, `calc.js`:n latauslistaan että `.github/workflows/listings.yml`-polkuihin. Aja jokaisen `calc.js`/`calc-data.js`/`calc-co2.js`/`calc-vero.js`-muutoksen jälkeen:
-  1. `node scripts/engine-test.mjs` (pitää tulostaa `OK`; vertaa `tests/engine-golden.json`-tiedostoon)
+  1. `node scripts/engine-test.mjs` (pitää tulostaa `OK`; vertaa `tests/engine-golden.json`- ja `tests/price-golden.json`-tiedostoihin). Aja sama testi myös `scripts/price.mjs`-, `scripts/mods.mjs`-, `scripts/vehicle-class.mjs`- ja `config/settings.json`-muutosten jälkeen.
   2. `node scripts/fetch-listings.mjs --mock` (yöajon savutesti; aja repon kopiossa, koska kirjoittaa `data/`-kansioon)
   3. Laskurisivu (`calc.html`) selaimessa: Esimerkki-nappi + USA-auto (versionvalinta) ilman konsolivirheitä.
   `--update` golden-tiedostoon vain, kun kaavaa on muutettu käyttäjän luvalla. Huom: tulos riippuu myös `data/`-aineistosta. Jos aineisto on päivittynyt (esim. kuukausittainen Vero-ajo), luo golden ensin uudelleen muuttamattomalla koodilla ja tee vasta sitten koodimuutos.
@@ -25,6 +25,8 @@
   - Kallis luokka (**1 200–2 500 €**): Full-LED/Matrix-huipputrimmit (*Platinum, King Ranch, Raptor, High Country, Denali*), Corvette, Bronco, Wrangler JL, Mustang 2024+ ja muut tuntemattomat uudet mallit.
 - **Nopeudenrajoitin (89 km/h) + todistus:** **450–800 €** vain N2-kuorma-autoille (`GVWR > 3 500 kg`). Muille 0 € (piilota rivi).
 - **UI-vaatimus:** Jokainen kuluerä (palvelumaksu, autovero, vastaavuustodistus, valomuutokset, nopeudenrajoitin) on näytettävä hintaerittelyssä **omalla erillisellä rivillään**.
+- **Katteen suojaus (ryhmät):** Hintaerittely jaetaan kahteen ryhmään: **Sitovat kiinteät erät** (auton hinta, rahti satamaan, huolinta, palvelumaksu) ja **Viranomais- ja muutostyöarviot** (tulli 10/22 %, ALV 25,5 %, autovero-haarukka, EU-muutostyöt-haarukka, rekisteröinti). Arvioryhmän alla aina huomautus: viranomais- ja korjaamokulut veloitetaan toteutuneen mukaan. Laskenta `scripts/price.mjs` (`grp`), näyttö `listings.js`.
+- **Kultainen testipaketti:** `tests/price-golden.json` (15 USA-autoa). Uusia golden-arvoja saa tallentaa vain, kun luvut on tarkistettu käsin näitä sääntöjä vasten.
 
 ## 4. HISTORIARAPORTTI (2,00 € SUPER-RAPORTTI)
 - **Asiakashinta:** **2,00 €** (kertamaksu, ei tilausansaa). Tukkukulu alle 0,60 € (One Auto API *US Vehicle History Report Lite* + ilmaiset NHTSA vPIC, Recalls, Safety Ratings ja EPA).
