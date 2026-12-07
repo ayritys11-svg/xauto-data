@@ -1410,7 +1410,9 @@ html body .xl.xl.xl .bar label.tg input{flex:none}
 @media (min-width:768px){
   html body .xl .car .row.arvo.r1{display:block!important;white-space:normal!important}
   html body .xl .car .row.arvo.r1 span,html body .xl .car .row.arvo.r1 b,html body .xl .car .row.arvo.r1 b.rc{display:inline!important;font:inherit!important;font-weight:400!important;color:var(--muted)!important;background:none!important;padding:0!important;margin:0!important;border-radius:0!important}
-  html body .xl .car .row.arvo.r1 b{margin-left:.3em!important;white-space:nowrap!important}
+  html body .xl .car .row.arvo.r1 b{white-space:nowrap!important}
+  /* Harvinainen malli: luku tummana ja lihavoituna kuten ennen */
+  html body .xl .car .row.arvo.r1 b.rc{font-weight:700!important;color:var(--fg)!important}
 }
 
 /* Sivunumerot autolistan alla (korvaa Näytä lisää -napin) (7.12.2026) */
