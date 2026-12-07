@@ -1,10 +1,29 @@
 {
  "_ohje": "Hakee Nettiautosta vain mallit, jotka ovat Velon sivuilla (data/listings.json). Muuta maxItems tai run ja tallenna -> GitHub ajaa haun Apifyssä (vaatii APIFY_TOKEN-salaisuuden). Testi: 100. Kaikki: 10000. merge=true yhdistää aiempaan dataan; sort priceAsc/priceDesc.",
- "maxItems": 2000,
+ "maxItems": 1400,
  "minYear": 2014,
  "includeDetails": true,
  "run": 5,
  "sort": "priceAsc",
  "merge": false,
- "_extraModels": "Ei käytössä: yksikin tuntematon mallinimi (esim. Grand Cherokee 4xe) kaataa koko Nettiauto-haun. Kuukausiajo: kuun 1. päivä klo 3.15."
+ "_extraModels": "Ei käytössä. Tuntemattomat mallinimet (esim. Grand Cherokee 4xe) eivät enää kaada hakua: fetch-nettiauto.mjs lyhentää tai poistaa hylätyn nimen ja käynnistää haun uudelleen (enintään maxHylkays kertaa, 0,01 $ / kerta). Täysi ajo: kuun 1. päivä klo 3.15.",
+ "maxHylkays": 15,
+ "_uudetMallit": "Uusien mallien pikahaku joka yö listings.yml:ssä ennen ilmoitusten laskentaa: vain mallit, joita on sivulla mutta ei Nettiauto-dataa. Enintään maxMalliaYo mallia ja maxItems autoa / yö, raha budjetti-osiosta (etusijalla), sama malli uudelleen vasta uudelleenPaivat päivän päästä. ohitaPaivat = täyden ajon päivä.",
+ "uudetMallit": {
+  "paalla": true,
+  "maxMalliaYo": 3,
+  "maxItems": 150,
+  "maxRunSeconds": 900,
+  "uudelleenPaivat": 30,
+  "ohitaPaivat": [
+   1
+  ]
+ },
+ "_budjetti": "Yhteinen Apify-katto kalenterikuukaudelle 4,30 $ (~4 €). Pikahaulle varattu 2,15 $ (~2 €) etusijalla; täysi ajo saa enintään 2,15 $ / ajo ja vain varauksen ulkopuolelta. Ajot käynnistetään kulukatolla (maxTotalChargeUsd). Kulutus: data/nettiauto_state.json → usd.<kk>. maxItems 1400 ≈ 2,1 $ (0,00148 $ / auto lisätietoineen).",
+ "budjetti": {
+  "kkMaxUsd": 4.3,
+  "pikahakuVarausUsd": 2.15,
+  "taysiAjoMaxUsd": 2.15,
+  "minAjoUsd": 0.05
+ }
 }

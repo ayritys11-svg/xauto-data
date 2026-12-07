@@ -16,6 +16,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Uusien mallien Nettiauto-pikahaku (tiukka budjetti, ks. config/nettiauto.json → uudetMallit)
+        continue-on-error: true      # Apifyn virhe ei saa estää yöajoa; vanha Nettiauto-data säilyy
+        timeout-minutes: 30
+        if: github.event_name != 'push'
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN_2 || secrets.APIFY_TOKEN }}
+        run: node tools/fetch-nettiauto.mjs --uudet
       - name: Hae ja laske ilmoitukset
         env:
           AUTODEV_KEY: ${{ secrets.AUTODEV_KEY }}
@@ -27,7 +34,7 @@ jobs:
         run: |
           git config user.name "xauto-bot"
           git config user.email "xauto-bot@users.noreply.github.com"
-          git add -A data/listings.json data/vin_cache.json data/mc_usage.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/x
+          git add -A data/listings.json data/vin_cache.json data/mc_usage.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/nettiauto.json.gz data/nettiauto_state.json data/x
           git diff --cached --quiet || git commit -m "Ilmoitukset päivitetty $(date -u +%F)"
           git pull --rebase -q origin main || true
           git push

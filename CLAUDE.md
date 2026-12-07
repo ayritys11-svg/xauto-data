@@ -50,6 +50,14 @@
 - **Osavaltiorajaus pidetään ennallaan (Patrik 7.12.2026):** eBay-autot noudattavat samaa rajausta kuin muut (`osavaltiot` + `marketcheckOsavaltiot`); `ebay.osavaltiot` jätetään tyhjäksi.
 - Testaa muutokset ilman avaimia: `node scripts/ebay-fetcher.mjs --mock` ja `node scripts/fetch-listings.mjs --mock --ebay-mock` (repon kopiossa). Pelkkä `--mock` ei saa muuttua eBayn takia.
 
+## 4 c. NETTIAUTO- JA VERO-AJOT (AUTOMAATTISET, 7.12.2026)
+- **Budjetti (Patrik 8.12.2026): enintään 4 € (4,30 $) / kalenterikuukausi Apifyyn yhteensä.** Laskuri `data/nettiauto_state.json` → `usd.<kk>` (`pika`, `taysi`), asetukset `config/nettiauto.json` → `budjetti`. Uusien mallien pikahaulle varattu 2 € (2,15 $) etusijalla; täysi ajo saa käyttää vain varauksen ulkopuolisen osan, enintään 2 € (2,15 $) / ajo. Jokainen Apify-ajo käynnistetään kulukatolla (`maxTotalChargeUsd`), joten katto ei ylity kesken ajon. Kun raha on käytetty, Apifya ei kutsuta ennen seuraavaa kuuta. Älä nosta rajoja ilman Patrikin lupaa.
+- **Nettiauto täysi ajo:** `.github/workflows/nettiauto.yml`, cron `15 1 1 * *` = **kerran kuussa**, kuun 1. päivä klo 3.15 Suomen talviaikaa (kesällä 4.15). Hakee kaikki sivun mallit (`tools/fetch-nettiauto.mjs`, Apify `automation_craft/nettiauto-scraper`, `maxItems` 1400 ≈ 2,1 $). Käynnistyy myös, kun `config/nettiauto.json` muuttuu mainissa (sama budjetti).
+- **Uusien mallien pikahaku:** joka yö `listings.yml`:ssä ennen ilmoitusten laskentaa (`fetch-nettiauto.mjs --uudet`, ei push-ajoissa, ei kuun 1. päivänä). Vain mallit, joilla ei ole Nettiauto-dataa. Rajat `config/nettiauto.json` → `uudetMallit`: 3 mallia ja 150 autoa / yö, sama malli uudelleen vasta 30 pv päästä.
+- **Tuntematon mallinimi** (Nettiauto hylkää koko haun): skripti lyhentää nimen (Ford F-250 Super Duty → Ford F-250) tai poistaa sen ja käynnistää haun uudelleen (enintään `maxHylkays` 15, 0,01 $ / kerta). Hylätyt nimet, kokeillut mallit ja kulutus / kk: `data/nettiauto_state.json`.
+- **Vanha data säilyy aina:** täysi ajo ei korvaa dataa, jos autoja < 50 tai < 50 % edellisestä; pikahaku vain lisää (merge); Apify-virhe → skripti päättyy ennen kirjoitusta; pikahaun virhe ei estä yöajoa (`continue-on-error`).
+- **Vero:** `.github/workflows/vero.yml`, cron `40 3 20 * *` = kuun 20. päivä klo 5.40 (talviaika). `tools/fetch-vero.py` hakee kuluvan ja edellisen vuoden taulukot vero.fi:stä, korvaa tiedoston vain jos sha256 muuttui ja lataus + jäsennys onnistuivat. Virhe → mitään ei kirjoiteta, vanhat `data/vero/*.json.gz` säilyvät.
+
 ## 5. SKAALAUTUVUUS JA KANSAINVÄLISYYS (500 000+ AUTON VALMIUS)
 - Pidä korttilista kevyenä (CDN + 48 auton sivutus) ja hae autot aina yhden selkeän hakufunktion kautta (valmius siirtää tausta myöhemmin Cloudflare D1 -tietokantaan).
 - Tallenna jokaiselle autolle lähtömaa (`origin_country`, esim. `US`, `JP`, `DE`, `SE`) tulevia kansainvälisiä lähteitä ja maakohtaisia tulli-/verosääntöjä varten.
