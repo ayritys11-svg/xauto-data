@@ -3,7 +3,7 @@
 import { writeFileSync } from "node:fs";
 const id = (process.env.EBAY_APP_ID || process.env.EBAY_CLIENT_ID || "").trim();
 const sec = (process.env.EBAY_CERT_ID || process.env.EBAY_CLIENT_SECRET || "").trim();
-const shape = (k) => ({ len: k.length, prd: /-PRD-/i.test(k), sbx: /-SBX-/i.test(k), uuid: /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(k) });
+const shape = (k) => ({ len: k.length, prd: /(^|-)PRD-/i.test(k), sbx: /(^|-)SBX-/i.test(k), uuid: /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(k) });
 const out = { appIdShape: shape(id), certIdShape: shape(sec), at: new Date().toISOString(), appIdSet: !!id, certIdSet: !!sec, sandboxKey: /-SBX-/i.test(id) };
 async function main() {
   if (!id || !sec) { out.error = "EBAY_APP_ID tai EBAY_CERT_ID puuttuu GitHubin salaisuuksista"; return; }
