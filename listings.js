@@ -885,13 +885,26 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var R = c.rows || {}, pct = R.dutyPct || 10, mn = madeName(c);
     var t = "Tulli on " + pct + " % auton hinnasta ja kuljetuksesta, ja se maksetaan Suomen Tullille." +
       (pct === 22 ? (R.cn === "8704" && (c.vcl || []).indexOf("N2") >= 0 ? " Yli 3 500 kg:n kuorma-auto tai pickup (N2) tullataan tavara-autona (nimike 8704), jolloin tulli on 22 %." : " Avolava-auto, jonka lava on pitkä akseliväliin nähden, tullataan tavara-autona (nimike 8704), ja yli 2,8 litran moottorilla tulli on 22 %.") : "");
+    t += fxtTxt(c);
     if (R.usSave > 0) return t + " Auto on valmistettu Yhdysvalloissa" + (R.madeSrc === "vPIC" ? " (NHTSA:n tehdastieto)" : " (VIN-koodi)") + ". EU:n USA-alkuperäetuuskohtelun (asetus EU 2026/1455) ansiosta tulli voi olla 0 %, jos autolle saadaan alkuperätodistus ja se kuljetetaan suoraan USA:sta. Silloin säästö on noin " + eur(R.usSave) + " (tulli ja sen arvonlisävero). Hinnassa tulli on mukana, koska etuus varmistuu vasta tullauksessa.";
     return t + (mn ? " Auto on valmistettu maassa " + mn + ", vaikka se ostetaan USA:sta, joten siihen sovelletaan normaalia tullia." : " Valmistusmaata ei saatu selville, joten tulli on laskettu normaalina.") + (R.madeSrc === "vPIC" ? " Tieto on NHTSA:n tehdasrekisteristä." : " Valmistusmaa näkyy VIN-koodista.");
   }
   function dutyNote(c) {
-    var R = c.rows || {}, mn = madeName(c);
-    if (R.usSave > 0) return "Valmistettu USA:ssa: alkuperätodistuksella 0 % (EU 2026/1455), säästö n. " + eur(R.usSave);
-    return mn && R.made ? "Valmistusmaa " + esc(mn) : "";
+    var R = c.rows || {}, mn = madeName(c), k = fxtNote(c);
+    if (R.usSave > 0) return "Valmistettu USA:ssa: alkuperätodistuksella 0 % (EU 2026/1455), säästö n. " + eur(R.usSave) + (k ? "<br>" + k : "");
+    return (mn && R.made ? "Valmistusmaa " + esc(mn) : "") + (k ? (mn && R.made ? "<br>" : "") + k : "");
+  }
+  /* Tullin vahvistama kuukausikurssi (tulli + ALV lasketaan sillä, auton hinta pankin päiväkurssilla), scripts/customs-rate.mjs */
+  function fxNum(r) { return String((+r).toFixed(4)).replace(".", ","); }
+  function fxtNote(c) {
+    var T = c.fxT; if (!T || !(+T.rate > 0)) return "";
+    var kk = String(T.kk || "").split("-");
+    return "Tullin kurssi 1 € = " + fxNum(T.rate) + " $" + (kk.length === 2 ? " (" + (+kk[1]) + "/" + kk[0] + ")" : "");
+  }
+  function fxtTxt(c) {
+    var T = c.fxT; if (!T || !(+T.rate > 0)) return "";
+    return " Tulli ja arvonlisävero lasketaan Tullin vahvistamalla kuukausikurssilla 1 € = " + fxNum(T.rate) + " $ (" + esc(/^Tulli/.test(T.src || "") ? "Tulli" : "EKP:n kurssi Tullin säännöllä: edellisen kuun toiseksi viimeinen keskiviikko") + ")" +
+      (+c.fx > 0 ? ", auton hinta pankin päiväkurssilla 1 € = " + fxNum(c.fx) + " $." : ".");
   }
   /* eBay-ilmoitus: alkuperäinen kohdelinkki ja hinnan päivitysaika (eBayn käyttöehdot) */
   function ebayBox(c) {
@@ -1040,7 +1053,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       opt("Detailing", 0, [["Perus", "Peruspesu", 0], ["Laaja", "Laaja detailing", DET[1]]]) +
       grpHead("Viranomais- ja muutostyöarviot", GRP_NOTE, G.est, "e") +
       (R.duty[0] > 0 ? line("Tulli " + (R.dutyPct || 10) + " % " + QL, dutyNote(c) + '<span class="qht" hidden>' + dutyTxt(c) + "</span>", eur(R.duty[0])) : "") +
-      line("Arvonlisävero <span class=\"nw\">25,5 % " + QL + "</span>", '<span class="qht" hidden>Arvonlisävero 25,5 % maksetaan Suomen Tullille auton hinnasta, kuljetuksesta' + (R.duty[0] > 0 ? ", tullista" : "") + ' ja huolinnasta. Yksityisasiakkaan puolesta maksamme arvonlisäveron Tullille ja veloitamme sen samalla laskulla. Yritysasiakkaalla arvonlisävero hoituu normaalisti verotuksen kautta.' + (R.vat[0] !== R.vat[1] ? " Summa vaihtelee hieman sen mukaan, paljonko kuljetus lopulta maksaa." : "") + "</span>", rng(R.vat[0], R.vat[1])) +
+      line("Arvonlisävero <span class=\"nw\">25,5 % " + QL + "</span>", '<span class="qht" hidden>Arvonlisävero 25,5 % maksetaan Suomen Tullille auton hinnasta, kuljetuksesta' + (R.duty[0] > 0 ? ", tullista" : "") + ' ja huolinnasta.' + fxtTxt(c) + ' Yksityisasiakkaan puolesta maksamme arvonlisäveron Tullille ja veloitamme sen samalla laskulla. Yritysasiakkaalla arvonlisävero hoituu normaalisti verotuksen kautta.' + (R.vat[0] !== R.vat[1] ? " Summa vaihtelee hieman sen mukaan, paljonko kuljetus lopulta maksaa." : "") + "</span>", rng(R.vat[0], R.vat[1])) +
       (EVC ? "" : line('Arvioitu autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', "", '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
       modRows(R) +
       vclRow(c) +

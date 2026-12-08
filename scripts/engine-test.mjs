@@ -77,6 +77,50 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
     [car(46100, 40000, 9000), null], [car(46100, 40000, 1999), "harvinainen < 2 000 kpl"], [car(46100, 40000, 2000), null],
     [car(30000, 40000, 500), "halvempi"], [car(46100, 0, 9000, true), "ei Suomen vertailuhintaa"], [car(46100, 0, 0, true), "harvinainen < 2 000 kpl"]];
   for (const [c, want] of T) { const got = julkaisuSyy(c, J); if (got !== want) { console.error("VIRHE (julkaisu):", JSON.stringify(c), "→", got, "odotettu", want); process.exit(1); } } }
+// Tullin kuukausikurssi (scripts/customs-rate.mjs, Patrik 8.12.2026): sääntöpäivä, jäsennys ja varajärjestys ilman verkkoa
+{ const CR = await import("./customs-rate.mjs"), fail = (m, x) => { console.error("VIRHE (Tullin kurssi):", m, JSON.stringify(x)); process.exit(1); };
+  for (const [kk, d] of [["2026-12", "2026-11-18"], ["2022-02", "2022-01-19"], ["2021-05", "2021-04-21"], ["2026-01", "2025-12-24"]]) if (CR.ruleDate(kk) !== d) fail("sääntöpäivä " + kk, CR.ruleDate(kk));
+  const hist = CR.parseEcbHist("<Cube time='2026-11-19'><Cube currency='USD' rate='1.0533'/></Cube><Cube time='2026-11-17'><Cube currency='JPY' rate='160'/><Cube currency='USD' rate='1.0498'/></Cube>");
+  const rule = CR.ecbRule(hist, "2026-12"); // 18.11. puuttuu → viimeisin ennen sitä (17.11.)
+  if (!rule || rule.rate !== 1.0498 || rule.date !== "2026-11-17") fail("EKP-sääntö", rule);
+  if (CR.ecbRule({ "2026-10-01": 1.1 }, "2026-12") !== null) fail("liian vanha EKP-kurssi kelpasi", 0);
+  const html = "<p>Applies 01.12.2026 - 31.12.2026</p><table><tr><td>US dollar</td><td>USD</td><td>1.0512</td></tr></table>";
+  if (CR.parseTulli(html, "2026-12") !== 1.0512) fail("Tullin sivu", CR.parseTulli(html, "2026-12"));
+  if (CR.parseTulli(html, "2027-01") !== null) fail("väärän kuun sivu kelpasi", 0);
+  const bank = { rate: 1.06, date: "2026-12-07" }, P = (o) => CR.pickCustomsRate({ kk: "2026-12", bank, fallback: 1.0979, ...o });
+  const T = [[P({ file: { kasin: { "2026-12": 1.05 } }, tulli: 1.0512, rule }), 1.05, "Tulli (vahvistettu käsin)"],
+    [P({ file: { kuukaudet: { "2026-12": { usd: 1.0511, src: "Tulli" } } }, tulli: null, rule }), 1.0511, "Tulli"],
+    [P({ file: {}, tulli: 1.0512, rule }), 1.0512, "Tulli"],
+    [P({ file: {}, tulli: 1.2, rule }), 1.0498, "EKP"],            // Tullin luku > 3 % EKP-säännöstä → hylätään
+    [P({ file: {}, tulli: null, rule }), 1.0498, "EKP"],
+    [P({ file: { kuukaudet: { "2026-10": { usd: 1.08, src: "Tulli" }, "2026-11": { usd: 1.07, src: "Tulli" } } }, tulli: null, rule: null }), 1.07, "Tulli (viimeisin"],
+    [P({ file: {}, tulli: null, rule: null }), 1.06, "pankin"],
+    [CR.pickCustomsRate({ kk: "2026-12", file: {}, fallback: 1.0979 }), 1.0979, "asetukset"]];
+  for (const [r, rate, src] of T) if (r.rate !== rate || !r.src.startsWith(src)) fail("varajärjestys", r);
+  // Tullausarvo Tullin kurssilla: tulli ja ALV carC:stä, auton hinta (sitovat erät) pankin kurssilla
+  const VF0 = vehicleFacts({}, { make: "FORD", model: "MUSTANG" }), base = { S, VF: VF0, vin: "1FA6P8CF4K5000005", state: "NJ", ship: 2000, year: 2019, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 30, pLo: 30, pHi: 30, V: 40000, VLo: 38000, VHi: 42000, taxLo: 11400, taxHi: 12600, tax: 12000 };
+  const A = priceBreakdown({ ...base, car: 30000 }), B = priceBreakdown({ ...base, car: 30000, carC: 29000 });
+  if (Math.round(B.dutyLo) !== Math.round((29000 + 2000) * 0.1) || Math.round(B.vatLo) !== Math.round((29000 + 2000 + 3100 + S.huolinta) * S.alv)) fail("tullausarvo", [B.dutyLo, B.vatLo]);
+  if (B.grp.bind[0] !== A.grp.bind[0] || Math.round(A.dutyLo) !== 3200 || A.usSave !== Math.round(3200 * (1 + S.alv)) || !A.made.us) fail("sitovat erät / oletus carC = car", [A.grp.bind, B.grp.bind, A.dutyLo]); }
+// Pickupin lava ja tulli (vehicle-class.mjs dutyFor + price.mjs N2, Patrik 8.12.2026): lava > 50 % akselivälistä tai GVWR > 3 500 kg → 22 %
+{ const C2b = "Class 2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)", DUx = (vp, v) => { const VF = vehicleFacts({ BodyClass: "Pickup", GVWR: C2b, DisplacementL: 5.0, ...vp }, { make: "FORD", model: "F150", ...v }); return { VF, D: dutyFor(VF, 0.1) }; };
+  const { dutyFor } = await import("./vehicle-class.mjs");
+  const T = [
+    ["Regular Cab ilman mittoja", DUx({ CabType: "Regular" }), 0.22, true],
+    ["Crew Cab 8 ft, NHTSA-mitat (96/168 = 0,57)", DUx({ CabType: "Crew Cab", BedLengthIN: 96, WheelBaseShort: 168 }), 0.22, true],
+    ["Crew Cab 5,5 ft, NHTSA-mitat (66,5/145 = 0,46)", DUx({ CabType: "Crew Cab", BedLengthIN: 66.5, WheelBaseShort: 145 }), 0.1, true],
+    ["Silverado Crew 6'7\", NHTSA (79,4/157 = 0,506 rajalla)", DUx({ CabType: "Crew Cab", BedLengthIN: 79.4, WheelBaseShort: 157 }), 0.22, false],
+    ["Extended Cab ilman lavaa (tyypillisesti 6,5–8 ft)", DUx({ CabType: "Extended Cab" }), 0.22, false],
+    ["Extended Cab 6,5 ft lava, akseliväli arvioitu (78/144)", DUx({ CabType: "Extended Cab", BedLengthIN: 78 }), 0.22, false],
+    ["Crew Cab 8 ft lava ilmoituksesta, akseliväli arvioitu", DUx({ CabType: "Crew Cab" }, { trim: "XLT SuperCrew 8 ft bed" }), 0.22, false],
+    ["Crew Cab ilman lavatietoa (lyhyt oletus)", DUx({ CabType: "Crew Cab" }), 0.1, false],
+    ["Tacoma Double Cab 6 ft (keskikoko, arvio)", DUx({ CabType: "Crew Cab", BedLengthIN: 73.5, DisplacementL: 3.5 }, { make: "TOYOTA", model: "TACOMA" }), 0.22, false],
+    ["Pitkä lava mutta 2,7 l moottori (8704 ≤ 2 800 cm³)", DUx({ CabType: "Regular", DisplacementL: 2.7 }), 0.1, true]];
+  for (const [n, { D }, rate, sure] of T) if (D.rate !== rate || D.sure !== sure) { console.error("VIRHE (lavan tulli):", n, JSON.stringify(D)); process.exit(1); }
+  // N2: GVWR-luokan alaraja > 3 500 kg → aina 22 %, myös lyhytlavainen Crew Cab
+  const n2 = vehicleFacts({ BodyClass: "Pickup", GVWR: "Class 3: 10,001 - 14,000 lb (4,536 - 6,350 kg)", DisplacementL: 6.7, CabType: "Crew Cab", BedLengthIN: 67, WheelBaseShort: 149 }, { make: "RAM", model: "2500" });
+  const B = priceBreakdown({ S, VF: n2, vin: "3C6UR5DL5LG000003", state: "TX", car: 40000, ship: 2000, year: 2020, make: "RAM", model: "2500", trim: "", text: "", p: 30, pLo: 30, pHi: 30, V: 60000, VLo: 55000, VHi: 65000, taxLo: 0, taxHi: 0, tax: 0 });
+  if (B.DU.rate !== 0.22 || !B.DU.n2 || B.usSave !== 0) { console.error("VIRHE (N2-tulli):", JSON.stringify(B.DU), B.usSave); process.exit(1); } }
 const gotP = JSON.stringify(price).replace(/},/g, "},\n"), fileP = path.join(ROOT, "tests/price-golden.json");
 if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", tulliEur: x.duty, valmistus: x.valmistus, usSave: x.usSave, autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–") })));
 

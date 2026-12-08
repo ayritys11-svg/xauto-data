@@ -93,8 +93,8 @@ export function vehicleFacts(d, v) {
   let bed = +d.BedLengthIN > 20 ? Math.round(+d.BedLengthIN * IN) : null, bedSrc = bed ? "NHTSA" : null;
   if (!bed && pickup) { bed = bedFromText(text); if (bed) bedSrc = "ilmoitus"; }
   const wbIn = +d.WheelBaseShort || +d.WheelBaseLong || 0;
-  let wb = wbIn > 50 ? Math.round(wbIn * IN) : null;
-  if (!wb && pickup) wb = wheelbaseFromText(text);
+  let wb = wbIn > 50 ? Math.round(wbIn * IN) : null, wbSrc = wb ? "NHTSA" : null;
+  if (!wb && pickup) { wb = wheelbaseFromText(text); if (wb) wbSrc = "ilmoitus"; }
   const cab = pickup ? cabOf(d, text) : null;
   let seats = +d.Seats || +v.seats || null;
   if (!seats && pickup) seats = cab === "reg" ? 3 : cab === "ext" ? 5 : 5;
@@ -103,7 +103,8 @@ export function vehicleFacts(d, v) {
     gvwr_kg_lo: g ? g[0] : null, gvwr_kg_hi: g ? g[1] : null,
     curb_weight_kg: curb, curb_src: curbSrc,
     bed_length_mm: bed, bed_src: bedSrc,
-    wheelbase_mm: wb,
+    wheelbase_mm: wb, wb_src: wbSrc,
+    size: pickup ? (MIDSIZE.test(String(v.model || "")) ? "mid" : "full") : null,
     cc: +d.DisplacementL > 0 ? Math.round(+d.DisplacementL * 1000) : (v.cc || null),
     uncertain: unc
   };
@@ -134,14 +135,29 @@ export function getEligibleVehicleClasses(f) {
   return { classes: out, def, uncertain: [...new Set(unc)] };
 }
 
-// Tullinimike ja -prosentti (ilman USA-alkuperän 0 %:a, joka huomioidaan kutsujassa)
+// Tullinimike ja -prosentti (ilman USA-alkuperän 0 %:a, joka huomioidaan kutsujassa). N2 (GVWR > 3 500 kg) = aina 22 %, price.mjs.
+// Pickupin lava (Patrik 8.12.2026): lavan sisäpituus > 50 % akselivälistä → tavara-auto 8704 (> 2,8 l 22 %), muuten henkilöauto 8703 (10 %).
+// Lähteet järjestyksessä: 1) NHTSA vPIC BedLengthIN + WheelBaseShort/Long (mitattu), 2) lavan pituus vPIC:stä tai ilmoituksesta ja akseliväli
+// arvioituna ohjaamotyypistä (akseliväli ≈ lava + ohjaamon osuus, CAB_OFF), 3) pelkkä ohjaamo: Regular Cab = aina pitkä lava,
+// Extended Cab (SuperCab, Quad, Double, Access) tyypillisesti 6,5–8 ft → pitkä, Crew Cab ilman lavatietoa → lyhyt (10 %, epävarma).
+// sure = true vain, kun ohjaamo ratkaisee yksiselitteisesti tai molemmat mitat ovat NHTSA:lta ja suhde on vähintään 0,02 päässä rajasta 0,5.
+// Ohjaamon osuus akselivälistä tuumina (valmistajien mitat: F-150 SuperCrew 145"/5,5 ft ja 157"/6,5 ft, SuperCab 145"/6,5 ft, Regular 122"/6,5 ft,
+// RAM 1500 Crew 144,5"/5'7" ja 153,5"/6'4", Quad 140,5"/6'4", Silverado Crew 147,4"/5'10" ja 157"/6'7", Double 147,4"/6'7", Tacoma Double 127,4"/5 ft ja 140,6"/6 ft).
+export const CAB_OFF = { full: { reg: 44, ext: 66, crew: 78 }, mid: { reg: 44, ext: 62, crew: 67 } };
+export const MIDSIZE = /TACOMA|COLORADO|CANYON|RANGER|GLADIATOR|RIDGELINE|FRONTIER|MAVERICK|SANTA CRUZ|S-?10|DAKOTA/i;
 export function dutyFor(f, base) {
   if (!f.pickup) return { cn: "8703", rate: base, sure: true };
   const r8704 = f.cc > 2800 ? 0.22 : 0.10;
-  if (f.cab === "reg") return { cn: "8704", rate: r8704, sure: true };
+  const g = (goods, sure, why, ratio) => ({ cn: goods ? "8704" : "8703", rate: goods ? r8704 : base, sure, why, ...(ratio != null ? { ratio: +ratio.toFixed(2) } : {}) });
+  if (f.cab === "reg") return g(true, true, "ohjaamo");
   if (f.bed_length_mm > 0 && f.wheelbase_mm > 0) {
-    const goods = f.bed_length_mm / f.wheelbase_mm > 0.5;
-    return { cn: goods ? "8704" : "8703", rate: goods ? r8704 : base, sure: false, ratio: +(f.bed_length_mm / f.wheelbase_mm).toFixed(2) };
+    const ratio = f.bed_length_mm / f.wheelbase_mm, measured = f.bed_src === "NHTSA" && f.wb_src === "NHTSA";
+    return g(ratio > 0.5, measured && Math.abs(ratio - 0.5) >= 0.02, measured ? "mitattu" : "mitat", ratio);
   }
+  if (f.bed_length_mm > 0) {
+    const off = CAB_OFF[f.size === "mid" ? "mid" : "full"][f.cab || "crew"], bedIn = f.bed_length_mm / 25.4, ratio = bedIn / (bedIn + off);
+    return g(ratio > 0.5, false, "arvio", ratio);
+  }
+  if (f.cab === "ext") return g(true, false, "ohjaamo-arvio");
   return { cn: "8703", rate: base, sure: false };
 }

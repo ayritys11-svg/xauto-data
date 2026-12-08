@@ -35,7 +35,11 @@ export function madeIn(vin, plant) {
 // muut dutyFor():n mukaan (henkilöauto 10 %, pitkälavainen tavara-auto > 2,8 l 22 %). Jos auto on valmistettu USA:ssa
 // (vPIC PlantCountry, muuten VIN 1/4/5), hintaerittelyssä näytetään mahdollinen EU:n USA-alkuperäetuuskohtelu (asetus EU 2026/1455:
 // 0 % alkuperätodistuksella ja suoralla kuljetuksella) ja arvioitu säästö usSave (tulli + sen osuus ALV:sta), mutta se ei vähennä hintaa.
-export function priceBreakdown({ S, VF, vin, state, car, ship, year, make, model, trim, text, p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant }) {
+//
+// Valuuttakurssit (Patrik 8.12.2026): car = auton hinta euroina pankin päiväkurssilla (maksetaan myyjälle), carC = sama hinta
+// Tullin vahvistamalla kuukausikurssilla (scripts/customs-rate.mjs). Tullausarvo (tulli + ALV) lasketaan carC:stä. Jos carC puuttuu, käytetään car:ia.
+export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make, model, trim, text, p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant }) {
+  const cv = carC > 0 ? carC : car; // tullausarvon auton osuus (Tullin kuukausikurssi)
   const warn = [];
   const st = String(state || "").toUpperCase();
   const MI = madeIn(vin, plant), usOrigin = MI.us;
@@ -43,13 +47,17 @@ export function priceBreakdown({ S, VF, vin, state, car, ship, year, make, model
   const EC = getEligibleVehicleClasses(VF);
   const n2 = !!(VF.pickup && VF.gvwr_kg_lo != null && VF.gvwr_kg_lo > 3500);
   const DU0 = dutyFor(VF, S.tulli);
-  const DU = n2 ? { cn: "8704", rate: 0.22, sure: true, n2: true } : DU0;
-  if (VF.pickup && !n2 && !DU.sure && VF.cc > 2800) EC.uncertain.push("Tulli: lavan pituuden ja akselivälin suhdetta ei saatu selville. Jos lava on yli puolet akselivälistä, auto tullataan tavara-autona ja tulli on 22 % eikä 10 %.");
+  const DU = n2 ? { cn: "8704", rate: 0.22, sure: true, n2: true, why: "N2" } : DU0;
+  if (VF.pickup && !n2 && !DU.sure && VF.cc > 2800) EC.uncertain.push(
+    DU.why === "arvio" ? "Tulli: akseliväliä ei saatu NHTSA:lta, joten lavan ja akselivälin suhde (" + DU.ratio + ") on arvioitu lavan pituudesta ja ohjaamotyypistä. Yli 0,5 = tavara-auto 22 %, muuten 10 %."
+    : DU.why === "ohjaamo-arvio" ? "Tulli: lavan pituutta ei saatu selville. Jatko-ohjaamollisessa pickupissa lava on tyypillisesti 6,5–8 jalkaa eli yli puolet akselivälistä, joten tulli on laskettu tavara-autona 22 %."
+    : DU.ratio != null ? "Tulli: lavan ja akselivälin suhde " + DU.ratio + " on lähellä rajaa 0,5 tai mitat ovat ilmoituksesta. Yli 0,5 = tavara-auto 22 %, muuten 10 %. Tulli ratkaisee tullauksessa."
+    : "Tulli: lavan pituuden ja akselivälin suhdetta ei saatu selville. Jos lava on yli puolet akselivälistä, auto tullataan tavara-autona ja tulli on 22 % eikä 10 %.");
   if (VF.pickup) warn.push(...EC.uncertain);
   // Tulli auton hinnasta + kuljetuksesta ilman alkuperäetuutta (ks. yllä). Säästö alkuperätodistuksella: tulli + ALV tullista.
-  const dutyLo = (car + ship) * DU.rate, dutyHi = dutyLo;
+  const dutyLo = (cv + ship) * DU.rate, dutyHi = dutyLo;
   const usSave = usOrigin ? Math.round(dutyLo * (1 + S.alv)) : 0;
-  const vatLo = (car + ship + dutyLo + S.huolinta) * S.alv, vatHi = (car + ship * S.kuljetusYlarajaKerroin + dutyHi + S.huolinta) * S.alv;
+  const vatLo = (cv + ship + dutyLo + S.huolinta) * S.alv, vatHi = (cv + ship * S.kuljetusYlarajaKerroin + dutyHi + S.huolinta) * S.alv;
   // Luokkakohtainen autovero ja muutoskulu. N1: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt (lattia 0 %). N2: ei autoveroa.
   const XK = S.rekisterointiluokkaLisakulu || { N1_REDUCED: 400, N2: 650 };
   const REG = S.katsastusJaRekisterointi;
