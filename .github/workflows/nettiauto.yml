@@ -24,6 +24,7 @@ jobs:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN_2 || secrets.APIFY_TOKEN }}
         run: node tools/fetch-nettiauto.mjs ${{ github.event.inputs.runId }}
       - name: Tallenna
+        if: always()                 # myös epäonnistuneen ajon kulutus ja hylätyt mallinimet talteen (data/nettiauto_state.json); dataa ei korvata virheessä
         run: |
           git config user.name "xauto-bot"
           git config user.email "xauto-bot@users.noreply.github.com"

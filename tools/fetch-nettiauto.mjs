@@ -24,30 +24,48 @@ const UUDET = process.argv.includes("--uudet");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const DATA = "data/nettiauto.json.gz", STATE = "data/nettiauto_state.json";
 const DAY = 864e5, now = new Date(), month = now.toISOString().slice(0, 7);
+const r4 = (x) => Math.round(x * 1e4) / 1e4;
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
+// 4xx-virheitä (paitsi 408/429) ei yritetä uudelleen: esim. Apify-tilin kuukausiraja (403 platform-feature-disabled) ei korjaannu odottamalla
 async function api(path, opts = {}) {
   const url = `${API}${path}${path.includes("?") ? "&" : "?"}token=${TOKEN}`;
   for (let i = 0; ; i++) {
-    let r, err;
-    try { r = await fetch(url, { ...opts, signal: AbortSignal.timeout(120000) }); if (r.ok) return await r.json(); err = `${r.status} ${(await r.text()).slice(0, 300)}`; }
-    catch (e) { err = String(e); }
+    let r, err, status = 0, type = null;
+    try {
+      r = await fetch(url, { ...opts, signal: AbortSignal.timeout(120000) });
+      if (r.ok) return await r.json();
+      status = r.status;
+      const txt = await r.text();
+      try { type = JSON.parse(txt).error?.type ?? null; } catch {}
+      err = `${r.status} ${txt.slice(0, 300)}`;
+    } catch (e) { err = String(e); }
     console.log(`Apify-kutsu epäonnistui (${i + 1}): ${err}`);
-    if (i >= 8) throw new Error(`${path}: ${err}`);
+    if (i >= 8 || (status >= 400 && status < 500 && status !== 408 && status !== 429)) throw Object.assign(new Error(`${path}: ${err}`), { status, type });
     await sleep(5000 * (i + 1));
   }
 }
+// Apify-tilin oma kuukausiraja (Free-taso 5 $ / laskutuskausi, sisältää myös muut kuin Nettiauto-ajot). Null = ei saatu selville.
+async function accountLimit() {
+  try {
+    const d = (await api("/users/me/limits")).data;
+    const max = d?.limits?.maxMonthlyUsageUsd, used = d?.current?.monthlyUsageUsd;
+    if (typeof max !== "number" || typeof used !== "number") return null;
+    return { left: r4(max - used), max, used: r4(used), resetAt: d.monthlyUsageCycle?.endAt ?? null };
+  } catch (e) { console.log("Apify-tilin rajaa ei saatu:", e.message); return null; }
+}
+const LIMIT_RE = /maximum usage|monthly usage|usage cycle/i;
+const isLimitErr = (e) => e?.type === "platform-feature-disabled" || LIMIT_RE.test(e?.message || "");
 
 const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, "utf8")) : {};
 state.refused ||= {}; state.tried ||= {}; state.usd ||= {};
 for (const [k, v] of Object.entries(state.usd)) if (typeof v === "number") state.usd[k] = { pika: 0, taysi: v };
 const B = { kkMaxUsd: 4.3, pikahakuVarausUsd: 2.15, taysiAjoMaxUsd: 2.15, minAjoUsd: 0.05, ...(cfg.budjetti || {}) };
 const kk = (state.usd[month] ||= { pika: 0, taysi: 0 });
-const r4 = (x) => Math.round(x * 1e4) / 1e4;
 // Paljonko tämä ajo saa enintään maksaa (USD): pikahaku ensin varauksestaan ja sen jälkeen yhteisestä jäännöksestä, täysi ajo vain varauksen ulkopuolelta
 function budget(kind) {
   const left = B.kkMaxUsd - kk.pika - kk.taysi;
-  if (kind === "pika") return Math.max(0, left);
+  if (kind === "pika") return Math.max(0, Math.min(B.pikahakuVarausUsd, left)); // yksi pikahaku enintään varauksen verran
   const reserved = Math.max(0, B.pikahakuVarausUsd - kk.pika);
   return Math.max(0, Math.min(B.taysiAjoMaxUsd, left - reserved));
 }
@@ -87,10 +105,14 @@ async function search(models, maxItems, maxRunSeconds, limitMs, capUsd, known = 
       vehicleKinds: ["car"], status: "forSale", sort: cfg.sort || "priceAsc",
       includeDetails: !!cfg.includeDetails, maxItems, maxRunSeconds,
     };
-    const r = await api(`/acts/${ACTOR}/runs?memory=1024&maxTotalChargeUsd=${cap}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
+    let r;
+    try { r = await api(`/acts/${ACTOR}/runs?memory=1024&maxTotalChargeUsd=${cap}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) }); }
+    catch (e) { if (isLimitErr(e)) return { run: null, rows: [], models, usd, limit: true }; throw e; }
     console.log("Ajo käynnistetty:", r.data.id, `kulukatto ${cap} USD, mallit:`, models.join(", "));
     const run = await waitRun(r.data.id, limitMs);
     usd += run.usageTotalUsd || 0;
+    // Apify keskeytti ajon tilin kuukausirajan takia: osittaista tulosta ei käytetä eikä uusia ajoja käynnistetä
+    if (run.status !== "SUCCEEDED" && LIMIT_RE.test(run.statusMessage || "")) return { run, rows: [], models, usd, limit: true };
     const rows = await items(run.defaultDatasetId);
     const bad = rows.find(x => x.type === "status" && x.status === "invalid" && x.setting === "models");
     const name = bad && models[bad.position - 1];
@@ -103,6 +125,7 @@ async function search(models, maxItems, maxRunSeconds, limitMs, capUsd, known = 
   }
   return { run: null, rows: [], models, usd };
 }
+const limitMsg = (lim) => `Apify-tilin kuukausiraja on täynnä${lim ? ` (${lim.used} / ${lim.max} USD, nollautuu ${lim.resetAt ?? "?"})` : ""}. Apifya ei kutsuta ennen nollautumista; vanha data säilyy.`;
 
 const num = v => (v == null || v === "" || isNaN(+v) ? null : +v);
 const toCars = rows => rows
@@ -128,8 +151,10 @@ if (UUDET) {
   const stop = (why) => { console.log("Pikahaku ohitettu:", why); saveState(); process.exit(0); };
   if (!U.paalla) stop("pois päältä (config/nettiauto.json → uudetMallit.paalla)");
   if ((U.ohitaPaivat || []).includes(now.getUTCDate())) stop("täyden ajon päivä");
-  const cap = budget("pika");
+  let cap = budget("pika");
   if (cap < B.minAjoUsd) stop(`kuukauden budjetti käytetty (pikahaku ${kk.pika} + täysi ${kk.taysi} / ${B.kkMaxUsd} USD)`);
+  const lim = await accountLimit();
+  if (lim) { if (lim.left < B.minAjoUsd) stop(limitMsg(lim)); cap = Math.min(cap, lim.left); }
   const prev = readData();
   const have = new Set(prev.map(c => norm(c.make) + "|" + norm(c.model)));
   const fresh = (m) => !state.tried[m] || now - new Date(state.tried[m]) > (U.uudelleenPaivat || 30) * DAY;
@@ -141,6 +166,7 @@ if (UUDET) {
   console.log(`Uudet mallit ilman hintadataa: ${missing.length}, haetaan nyt: ${pick.join(", ")}`);
   const res = await search(pick, U.maxItems || 150, U.maxRunSeconds || 900, 25 * 60e3, cap, known);
   kk.pika = r4(kk.pika + res.usd);
+  if (res.limit) { for (const m of pick) delete state.tried[m]; stop(limitMsg(null)); } // mallit kokeillaan uudelleen, kun raja nollautuu
   const cars = toCars(res.rows);
   if (cars.length) {
     const byId = new Map(prev.map(c => [c.id, c]));
@@ -160,13 +186,19 @@ if (resume) {
   rows = await items(run.defaultDatasetId);
   kk.taysi = r4(kk.taysi + (run.usageTotalUsd || 0));
 } else {
-  const cap = budget("taysi");
+  let cap = budget("taysi");
+  const lim = await accountLimit();
+  if (lim) {
+    if (lim.left < B.minAjoUsd) { console.error("Täysi ajo ohitettu: " + limitMsg(lim)); saveState(); process.exit(1); }
+    cap = Math.min(cap, lim.left);
+  }
   if (cap < B.minAjoUsd) { console.log(`Täysi ajo ohitettu: kuukauden budjetti ei riitä (pikahaku ${kk.pika} + täysi ${kk.taysi} / ${B.kkMaxUsd} USD, pikahaulle varattu ${B.pikahakuVarausUsd}). Vanha data säilyy.`); saveState(); process.exit(0); }
   const models = siteModels();
   console.log("Mallit:", models.join(", "));
   const res = await search(models, cfg.maxItems, 5 * 3600, 5.6 * 3600e3, cap);
   ({ run, rows } = res);
   kk.taysi = r4(kk.taysi + res.usd);
+  if (res.limit) { console.error("Täysi ajo keskeytyi: " + limitMsg(null)); saveState(); process.exit(1); }
   for (const m of res.models) state.tried[m] = now.toISOString().slice(0, 10);
 }
 saveState();
