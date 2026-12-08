@@ -1,0 +1,5 @@
+{
+ "_ohje": "Tullin vahvistama kuukausikurssi USD → EUR (1 EUR = x USD) tullausarvoon: tulli + maahantuonnin ALV. Yöajo (scripts/customs-rate.mjs) hakee kuluvan kuun kurssin tulli.fi:stä ja tallentaa sen kohtaan kuukaudet. Jos Tulli ei vastaa: EKP:n kurssi edellisen kuun toiseksi viimeiseltä keskiviikolta (sama sääntö kuin Tullilla, EU 2015/2447 146 art.), sitten viimeisin tallennettu kuukausi. Käsin vahvistettu kurssi kohtaan kasin, esim. \"2026-12\": 1.0512 (voittaa aina). Auton hinta ja rahti lasketaan pankin päiväkurssilla.",
+ "kasin": {},
+ "kuukaudet": {}
+}

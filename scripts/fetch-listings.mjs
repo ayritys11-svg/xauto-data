@@ -14,6 +14,7 @@ import { makeNormalizer, buildMarket, tier2, choose, fuelClass, driveClass } fro
 import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
 import { priceBreakdown } from "./price.mjs";
+import { customsRate } from "./customs-rate.mjs";
 import { fetchEbay } from "./ebay-fetcher.mjs";
 import { vehicleFacts, getEligibleVehicleClasses, dutyFor, n1Deduction, LABELS } from "./vehicle-class.mjs";
 
@@ -592,9 +593,10 @@ function calc(L, fx) {
   // 4) Hintaerittely
   const st = String(rl.state || "").toUpperCase();
   const ship = S.lansiosavaltiot.includes(st) ? S.kuljetus.lansi : S.kuljetus.ita;
-  const car = priceUsd / fx.rate;
+  const car = priceUsd / fx.rate * (1 + (+S.valuuttaMarginaali || 0)); // pankin päiväkurssi (+ vaihtomarginaali): auton hinta myyjälle
+  const carC = priceUsd / fxT.rate; // Tullin kuukausikurssi: tullausarvo (tulli + ALV), scripts/customs-rate.mjs
   // Tulli, ALV, rekisteröintiluokka, EU-muutostyöt ja kokonaishinta: scripts/price.mjs (sama kaava kuin regressiotestissä)
-  const PB = priceBreakdown({ S, VF, vin, state: st, car, ship, year, make: v.make, model: v.model, trim: v.trim, text: [v.make, v.model, v.trim, L.fbx && L.fbx.d].filter(Boolean).join(" "), p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant: vd.PlantCountry });
+  const PB = priceBreakdown({ S, VF, vin, state: st, car, carC, ship, year, make: v.make, model: v.model, trim: v.trim, text: [v.make, v.model, v.trim, L.fbx && L.fbx.d].filter(Boolean).join(" "), p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant: vd.PlantCountry });
   warn.push(...PB.warn);
   const { usOrigin, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, tLo, tHi, totLo, totHi, totMid } = PB;
 
@@ -615,7 +617,7 @@ function calc(L, fx) {
     country: /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US", city: rl.city || "", state: st, // myyjän nimeä ja linkkiä ei julkaista
     manufactured_in_us: PB.made.us, // EU:n USA-alkuperäetuus (asetus EU 2026/1455) mahdollinen vain USA:ssa valmistetuille
     origin_country: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US"), // lähtömaa (CLAUDE.md 5: maakohtaiset tulli-/verosäännöt)
-    priceUsd, fx: fx.rate, fxDate: fx.date,
+    priceUsd, fx: fx.rate, fxDate: fx.date, fxT: { rate: fxT.rate, kk: fxT.kk, src: fxT.src }, // fxT = Tullin kuukausikurssi (tulli + ALV)
     rows: {
       car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, dutyPct: Math.round(DU.rate * 100), made: PB.made.fi, madeSrc: PB.made.src, usSave: PB.usSave, huolinta: S.huolinta,
@@ -650,6 +652,9 @@ const MOCK_DATA = [
 ];
 
 const fx = MOCK ? { rate: S.usdEurFallback, date: "testi", src: "asetukset" } : await usdEur();
+// Tullin vahvistama kuukausikurssi tullausarvoon (Patrik 8.12.2026). Varajärjestys: Tulli.fi → EKP-sääntö → config/rates.json → pankin kurssi.
+const fxT = await customsRate({ ROOT, today, bank: fx, fallback: S.usdEurFallback, mock: MOCK });
+console.log("Valuuttakurssit: pankki " + fx.rate + " (" + fx.src + " " + fx.date + "), Tulli " + fxT.rate + " (" + fxT.src + ", " + fxT.kk + ")");
 const RECOMPUTE = process.argv.includes("--recompute");
 let raw = [];
 const counts = {};
@@ -874,7 +879,7 @@ if (!DISCOVER) {
   const kk = [...keep]; if (fb.length) console.log(`Facebook-autoja sivulle ${keep.size}: Suomea halvempia ${kk.filter(good).length}, clean title ${kk.filter((c) => c.fb && c.fb.title === "CLEAN").length}; pois ${all - cars.length}`);
 }
 const ebayInfo = EB ? { rows: EB.rows.length, shown: cars.filter((c) => c.src === "ebay").length, calls: EB.calls, done: EB.done.size, slices: EB.stats.slices, pending: EB.pending.size, stop: EB.stop || "", filtered: EB.stats.filtered } : null;
-const out = { updated: today.toISOString(), fx, mock: MOCK, count: cars.length, keptFromPrevious: kept, failedSearches: [...FAILED], scanned: total, limit: LIMIT, skipped, common, searches: counts, ...(ebayInfo ? { ebay: ebayInfo } : {}), cars };
+const out = { updated: today.toISOString(), fx, fxT, mock: MOCK, count: cars.length, keptFromPrevious: kept, failedSearches: [...FAILED], scanned: total, limit: LIMIT, skipped, common, searches: counts, ...(ebayInfo ? { ebay: ebayInfo } : {}), cars };
 // --ebay-sample: pieni oikea eBay-erä lasketaan koko putken läpi, mutta tulos menee vain data/ebay-test.json-tiedostoon
 if (EBAY_SAMPLE) {
   const brief = cars.map((c) => ({ ebayId: c.ebayId, title: c.title, vin: c.vin, state: c.state, miles: c.miles, priceUsd: c.priceUsd, origin_country: c.origin_country,

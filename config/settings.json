@@ -1,6 +1,8 @@
 {
   "_ohje": "Kulut euroina. Muuta tästä, niin kaikki ilmoitukset lasketaan uudelleen seuraavana yönä.",
   "usdEurFallback": 1.0979,
+  "valuuttaMarginaali": 0,
+  "_valuuttaMarginaali": "Pankin valuutanvaihtomarginaali auton ostohintaan (esim. 0.005 = 0,5 %). Auton hinta = USD / pankin päiväkurssi × (1 + marginaali). Tulli ja ALV lasketaan Tullin kuukausikurssilla ilman marginaalia (config/rates.json, scripts/customs-rate.mjs). 0 = ei marginaalia (oletus 8.12.2026 alkaen; aseta, kun pankin marginaali tiedetään).",
   "kuljetus": {
     "ita": 2000,
     "lansi": 2700,
