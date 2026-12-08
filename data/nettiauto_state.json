@@ -1,5 +1,20 @@
 {
- "refused": {},
+ "refused": {
+  "BMW 4": "2026-12-07",
+  "Chevrolet Silverado 1500": "2026-12-07",
+  "Ford F-250 Super Duty": "2026-12-07",
+  "Jeep Wrangler unlimited": "2026-12-07",
+  "Mercedes-Benz C-Class": "2026-12-07",
+  "Mercedes-Benz Cla-Class": "2026-12-07",
+  "Porsche Macan s": "2026-12-07",
+  "Toyota Rav4 hybrid": "2026-12-07",
+  "Ford F-250 Super": "2026-12-07"
+ },
  "tried": {},
- "usd": {}
+ "usd": {
+  "2026-12": {
+   "pika": 0,
+   "taysi": 0.1262
+  }
+ }
 }
