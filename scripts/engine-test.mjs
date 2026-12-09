@@ -51,19 +51,72 @@ const USA = [
   ["Tesla Model 3 (BEV)", "5YJ3E1EA6PF000015", "CA", 2023, "TESLA", "MODEL 3", "Long Range AWD", 30000, 324, 0, "E", "", {}],
 ];
 // RAM-autot haetaan ilmoituksen nimellä (RAM 1500): calc-vero.js etsii itse myös Verohallinnon nimen DODGE "RAM 1500" (veroNames).
+// Verohallinnon ohje (Patrik 9.12.2026, scripts/verotusarvo.mjs): USA-autolla ei ole EU-CO2:ta → CO2 ja veroprosentti kokonaismassasta ja
+// käyttövoimasta (taxCo2: vPIC GVWR, muuten config/kokonaismassa.json). Taulukon CO2-sarake (EPA-tyyppinen arvo) jää vain vertailuksi.
+// Harvinaiset (ei päätöksiä tai < 10 päätöstä / hajonta ≥ 0,2): takaisinmaksumenetelmä EU-verrokeista (tests/fixtures/eu-market-mock.json:
+// Bronco 2022 eBay.de) tai tuontikustannuspohjainen arvio (rareValue, sama koodi kuin yöajossa). Yöajon lisäehdot (fleet, tier1b, Nettiauto) eivät ole mukana.
+const { taxCo2, optionsAllowed, takaisinmaksu, euValue, rareValue, tuontiArvo } = await import("./verotusarvo.mjs");
+const { loadEuMarket } = await import("./eu-market.mjs");
+const MASS = JSON.parse(fs.readFileSync(path.join(ROOT, "config/kokonaismassa.json"), "utf8"));
+const EUF = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/eu-market-mock.json"), "utf8"));
+const EUT = await (async () => { const os = await import("node:os"), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "eut-"));
+  fs.mkdirSync(path.join(tmp, "config")); fs.mkdirSync(path.join(tmp, "data")); fs.writeFileSync(path.join(tmp, "config/eu-verrokit.json"), JSON.stringify(EUF.config));
+  const E = loadEuMarket(tmp, { now: new RD("2026-12-09T12:00:00Z") }); E.get("FORD", "BRONCO", 2022);
+  await E.refresh({ api: async (u) => ({ status: 200, json: EUF.ebayDe[new URL(u).searchParams.get("q")] || { itemSummaries: [] } }), log: () => {} });
+  fs.rmSync(tmp, { recursive: true, force: true }); return E; })();
 const price = [];
 for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA) {
   const reg = (year - 1) + "-10-01", W = reg >= "2018-09-01", ev = fu === "E";
-  // Ennen 2008 käyttöön otetut: ei CO2-taulukkoa, prosentti estimate():n vertailuverosta (oldRate). Yöajo ei näytä näitä (minVuosi).
-  const r = M.rate(reg, co2, W, false), e = M.estimate({ reg, co2, wltp: W, ev, make: mk, model: md, kw, km: 60000, fu });
-  const p = r ? r.p : e.p, VF = vehicleFacts(vp, { make: mk, model: md, trim, title: trim });
+  const VF = vehicleFacts(vp, { make: mk, model: md, trim, title: trim });
+  // CO2 ja veroprosentti: sähköauto 0 g/km; muut kokonaismassasta (USA-auto, ei EY-tyyppihyväksyntää). Ennen 2008: vertailuvero (oldRate, TC = null).
+  const TC = ev ? null : taxCo2({ X, M, make: mk, models: [md], kw, reg, ptype: fu, cc: 0, VF, year, body: vp.BodyClass, origin: "US", table: MASS });
+  const co2u = ev ? 0 : TC ? TC.co2 : co2, Wu = TC ? false : W;
+  const r = M.rate(reg, co2u, Wu, ev), e = M.estimate({ reg, co2: co2u, wltp: Wu, ev, make: mk, model: md, kw, km: 60000, fu });
+  const p = r ? r.p : e.p, pA = TC ? TC.pA : [p, p];
   const car = usd / FX, ship = S.lansiosavaltiot.includes(st) ? S.kuljetus.lansi : S.kuljetus.ita;
+  // Verotusarvo: päätökset, harvinaisille takaisinmaksu (EU) tai tuontihinta (rareValue)
+  let V = e.V, VLo = e.VLow, VHi = e.VHigh, method = p === 0 ? "Ei autoveroa (0 %)" : e.error ? "" : "Verohallinnon päätökset (" + (e.n || 0) + ")", eu = null;
+  if (p > 0 && (e.error || !(e.V > 0) || (e.n || 0) < 10 || (e.s || 0) >= 0.2)) {
+    const T = tuontiArvo({ S, carE: car, shipE: ship, p }), ok = !e.error && e.V > 0, few = (e.n || 0) < 10;
+    eu = EUT.get(mk, md, year); const EV = euValue(eu, p, S.alv);
+    const R = rareValue({ best: ok ? { V: e.V, n: e.n } : null, few, s1: Math.max(e.s || 0, few ? 0.3 : 0.15), EV, eu, VI: T.VI, SI: T.SI });
+    V = R.V; VLo = R.VLow; VHi = R.VHigh; method = R.label;
+  }
+  const pLo = Math.min(p, pA[0]), pHi = Math.max(p, pA[1]), tax = ev && p === 0 ? 0 : V * p / 100, taxLo = p === 0 ? 0 : VLo * pLo / 100, taxHi = p === 0 ? 0 : VHi * pHi / 100;
   const B = priceBreakdown({ S, VF, vin, state: st, car, ship, year, make: mk, model: md, trim, text: [mk, md, trim, txt].filter(Boolean).join(" "),
-    p, pLo: p, pHi: p, V: e.V, VLo: e.VLow, VHi: e.VHigh, taxLo: e.taxLow, taxHi: e.taxHigh, tax: e.tax });
+    p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax });
   const R = (a) => a.map(Math.round);
-  price.push({ name, ...(e.vMake ? { vero: e.vMake + " " + e.vModel } : {}), luokka: B.dc.id, tulli: Math.round(B.DU.rate * 100), duty: Math.round(B.dutyLo), valmistus: B.made.fi, usSave: B.usSave, vat: R([B.vatLo, B.vatHi]), p, autovero: R([B.tLo, B.tHi]),
+  price.push({ name, ...(e.vMake ? { vero: e.vMake + " " + e.vModel } : {}), luokka: B.dc.id, tulli: Math.round(B.DU.rate * 100), duty: Math.round(B.dutyLo), valmistus: B.made.fi, usSave: B.usSave, vat: R([B.vatLo, B.vatHi]),
+    co2: TC ? { v: TC.co2, m: TC.method, kg: [TC.mass.lo, TC.mass.hi] } : null, p, pA, V: R([VLo, V, VHi]), menetelma: method, ...(eu ? { eu: eu.country + " " + eu.med } : {}), autovero: R([B.tLo, B.tHi]),
     coc: B.eu.coc, lights: B.eu.lights, lim: B.eu.lim, mod: B.eu.mod, grp: B.grp, total: R([B.totLo, B.totHi, B.totMid]), warn: B.warn.length });
 }
+// Verohallinnon ohjeen säännöt (Patrik 9.12.2026): massataulukko, EPA ei kelpaa, 24 kk varusteraja, takaisinmaksukaava, yleisten mallien Nettiauto-haku
+{ const fail = (m, x) => { console.error("VIRHE (verotusarvo):", m, JSON.stringify(x)); process.exit(1); };
+  // vero.fi-esimerkki: 257 kW / 1 570 kg bensiini → 169 g/km × 1,5 = 254 g/km → 42,9 %
+  const mc = X.massCo2(1570, 257, false); if (mc.base !== 169 || mc.v !== 254 || M.rate("2020-05-01", mc.v, false, false).p !== 42.9) fail("massCo2 vero.fi-esimerkki", mc);
+  if (X.massCo2(3000, 276, true).v !== Math.round(3000 * 0.1109 - 49.8028)) fail("massCo2 diesel", X.massCo2(3000, 276, true));
+  // USA-auto: Traficomin rekisterissä on Challengerin CO2 (CARB-/massalaskelmia), mutta sitä EI käytetä → massa. EU-lähtömaa: rekisterin EU-CO2 kelpaa.
+  const ch = { X, M, make: "DODGE", models: ["CHALLENGER"], kw: 278, reg: "2017-10-01", ptype: "B", cc: 0, VF: vehicleFacts({}, { make: "DODGE", model: "CHALLENGER" }), year: 2018, table: MASS };
+  const us = taxCo2({ ...ch, origin: "US" }), de = taxCo2({ ...ch, origin: "DE" });
+  if (us.method !== "massa" || us.mass.lo !== 2250 || de.method !== "eu") fail("EU-CO2 vain EU-lähtömaalle", [us.method, us.mass, de && de.method]);
+  if (taxCo2({ ...ch, origin: "US", VF: vehicleFacts({ BodyClass: "Incomplete - Commercial Chassis", GVWR: "Class 3: 10,001 - 14,000 lb (4,536 - 6,350 kg)" }, { make: "X", model: "Y" }), body: "Incomplete - Commercial Chassis" }) !== null) fail("keskeneräinen alusta > 3 500 kg ei M1", 0);
+  // 24 kk varusteraja
+  const now = new RD("2026-12-09T12:00:00Z");
+  for (const [reg, ok] of [["2024-12-09", true], ["2024-12-10", true], ["2024-12-08", true], ["2024-11-08", false], ["2026-01-01", true], ["2019-10-01", false]]) if (optionsAllowed(reg, now) !== ok) fail("optionsAllowed " + reg, optionsAllowed(reg, now));
+  { const { makeNormalizer, buildMarket, tier2 } = await import("../tools/valuation.mjs"), N = makeNormalizer();
+    const rows = []; for (let i = 0; i < 40; i++) rows.push({ id: "n" + i, make: "FORD", model: "BRONCO", year: 2021 + (i % 4), km: 10000 + i * 900, price: 60000 + (i % 3) * 4000 + (i % 2 ? 6000 : 0), fuel: "Bensiini", drive: "Neliveto", kw: 246, variant: i % 2 ? "Badlands panorama leather" : "Base" });
+    const mkt = buildMarket(rows, N, now), t = { make: "FORD", model: "BRONCO", km: 20000, fuel: "Bensiini", drive: "Neliveto", kw: 246, features: ["pano", "leather"], trimTokens: [] };
+    const young = tier2({ ...t, year: 2024, optionsOk: true }, mkt, N, { sameYear: true }), old = tier2({ ...t, year: 2022, optionsOk: false }, mkt, N, { sameYear: true });
+    if (young.eqAdj == null || old.eqAdj !== null) fail("varustekorjaus vain ≤ 24 kk", [young.eqAdj, old.eqAdj]);
+    if (!young.comps.every((c) => c.year === 2024) || !old.comps.every((c) => c.year === 2022)) fail("sameYear: saman vuosimallin Nettiauto-mediaani", [young.comps.map((c) => c.year), old.comps.map((c) => c.year)]); }
+  // Takaisinmaksumenetelmä: Saksa (19 %) ja Ruotsi (25 %)
+  if (Math.round(takaisinmaksu(50000, 0.19, 40)) !== Math.round(50000 / 1.19 * 1.255 / 0.6) || Math.round(takaisinmaksu(50000, 0.25, 40)) !== Math.round(50000 / 1.25 * 1.255 / 0.6)) fail("takaisinmaksukaava", 0);
+  const deB = EUT.get("FORD", "BRONCO", 2022), seT = EUT.get("CHEVROLET", "TAHOE", 2021);
+  if (!deB || deB.country !== "DE" || deB.med !== EUF.expect.deMed || !seT || seT.country !== "SE" || seT.med !== EUF.expect.seMed) fail("EU-verrokit (Saksa → Ruotsi)", [deB, seT]);
+  const rv = rareValue({ best: null, EV: euValue(deB, 45, S.alv), eu: deB, VI: 50000, SI: 0.284 });
+  if (Math.round(rv.V) !== Math.round(takaisinmaksu(deB.med, 0.19, 45)) || !/Takaisinmaksumenetelmä: Saksa/.test(rv.label)) fail("rareValue Saksa", rv);
+  const rf = rareValue({ best: null, EV: null, eu: null, VI: 50000, SI: 0.284 });
+  if (rf.V !== 50000 || rf.method !== "tuontihinta") fail("varamenetelmä tuontihinta", rf); }
 // Valmistusmaa: vPIC PlantCountry voittaa VIN-koodin (esim. USA-merkkinen auto Meksikon tehtaalta ja päinvastoin)
 { const { madeIn } = await import("./price.mjs");
   const T = [[["1GCUYDED5MZ000001", "MEXICO"], false, "Meksiko"], [["3C6UR5DL5LG000003", "UNITED STATES (USA)"], true, "Yhdysvallat"],

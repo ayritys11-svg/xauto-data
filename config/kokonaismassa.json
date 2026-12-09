@@ -1,0 +1,35 @@
+{
+  "_ohje": "Kokonaismassa (GVWR, kg) autoveron massataulukkoa varten, kun NHTSA vPIC ei anna GVWR-luokkaa. Arvot ovat valmistajien tyyppikilpien tyypillisiä vaihteluvälejä (min-max). Tarkka arvo luetaan auton ovenpielen tyyppikilvestä. Lisää malli muodossa \"MERKKI|MALLI\": [min, max], valinnaisesti vuosirajalla \"MERKKI|MALLI|2024-\". Patrik 9.12.2026 / Verohallinnon ohje: ilman EU-CO2:ta veroprosentti kokonaismassasta ja käyttövoimasta.",
+  "mallit": {
+    "FORD|MUSTANG": [2050, 2250],
+    "FORD|MUSTANG|2024-": [2100, 2300],
+    "FORD|MUSTANG|-2004": [1750, 1950],
+    "CHEVROLET|CAMARO": [2050, 2250],
+    "DODGE|CHALLENGER": [2250, 2450],
+    "DODGE|CHARGER": [2300, 2500],
+    "CHEVROLET|CORVETTE": [1900, 2050],
+    "FORD|BRONCO": [2650, 2850],
+    "JEEP|WRANGLER": [2450, 2750],
+    "JEEP|GRAND CHEROKEE": [2850, 3050],
+    "DODGE|DURANGO": [2850, 3050],
+    "FORD|EXPLORER": [2700, 2900],
+    "CHEVROLET|TAHOE": [3150, 3400],
+    "GMC|YUKON": [3150, 3400],
+    "CADILLAC|ESCALADE": [3200, 3450],
+    "FORD|F150": [2950, 3250],
+    "FORD|F-150": [2950, 3250],
+    "RAM|1500": [3000, 3250],
+    "CHEVROLET|SILVERADO": [3000, 3250],
+    "GMC|SIERRA": [3000, 3250],
+    "TOYOTA|TUNDRA": [3050, 3250],
+    "TOYOTA|TACOMA": [2550, 2750],
+    "TESLA|MODEL 3": [2150, 2300],
+    "TESLA|MODEL Y": [2500, 2650]
+  },
+  "oletus": {
+    "henkiloauto": [1900, 2300],
+    "maasturi": [2500, 3100],
+    "pickup": [2900, 3400],
+    "pakettiauto": [2800, 3500]
+  }
+}

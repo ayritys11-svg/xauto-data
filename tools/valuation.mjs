@@ -128,12 +128,18 @@ export function tier2(t, mkt, N, opts = {}) {
   const sl = mkt.slopes.get(k + "|" + fc) || { age: -0.09, km: -0.0025 };
   const pass = (r, dy, dkm) => r.id !== opts.exclude && r.fc === fc && (!dc || !r.dc || r.dc === dc) && Math.abs(r.year - t.year) <= dy && Math.abs(r.km - (t.km || 0)) <= dkm &&
     (!t.kw || !r.kw || Math.abs(r.kw - t.kw) <= Math.max(15, t.kw * 0.15));
-  let comps = rows.filter((r) => pass(r, 2, 35000)), widened = false;
+  // opts.sameYear (Patrik 9.12.2026, yleiset mallit): ensin sama vuosimalli, sitten ±1 v, vasta sitten vanha ±2 v / ±3 v -haku
+  let comps = [], widened = false;
+  if (opts.sameYear) { comps = rows.filter((r) => pass(r, 0, 35000)); if (comps.length < 3) comps = rows.filter((r) => pass(r, 1, 35000)); }
+  if (comps.length < 3) comps = rows.filter((r) => pass(r, 2, 35000));
   if (comps.length < 3) { comps = rows.filter((r) => pass(r, 3, 60000)); widened = true; }
   if (comps.length < 3) return { n: comps.length, k, none: true };
   // Poikkeamat pois: ylin ja alin 10 % (vähintään 1 kpl kummastakin päästä, kun verrokkeja on 6+)
   // Varustekorjaus: (kohdeauton varusteet - verrokin varusteet) x mallin varustekerroin Nettiaudosta, yhteensä enintään ±10 %
-  const tf = t.features ? Object.fromEntries(t.features.map((k) => [k, 1])) : null, tt = t.trimTokens || [];
+  // Varustelutaso ja lisävarusteet vain enintään 2 v (24 kk) vanhoille autoille (Verohallinnon ohje, Patrik 9.12.2026).
+  // t.optionsOk (yöajo: scripts/verotusarvo.mjs optionsAllowed) voittaa; muuten ikä vuosimallista.
+  const optOk = t.optionsOk != null ? !!t.optionsOk : age <= 2;
+  const tf = optOk && t.features ? Object.fromEntries(t.features.map((k) => [k, 1])) : null, tt = optOk ? t.trimTokens || [] : [];
   const eq = (r) => { if (!tf) return 0; let d = 0; for (const [k, b] of Object.entries(sl.feat || {})) d += ((tf[k] || 0) - (r.f[k] || 0)) * b; return Math.max(-0.1, Math.min(0.1, d)); };
   // Sama varustelutaso (esim. Autobiography, Summit, Lariat) painaa kolminkertaisesti
   const same = (r) => tt.length && r.tt.some((x) => tt.includes(x));
