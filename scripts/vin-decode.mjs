@@ -28,7 +28,8 @@ export async function decodeVins(root, vins) {
     try {
       const res = await fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVINValuesBatch/", {
         method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "format=json&data=" + encodeURIComponent(batch.join(";"))
+        body: "format=json&data=" + encodeURIComponent(batch.join(";")),
+        signal: AbortSignal.timeout(60000)
       });
       if (!res.ok) { console.error("vPIC HTTP", res.status); continue; }
       const j = await res.json();

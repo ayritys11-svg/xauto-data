@@ -8,6 +8,9 @@ on:
     paths: ["config/searches.json", "config/settings.json", "config/rates.json", "config/kokonaismassa.json", "config/eu-verrokit.json", "scripts/**", "tools/valuation.mjs", "tools/features.mjs", "calc.js", "calc-data.js", "calc-co2.js", "calc-vero.js", "data/autovero_core.json"]
 permissions:
   contents: write
+concurrency:              # push-ajo ja yöajo eivät aja päällekkäin (päällekkäisyys kaatoi Tallenna-vaiheen 5.12. ja 7.12.)
+  group: listings
+  cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -36,8 +39,14 @@ jobs:
           git config user.email "xauto-bot@users.noreply.github.com"
           git add -A config/rates.json data/listings.json data/vin_cache.json data/mc_usage.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/eu_market.json data/nettiauto.json.gz data/nettiauto_state.json data/x
           git diff --cached --quiet || git commit -m "Ilmoitukset päivitetty $(date -u +%F)"
-          git pull --rebase -q origin main || true
-          git push
+          # Toinen ajo (esim. Facebook-autot tai push-ajo) on voinut tallentaa samaan aikaan. listings.json on yksi rivi, joten
+          # rinnakkainen muutos = ristiriita koko tiedostossa → otetaan tämän ajon tuore versio (-X theirs = oma commit rebasessa)
+          # ja yritetään uudelleen. Ennen: "git pull --rebase || true" jätti rebasen kesken ja push kaatoi ajon (exit 128).
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs -q origin main; then git push && exit 0; else git rebase --abort || true; fi
+            sleep $((i * 10))
+          done
+          exit 1
       - name: Tyhjennä jsDelivr-välimuisti
         run: |
           for f in data/listings.json listings.js listings.css; do curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" > /dev/null || true; done

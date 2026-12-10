@@ -177,7 +177,7 @@ const r100 = (n) => Math.round(n / 100) * 100;
 
 async function usdEur() {
   try {
-    const t = await (await fetch("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml")).text();
+    const t = await (await fetch("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", { signal: AbortSignal.timeout(20000) })).text();
     const m = t.match(/currency='USD' rate='([\d.]+)'/);
     const d = t.match(/time='(\d{4}-\d{2}-\d{2})'/);
     if (m) return { rate: +m[1], date: d ? d[1] : today.toISOString().slice(0, 10), src: "EKP" };
@@ -200,7 +200,7 @@ async function search(q, state) {
     if (adCalls >= AD_MAX) { FAILED.add(q.make + "|" + q.model); console.error("auto.dev: ajon hakuraja", AD_MAX, "täynnä"); break; }
     adCalls++;
     const url = "https://api.auto.dev/listings?" + p.toString();
-    const res = await fetch(url, { headers: { Authorization: "Bearer " + KEY } });
+    const res = await fetch(url, { headers: { Authorization: "Bearer " + KEY }, signal: AbortSignal.timeout(60000) });
     if (!res.ok) {
       FAILED.add(q.make + "|" + q.model);
       const body = (await res.text()).slice(0, 300);
@@ -249,7 +249,7 @@ async function searchMCZip(q, ZIP) {
     for (let k = 0; k < 3; k++) {
       await new Promise((r) => setTimeout(r, k ? 2500 : 400));
       mcUsage.calls++;
-      res = await fetch("https://api.marketcheck.com/v2/search/car/active?" + p.toString());
+      res = await fetch("https://api.marketcheck.com/v2/search/car/active?" + p.toString(), { signal: AbortSignal.timeout(60000) });
       if (res.status !== 429) break;
     }
     if (!res.ok) { console.error("MarketCheck HTTP", res.status, q.make, q.model, (await res.text()).slice(0, 200).replace(MCKEY, "***")); ok = false; break; }
@@ -667,7 +667,11 @@ const MOCK_DATA = [
 
 const fx = MOCK ? { rate: S.usdEurFallback, date: "testi", src: "asetukset" } : await usdEur();
 // Tullin vahvistama kuukausikurssi tullausarvoon (Patrik 8.12.2026). Varajärjestys: Tulli.fi → EKP-sääntö → config/rates.json → pankin kurssi.
-const fxT = await customsRate({ ROOT, today, bank: fx, fallback: S.usdEurFallback, mock: MOCK });
+// Tullin kurssi: verkkovirhe tai sivun muutos ei saa kaataa yöajoa → varalla pankin kurssi / usdEurFallback
+const fxT = await customsRate({ ROOT, today, bank: fx, fallback: S.usdEurFallback, mock: MOCK }).catch((e) => {
+  console.error("Tullin kurssi:", e.message);
+  return { rate: fx.rate || S.usdEurFallback, kk: today.toISOString().slice(0, 7), src: "pankin kurssi (Tullin kurssin haku epäonnistui)" };
+});
 console.log("Valuuttakurssit: pankki " + fx.rate + " (" + fx.src + " " + fx.date + "), Tulli " + fxT.rate + " (" + fxT.src + ", " + fxT.kk + ")");
 const RECOMPUTE = process.argv.includes("--recompute");
 let raw = [];
@@ -709,7 +713,10 @@ if (MOCK) {
     for (const i of QORD) {
       const q = Q[i];
       if (!due(i, DISCOVER ? 1 : (S.autodevRyhmat || 3))) continue;
-      for (const st of STATES) { const r = await search(q, st); console.log(q.make, q.model, st || "kaikki", r.length); counts[q.make + " " + q.model + " " + (st || "")] = r.length; raw.push(...r); }
+      for (const st of STATES) {
+        // verkkovirhe (esim. aikakatkaisu) yhdessä haussa ei kaada yöajoa: haku merkitään epäonnistuneeksi ja vanhat autot säilyvät
+        let r = []; try { r = await search(q, st); } catch (e) { FAILED.add(q.make + "|" + q.model); console.error("auto.dev", q.make, q.model, e.message); }
+        console.log(q.make, q.model, st || "kaikki", r.length); counts[q.make + " " + q.model + " " + (st || "")] = r.length; raw.push(...r); }
       if (!FAILED.has(q.make + "|" + q.model)) doneAD.add(MK(q));
     }
   }
@@ -719,7 +726,7 @@ if (MOCK) {
       for (let zi = 0; zi < ZIPS.length; zi++) {
         if (q.mc === false) continue; // vain auto.dev (säästää MarketCheckin kuukausikiintiötä)
         if (!due(i + zi, zi === 0 ? (S.marketcheckRyhmatNY || 3) : (S.marketcheckRyhmatMuut || 10))) continue;
-        const r = await searchMCZip(q, ZIPS[zi]);
+        let r; try { r = await searchMCZip(q, ZIPS[zi]); } catch (e) { console.error("MarketCheck", q.make, q.model, e.message); r = { rows: [], ok: false }; }
         console.log("MC", q.make, q.model, ZIPS[zi], r.rows.length, r.ok ? "" : "(epäonnistui)");
         counts["MC " + q.make + " " + q.model + " " + ZIPS[zi]] = r.rows.length; raw.push(...r.rows);
         if (r.ok) doneMC.add(MK(q) + "|" + ZIPS[zi]);
@@ -945,7 +952,7 @@ if (!MOCK && !DISCOVER && !RECOMPUTE && MCKEY) {
     await new Promise((r) => setTimeout(r, 400));
     mcUsage.calls++;
     try {
-      const res = await fetch("https://api.marketcheck.com/v2/listing/car/" + encodeURIComponent(c.mcId) + "?api_key=" + MCKEY);
+      const res = await fetch("https://api.marketcheck.com/v2/listing/car/" + encodeURIComponent(c.mcId) + "?api_key=" + MCKEY, { signal: AbortSignal.timeout(30000) });
       if (!res.ok) { console.error("MC extra HTTP", res.status, c.vin); continue; }
       const j = await res.json(), e = j.extra || {}, b = j.build || {};
       // arvot voivat olla tekstiä tai olioita ({name, description, category...}) -> otetaan luettava teksti
