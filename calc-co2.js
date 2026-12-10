@@ -6,11 +6,25 @@
    empP       = Verohallinnon aiempien päätösten verotusarvoprosentti
    estCo2     = CO2-arvio moottorin tiedoista (päätöspuumalli)
    massCo2    = laskennallinen CO2 kokonaismassasta ja käyttövoimasta (Verohallinnon taulukko, autoverolaki 5 a §), kun EU-CO2 puuttuu.
-                Patrik 9.12.2026 (Verohallinnon ohje): USA:n EPA-arvoa EI käytetä veroprosenttiin, jos virallinen EU-WLTP/NEDC-arvo puuttuu. */
+                Patrik 9.12.2026 (Verohallinnon ohje): USA:n EPA-arvoa EI käytetä veroprosenttiin, jos virallinen EU-WLTP/NEDC-arvo puuttuu.
+   massHint   = laskurin kokonaismassaehdotus (10.12.2026): CarSpecsAPI-välimuisti (data/carspecs_cache.json) → config/kokonaismassa.json.
+                Sama järjestys kuin yöajon scripts/verotusarvo.mjs gvwrFor (ilman VIN-dekoodausta). Aineisto set({km,cs}). */
 (function(G){
 G.XAUTO_CO2=function(){
-var EP=null,C2=null,PT=null,CM=null;
-function set(o){if("epa" in o)EP=o.epa;if("c2" in o)C2=o.c2;if("pt" in o)PT=o.pt;if("cm" in o)CM=o.cm;}
+var EP=null,C2=null,PT=null,CM=null,KMT=null,CSC=null;
+function set(o){if("epa" in o)EP=o.epa;if("c2" in o)C2=o.c2;if("pt" in o)PT=o.pt;if("cm" in o)CM=o.cm;if("km" in o)KMT=o.km;if("cs" in o)CSC=o.cs;}
+/* Kokonaismassan ehdotus (kg) merkille, mallille ja vuosimallille: { lo, hi, src } tai null. Ei lomaketta: arvot parametreina. */
+function massHint(make,model,year){
+  var up=function(x){return String(x||"").trim().toUpperCase().replace(/\s+/g," ")},nz=function(x){return up(x).replace(/[\s-]/g,"")};
+  var mk=up(make),md=up(model),y=+year||0;if(!mk||!md)return null;
+  var e=CSC&&CSC.malli&&CSC.malli[mk+"|"+md+"|"+y];
+  if(e&&e.kg)return{lo:e.kg[0],hi:e.kg[1],src:"CarSpecsAPI"+(e.name?" ("+e.name+")":"")};
+  var T=(KMT&&KMT.mallit)||{},hit=null;
+  Object.keys(T).forEach(function(k){if(hit&&hit.yr)return;var p=k.split("|");if(p[0]!==mk)return;
+    if(!(md===p[1]||md.indexOf(p[1]+" ")===0||nz(md)===nz(p[1])))return;
+    if(p[2]){var r=p[2].split("-"),a=r[0]?+r[0]:0,b=r[1]?+r[1]:0;if((a&&y<a)||(b&&y>b))return;hit={v:T[k],yr:true};}else if(!hit)hit={v:T[k]};});
+  return hit?{lo:hit.v[0],hi:hit.v[1],src:"tyypillinen kokonaismassa (valmistajien GVWR-vaihteluväli)"}:null;
+}
 function epaLookup(make,model,reg,cc,kw){
   if(!EP||!reg)return null;var mk=String(make).trim().toUpperCase().replace(/\s+/g," "),md=String(model).trim().toUpperCase().replace(/\s+/g," ");
   var mks=[mk];if(mk==="DODGE"&&/^RAM/.test(md))mks.push("RAM");if(mk==="RAM")mks.push("DODGE");
@@ -78,6 +92,6 @@ function estCo2(i){
    Veroprosentti haetaan ensirekisteröintipäivän taulukosta 1 (NEDC-sarake, ei WLTP-taulukkoa): rate(reg, v, false). */
 function massCo2(gm,kw,diesel){if(!(gm>0))return null;var base=diesel?gm*0.1109-49.8028:gm*0.1109-5.1164,ratio=kw>0?kw/gm:0,mult=ratio>=0.15;
   base=Math.round(base);return{v:Math.round(base*(mult?1.5:1)),base:base,gm:Math.round(gm),ratio:ratio,mult:mult,mass:true,wltp:false};}
-return{set:set,lookupCo2:lookupCo2,epaLookup:epaLookup,empP:empP,estCo2:estCo2,massCo2:massCo2};
+return{set:set,lookupCo2:lookupCo2,epaLookup:epaLookup,empP:empP,estCo2:estCo2,massCo2:massCo2,massHint:massHint};
 };
 })(typeof globalThis!=="undefined"?globalThis:window);
