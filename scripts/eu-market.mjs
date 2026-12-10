@@ -98,7 +98,7 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
         if (api) { const a = await api(url); j = a.status === 200 ? a.json : null; }
         else {
           tok = tok || await token(id, sec);
-          const r = await fetch(url, { headers: { Authorization: "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": E.marketplace || "EBAY_DE", "Accept-Language": "de-DE" } });
+          const r = await fetch(url, { headers: { Authorization: "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": E.marketplace || "EBAY_DE", "Accept-Language": "de-DE" }, signal: AbortSignal.timeout(30000) });
           if (r.status === 429) { res.stop = "eBay 429"; break; }
           j = r.ok ? await r.json() : null;
           if (!r.ok) log("EU-verrokit: eBay.de HTTP", r.status, make, model);

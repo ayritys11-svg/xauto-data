@@ -152,6 +152,7 @@ export async function token(id, sec) {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", Authorization: "Basic " + Buffer.from(id + ":" + sec).toString("base64") },
     body: "grant_type=client_credentials&scope=" + encodeURIComponent("https://api.ebay.com/oauth/api_scope"),
+    signal: AbortSignal.timeout(30000), // jumiutunut yhteys ei saa pysäyttää yöajoa
   });
   const j = await r.json().catch(() => ({}));
   if (!j.access_token) throw new Error("eBay-token epäonnistui (HTTP " + r.status + "): " + (j.error || "") + " " + (j.error_description || ""));
@@ -185,7 +186,7 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
     tok = tok || await token(id, sec);
     for (let k = 0; k < 2; k++) {
       await new Promise((r) => setTimeout(r, 120));
-      const r = await fetch(url, { headers: { Authorization: "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": mkt, "Accept-Language": "en-US" } });
+      const r = await fetch(url, { headers: { Authorization: "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": mkt, "Accept-Language": "en-US" }, signal: AbortSignal.timeout(30000) });
       const j = await r.json().catch(() => ({}));
       status = r.status;
       if (r.ok) return j;

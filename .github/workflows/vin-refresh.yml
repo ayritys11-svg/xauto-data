@@ -19,7 +19,13 @@ jobs:
           git config user.email "xauto-bot@users.noreply.github.com"
           git add -A data/listings.json data/vin_cache.json data/x
           git diff --cached --quiet || git commit -m "VIN-tiedot ja varusteet päivitetty $(date -u +%F) [skip ci]"
-          git pull --rebase -q origin main || true
-          git push
+          # Toinen ajo (esim. Facebook-autot tai push-ajo) on voinut tallentaa samaan aikaan. listings.json on yksi rivi, joten
+          # rinnakkainen muutos = ristiriita koko tiedostossa → otetaan tämän ajon tuore versio (-X theirs = oma commit rebasessa)
+          # ja yritetään uudelleen. Ennen: "git pull --rebase || true" jätti rebasen kesken ja push kaatoi ajon (exit 128).
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs -q origin main; then git push && exit 0; else git rebase --abort || true; fi
+            sleep $((i * 10))
+          done
+          exit 1
       - name: Tyhjennä jsDelivr-välimuisti
         run: curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/data/listings.json" > /dev/null || true
