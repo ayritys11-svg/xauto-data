@@ -147,7 +147,7 @@ function mockApi(root) {
   };
 }
 
-async function token(id, sec) {
+export async function token(id, sec) {
   const r = await fetch("https://api.ebay.com/identity/v1/oauth2/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", Authorization: "Basic " + Buffer.from(id + ":" + sec).toString("base64") },

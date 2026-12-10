@@ -4,7 +4,9 @@
    lookupCo2  = Verohallinnon CO2-taulukko (malli, teho, cc, vuosi)
    epaLookup  = USA:n EPA-arvot; teho (kW) välitetään 5. parametrina ja palautetaan vain tietona (kw)
    empP       = Verohallinnon aiempien päätösten verotusarvoprosentti
-   estCo2     = CO2-arvio moottorin tiedoista (päätöspuumalli) */
+   estCo2     = CO2-arvio moottorin tiedoista (päätöspuumalli)
+   massCo2    = laskennallinen CO2 kokonaismassasta ja käyttövoimasta (Verohallinnon taulukko, autoverolaki 5 a §), kun EU-CO2 puuttuu.
+                Patrik 9.12.2026 (Verohallinnon ohje): USA:n EPA-arvoa EI käytetä veroprosenttiin, jos virallinen EU-WLTP/NEDC-arvo puuttuu. */
 (function(G){
 G.XAUTO_CO2=function(){
 var EP=null,C2=null,PT=null,CM=null;
@@ -70,6 +72,12 @@ function estCo2(i){
   var v=Math.exp(s),q=i.cc>3500?m.q.b:m.q.s;
   return{v:Math.round(v),lo:Math.round(v*Math.exp(q[0])),hi:Math.round(v*Math.exp(q[1])),est:true,wltp:W===1,t:"",withMass:i.mass>0};
 }
-return{set:set,lookupCo2:lookupCo2,epaLookup:epaLookup,empP:empP,estCo2:estCo2};
+/* Kokonaismassa (kg) + käyttövoima -> laskennallinen CO2 (g/km). Bensiini ja bensiinihybridit 0,1109 x m - 5,1164, diesel 0,1109 x m - 49,8028
+   (vero.fi esimerkki: 1 570 kg bensiini = 169 g/km). Jos teho / kokonaismassa >= 0,15 kW/kg, taulukon (pyöristetty) arvo kerrotaan 1,5:llä ja pyöristetään
+   (vero.fi: 257 kW / 1 570 kg = 0,164 -> 169 x 1,5 = 254 g/km -> 42,9 %).
+   Veroprosentti haetaan ensirekisteröintipäivän taulukosta 1 (NEDC-sarake, ei WLTP-taulukkoa): rate(reg, v, false). */
+function massCo2(gm,kw,diesel){if(!(gm>0))return null;var base=diesel?gm*0.1109-49.8028:gm*0.1109-5.1164,ratio=kw>0?kw/gm:0,mult=ratio>=0.15;
+  base=Math.round(base);return{v:Math.round(base*(mult?1.5:1)),base:base,gm:Math.round(gm),ratio:ratio,mult:mult,mass:true,wltp:false};}
+return{set:set,lookupCo2:lookupCo2,epaLookup:epaLookup,empP:empP,estCo2:estCo2,massCo2:massCo2};
 };
 })(typeof globalThis!=="undefined"?globalThis:window);

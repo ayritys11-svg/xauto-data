@@ -1,0 +1,22 @@
+{
+  "_ohje": "Takaisinmaksumenetelmän EU-verrokit harvinaisille malleille (Patrik 9.12.2026, Verohallinnon ohje). Järjestys: a) Saksa (eBay.de Browse API, EBAY_DE, samat EBAY_CLIENT_ID/SECRET-avaimet) + tämän tiedoston DE-havainnot, b) Ruotsi (ruotsi-taulukko, SEK -> EUR), c) muut EU-maat (havainnot, esim. mobile.de / AutoScout24 -käsihavainnot). Kaava: mediaani / (1 + maan ALV) x 1,255 / (1 - Suomen veroprosentti). Hinta = myyntihinta sis. maan ALV. Vuosi ±1 v. Välimuisti data/eu_market.json, sama malli haetaan uudelleen vasta jaahyPaivaa päästä.",
+  "kaytossa": true,
+  "jaahyPaivaa": 30,
+  "vuosiToleranssi": 1,
+  "minOsumat": 3,
+  "ebayDe": {
+    "kaytossa": true,
+    "marketplace": "EBAY_DE",
+    "kategoria": 9801,
+    "maxHautAjo": 40,
+    "minHintaEur": 2000,
+    "_huom": "Haku käyttää samaa eBayn vuorokausikiintiötä kuin eBay Motors US (data/ebay_usage.json, settings.json ebay.hakuKutsujaMaxVrk)."
+  },
+  "alv": { "DE": 0.19, "SE": 0.25, "NL": 0.21, "BE": 0.21, "AT": 0.20, "FR": 0.20, "DK": 0.25, "EE": 0.24, "PL": 0.23, "IT": 0.22, "ES": 0.21 },
+  "sekEur": 0.087,
+  "_sekEur": "SEK -> EUR -muuntokerroin Ruotsin hinnoille (päivitä tarvittaessa, esim. EKP:n kurssi). 1 SEK = 0,087 EUR (11,5 SEK / EUR).",
+  "_ruotsi": "Ruotsalaiset havainnot (Wayke, Kvdbil, Riddermark, Blocket ...): { \"merkki\": \"FORD\", \"malli\": \"BRONCO\", \"vuosi\": 2022, \"hintaSek\": 749000, \"km\": 20000, \"lahde\": \"Wayke\", \"pvm\": \"2026-12-01\" }",
+  "ruotsi": [],
+  "_havainnot": "Muut EU-havainnot (myös Saksa): { \"maa\": \"DE\", \"merkki\": \"FORD\", \"malli\": \"BRONCO\", \"vuosi\": 2022, \"hintaEur\": 62900, \"km\": 15000, \"lahde\": \"mobile.de\", \"pvm\": \"2026-12-01\" }",
+  "havainnot": []
+}

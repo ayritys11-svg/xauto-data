@@ -14,6 +14,9 @@ import { makeNormalizer, buildMarket, tier2, choose, fuelClass, driveClass } fro
 import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
 import { priceBreakdown } from "./price.mjs";
+import { taxCo2, optionsAllowed, euValue, rareValue, tuontiArvo } from "./verotusarvo.mjs";
+import { loadEuMarket } from "./eu-market.mjs";
+import { extract as carFeatures } from "../tools/features.mjs";
 import { customsRate } from "./customs-rate.mjs";
 import { fetchEbay } from "./ebay-fetcher.mjs";
 import { vehicleFacts, getEligibleVehicleClasses, dutyFor, n1Deduction, LABELS } from "./vehicle-class.mjs";
@@ -41,6 +44,9 @@ function readX(vin) { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "d
 
 const X = loadEngine(ROOT);
 const M = X.M();
+// Verohallinnon ohje (Patrik 9.12.2026): kokonaismassa-taulukko (ei EU-CO2:ta → massan ja käyttövoiman veroprosentti) ja EU-verrokit (takaisinmaksumenetelmä)
+const MASS = JSON.parse(fs.readFileSync(path.join(ROOT, "config/kokonaismassa.json"), "utf8"));
+const EU = loadEuMarket(ROOT);
 const CORE = JSON.parse(fs.readFileSync(path.join(ROOT, "data/autovero_core.json"), "utf8"));
 const FLEET = JSON.parse(fs.readFileSync(path.join(ROOT, "data/fleet.json"), "utf8")).d;
 // Montako samaa mallia Suomessa on liikenteessä (Traficom)
@@ -456,7 +462,7 @@ function calc(L, fx) {
   const VF = vehicleFacts(vd, { make: v.make, model: v.model, trim: v.trim, ver: L.mx && L.mx.ver, seats: L.mx && L.mx.seats, title: v.trim, body: L.mx && L.mx.body });
 
   // 1) CO2 ja veroprosentti
-  let cons = null, co2 = null, co2lo = null, co2hi = null, co2src = "", p = 0, pSrc = "", pA = [0, 0];
+  let cons = null, co2 = null, co2lo = null, co2hi = null, co2src = "", p = 0, pSrc = "", pA = [0, 0], TC = null;
   if (F.ev) {
     // Täyssähköauto: ei autoveroa, jos otettu käyttöön 1.10.2021 tai myöhemmin. Sitä ennen 0 g/km -auton vero oli 2,7 %.
     const r0 = M.rate(reg, 0, W, false);
@@ -464,24 +470,15 @@ function calc(L, fx) {
     if (p > 0) warn.push("Auto on todennäköisesti otettu käyttöön ennen 1.10.2021, jolloin täyssähköautonkin autovero on " + String(p).replace(".", ",") + " %. Jos käyttöönotto on 1.10.2021 tai myöhemmin, autoveroa ei makseta.");
   }
   else {
+    // EPA:n arvo vain kulutustiedoksi (l/100 km), EI veroprosenttiin (Verohallinnon ohje, Patrik 9.12.2026)
     const e = epaMatch(mk, v, F, cc, year);
-    if (e) { co2 = e.v; co2lo = e.lo; co2hi = e.hi; co2src = e.src; cons = e.cons;
-      if (e.hi - e.lo > 10) warn.push("EPA-datassa on tälle autolle useita versioita (" + e.lo + " – " + e.hi + " g/km). Tarkka arvo varmistetaan VIN-numerosta tarjousvaiheessa."); }
-    let massW = false;
-    // Raskaat pickupit (esim. F-250, RAM 2500) puuttuvat EPA:sta: CO2 kokonaismassasta (autoverolaki 5 a §), NEDC-taulukko
-    if (co2 == null && VF.pickup && VF.gvwr_kg_lo > 0) {
-      const sub = F.t === "D" ? 49.8 : 5.1;
-      const mc = (kg) => Math.round(kg * 0.1109 - sub) * (kw && kw / kg >= 0.15 ? 1.5 : 1);
-      co2lo = mc(VF.gvwr_kg_lo); co2hi = mc(Math.min(VF.gvwr_kg_hi, VF.gvwr_kg_lo + 1500)); co2 = Math.round((co2lo + co2hi) / 2); massW = true;
-      co2src = "kokonaismassasta " + VF.gvwr_kg_lo + "–" + VF.gvwr_kg_hi + " kg (autoverolaki 5 a §)";
-      warn.push("Tälle mallille ei ole virallista CO₂-arvoa, joten henkilöauton autovero on laskettu kokonaismassasta. Tarkka kokonaismassa näkyy auton tyyppikilvestä.");
-    }
-    if (co2 == null) { DBG && console.error("ei CO2", vin, mk, v.model); return null; }
-    const r = M.rate(reg, co2, massW ? false : W, false);
-    if (!r || r.p == null) { DBG && console.error("ei prosenttia", vin, co2); return null; }
-    p = r.p; pSrc = r.src;
-    pA = [M.rate(reg, co2lo, massW ? false : W, false).p, M.rate(reg, co2hi, massW ? false : W, false).p];
-    if (F.phev) warn.push("Lataushybridin CO₂ tarkistetaan erikseen: EPA:n arvo ei suoraan vastaa EU-mittausta.");
+    if (e) cons = e.cons;
+    // CO2 ja veroprosentti: EU-CO2 vain EY-tyyppihyväksytylle (EU/ETA-lähtömaa), muuten kokonaismassan ja käyttövoiman taulukko (scripts/verotusarvo.mjs)
+    TC = taxCo2({ X, M, make: mk, models, kw, reg, ptype: F.t, cc, VF, year, body: vd.BodyClass, origin: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(String(rl.state || "").toUpperCase()) ? "CA" : "US"), table: MASS, allowDefault: !!e });
+    if (!TC) { DBG && console.error("ei prosenttia", vin, mk, v.model); return null; }
+    co2 = TC.co2; co2lo = TC.co2lo; co2hi = TC.co2hi; co2src = TC.src; p = TC.p; pSrc = TC.pSrc; pA = TC.pA;
+    warn.push(...TC.warn);
+    if (F.phev && TC.method === "eu") warn.push("Lataushybridin CO₂ tarkistetaan erikseen auton EU-asiakirjoista.");
   }
 
   // 2) Verotusarvo (paras malli-nimi = pienin hajonta)
@@ -499,10 +496,8 @@ function calc(L, fx) {
   // Tuontihintaan perustuva verotusarvo: (tuonti + rekisteröinti + 10 % kate) / (1 - veroprosentti)
   const stEarly = String(rl.state || "").toUpperCase();
   const carE = priceUsd / fx.rate, shipE = S.lansiosavaltiot.includes(stEarly) ? S.kuljetus.lansi : S.kuljetus.ita;
-  const dutyE = (carE + shipE) * S.tulli; // tulli aina ilman alkuperäetuutta (Patrik 7.12.2026), ks. scripts/price.mjs
-  const landedE = (carE + shipE + dutyE + S.huolinta) * (1 + S.alv) + S.katsastusJaRekisterointi;
-  const Vfb = landedE * 1.10 / (1 - Math.min(p, 50) / 100);
-  let noCompare = false;
+  const { Vfb, VI, SI } = tuontiArvo({ S, carE, shipE, p }); // scripts/verotusarvo.mjs (kaava ennallaan)
+  let noCompare = false, euKey = null;
   // Jos tehoryhmässä on vähän päätöksiä, käytetään lähintä saman mallin tehoryhmää (±12 %), jossa niitä on riittävästi
   // Myös kun arvio on jouduttu laskemaan koko mallin kaikista tehoversioista (iso heitto)
   if (best && ((best.n || 0) < 10 || /eri tehot/.test(best.level || "")) && kw) {
@@ -524,19 +519,27 @@ function calc(L, fx) {
     }
   }
   // Tuontihinta-arvion kalibrointi (11/2026): luotettavilla arvioilla (s < 0,13, 428 autoa) ln(V / Vfb) keskimäärin -0,326, hajonta 0,284
-  const VI = Vfb * Math.exp(-0.326), SI = 0.284;
+  // Harvinaiset mallit: Verohallinnon takaisinmaksumenetelmä EU-verrokeista (Saksa → Ruotsi → muu EU, scripts/eu-market.mjs), varalla tuontihinta
+  let euR = null, EV = null, method = null;
+  const euFor = () => { euR = EU.get(mk, String(v.model), year, { models }); EV = euValue(euR, p, S.alv); if (!euR) euKey = EU.key(mk, models[0], year); };
   if (!best) {
-    best = { V: VI, VLow: VI * Math.exp(-1.28 * SI), VHigh: VI * Math.exp(1.28 * SI), s: SI, n: 0, md: models[0], level: "Ei Verohallinnon päätöksiä tästä mallista: arvio tuontihinnasta", warnings: [] };
-    noCompare = true;
-    warn.push("Verohallinnolla ei ole päätöksiä tästä mallista, joten auton arvo Suomessa on arvioitu tuontihinnasta. Suosittelemme pyytämään Verohallinnolta ennakkoratkaisun ennen ostoa.");
+    euFor();
+    const R = rareValue({ best: null, EV, eu: euR, VI, SI });
+    best = { V: R.V, VLow: R.VLow, VHigh: R.VHigh, s: R.s, n: 0, md: models[0], level: EV ? R.label : "Ei Verohallinnon päätöksiä tästä mallista: arvio tuontihinnasta", warnings: [] };
+    method = R; noCompare = true;
+    warn.push(EV ? "Verohallinnolla ei ole päätöksiä tästä mallista, joten verotusarvo on laskettu Verohallinnon takaisinmaksumenetelmällä (" + R.label.replace(/^Takaisinmaksumenetelmä: /, "") + "). Suosittelemme pyytämään Verohallinnolta ennakkoratkaisun ennen ostoa."
+      : "Verohallinnolla ei ole päätöksiä tästä mallista, joten auton arvo Suomessa on arvioitu tuontihinnasta. Suosittelemme pyytämään Verohallinnolta ennakkoratkaisun ennen ostoa.");
   } else if ((best.n || 0) < 10 || (best.s || 0) >= 0.2 || best.V > Vfb * 2.5 || (fleetCount(mk, models) < 300 && (best.warnings || []).some((w) => /vanhempi kuin|ulkopuolelle/.test(w)))) {
     // Vähän päätöksiä tai arvio ristiriidassa tuontihinnan kanssa (verotusarvo ei voi olla alle tuontikulujen)
     // Vähän päätöksiä: yhdistetään päätöksiin ja tuontihintaan perustuva arvio
     // Kaksi toisistaan riippumatonta arviota painotetaan tarkkuudellaan (käänteisvarianssi)
-    const few = (best.n || 0) < 10, s1 = Math.max(best.s || 0, few ? 0.3 : 0.15), w1 = 1 / (s1 * s1), w2 = 1 / (SI * SI);
-    const Vm = Math.exp((w1 * Math.log(best.V) + w2 * Math.log(VI)) / (w1 + w2)), sm = 1 / Math.sqrt(w1 + w2);
+    // Takaisinmaksuarvio (EU-verrokit) korvaa tuontihinta-arvion, kun EU-verrokkeja on (scripts/verotusarvo.mjs rareValue: sama käänteisvarianssi)
+    const few = (best.n || 0) < 10, s1 = Math.max(best.s || 0, few ? 0.3 : 0.15);
+    euFor();
+    const R = rareValue({ best, few, s1, EV, eu: euR, VI, SI }), Vm = R.V, sm = R.s;
     if (few || best.V > Vfb * 2.5) noCompare = fleetCount(mk, models) < 300;
-    best = Object.assign({}, best, { V: Vm, VLow: Vm * Math.exp(-1.28 * sm), VHigh: Vm * Math.exp(1.28 * sm), s: sm, level: few ? "Vähän päätöksiä (" + (best.n || 0) + "): yhdistetty arvio päätöksistä ja tuontihinnasta" : best.V > Vfb * 2.5 ? "Päätökset koskevat eri ikäisiä tai erilaisia autoja: yhdistetty arvio päätöksistä ja tuontihinnasta" : best.level + ", yhdistetty tuontihintaan" });
+    method = R;
+    best = Object.assign({}, best, { V: Vm, VLow: Vm * Math.exp(-1.28 * sm), VHigh: Vm * Math.exp(1.28 * sm), s: sm, level: EV ? R.label : few ? "Vähän päätöksiä (" + (best.n || 0) + "): yhdistetty arvio päätöksistä ja tuontihinnasta" : best.V > Vfb * 2.5 ? "Päätökset koskevat eri ikäisiä tai erilaisia autoja: yhdistetty arvio päätöksistä ja tuontihinnasta" : best.level + ", yhdistetty tuontihintaan" });
   }
   // Varmistus: verrataan koko mallin päätöksiin. Iso ero = teho tai ryhmä luultavasti väärin.
   let clash = false;
@@ -559,18 +562,24 @@ function calc(L, fx) {
       if (!noCompare && (best.n || 0) >= 3) {
         const w1 = 1 / Math.max(best.s || 0.3, 0.04) ** 2, w2 = 1 / b.s ** 2, Vb = Math.exp((w1 * Math.log(best.V) + w2 * Math.log(b.V)) / (w1 + w2)), sb = 1 / Math.sqrt(w1 + w2);
         best = Object.assign({}, best, { V: Vb, VLow: Vb * Math.exp(-1.28 * sb), VHigh: Vb * Math.exp(1.28 * sb), s: sb, level: (best.level || "") + " + " + b.n + " tuoretta päätöstä (12 kk)" });
+        method = { method: (method && method.method) || "vero", label: (method ? method.label : "Verohallinnon päätökset") + " + " + b.n + " toteutunutta päätöstä (12 kk)" };
       } else {
         best = Object.assign({}, best, { V: b.V, VLow: b.V * Math.exp(-1.28 * b.s), VHigh: b.V * Math.exp(1.28 * b.s), s: b.s, n: b.n, level: b.n + " tuoretta Veron päätöstä samasta mallista (12 kk)" });
-        noCompare = false;
+        noCompare = false; method = { method: "vero-12kk", label: "Verohallinnon päätökset (" + b.n + " toteutunutta päätöstä, 12 kk)" };
       }
     }
   }
-  // Taso 2: tarkennetaan Nettiauton hinnoilla (pyyntihinta miinus Veron 3–15 % vähennys), kun ne ovat sopusoinnussa päätösten kanssa
-  if (T2 && !noCompare && T2.models.includes(T2.N.key(v.make, v.model))) {
-    const t = tier2({ make: v.make, model: String(v.model), year, km, fuel: F.fi, drive: v.drivetrain, kw }, T2.mkt, T2.N);
+  // Taso 2: tarkennetaan Nettiauton hinnoilla (pyyntihinta miinus Veron 3–15 % vähennys), kun ne ovat sopusoinnussa päätösten kanssa.
+  // Yleiset mallit (Patrik 9.12.2026): kaikki mallit, joita Suomessa on vähintään verotusarvo.yleinenMalliRaja (2 000) kpl, saman mallin ja
+  // vuosimallin Nettiauto-mediaani (sameYear). Varustelu ja lisävarusteet vain enintään 24 kk vanhoille (optionsAllowed).
+  const yleinen = fleetCount(mk, models) >= ((S.verotusarvo && S.verotusarvo.yleinenMalliRaja) || 2000);
+  if (T2 && !noCompare && (yleinen || T2.models.includes(T2.N.key(v.make, v.model)))) {
+    const optionsOk = optionsAllowed(reg, today), FT = optionsOk ? carFeatures({ title: [v.make, v.model, v.trim].join(" "), trim: v.trim }, vd) : null;
+    const t = tier2({ make: v.make, model: String(v.model), year, km, fuel: F.fi, drive: v.drivetrain, kw, optionsOk, ...(FT ? { features: FT.features, trimTokens: FT.trimTokens } : {}) }, T2.mkt, T2.N, { sameYear: true });
     const c = choose({ V: best.V, s: best.s, n: best.n }, t, null);
     if (c && c.reliability !== "ESTIMATED" && /Nettiauto/.test(c.method)) {
       best = Object.assign({}, best, { V: c.V, VLow: c.V * Math.exp(-1.28 * c.s), VHigh: c.V * Math.exp(1.28 * c.s), s: c.s, level: (best.level || "") + ", tarkennettu " + t.n + " Nettiauto-ilmoituksella" });
+      method = { method: ((method && method.method) || "vero") + "+nettiauto", label: (method ? method.label : "Verohallinnon päätökset") + " + Nettiauto-mediaani (" + t.n + " saman mallin ilmoitusta" + (t.eqAdj ? ", varustekorjaus " + String(t.eqAdj).replace(".", ",") + " %" : "") + ")" };
     }
   }
   const V = best.V, VLo = best.VLow, VHi = best.VHigh;
@@ -585,6 +594,9 @@ function calc(L, fx) {
   // Valmiit päätökset hylätään, jos niiden veroprosentti on aivan eri luokkaa kuin CO2-laskennan (esim. bensiini-Cayenne 41 %
   // vs. samalla moottoriteholla rekisteröidyt E-Hybrid-lataushybridit ~6 %): silloin päätökset koskevat eri käyttövoimaa.
   if (same && p > 0 && Math.abs(same.p - p) > 8 && (same.p / p < 0.5 || same.p / p > 2)) same = null;
+  // Massataulukko (ei EU-CO2:ta, Verohallinnon ohje 9.12.2026): veroprosentti tulee aina kokonaismassasta, joten muiden autojen
+  // päätösten prosentteja (niiden omat CO2-arvot) ei keskiarvoteta mukaan (sama periaate kuin laskurissa calc.js "Rivi 2 ei koske tätä autoa").
+  if (TC && TC.method === "massa") same = null;
   const taxA = V * p / 100, taxB = same ? V * same.p / 100 : null;
   const tax = taxB != null ? (taxA + taxB) / 2 : taxA;
   const pLo = Math.min(p, pA[0], same ? same.p : p), pHi = Math.max(p, pA[1], same ? same.p : p);
@@ -628,6 +640,8 @@ function calc(L, fx) {
     ...(vcl.length > 1 ? { vcl: vcl.map((x) => x.id) } : {}), ...(VF.pickup && L.mx && L.mx.ver ? { ver: L.mx.ver } : {}),
     autovero: {
       V: r10(V), VLo: r10(VLo), VHi: r10(VHi), s: +sPct.toFixed(3), n: best.n, level: best.level,
+      method: (method && method.label) || "Verohallinnon päätökset (" + (best.n || 0) + " päätöstä)", mKey: (method && method.method) || "vero",
+      ...(TC ? { co2m: TC.method, ...(TC.mass ? { mass: TC.mass } : {}) } : {}), ...(euR ? { eu: { maa: euR.country, med: euR.med, n: euR.n, alv: euR.vat, src: euR.src } } : {}),
       cons, econs: F.ev ? evCons(mk, v, year) : null, kw, vfb: Math.round(Vfb), kwSrc: KG.src, kwSp: KG.sp == null ? 99 : KG.sp, cc, co2, co2lo, co2hi, co2src, p, pSrc, pRange: [pA[0], pA[1]],
       a: r0(taxA), same, b: taxB != null ? r0(taxB) : null, avg: r0(tax)
     },
@@ -635,7 +649,7 @@ function calc(L, fx) {
     fleet: fleetCount(mk, models), fiPrice: noCompare ? null : r100(V), saving: saving == null ? null : r100(saving), sure: saving != null && saving > 0 && conf !== "matala", savingPct: saving == null ? null : +(saving / V * 100).toFixed(1), noCompare,
     confidence: conf, warnings: [...new Set(warn)].slice(0, 4),
     ...(L.fb ? { fb: L.fb } : {}),
-    listedAt: L.createdAt || "", updatedAt: L.updatedAt || "",
+    listedAt: L.createdAt || "", updatedAt: L.updatedAt || "", ...(euKey ? { _euKey: euKey } : {}),
     seen: L.seen || today.toISOString().slice(0, 10), mz: L.mz || ""
   };
 }
@@ -784,6 +798,7 @@ for (const k of Object.keys(FBH)) if (!VC[k]) VC[k] = { EngineHP: FBH[k] };
 // --ebay-mock: testiaineiston vPIC-kentät (teho, vetotapa, GVWR) VIN-dekooderin sijaan, jotta N1/N2-luokittelu testautuu ilman verkkoa
 if (EBAY_MOCK) for (const x of JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/ebay-mock.json"), "utf8")).items) { const vin = (x.localizedAspects.find((a) => /^VIN/.test(a.name)) || {}).value; if (vin && x.vpic) VC[vin] = x.vpic; }
 const FBX = {}; // Facebook-ilmoituksen kuvaus ja varusteet ilmoitussivulle (data/x)
+const EURAW = new Map(); // harvinaiset autot, joille EU-verrokkia ei vielä ollut (lasketaan uudelleen eBay.de-haun jälkeen)
 for (const L of raw) {
   const vin = (L.vehicle && L.vehicle.vin) || L.vin;
   if (!vin || seen.has(vin)) continue;
@@ -795,8 +810,21 @@ for (const L of raw) {
   if (L.fbx) FBX[c.vin] = L.fbx;
   if (S.naytaVainKannattavat && c.saving <= 0) continue;
   c.rare = c.fleet < (S.yleinenRaja || 3000);
-  cars.push(c);
+  cars.push(c); if (c._euKey) EURAW.set(c.vin, L);
 }
+// EU-verrokit (takaisinmaksumenetelmä, scripts/eu-market.mjs): harvinaiset mallit, joilla ei vielä ollut eBay.de-hintoja, haetaan nyt
+// (30 pv jäähy / malli, yhteinen eBayn kiintiö) ja niiden autot lasketaan uudelleen. --mock ja --ebay-sample eivät hae verkosta.
+if (!MOCK && !EBAY_SAMPLE && EU.queue.size) {
+  try {
+    await EU.refresh({ S });
+    for (let i = 0; i < cars.length; i++) {
+      const L = EURAW.get(cars[i].vin); if (!L) continue;
+      let c = null; try { c = calc(L, fx); } catch (e) { console.error(cars[i].vin, e.message); }
+      if (c && !c._euKey) { if (L.fbx) FBX[c.vin] = L.fbx; c.rare = c.fleet < (S.yleinenRaja || 3000); cars[i] = c; }
+    }
+  } catch (e) { console.error("EU-verrokit:", e.message); }
+}
+for (const c of cars) delete c._euKey;
 // Hinta selvästi alle saman mallin ja vuosimallin muiden ilmoitusten: auto on todennäköisesti vaurioitunut (huutokauppa-auto).
 // Terveeseen autoon verrattu Suomen hinta antaisi väärän säästön, joten vertailu jätetään pois ja autoon lisätään varoitus.
 {

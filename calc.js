@@ -17,12 +17,12 @@ function XAUTO_MAIN(headless){var XAB=((document.querySelector(".xac")||{dataset
 var D=null,$=function(i){return document.getElementById(i)};
 var XD=G.XAUTO_DATA;
 /* CO2-haut (calc-co2.js): puhtaat funktiot, aineisto annetaan CO2.set()-kutsulla, teho parametrina. */
-var CO2=G.XAUTO_CO2(),lookupCo2=CO2.lookupCo2,epaLookup=CO2.epaLookup,empP=CO2.empP,estCo2=CO2.estCo2;
+var CO2=G.XAUTO_CO2(),lookupCo2=CO2.lookupCo2,epaLookup=CO2.epaLookup,empP=CO2.empP,estCo2=CO2.estCo2,massCo2=CO2.massCo2;
 /* Verotusarvolaskenta (calc-vero.js): aineisto annetaan VERO.set({an,same})-kutsulla. */
 var VERO=G.XAUTO_VERO(),makeAutovero=VERO.makeAutovero,anResolve=VERO.anResolve,anP=VERO.anP,sameCar=VERO.sameCar;
 /* Moottoritila (scripts/engine.mjs): aineisto annetaan set()-kutsulla, lomaketta ei kytketä. */
 if(headless)return{set:function(o){D=o.core;M=makeAutovero(D);VERO.set({an:o.an,same:o.same});CO2.set({epa:o.epa,pt:o.pt,c2:o.c2,cm:o.cm});},
- M:function(){return M},epaLookup:epaLookup,anP:anP,lookupCo2:lookupCo2,sameCar:sameCar,empP:empP,anResolve:anResolve};
+ M:function(){return M},epaLookup:epaLookup,anP:anP,lookupCo2:lookupCo2,sameCar:sameCar,empP:empP,anResolve:anResolve,massCo2:massCo2};
 function fmt(n){return XD.fmt(n)}
 function fmtp(n){return XD.fmtp(n)}
 function esc(s){return XD.esc(s)}
@@ -188,12 +188,14 @@ function calc(e){
   if(!reg||(needCo2&&(!$("make").value.trim()||!$("model").value.trim()))||(!hasP&&(!$("make").value.trim()||!$("model").value.trim()||km===""))){$("out").innerHTML='<h2>Tulos</h2><div class="note w">Täytä ensirekisteröintipäivä. Jos CO2-arvoa ei ole, täytä myös merkki ja malli (sekä teho ja voimansiirto), niin arvo haetaan Traficomin rekisteristä. Lisäksi tarvitaan joko myyntihinta tai merkki, malli ja ajokilometrit.</div>';return;}
   var co2src=null,basisW=$("basis").value==="wltp",massCo2=null,mpgCo2=null;
   var mpg=+$("mpg").value||0;
-  if(mpg>0&&co2===""&&!$("noco2").checked&&!$("ev").checked){var dz=$("ptype").value==="D"||$("ptype").value==="HD";var mc2=Math.round((dz?10180:8887)/(mpg*1.609344));
-    mpgCo2={v:mc2,mpg:mpg};co2=String(mc2);needCo2=false;basisW=reg>="2018-09-01";}
-  if($("noco2").checked){var gm=+$("gmass").value||0;if(US()&&gm>0)gm=Math.round(gm*0.45359);
-    if(!(gm>0)){$("out").innerHTML='<h2>Tulos</h2><div class="note w">Kun CO2-arvoa ei ole asiakirjoissa, Vero laskee sen kokonaismassasta. Täytä kokonaismassa (Moottorin tiedot -osiossa).</div>';return;}
-    var base=$("ptype").value==="D"||$("ptype").value==="HD"?gm*0.1109-49.8028:gm*0.1109-5.1164,ratio=KW()/gm;
-    var mc=Math.round(base*(ratio>=0.15?1.5:1));massCo2={v:mc,gm:gm,ratio:ratio,mult:ratio>=0.15};co2=String(mc);needCo2=false;$("co2").value=mc;basisW=false;}
+  /* Patrik 9.12.2026 (Verohallinnon ohje): USA:n EPA-arvoa tai EPA-kulutusta (mpg) EI käytetä veroprosenttiin, jos virallinen EU-CO2 puuttuu.
+     Silloin CO2 lasketaan aina kokonaismassasta ja käyttövoimasta (calc-co2.js massCo2, taulukko 1 ensirekisteröintipäivän mukaan). */
+  var epaNo=mpg>0&&co2===""&&!$("noco2").checked&&!$("ev").checked;
+  var gm0=+$("gmass").value||0;if(US()&&gm0>0)gm0=Math.round(gm0*0.45359);
+  var die0=$("ptype").value==="D"||$("ptype").value==="HD";
+  function massRule(){var m=CO2.massCo2(gm0,KW(),die0);massCo2={v:m.v,gm:m.gm,ratio:m.ratio,mult:m.mult,base:m.base};co2=String(m.v);needCo2=false;$("co2").value=m.v;basisW=false;}
+  var massMsg='<h2>Tulos</h2><div class="note w">Kun autolla ei ole virallista EU-CO2-arvoa (esim. USA-auto), Verohallinto laskee veroprosentin kokonaismassasta ja käyttövoimasta. USA:n EPA-arvoa tai EPA-kulutusta ei hyväksytä ilman erillistä päästömittausta. Täytä kokonaismassa (GVWR, Moottorin tiedot -osiossa).</div>';
+  if($("noco2").checked||epaNo){if(!(gm0>0)){$("out").innerHTML=massMsg;return;}massRule();}
   if(reg<"2018-09-01")basisW=false;
   var emp=null,usedEmp=false,xr=null;
   if(needCo2&&!forced&&!$("ev").checked){emp=empP($("make").value,$("model").value,KW(),reg);
@@ -201,9 +203,12 @@ function calc(e){
   if(forced){co2src=forced;forced=null;co2=co2src.v;basisW=co2src.wltp;needCo2=true;}
   else if(usedEmp){co2="100";basisW=false;}
   else if(needCo2){co2src=null;
-    if(US()&&!$("ev").checked){var ep=epaLookup($("make").value,$("model").value,reg,CC(),KW());if(ep&&!ep.none)co2src=ep;}
-    if(!co2src)co2src=lookupCo2($("make").value,$("model").value,KW(),reg,$("ptype").value,CC());
-    if((!co2src||co2src.none)&&!$("ev").checked){var ep2=epaLookup($("make").value,$("model").value,reg,CC(),KW());if(ep2&&!ep2.none)co2src=ep2;}
+    /* EU-CO2 Traficomin rekisteristä vain EU-yksiköillä (EU-auto). USA-autolla (USA-yksiköt) ei ole EY-tyyppihyväksyntää eikä siksi
+       verotuksessa käytettävää mitattua CO2:ta: rekisterin USA-mallien arvot ovat muiden autojen CARB- tai massalaskelmia. */
+    co2src=US()?null:lookupCo2($("make").value,$("model").value,KW(),reg,$("ptype").value,CC());
+    /* Ei EU-CO2:ta: kokonaismassan taulukko (ei EPA:ta). USA-autolle massa on pakollinen; EU-autolle käytetään massaa, jos se on annettu. */
+    if((!co2src||co2src.none)&&!$("ev").checked&&(gm0>0||US())){if(!(gm0>0)){$("out").innerHTML=massMsg;return;}co2src=null;massRule();}
+    if(needCo2){
     if((!co2src||co2src.none)&&CC()>0&&KW()>0&&["HB","HD","PB","PD"].indexOf($("ptype").value)<0){
       var es=estCo2({cc:CC(),kw:KW(),cyl:+$("cyl").value||0,turbo:$("turbo").checked,die:$("ptype").value==="D",mass:MASS(),reg:reg});
       if(es)co2src=es;}
@@ -212,7 +217,7 @@ function calc(e){
     if(!usedEmp&&(!co2src||co2src.none)){$("out").innerHTML='<h2>Tulos</h2><div class="note b">CO2-arvoa ei löytynyt Traficomin rekisteristä tälle merkille, mallille ja teholle'+($("ptype").value?' valitulla voimansiirrolla':'')+' (esim. USA-malli ilman EU-versiota). Syötä CO2-arvo käsin tai täytä alla olevat moottorin tiedot (iskutilavuus ja teho), niin CO2 arvioidaan.</div>';return;}
     if(co2src&&co2src.choose){var el=co2src.choose;$("out").innerHTML='<h2>Valitse oikea versio</h2><div class="note w">'+(co2src.epa?'USA:n EPA-datassa on useita versioita (moottori, vaihteisto, veto), joiden CO2 eroaa. Valitse auton versio ilmoituksen tai ikkunatarran mukaan:':'Rekisterissä on useita versioita, joiden CO2 eroaa. Valitse auton versio (tarkista rekisteriotteesta tai ilmoituksesta):')+'</div><div class="actions" style="flex-direction:column;align-items:stretch">'+el.map(function(a,i){return'<button type="button" class="btn pick" data-i="'+i+'" style="text-align:left;height:auto;padding:8px 12px">'+esc(a.name+', '+(TL[a.t]||a.t)+', '+(a.cc?a.cc+' cm³, ':'')+a.kw+' kW')+'<br><small>'+a.v+' g/km ('+(a.wltp?'WLTP':'NEDC')+')'+(a.epa?', EPA-arvo':', '+a.n+' autoa, rekisteröity '+a.y0+ ' – ' +a.y1)+'</small></button>';}).join("")+'</div>';
       Array.prototype.forEach.call($("out").querySelectorAll(".pick"),function(bt){bt.addEventListener("click",function(){forced=el[+bt.getAttribute("data-i")];calc();});});return;}
-    if(co2src){co2=co2src.v;basisW=co2src.wltp;}}
+    if(co2src){co2=co2src.v;basisW=co2src.wltp;}}}
   var inp={fu:({B:"Bensiini",D:"Diesel",HB:"Bensiini ja sähkö",PB:"Bensiini ja sähkö",HD:"Diesel ja sähkö",PD:"Diesel ja sähkö"})[$("ptype").value]||"",mpgCo2:mpgCo2,massCo2:massCo2,co2src:co2src,make:$("make").value,model:$("model").value,kw:KW(),reg:reg,km:KM(),co2:+co2||0,price:+$("price").value||0,wltp:basisW,ev:$("ev").checked,emp:usedEmp?emp:null,empInfo:(!usedEmp&&emp)?emp:null,pOv:usedEmp?emp.p:null,pSrc:usedEmp?("Verohallinnon aiemmat päätökset: "+emp.n+" päätöstä ("+emp.level+(emp.kw?", "+emp.kw+" kW":"")+", rekisteröity "+emp.yr+"), luottamus "+emp.tier):null};
   var res,hasMM=inp.make.trim()&&inp.model.trim();
   if(inp.price>0&&hasMM){var rn=M.estimate(Object.assign({},inp,{price:0}));
@@ -241,7 +246,7 @@ function calc(e){
     if(inp.emp&&res.pLo!=null){res.taxLow=res.VLow*res.pLo/100;res.taxHigh=res.VHigh*res.pHi/100;}
     if(own)res.warnings.unshift("Verotusarvona on Verohallinnon hintatietopalvelun hinta "+fmt(vp)+" €. Laskurin oma arvio oli "+fmt(own)+" € ("+(own>=vp?"+":"−")+Math.round(Math.abs(own/vp-1)*100)+" %). Hintatieto koskee vain kuluvaa päivää: hinnat laskevat tyypillisesti noin 0,4 % kuukaudessa, joten jos auto verotetaan 1 – 2 kuukauden päästä, arvo voi olla hieman pienempi.");}
   if(mpgCo2&&!res.error)res.warnings.unshift("CO2 laskettu EPA-kulutuksesta (CARB-auto): "+(($("ptype").value==="D"||$("ptype").value==="HD")?"10 180":"8 887")+" g CO2/gallona ÷ ("+String(mpgCo2.mpg).replace('.',',')+" mpg × 1,609) = "+mpgCo2.v+" g/km, "+(reg>="2018-09-01"?"WLTP":"NEDC")+"-taulukolla. Tämä on oma päättelymme, ei Veron julkaisema kaava: se vastasi Corvetten (2021) ja Mustang GT:n (2016 – 2017) päätöksiä noin 1 prosenttiyksikön tarkkuudella. Katsastajan CARB-laskelma ratkaisee lopullisen arvon. Jos laskelmaa ei tehdä, Vero laskee CO2:n kokonaismassasta (yleensä selvästi suurempi).");
-  if(massCo2&&!res.error)res.warnings.unshift("CO2 on laskettu kokonaismassasta, kuten autoverolaki (5 a §) edellyttää, kun päästöarvoa ei ole tiedossa: "+massCo2.gm+" kg × 0,1109 − "+($("ptype").value==="D"||$("ptype").value==="HD"?"49,8":"5,1")+" = "+Math.round(massCo2.mult?massCo2.v/1.5:massCo2.v)+" g/km"+(massCo2.mult?", kerrottuna 1,5:llä, koska teho/kokonaismassa on "+massCo2.ratio.toFixed(3).replace('.',',')+" (vähintään 0,15)":"")+" → "+massCo2.v+" g/km. Laskenta on NEDC-taulukolla; uusille (WLTP-aikaisille) autoille Veron käytäntö on varmistettava.");
+  if(massCo2&&!res.error)res.warnings.unshift("CO2 on laskettu kokonaismassasta, kuten autoverolaki (5 a §) edellyttää, kun päästöarvoa ei ole tiedossa: "+massCo2.gm+" kg × 0,1109 − "+($("ptype").value==="D"||$("ptype").value==="HD"?"49,8":"5,1")+" = "+massCo2.base+" g/km"+(massCo2.mult?", kerrottuna 1,5:llä, koska teho/kokonaismassa on "+massCo2.ratio.toFixed(3).replace('.',',')+" (vähintään 0,15)":"")+" → "+massCo2.v+" g/km. Veroprosentti on ensirekisteröintipäivän taulukosta 1 (Verohallinnon ohje: kun virallista EU-CO2-arvoa ei ole, USA:n EPA-arvoa ei hyväksytä).");
   if(!res.error&&res.p>0)res.same=sameCar(inp.make,inp.model,inp.kw,inp.reg);
   show(res,inp);
 }

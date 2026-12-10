@@ -5,7 +5,7 @@ on:
   workflow_dispatch: {}      # käsin: Actions -> Autoilmoitukset -> Run workflow
   push:                      # ajetaan myös kun hakuja, kuluja tai laskentaa muutetaan
     branches: [main]
-    paths: ["config/searches.json", "config/settings.json", "config/rates.json", "scripts/**", "calc.js", "calc-data.js", "calc-co2.js", "calc-vero.js", "data/autovero_core.json"]
+    paths: ["config/searches.json", "config/settings.json", "config/rates.json", "config/kokonaismassa.json", "config/eu-verrokit.json", "scripts/**", "tools/valuation.mjs", "tools/features.mjs", "calc.js", "calc-data.js", "calc-co2.js", "calc-vero.js", "data/autovero_core.json"]
 permissions:
   contents: write
 jobs:
@@ -34,7 +34,7 @@ jobs:
         run: |
           git config user.name "xauto-bot"
           git config user.email "xauto-bot@users.noreply.github.com"
-          git add -A config/rates.json data/listings.json data/vin_cache.json data/mc_usage.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/nettiauto.json.gz data/nettiauto_state.json data/x
+          git add -A config/rates.json data/listings.json data/vin_cache.json data/mc_usage.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/eu_market.json data/nettiauto.json.gz data/nettiauto_state.json data/x
           git diff --cached --quiet || git commit -m "Ilmoitukset päivitetty $(date -u +%F)"
           git pull --rebase -q origin main || true
           git push
