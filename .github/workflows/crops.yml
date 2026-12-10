@@ -11,11 +11,11 @@ permissions:
   contents: write
 concurrency:
   group: kuvien-rajaus
-  cancel-in-progress: true
+  cancel-in-progress: false   # jonotetaan (kuten listings.yml): käynnissä oleva ajo saa tallentaa; GitHub pitää jonossa yhden odottavan ajon
 jobs:
   crop:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,12 +29,16 @@ jobs:
           pip install -q "transformers>=4.40,<5"
       - name: Valitse kansikuva (jos 1. kuva ei näytä autoa ulkoa)
         continue-on-error: true
+        timeout-minutes: 30
         env:
-          COVER_MAX_SECONDS: "3000"
+          COVER_MAX_SECONDS: "1200"     # ~20 min; kova katko +5 min (tools/covers.py watchdog)
+          COVER_LIMIT: "250"
         run: python3 tools/covers.py
       - name: Etsi kuvista reunoille lisätyt tekstit ja laske rajaukset
+        timeout-minutes: 35
         env:
-          CROP_MAX_SECONDS: "3600"
+          CROP_MAX_SECONDS: "1500"      # 25 min; kova katko +5 min (tools/crops.py watchdog)
+          CROP_LIMIT: "250"
         run: python3 tools/crops.py
       - name: Tallenna
         if: always()
@@ -43,7 +47,9 @@ jobs:
           git config user.email "xauto-bot@users.noreply.github.com"
           git add data/crops.json data/covers.json
           git diff --cached --quiet || git commit -m "Kuvien rajaukset päivitetty $(date -u +%F) [skip ci]"
-          git pull --rebase -q origin main || true
-          git push
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs -q origin main; then git push && break; else git rebase --abort || true; fi
+            sleep $((i * 10))
+          done
           curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/data/crops.json" > /dev/null || true
           curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/data/covers.json" > /dev/null || true
