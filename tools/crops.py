@@ -23,7 +23,14 @@ MAXB, MAXT, MAXS = 0.36, 0.26, 0.20
 def fetch(u):
     req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "image/avif,image/webp,image/*,*/*"})
     with urllib.request.urlopen(req, timeout=25) as r:
-        return r.read()
+        buf, t0 = [], time.time()
+        while True:  # kokonaisaikaraja: hitaasti valuva vastaus ei saa jumittaa ajoa (timeout koskee vain yksittäistä lukua)
+            ch = r.read(65536)
+            if not ch:
+                return b"".join(buf)
+            buf.append(ch)
+            if time.time() - t0 > 60:
+                raise TimeoutError("kuvan lataus yli 60 s")
 
 
 def words(img):
@@ -31,7 +38,7 @@ def words(img):
     g = ImageOps.grayscale(img)
     out = []
     for variant in (g, ImageOps.invert(g)):  # vaalea teksti tummalla pohjalla ja päinvastoin
-        d = pytesseract.image_to_data(variant, config="--psm 11", output_type=pytesseract.Output.DICT)
+        d = pytesseract.image_to_data(variant, config="--psm 11", output_type=pytesseract.Output.DICT, timeout=30)
         for i, t in enumerate(d["text"]):
             t = (t or "").strip()
             try:
@@ -111,6 +118,20 @@ def analyse(raw):
     return [cx, cy, int(W * (1 - l - r)), int(H * (1 - t - b))]
 
 
+def watchdog(seconds, save):
+    """Kova aikaraja: jos ajo jumittuu (esim. hidas kuvapalvelin tai tesseract), tallennetaan tehty työ ja poistutaan
+    siististi (exit 0), jottei GitHubin 150 min aikaraja katkaise ajoa ennen Tallenna-vaihetta."""
+    import threading
+    def run():
+        time.sleep(seconds)
+        try:
+            save()
+        finally:
+            print(f"Kova aikaraja ({seconds:.0f} s) täynnä, tilanne tallennettu, loput seuraavalla ajolla", flush=True)
+            os._exit(0)
+    threading.Thread(target=run, daemon=True).start()
+
+
 def main():
     cars = json.load(open(os.path.join(ROOT, "data", "listings.json"), encoding="utf-8")).get("cars", [])
     try:
@@ -130,7 +151,7 @@ def main():
         u = c.get("img")
         if u and u not in crops and u not in urls:
             urls.append(u)
-    limit = int(os.environ.get("CROP_LIMIT", "2500"))
+    limit = int(os.environ.get("CROP_LIMIT", "250"))
     urls = urls[:limit]
     print(f"Käsitellään {len(urls)} uutta kuvaa ({len(crops)} valmiina)", flush=True)
     done = [0]
@@ -146,22 +167,23 @@ def main():
         return u, v
 
     t0 = time.time()
-    budget = float(os.environ.get("CROP_MAX_SECONDS", "6000"))
+    budget = float(os.environ.get("CROP_MAX_SECONDS", "1500"))
     live = set(c.get("img") for c in cars)
 
     def save():
-        out = {u: v for u, v in crops.items() if u in live}  # poistuneet autot pois
+        out = {u: v for u, v in list(crops.items()) if u in live}  # poistuneet autot pois
         tmp = OUT + ".tmp"
         json.dump(out, open(tmp, "w", encoding="utf-8"), separators=(",", ":"))
         os.replace(tmp, OUT)
 
-    # Erissä: tallennus 100 kuvan välein ja aikaraja, jotta keskeytynytkään ajo ei hukkaa tehtyä työtä (seuraava ajo jatkaa)
+    watchdog(budget + 300, save)
+    # Erissä: tallennus 25 kuvan välein ja aikaraja, jotta keskeytynytkään ajo ei hukkaa tehtyä työtä (seuraava ajo jatkaa)
     with ThreadPoolExecutor(max_workers=int(os.environ.get("CROP_WORKERS", "4"))) as ex:
-        for i in range(0, len(urls), 100):
+        for i in range(0, len(urls), 25):
             if time.time() - t0 > budget:
                 print("Aikaraja täynnä, loput seuraavalla ajolla", flush=True)
                 break
-            for u, v in ex.map(one, urls[i:i + 100]):
+            for u, v in ex.map(one, urls[i:i + 25]):
                 if v is not None:
                     crops[u] = v
             save()

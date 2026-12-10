@@ -50,7 +50,15 @@ NE = len(EXT)
 def fetch(u):
     req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "image/avif,image/webp,image/*,*/*"})
     with urllib.request.urlopen(req, timeout=25) as r:
-        im = Image.open(io.BytesIO(r.read())).convert("RGB")
+        buf, t0 = [], time.time()
+        while True:  # kokonaisaikaraja (ks. crops.py)
+            ch = r.read(65536)
+            if not ch:
+                break
+            buf.append(ch)
+            if time.time() - t0 > 60:
+                raise TimeoutError("kuvan lataus yli 60 s")
+        im = Image.open(io.BytesIO(b"".join(buf))).convert("RGB")
     im.thumbnail((448, 448))
     return im
 
@@ -104,6 +112,20 @@ def decide(c, pool):
     return ok[best][0] if sc[best] > e1 + 0.25 else 0
 
 
+def watchdog(seconds, save):
+    """Kova aikaraja: jos ajo jumittuu (esim. hidas kuvapalvelin tai tesseract), tallennetaan tehty työ ja poistutaan
+    siististi (exit 0), jottei GitHubin 150 min aikaraja katkaise ajoa ennen Tallenna-vaihetta."""
+    import threading
+    def run():
+        time.sleep(seconds)
+        try:
+            save()
+        finally:
+            print(f"Kova aikaraja ({seconds:.0f} s) täynnä, tilanne tallennettu, loput seuraavalla ajolla", flush=True)
+            os._exit(0)
+    threading.Thread(target=run, daemon=True).start()
+
+
 def main():
     cars = json.load(open(os.path.join(ROOT, "data", "listings.json"), encoding="utf-8")).get("cars", [])
     try:
@@ -111,6 +133,7 @@ def main():
     except Exception:
         cov = {}
     todo, seen = [], set()
+    limit = int(os.environ.get("COVER_LIMIT", "250"))
     for c in cars:
         u = c.get("img")
         if u and u not in cov and u not in seen:
@@ -119,18 +142,20 @@ def main():
                 cov[u] = 0  # ei muita kuvia, ei valittavaa
             else:
                 todo.append(c)
+    todo = todo[:limit]  # erä per ajo, loput seuraavilla ajoilla
     live = set(c.get("img") for c in cars)
     print(f"Tarkistetaan {len(todo)} ilmoituksen ensimmäinen kuva ({len(cov)} valmiina)", flush=True)
 
     def save():
-        out = {u: v for u, v in cov.items() if u in live}
+        out = {u: v for u, v in list(cov.items()) if u in live}
         tmp = OUT + ".tmp"
         json.dump(out, open(tmp, "w", encoding="utf-8"), separators=(",", ":"))
         os.replace(tmp, OUT)
 
     t0 = time.time()
-    budget = float(os.environ.get("COVER_MAX_SECONDS", "3000"))
+    budget = float(os.environ.get("COVER_MAX_SECONDS", "1200"))
     torch.set_num_threads(max(1, os.cpu_count() or 2))
+    watchdog(budget + 300, save)
     with ThreadPoolExecutor(max_workers=8) as pool:
         # Ensimmäiset kuvat ladataan rinnakkain erissä, pisteytetään yhdellä kertaa
         for i in range(0, len(todo), 64):
