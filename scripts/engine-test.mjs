@@ -149,6 +149,14 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   if (!carbEstimate({ ...base, VLo: 51000 / dp })) fail("säästö > 500 € tallentuu", 0);
   const gc = price.find((x) => /Grand Cherokee 4xe/.test(x.name));
   if (!gc || !gc.carb || gc.carb.save < 500 || gc.autovero[0] !== Math.round(price.find((x) => x === gc).autovero[0])) fail("Grand Cherokee 4xe", gc);
+  // Varataulukko config/epa-phev.json (Patrikin antamat EPA-arvot 11.12.2026): vain PB, vuosirajat, ei muuta hintaa
+  const { loadEpaPhev, epaPhevCo2 } = await import("./epa-phev.mjs"), EP = loadEpaPhev(ROOT);
+  const fb = (make, model, trim, year, ptype = "PB") => epaPhevCo2(EP, { make, model, trim, year, ptype });
+  const want = [["Jeep", "Grand Cherokee", "4xe Trailhawk", 2022, 61], ["Jeep", "Grand Cherokee 4xe", "", 2026, 61], ["Jeep", "Wrangler", "Unlimited Sahara 4xe", 2021, 73], ["Jeep", "Wrangler 4xe", "", 2026, 73],
+    ["Chrysler", "Pacifica", "Hybrid Limited", 2017, 55], ["Toyota", "RAV4 Prime", "SE", 2021, 38], ["Toyota", "RAV4", "Plug-in Hybrid XSE", 2026, 38], ["Ford", "Escape", "Plug-In Hybrid", 2020, 38], ["Lincoln", "Aviator", "Grand Touring", 2025, 75]];
+  for (const [mk, md, tr, y, v] of want) if (fb(mk, md, tr, y) !== v) fail("varataulukko " + mk + " " + md, fb(mk, md, tr, y));
+  if (fb("Jeep", "Grand Cherokee", "4xe", 2021) || fb("Jeep", "Wrangler", "4xe", 2020) || fb("Lincoln", "Aviator", "Grand Touring", 2026) || fb("Lincoln", "Aviator", "Reserve", 2022) || fb("Jeep", "Wrangler", "Rubicon", 2022, "B") || fb("Ford", "Escape", "SE", 2022, "B")) fail("varataulukon rajat (vuosi / ei-PHEV)", 0);
+  { const cb = carbEstimate({ ...base, epaCo2: fb("Jeep", "Grand Cherokee", "4xe", 2022) }); if (!cb || cb.co2 !== 67 || cb.pMass !== 48.4) fail("GC 4xe 61 g/km CARB", cb); }
   if (!/CARB-päästötodistuksella \(tarkista konepellin tarra\)/.test(fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"))) fail("listings.js huomautusteksti puuttuu", 0); }
 // Valmistusmaa: vPIC PlantCountry voittaa VIN-koodin (esim. USA-merkkinen auto Meksikon tehtaalta ja päinvastoin)
 { const { madeIn } = await import("./price.mjs");
