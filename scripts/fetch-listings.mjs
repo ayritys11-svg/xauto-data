@@ -15,6 +15,7 @@ import { makeNormalizer, buildMarket, tier2, choose, fuelClass, driveClass } fro
 import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
 import { priceBreakdown } from "./price.mjs";
+import { loadEpaPhev, epaPhevCo2 } from "./epa-phev.mjs";
 import { taxCo2, carbEstimate, optionsAllowed, euValue, rareValue, tuontiArvo, EU_EEA } from "./verotusarvo.mjs";
 import { loadCarSpecs, mockApi as carSpecsMockApi } from "./carspecs.mjs";
 import { loadEuMarket } from "./eu-market.mjs";
@@ -387,6 +388,7 @@ function kwGuess(mk, models, t, cc, fu, year) {
 }
 
 // EPA-haku: sama merkki, malli, vuosimalli, iskutilavuus, hybridi/ei, veto ja vaihteisto
+const EPAPHEV = loadEpaPhev(ROOT); // varataulukko lataushybrideille, joita EPA-aineistossa ei ole (vain CARB-huomautus)
 const EPA = JSON.parse(fs.readFileSync(path.join(ROOT, "data/epa_co2.json"), "utf8")).d;
 function epaMatch(mk, v, F, cc, year) {
   const D = EPA[mk]; if (!D) return null;
@@ -478,6 +480,7 @@ function calc(L, fx) {
     // EPA:n arvo vain kulutustiedoksi (l/100 km), EI veroprosenttiin (Verohallinnon ohje, Patrik 9.12.2026)
     const e = epaMatch(mk, v, F, cc, year);
     if (e) { cons = e.cons; epaV = e.v; }
+    else { const fb = epaPhevCo2(EPAPHEV, { make: v.make, model: v.model, trim: v.trim, year, ptype: F.t }); if (fb) epaV = fb; } // vain CARB-huomautukseen, ei allowDefault eikä kulutus
     // CO2 ja veroprosentti: EU-CO2 vain EY-tyyppihyväksytylle (EU/ETA-lähtömaa), muuten kokonaismassan ja käyttövoiman taulukko (scripts/verotusarvo.mjs)
     const cs = CSP.get(v.make, v.model, year, v.trim);
     TC = taxCo2({ X, M, make: mk, models, kw, reg, ptype: F.t, cc, VF, year, body: vd.BodyClass, origin: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(String(rl.state || "").toUpperCase()) ? "CA" : "US"), table: MASS, allowDefault: !!e, cs, csTol: CSP.cfg.vpicToleranssiKg ?? 100 });
