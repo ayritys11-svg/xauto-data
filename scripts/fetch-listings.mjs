@@ -16,7 +16,7 @@ import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
 import { priceBreakdown } from "./price.mjs";
 import { loadEpaPhev, epaPhevCo2 } from "./epa-phev.mjs";
-import { taxCo2, carbEstimate, optionsAllowed, euValue, rareValue, tuontiArvo, EU_EEA } from "./verotusarvo.mjs";
+import { taxCo2, carbEstimate, optionsAllowed, euValue, rareValue, tuontiArvo, EU_EEA, etwLookup } from "./verotusarvo.mjs";
 import { loadCarSpecs, mockApi as carSpecsMockApi } from "./carspecs.mjs";
 import { loadEuMarket } from "./eu-market.mjs";
 import { extract as carFeatures } from "../tools/features.mjs";
@@ -50,6 +50,8 @@ const X = loadEngine(ROOT);
 const M = X.M();
 // Verohallinnon ohje (Patrik 9.12.2026): kokonaismassa-taulukko (ei EU-CO2:ta → massan ja käyttövoiman veroprosentti) ja EU-verrokit (takaisinmaksumenetelmä)
 const MASS = JSON.parse(fs.readFileSync(path.join(ROOT, "config/kokonaismassa.json"), "utf8"));
+// EPA:n testipainot (Equivalent Test Weight) kokonaismassan arvioon (tools/fetch-epa-etw.py, .github/workflows/epa-etw.yml, 11.12.2026). Puuttuu → ohitetaan.
+let ETW = null; try { ETW = JSON.parse(fs.readFileSync(path.join(ROOT, "data/epa_etw.json"), "utf8")); } catch (_) { ETW = null; }
 const EU = loadEuMarket(ROOT);
 // Wayke-kohdennus (Patrik 11.12.2026): Ruotsi haetaan vain malleille, joille ei löydy Suomen markkinahintaa Nettiautosta (fiMarket) eikä >= 10 Veron päätöstä
 const NAW = (() => { try { return loadNettiauto(ROOT); } catch (e) { console.error("Nettiauto (Wayke-kohdennus):", e.message); return null; } })();
@@ -486,11 +488,21 @@ function calc(L, fx) {
     else { try { const fb = epaPhevCo2(EPAPHEV, { make: v.make, model: v.model, trim: v.trim, year, ptype: F.t }); if (fb) epaV = fb; } catch (_) { /* varataulukko ei saa kaataa laskentaa */ } } // vain CARB-huomautukseen, ei allowDefault eikä kulutus
     // CO2 ja veroprosentti: EU-CO2 vain EY-tyyppihyväksytylle (EU/ETA-lähtömaa), muuten kokonaismassan ja käyttövoiman taulukko (scripts/verotusarvo.mjs)
     const cs = CSP.get(v.make, v.model, year, v.trim);
-    TC = taxCo2({ X, M, make: mk, models, kw, reg, ptype: F.t, cc, VF, year, body: vd.BodyClass, origin: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(String(rl.state || "").toUpperCase()) ? "CA" : "US"), table: MASS, allowDefault: !!e, cs, csTol: CSP.cfg.vpicToleranssiKg ?? 100 });
-    if (!TC) { DBG && console.error("ei prosenttia", vin, mk, v.model); return null; }
+    TC = taxCo2({ X, M, make: mk, models, kw, reg, ptype: F.t, cc, VF, year, body: vd.BodyClass, origin: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(String(rl.state || "").toUpperCase()) ? "CA" : "US"), table: MASS, allowDefault: !!e, cs, csTol: CSP.cfg.vpicToleranssiKg ?? 100,
+      sub: [vd.Series, vd.Trim].filter((x) => x && x.length > 1 && !/^(base|standard)$/i.test(x)), drive: vd.DriveType || v.drivetrain || "", etw: (() => { try { return etwLookup(ETW, mk, [String(v.model), ...models], year); } catch (_) { return null; } })() });
+    if (!TC && reg < "2008-01-01" && !(VF && VF.gvwr_kg_lo > 3500 && !VF.pickup)) {
+      // Ennen 2008 käyttöön otettu (vuosimalliraja poistettu 11.12.2026): CO2-taulukkoa ei ole, vero lasketaan moottorin vanhalla
+      // vertailuverosäännöllä (calc-vero.js oldRate, sama kuin laskurissa ja regressiotestissä: p = M.estimate().p)
+      const e0 = models.map((md) => M.estimate({ reg, co2: 0, wltp: false, ev: false, make: mk, model: md, kw, km, fu: F.fu })).find((x) => x && x.p != null && x.p > 0);
+      if (e0) { p = e0.p; pSrc = e0.pSource || "vertailuvero (ennen 2008)"; pA = [p, p]; co2src = "ennen 2008 käyttöön otettu: vertailuvero"; warn.push(...(e0.warnings || []).slice(0, 2)); }
+      else { DBG && console.error("ei prosenttia (ennen 2008)", vin, mk, v.model); return null; }
+    }
+    else if (!TC) { DBG && console.error("ei prosenttia", vin, mk, v.model); return null; }
+    else {
     co2 = TC.co2; co2lo = TC.co2lo; co2hi = TC.co2hi; co2src = TC.src; p = TC.p; pSrc = TC.pSrc; pA = TC.pA;
     warn.push(...TC.warn);
-    if (F.phev && TC.method === "eu") warn.push("Lataushybridin CO₂ tarkistetaan erikseen auton EU-asiakirjoista.");
+    }
+    if (F.phev && TC && TC.method === "eu") warn.push("Lataushybridin CO₂ tarkistetaan erikseen auton EU-asiakirjoista.");
   }
 
   // 2) Verotusarvo (paras malli-nimi = pienin hajonta)
@@ -644,13 +656,14 @@ function calc(L, fx) {
     img: rl.primaryImage || "", photos: rl.photoCount || 0, ...(rl.photoList && rl.photoList.length ? { photoList: rl.photoList.slice(0, 40) } : {}), ...(L.src ? { src: L.src } : {}), ...(L.mcId ? { mcId: L.mcId } : {}), ...(L.ebayId ? { ebayId: L.ebayId, es: L.es, ebayUrl: L.ebayUrl || "", priceAt: L.priceAt || "" } : {}),
     color: v.exteriorColor || v.color || "", interior: v.interiorColor || "", cpo: !!(rl.cpo || rl.certified), oneOwner: !!((L.history && L.history.oneOwner) || (L.mx && L.mx.c1)), ...(L.mx ? { mx: L.mx } : {}),
     country: /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US", city: rl.city || "", state: st, // myyjän nimeä ja linkkiä ei julkaista
+    ...(L.titleStatus ? { titleStatus: String(L.titleStatus).slice(0, 40) } : {}), // eBay: USA:n title-tila (Clean / Rebuilt / Salvage), näkyy ilmoitussivulla
     manufactured_in_us: PB.made.us, // EU:n USA-alkuperäetuus (asetus EU 2026/1455) mahdollinen vain USA:ssa valmistetuille
     origin_country: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US"), // lähtömaa (CLAUDE.md 5: maakohtaiset tulli-/verosäännöt)
     priceUsd, fx: fx.rate, fxDate: fx.date, fxT: { rate: fxT.rate, kk: fxT.kk, src: fxT.src }, // fxT = Tullin kuukausikurssi (tulli + ALV)
     rows: {
       car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin),
-      duty: [r0(dutyLo), r0(dutyHi)], usOrigin, dutyPct: Math.round(DU.rate * 100), made: PB.made.fi, madeSrc: PB.made.src, usSave: PB.usSave, huolinta: S.huolinta,
-      vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),
+      duty: [r0(dutyLo), r0(dutyHi)], usOrigin, dutyPct: Math.round(DU.rate * 100), made: PB.made.fi, madeSrc: PB.made.src, usSave: PB.usSave, ...(PB.usZero ? { usZero: true, dutyStd: r0(PB.dutyStd), dutyStdPct: Math.round(DU.rate * 100) } : {}), huolinta: S.huolinta,
+      vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, cocWhy: eu.cocWhy, modAdd: eu.modAdd, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lightParts ? { lightParts: eu.lightParts } : {}), ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),
       tax: [r0(tLo), r0(tHi)], grp: PB.grp, ...(VF.pickup ? { dutyPct: Math.round(DU.rate * 100), cn: DU.cn } : {})
     },
     ...(VF.pickup ? { vc: { def: EC.def, opts: vcl, regBase: REG, facts: VF, duty: DU, uncertain: EC.uncertain } } : {}),
@@ -872,6 +885,11 @@ for (const c of cars) delete c._euKey;
       c.noCompare = true; c.fiPrice = null; c.saving = null; c.savingPct = null; c.sure = false; c.lowPrice = true;
       c.warnings = [...new Set([...(c.warnings || []), "Hinta on selvästi alle saman mallin muiden ilmoitusten. Auto voi olla vaurioitunut, joten Suomen hintaan ei verrata."])].slice(0, 4);
     }
+  }
+  // eBay ilman Clean Title -rajausta (Patrik 11.12.2026): Rebuilt / Salvage / Flood -autoa ei verrata ehjän auton Suomen hintaan
+  for (const c of cars) if (c.titleStatus && /salvage|rebuil|flood|lemon/i.test(c.titleStatus)) {
+    c.noCompare = true; c.fiPrice = null; c.saving = null; c.savingPct = null; c.sure = false;
+    c.warnings = [...new Set([...(c.warnings || []), "Autolla on USA:ssa " + c.titleStatus + " -title (vaurioitunut tai korjattu). Suomen hintaan ei verrata, ja kunto ja korjaukset tarkistetaan ennen ostoa."])].slice(0, 4);
   }
 }
 // Julkaisusääntö (Patrik 7.12.2026, scripts/julkaisu.mjs): näytetään, jos loppuhinta <= Suomen vertailuhinta × 1,15

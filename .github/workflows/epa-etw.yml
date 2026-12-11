@@ -1,0 +1,30 @@
+name: EPA-testipainot (kokonaismassa)
+# Patrik 11.12.2026: EPA:n Test Car List -aineiston testipainot (Equivalent Test Weight) kokonaismassan arvioon
+# (tools/fetch-epa-etw.py → data/epa_etw.json → scripts/verotusarvo.mjs gvwrFor). Ilmainen, ei avaimia.
+# Virhe ei kirjoita mitään: vanha data/epa_etw.json säilyy.
+on:
+  schedule:
+    - cron: "30 2 5 * *"   # kuun 5. päivä klo 4.30 (talviaika)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: epa-etw
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hae EPA-testipainot
+        run: |
+          pip install -q openpyxl
+          python3 -I tools/fetch-epa-etw.py
+      - name: Tallenna
+        run: bash scripts/tallenna.sh "EPA-testipainot $(date -u +%F) [skip ci]" data/epa_etw.json

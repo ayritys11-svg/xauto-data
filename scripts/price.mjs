@@ -31,7 +31,7 @@ export function madeIn(vin, plant) {
 // S = config/settings.json, VF = vehicleFacts(), p/pLo/pHi = veroprosentti ja vaihteluväli, V/VLo/VHi = verotusarvo,
 // taxLo/taxHi/tax = M1-autovero (min, max, keskiarvo). text = ilmoitusteksti muutossanojen hakuun. plant = vPIC PlantCountry.
 //
-// Tulli (Patrik 7.12.2026, katteen suojaus): lasketaan AINA ilman alkuperäetuutta. N2 (pickup, GVWR-luokan alaraja > 3 500 kg) 22 %,
+// Tulli (Patrik 7.12.2026, katteen suojaus; MUUTETTU 11.12.2026: USA-valmisteisille 0 %, ks. alla dutyStd/usZero): aiemmin aina ilman alkuperäetuutta. N2 (pickup, GVWR-luokan alaraja > 3 500 kg) 22 %,
 // muut dutyFor():n mukaan (henkilöauto 10 %, pitkälavainen tavara-auto > 2,8 l 22 %). Jos auto on valmistettu USA:ssa
 // (vPIC PlantCountry, muuten VIN 1/4/5), hintaerittelyssä näytetään mahdollinen EU:n USA-alkuperäetuuskohtelu (asetus EU 2026/1455:
 // 0 % alkuperätodistuksella ja suoralla kuljetuksella) ja arvioitu säästö usSave (tulli + sen osuus ALV:sta), mutta se ei vähennä hintaa.
@@ -55,8 +55,13 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
     : "Tulli: lavan pituuden ja akselivälin suhdetta ei saatu selville. Jos lava on yli puolet akselivälistä, auto tullataan tavara-autona ja tulli on 22 % eikä 10 %.");
   if (VF.pickup) warn.push(...EC.uncertain);
   // Tulli auton hinnasta + kuljetuksesta ilman alkuperäetuutta (ks. yllä). Säästö alkuperätodistuksella: tulli + ALV tullista.
-  const dutyLo = (cv + ship) * DU.rate, dutyHi = dutyLo;
-  const usSave = usOrigin ? Math.round(dutyLo * (1 + S.alv)) : 0;
+  // USA-alkuperätulli 0 % (Patrik 11.12.2026, kumoaa 7.12.2026 linjauksen): USA:ssa valmistetun auton tulli on 0 % ja se vähennetään suoraan
+  // hinnasta. Oletus: auto saa alkuperätodistuksen ja kuljetetaan suoraan USA:sta (EU 2026/1455). dutyStd = normaali tulli ilman todistusta,
+  // usSave = säästö (normaali tulli + sen ALV). Pois päältä: settings.json → usAlkuperaEtuus false (palauttaa vanhan huomautusmallin).
+  const dutyStd = (cv + ship) * DU.rate;
+  const usZero = usOrigin && S.usAlkuperaEtuus !== false;
+  const dutyLo = usZero ? 0 : dutyStd, dutyHi = dutyLo;
+  const usSave = usOrigin ? Math.round(dutyStd * (1 + S.alv)) : 0;
   const vatLo = (cv + ship + dutyLo + S.huolinta) * S.alv, vatHi = (cv + ship * S.kuljetusYlarajaKerroin + dutyHi + S.huolinta) * S.alv;
   // Luokkakohtainen autovero ja muutoskulu. N1: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt (lattia 0 %). N2: ei autoveroa.
   const XK = S.rekisterointiluokkaLisakulu || { N1_REDUCED: 400, N2: 650 };
@@ -65,7 +70,7 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
   const cntry = /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US";
   let eu = null;
   if (!EU_COUNTRY.test(cntry)) {
-    eu = modCosts({ year, make, model, trim, text, n2, M: S.muutoskulut });
+    eu = modCosts({ year, make, model, trim, text, n2, M: S.muutoskulut, VL: S.valomuutokset });
     if (eu.mod) warn.push("Ilmoituksen tekstissä on muutokseen viittaava sana (" + eu.mod + "). Viritetty tai muutettu auto vaatii lisäselvityksiä, mikä on huomioitu vastaavuustodistuksen hinnassa.");
   }
   const vcl = EC.classes.map((k) => {
@@ -86,5 +91,5 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
   // Ryhmien summat (min–max): sitovat kiinteät erät ja viranomais- ja muutostyöarviot. Yhteensä = totLo / totHi.
   const bind = [car + ship + S.huolinta + S.palvelumaksu, car + ship * S.kuljetusYlarajaKerroin + S.huolinta + S.palvelumaksu];
   const est = [totLo - bind[0], totHi - bind[1]];
-  return { usOrigin, made: MI, usSave, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, dc, tLo, tHi, tMid, fixed, totLo, totHi, totMid, grp: { bind: bind.map(r0), est: est.map(r0) }, warn };
+  return { usOrigin, usZero, dutyStd, made: MI, usSave, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, dc, tLo, tHi, tMid, fixed, totLo, totHi, totMid, grp: { bind: bind.map(r0), est: est.map(r0) }, warn };
 }

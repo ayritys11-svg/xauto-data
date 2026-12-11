@@ -92,7 +92,7 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const R = (a) => a.map(Math.round);
   price.push({ name, ...(e.vMake ? { vero: e.vMake + " " + e.vModel } : {}), luokka: B.dc.id, tulli: Math.round(B.DU.rate * 100), duty: Math.round(B.dutyLo), valmistus: B.made.fi, usSave: B.usSave, vat: R([B.vatLo, B.vatHi]),
     co2: TC ? { v: TC.co2, m: TC.method, kg: [TC.mass.lo, TC.mass.hi] } : null, p, pA, V: R([VLo, V, VHi]), menetelma: method, ...(eu ? { eu: eu.country + " " + eu.med } : {}), autovero: R([B.tLo, B.tHi]),
-    coc: B.eu.coc, lights: B.eu.lights, lim: B.eu.lim, mod: B.eu.mod, grp: B.grp, total: R([B.totLo, B.totHi, B.totMid]), warn: B.warn.length, ...(carb ? { carb } : {}) });
+    coc: B.eu.coc, lights: B.eu.lights, ...(B.eu.lightParts ? { valot: B.eu.lightParts.map((x) => x.k + " " + x.r.join("–")) } : {}), ...(B.usZero ? { usZero: true, dutyStd: Math.round(B.dutyStd) } : {}), lim: B.eu.lim, mod: B.eu.mod, grp: B.grp, total: R([B.totLo, B.totHi, B.totMid]), warn: B.warn.length, ...(carb ? { carb } : {}) });
 }
 // Verohallinnon ohjeen säännöt (Patrik 9.12.2026): massataulukko, EPA ei kelpaa, 24 kk varusteraja, takaisinmaksukaava, yleisten mallien Nettiauto-haku
 { const fail = (m, x) => { console.error("VIRHE (verotusarvo):", m, JSON.stringify(x)); process.exit(1); };
@@ -193,9 +193,47 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   for (const [r, rate, src] of T) if (r.rate !== rate || !r.src.startsWith(src)) fail("varajärjestys", r);
   // Tullausarvo Tullin kurssilla: tulli ja ALV carC:stä, auton hinta (sitovat erät) pankin kurssilla
   const VF0 = vehicleFacts({}, { make: "FORD", model: "MUSTANG" }), base = { S, VF: VF0, vin: "1FA6P8CF4K5000005", state: "NJ", ship: 2000, year: 2019, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 30, pLo: 30, pHi: 30, V: 40000, VLo: 38000, VHi: 42000, taxLo: 11400, taxHi: 12600, tax: 12000 };
-  const A = priceBreakdown({ ...base, car: 30000 }), B = priceBreakdown({ ...base, car: 30000, carC: 29000 });
+  // Tullausarvon kaava testataan normaalilla tullilla (usAlkuperaEtuus false); USA-alkuperätulli 0 % testataan alla erikseen
+  const S0 = { ...S, usAlkuperaEtuus: false };
+  const A = priceBreakdown({ ...base, S: S0, car: 30000 }), B = priceBreakdown({ ...base, S: S0, car: 30000, carC: 29000 });
   if (Math.round(B.dutyLo) !== Math.round((29000 + 2000) * 0.1) || Math.round(B.vatLo) !== Math.round((29000 + 2000 + 3100 + S.huolinta) * S.alv)) fail("tullausarvo", [B.dutyLo, B.vatLo]);
-  if (B.grp.bind[0] !== A.grp.bind[0] || Math.round(A.dutyLo) !== 3200 || A.usSave !== Math.round(3200 * (1 + S.alv)) || !A.made.us) fail("sitovat erät / oletus carC = car", [A.grp.bind, B.grp.bind, A.dutyLo]); }
+  if (B.grp.bind[0] !== A.grp.bind[0] || Math.round(A.dutyLo) !== 3200 || A.usSave !== Math.round(3200 * (1 + S.alv)) || !A.made.us) fail("sitovat erät / oletus carC = car", [A.grp.bind, B.grp.bind, A.dutyLo]);
+  // USA-alkuperätulli 0 % (Patrik 11.12.2026): USA-valmisteinen → tulli 0 € ja vähennetty loppuhinnasta, säästö = normaali tulli + sen ALV
+  const U = priceBreakdown({ ...base, S: { ...S, usAlkuperaEtuus: true }, car: 30000 });
+  if (U.dutyLo !== 0 || !U.usZero || Math.round(U.dutyStd) !== 3200 || U.usSave !== A.usSave || Math.round(A.totLo - U.totLo) !== Math.round(3200 * (1 + S.alv)) || Math.round(U.vatLo) !== Math.round((30000 + 2000 + S.huolinta) * S.alv)) fail("USA-alkuperätulli 0 %", [U.dutyLo, U.dutyStd, U.usSave, A.totLo - U.totLo]);
+  const MX = priceBreakdown({ ...base, S: { ...S, usAlkuperaEtuus: true }, vin: "3FA6P8CF4K5000005", car: 30000 });
+  if (MX.usZero || Math.round(MX.dutyLo) !== 3200) fail("Meksikossa valmistettu: normaali tulli", [MX.usZero, MX.dutyLo]); }
+// EU-muutostyöt (Patrik 11.12.2026, scripts/mods.mjs): todistus ennen 2001 omana hintanaan, ajoneuvokohtainen valomuutoslaskuri (osat summautuvat)
+{ const { modCosts } = await import("./mods.mjs"), fail = (m, x) => { console.error("VIRHE (muutostyöt):", m, JSON.stringify(x)); process.exit(1); };
+  const o = modCosts({ year: 1999, make: "FORD", model: "MUSTANG", trim: "GT", text: "", n2: false, M: S.muutoskulut, VL: S.valomuutokset });
+  if (o.cocWhy !== "vanha" || o.coc.join() !== S.muutoskulut.cocVanha.join()) fail("todistus ennen 2001", o);
+  if (!o.lightParts || o.lightParts.length !== 4 || o.lights[0] !== o.lightParts.reduce((a, x) => a + x.r[0], 0) || o.lights[1] !== o.lightParts.reduce((a, x) => a + x.r[1], 0)) fail("valomuutoksen osat", o);
+  if (o.lightParts[0].r.join() !== S.valomuutokset.takavilkut.polttimo.join() || o.lightParts[3].r.join() !== S.valomuutokset.ajovalot.halogeeni.join()) fail("ennen 2001: polttimo + halogeeni", o.lightParts);
+  const ram = modCosts({ year: 2020, make: "RAM", model: "1500", trim: "Big Horn", text: "", n2: false, M: S.muutoskulut, VL: S.valomuutokset });
+  const kr = modCosts({ year: 2021, make: "FORD", model: "F150", trim: "King Ranch", text: "", n2: false, M: S.muutoskulut, VL: S.valomuutokset });
+  const mx = modCosts({ year: 2022, make: "AUDI", model: "Q7", trim: "Prestige", text: "Matrix LED headlights", n2: false, M: S.muutoskulut, VL: S.valomuutokset });
+  if (ram.lightParts[0].r.join() !== S.valomuutokset.takavilkut.ohjelmointi.join() || kr.lightParts[0].r.join() !== S.valomuutokset.takavilkut.led.join() || mx.lightParts[3].r.join() !== S.valomuutokset.ajovalot.matrix.join() || mx.lightParts[0].r[1] !== 0) fail("valotekniikka (RAM ohjelmointi / King Ranch LED / Matrix)", [ram.lightParts, kr.lightParts, mx.lightParts]);
+  const old = modCosts({ year: 2020, make: "RAM", model: "1500", trim: "", text: "", n2: false, M: S.muutoskulut, VL: { ...S.valomuutokset, kaytossa: false } });
+  if (old.lightParts || old.lights.join() !== S.muutoskulut.valotHalpa.join()) fail("valomuutokset kaytossa false → vanha luokkahinta", old); }
+// Kokonaismassan tarkennus (Patrik 11.12.2026, scripts/verotusarvo.mjs gvwrFor): vPIC-alimalli, vetotapa, EPA-testipaino / vPIC-omamassa + kantavuuslisä
+{ const { gvwrFor, etwLookup } = await import("./verotusarvo.mjs"), fail = (m, x) => { console.error("VIRHE (kokonaismassa):", m, JSON.stringify(x)); process.exit(1); };
+  const VF0 = vehicleFacts({}, { make: "FORD", model: "F150" }), base = { VF: VF0, make: "FORD", models: ["F150"], year: 2019, table: MASS };
+  const all = gvwrFor(base), h4 = gvwrFor({ ...base, drive: "4WD/4-Wheel Drive/4x4" }), h2 = gvwrFor({ ...base, drive: "RWD/ Rear-Wheel Drive" });
+  if (h4.lo !== Math.round((all.lo + all.hi) / 2) || h4.hi !== all.hi || h2.lo !== all.lo || h2.hi !== h4.lo) fail("vetotapa puolittaa taulukon välin", [all, h4, h2]);
+  const ET = { d: { FORD: { "F150 PICKUP 4WD": [[2019, 5500, 5500, 1]], "F150 PICKUP 2WD": [[2019, 5000, 5000, 1]] }, CHEVROLET: { "TAHOE 4WD": [[2005, 5750, 5750, 1]] } } };
+  const et = etwLookup(ET, "FORD", ["F-150"], 2019), et1 = etwLookup(ET, "FORD", ["F150"], 2020);
+  if (!et || et.lo !== 5000 || et.hi !== 5500 || !et1 || etwLookup(ET, "FORD", ["MUSTANG"], 2019)) fail("etwLookup (normalisointi, ±1 v)", [et, et1]);
+  // Ilman taulukkoriviä: EPA-testipaino − 300 lb + kantavuuslisä korvaa korityypin oletuksen (pickup [600, 900])
+  const VFp = vehicleFacts({ BodyClass: "Pickup" }, { make: "X", model: "Y" }), e2 = gvwrFor({ VF: VFp, make: "X", models: ["Y"], year: 2019, body: "Pickup", table: MASS, etw: { lo: 5000, hi: 5500 } });
+  const L = MASS.kantavuusLisa.pickup; if (e2.lo !== Math.round(5000 * 0.4536) - 136 + L[0] || e2.hi !== Math.round(5500 * 0.4536) - 136 + L[1] || !/EPA/.test(e2.src)) fail("EPA-testipaino + kantavuuslisä", e2);
+  // vPIC-omamassa (NHTSA) + kantavuuslisä kaventaa taulukon väliä, kun osuu siihen
+  const VFc = vehicleFacts({ CurbWeightLB: 4100 }, { make: "DODGE", model: "CHALLENGER" }), c1 = gvwrFor({ VF: VFc, make: "DODGE", models: ["CHALLENGER"], year: 2018, table: MASS });
+  if (!(c1.lo >= 2250 && c1.hi <= 2450 && c1.hi - c1.lo < 200 && /omamassa/.test(c1.src))) fail("vPIC-omamassa kaventaa", c1);
+  // vPIC-alimalli haetaan ennen yleistä mallia
+  const sb = gvwrFor({ VF: VF0, make: "JEEP", models: ["WRANGLER UNLIMITED"], year: 2020, table: MASS, sub: ["Grand Cherokee"] });
+  if (sb.lo !== MASS.mallit["JEEP|GRAND CHEROKEE"][0] || !/alimalli/.test(sb.src)) fail("vPIC-alimalli ensin", sb);
+  // Vanha malli: vuosiraja (Wrangler TJ -2006)
+  if (gvwrFor({ ...base, make: "JEEP", models: ["WRANGLER"], year: 2004 }).hi !== MASS.mallit["JEEP|WRANGLER|-2006"][1]) fail("vanhempi malli vuosirajalla", 0); }
 // Pickupin lava ja tulli (vehicle-class.mjs dutyFor + price.mjs N2, Patrik 8.12.2026): lava > 50 % akselivälistä tai GVWR > 3 500 kg → 22 %
 { const C2b = "Class 2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)", DUx = (vp, v) => { const VF = vehicleFacts({ BodyClass: "Pickup", GVWR: C2b, DisplacementL: 5.0, ...vp }, { make: "FORD", model: "F150", ...v }); return { VF, D: dutyFor(VF, 0.1) }; };
   const { dutyFor } = await import("./vehicle-class.mjs");

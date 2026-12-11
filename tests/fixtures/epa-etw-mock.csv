@@ -1,0 +1,5 @@
+Model Year,Vehicle Manufacturer Name,Represented Test Veh Make,Represented Test Veh Model,Equivalent Test Weight (lbs.),Drive System Description
+2019,Ford Motor Company,Ford,F150 Pickup 4WD,5500,4-Wheel Drive
+2019,Ford Motor Company,Ford,F150 Pickup 2WD,5000,2-Wheel Drive
+2019,Ford Motor Company,Ford,Mustang,4000,Rear Wheel Drive
+2005,General Motors,Chevrolet,Tahoe 4WD,5750,4-Wheel Drive

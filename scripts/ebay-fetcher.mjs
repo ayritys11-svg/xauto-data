@@ -36,7 +36,7 @@ const DEF = {
   hakuKutsujaMaxVrk: 4500,
   tiedotKutsujaMaxVrk: 4500,
   ostotavat: ["FIXED_PRICE", "BEST_OFFER", "CLASSIFIED_AD"],
-  vainPuhdasTitle: true,
+  vainPuhdasTitle: false,
   osavaltiot: [],
   hintaRajat: [0, 5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000],
   muistiPaivaa: 30,
@@ -74,6 +74,8 @@ function fuelEb(f, title) {
   return "Gasoline";
 }
 const BAD_TITLE = /salvage|rebuil|flood|junk|lemon|parts only|dismantl|not repairable/i;
+// Romutettavat: ei voi rekisteröidä Suomessa, jätetään aina pois (myös kun vainPuhdasTitle = false, Patrik 11.12.2026)
+const SCRAP_TITLE = /junk|parts only|dismantl|not repairable|certificate of destruction|non-?repairable/i;
 
 // getItems-vastauksen ilmoitus → muistiin tallennettava kiinteä osa (ei hintaa: se päivittyy hakutuloksesta)
 export function mapDetail(it, cfg, S) {
@@ -85,6 +87,7 @@ export function mapDetail(it, cfg, S) {
   if (S.maxMailit && miles > S.maxMailit) return { x: "mailit" };
   const titleSt = asp(it, "Vehicle Title", "Title Status");
   if (cfg.vainPuhdasTitle && BAD_TITLE.test(titleSt)) return { x: "title" };
+  if (SCRAP_TITLE.test(titleSt)) return { x: "romu-title" };
   const loc = it.itemLocation || {};
   const photos = [it.image && it.image.imageUrl, ...((it.additionalImages || []).map((x) => x && x.imageUrl))].filter(Boolean);
   const cyl = asp(it, "Number of Cylinders");
@@ -107,7 +110,7 @@ export function toRow(id, d, sum, es) {
   const loc = sum.itemLocation || {};
   const st = String(loc.stateOrProvince || "").toUpperCase().slice(0, 2) || zipState(loc.postalCode) || d.state;
   return {
-    vin: d.vin, src: "ebay", ebayId: id, es, origin_country: "US", createdAt: d.created || null,
+    vin: d.vin, src: "ebay", ebayId: id, es, origin_country: "US", createdAt: d.created || null, ...(d.title ? { titleStatus: d.title } : {}), // title-tila näkyviin (Clean / Rebuilt / Salvage)
     ebayUrl: ebayUrl(id), priceAt: new Date().toISOString(), // eBayn käyttöehdot: alkuperäinen kohdelinkki ja hinnan päivitysaika näkyviin
     vehicle: { vin: d.vin, year: d.year, make: d.make, model: d.model, trim: d.trim, engine: d.engine, fuel: d.fuel,
       drivetrain: d.drivetrain, transmission: d.transmission, exteriorColor: d.color, interiorColor: d.interior },
@@ -294,6 +297,8 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
       if (allowSt && st && !allowSt.has(st)) { drop("osavaltio"); continue; }
       const ty = +((String(sum.title || "").match(/\b(19[5-9]\d|20[0-4]\d)\b/) || [])[0] || 0);
       if (ty && ty < (S.minVuosi || 0)) { drop("vuosi"); continue; }
+      // Muistissa hylätyt "vuosi" / "title" haetaan uudelleen, jos raja on poistettu asetuksista (Patrik 11.12.2026: minVuosi 0, vainPuhdasTitle false)
+      if (m && ((m.x === "vuosi" && !(S.minVuosi > 0)) || (m.x === "title" && !cfg.vainPuhdasTitle))) { delete MEM[iid]; todo.push(iid); continue; }
       if (m) { m.t = day; if (m.x) { drop(m.x); continue; } res.stats.cached++; res.rows.push(toRow(iid, m.d, sum, es)); continue; }
       todo.push(iid);
     }

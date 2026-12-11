@@ -19,7 +19,7 @@ function modHit(text) {
 }
 const PREMIUM_TRIM = /\b(platinum|king ranch|limited|raptor|high country|denali|zr2)\b/i;
 
-export function modCosts({ year, make, model, trim, text, n2, M }) {
+export function modCosts({ year, make, model, trim, text, n2, M, VL }) {
   M = M || {};
   const mk = String(make || "").toUpperCase(), md = String(model || "").toUpperCase(), tr = String(trim || "");
   const y = +year || 0;
@@ -63,10 +63,44 @@ export function modCosts({ year, make, model, trim, text, n2, M }) {
   // Tuntematon malli: kallis luokka vuosimallista riippumatta (Patrik 7.12.2026, katteen suojaus; aiemmin 2008–2017 valotKeski)
   else { lights = DEAR; why = "malli ei ole valmiiden ratkaisujen listalla: arvioitu umpioiden vaihdon mukaan"; }
 
+  // 2b) Ajoneuvokohtainen valomuutoslaskuri (Patrik 11.12.2026): korvaa yllä olevan kiinteän luokkahinnan, kun settings.json → valomuutokset
+  //     on käytössä. Hinta = takavilkut (punaiset → keltaiset) + takasumuvalo + sivuvilkut (lokasuoja/peili) + ajovalot (halogeeni / Xenon /
+  //     LED / Matrix -umpioiden koodaus tai muutos). Tekniikka päätellään vuosimallista, merkistä, mallista ja varustelusta (samat ryhmät kuin yllä).
+  //     Osahinnat ovat arvioita, jotka on johdettu CLAUDE.md:n luokkahaarukoista (400–900 / 900–1 500 / 1 200–2 500 €).
+  let lightParts = null;
+  if (VL && VL.kaytossa !== false && VL.takavilkut) {
+    const T = String(tr + " " + (text || ""));
+    const vanha = y && y < (VL.vanhaVuosi || 2001);
+    const coded = !premium && ((isRam && (ramN || mk === "RAM")) || isF || (mk === "FORD" && /^MUSTANG/.test(md) && y >= 2015 && y <= 2023) ||
+      ((mk === "DODGE" && /^DURANGO/.test(md) || mk === "JEEP" && /^GRAND CHEROKEE/.test(md)) && y >= 2011 && y <= 2021) || gmFamily);
+    const xenon = /\b(xenon|hid)\b/i.test(T), matrix = /\b(matrix|pixel|digital light|adaptive (driving|led) beam)\b/i.test(T);
+    let rear, rearW, head, headW, prog;
+    if (EURO) { rear = "euro"; rearW = "takavilkut usein valmiiksi keltaiset"; prog = true; }
+    else if (vanha || (y && y <= 2007)) { rear = "polttimo"; rearW = (vanha ? "ennen " + (VL.vanhaVuosi || 2001) + " valmistettu auto" : "vanhempi USA-auto") + ": erilliset polttimokannat, keltaiset vilkut johtosarjamuutoksella"; prog = false; }
+    else if (CC) { rear = y <= 2014 ? "polttimo" : "ledModuuli"; rearW = y <= 2014 ? "Charger/Challenger 2014 ja vanhempi: polttimo- ja johtosarjamuutos" : "Charger/Challenger 2015 ja uudempi: LED-takavalot, muutosmoduuli ja ohjelmointi"; prog = y >= 2015; }
+    else if (coded) { rear = "ohjelmointi"; rearW = "takavilkut koodataan ohjainlaitteesta (FORScan / AlfaOBD / GM) tai polttimomuutoksella"; prog = true; }
+    else { rear = "led"; rearW = premium ? "huippuvarustelu: sinetöidyt täys-LED-takavalot" : special ? "urheilu- tai erikoismalli: LED-umpioiden vaihto tai johtosarjamuutos" : y >= 2024 ? "uusi vuosimalli: CAN-väyläohjatut LED-valot" : "malli ei ole valmiiden ratkaisujen listalla: arvioitu umpioiden vaihdon mukaan"; prog = false; }
+    if (matrix) { head = "matrix"; headW = "Matrix / adaptiiviset LED-ajovalot: koodaus tai umpioiden muutos"; }
+    else if (xenon && !EURO) { head = "xenon"; headW = "Xenon-ajovalot: korkeudensäätö ja koodaus"; }
+    else if (vanha || (y && y <= 2007) || (CC && y <= 2014)) { head = "halogeeni"; headW = "halogeeniajovalot: suuntaus ja polttimot"; }
+    else if (EURO || coded || CC) { head = "koodaus"; headW = "ajovalot ja huomiovalot koodataan EU-tilaan"; }
+    else { head = "led"; headW = "LED-ajovalot: EU-umpiot tai koodaus"; }
+    const g = (grp, k) => ((VL[grp] || {})[k] || [0, 0]).slice();
+    lightParts = [
+      { k: "takavilkut", t: "Takavilkut punaisista keltaisiksi", r: g("takavilkut", rear), w: rearW },
+      { k: "takasumuvalo", t: "Takasumuvalo", r: g("takasumuvalo", EURO ? "ohjelmointi" : "asennus"), w: EURO ? "valmiin valon aktivointi" : "asennus ja johdotus" },
+      { k: "sivuvilkut", t: "Sivuvilkut (lokasuoja / peili)", r: g("sivuvilkut", prog ? "ohjelmointi" : "asennus"), w: prog ? "sivumerkkivalot koodataan vilkkumaan" : "lisävilkkujen asennus" },
+      { k: "ajovalot", t: "Ajovalot", r: g("ajovalot", head), w: headW },
+    ];
+    lights = [lightParts.reduce((a, x) => a + x.r[0], 0), lightParts.reduce((a, x) => a + x.r[1], 0)];
+    why = rearW;
+  }
+
   // 3) Nopeudenrajoitin 89 km/h ja asennustodistus: vain N2 (GVWR > 3 500 kg)
   const lim = n2 ? (M.rajoitin || [450, 800]).slice() : null;
 
   const parts = [coc, lights.slice()].concat(lim ? [lim] : []);
   const lo = parts.reduce((s, p) => s + p[0], 0), hi = parts.reduce((s, p) => s + p[1], 0);
-  return { coc, mod: hit ? hit.toLowerCase() : null, lights: lights.slice(), lightsWhy: why, lim, lo, hi, mid: (lo + hi) / 2 };
+  const cocWhy = n2 ? "N2" : y && y < 2001 ? "vanha" : "perus";
+  return { coc, cocWhy, modAdd: (M.muutosLisa || [400, 1200]).slice(), mod: hit ? hit.toLowerCase() : null, lights: lights.slice(), lightsWhy: why, ...(lightParts ? { lightParts } : {}), lim, lo, hi, mid: (lo + hi) / 2 };
 }
