@@ -1,0 +1,25 @@
+name: PR-testit
+# Turvaverkko (Patrik 11.12.2026): jokainen Pull Request ajaa laskentamoottorin regressiotestin ennen mergeä.
+# Tarkistuksen nimi GitHubissa = työn tunnus "engine-test" -> aseta se Branch protection -sääntöön pakolliseksi.
+# Ei polkurajausta (paths): pakollinen tarkistus jäisi muuten odottamaan PR:issä, jotka eivät koske koodia.
+# Ei salaisuuksia, ei verkkohakuja, ei kirjoitusta repoon: testi lukee vain repon omat data/- ja tests/-tiedostot.
+on:
+  pull_request: {}
+permissions:
+  contents: read
+concurrency:
+  group: pr-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  engine-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Vertaa tests/engine-golden.json- ja tests/price-golden.json-tiedostoihin (päivä kiinnitetty testissä).
+      # Tulos riippuu myös data/-aineistosta: jos aineisto päivittyy, golden luodaan uudelleen samassa PR:ssä (CLAUDE.md kohta 1).
+      - name: Laskentamoottorin regressiotesti
+        run: node scripts/engine-test.mjs
