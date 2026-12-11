@@ -177,8 +177,11 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
     const page = apiSe ? async (u) => { const a = await apiSe(u); return a && a.status === 200 ? { status: 200, text: a.text, via: "testi" } : null; } : (doSe ? makePageFetcher(W, log) : null);
     const fx = doSe && page ? (sekEur ? { rate: sekEur, src: "testi" } : await ecbSekEur(cfg.sekEur || 0.087)) : null;
     let tok = null, deStop = false, seStop = false;
+    // Kokonaisaikaraja (11.12.2026): EU-haut eivät saa venyttää yöajoa, vaikka yksittäiset haut hidastuisivat (oletus 6 min, config maxSekuntiaAjo)
+    const deadline = Date.now() + (cfg.maxSekuntiaAjo || 360) * 1000;
     for (const { make, model, years, seYears } of byModel.values()) {
       if (res.models >= maxM) { res.stop = "maxUudetMallitAjo"; break; }
+      if (Date.now() > deadline) { res.stop = "aikaraja"; log("EU-verrokit: aikaraja täynnä, loput mallit seuraavassa ajossa"); break; }
       res.models++;
       const ent = {}; for (const y of years) ent[y] = cache.malli[key(make, model, y)] || {};
       // a) Saksa: eBay.de
