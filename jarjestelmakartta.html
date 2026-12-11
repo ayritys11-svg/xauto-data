@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Velo – järjestelmäkartta</title>
+<!--
+  JÄRJESTELMÄKARTTA (Patrik 11.12.2026). Selkokielinen Mind Map siitä, miten Velo/xauto-data toimii ja miten auton loppuhinta lasketaan.
+  Luvut EIVÄT ole kovakoodattuja: sivu hakee ne fetch-kutsulla repon asetustiedostoista (LÄHTEET alla) ja päivittää ne 5 min välein.
+  Teksti on kirjoitettu MAP-taulukkoon; {{polku|muoto}} korvataan asetustiedoston arvolla (esim. {{s.palvelumaksu|eur}}).
+  PÄIVITYSSÄÄNTÖ (CLAUDE.md kohta 7): kun laskukaava, prosentti, marginaali, lähde, työkalu tai työnkulku muuttuu, päivitä tämä sivu samassa PR:ssä.
+-->
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--card:#1e2740;--line:#33405f;--tx:#e8ecf5;--mut:#9aa6c0;--warn:#ffb347;--ok:#4cd28a;--bad:#ff6b6b;
+--c1:#5b9dff;--c2:#4cd2b5;--c3:#ffcf5b;--c4:#ff8a5b;--c5:#c58bff;--c6:#ff6fae}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:18px 20px 8px;max-width:1200px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--mut);font-size:.92rem;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:1200px;margin:10px auto 0;padding:0 20px}
+.bar input{flex:1 1 260px;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font-size:1rem}
+.bar button{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:.95rem;cursor:pointer}
+.bar button:hover{border-color:var(--c1)}
+#status{font-size:.85rem;color:var(--mut);width:100%}
+#status.err{color:var(--bad)}
+#map{position:relative;max-width:1200px;height:600px;margin:6px auto 0}
+#map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.node{position:absolute;transform:translate(-50%,-50%);border-radius:18px;padding:12px 16px;text-align:center;cursor:pointer;user-select:none;
+background:var(--card);border:2px solid var(--col,#5b9dff);box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s,opacity .15s;width:220px}
+.node:hover,.node:focus{transform:translate(-50%,-50%) scale(1.05);outline:none}
+.node.on{background:var(--col);color:#0f1420}
+.node.on .ns{color:#0f1420}
+.node.dim{opacity:.3}
+.node .ni{font-size:1.6rem;display:block;line-height:1}
+.node .nt{font-weight:700;font-size:.98rem;display:block;margin-top:4px}
+.node .ns{font-size:.78rem;color:var(--mut);display:block}
+.hub{width:250px;border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle at 30% 30%,#2a3a66,#18203a);border-color:#fff}
+.hub .nt{font-size:1.15rem}
+#panel{max-width:1200px;margin:10px auto 40px;padding:0 20px}
+.ph{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--panel);border-left:6px solid var(--col)}
+.ph .ni{font-size:1.8rem}
+.ph h2{margin:0;font-size:1.25rem}
+.ph p{margin:2px 0 0;color:var(--mut);font-size:.92rem}
+.tree{margin:0 0 0 22px;padding:10px 0 0 18px;border-left:3px solid var(--col)}
+details.leaf{position:relative;margin:0 0 10px;background:var(--card);border-radius:14px;border:1px solid var(--line)}
+details.leaf::before{content:"";position:absolute;left:-21px;top:22px;width:18px;border-top:3px solid var(--col)}
+details.leaf summary{cursor:pointer;padding:12px 14px;font-weight:650;list-style:none;display:flex;gap:8px;align-items:baseline}
+details.leaf summary::-webkit-details-marker{display:none}
+details.leaf summary::before{content:"＋";color:var(--col);font-weight:800}
+details.leaf[open] summary::before{content:"－"}
+details.leaf .bd{padding:0 16px 14px 34px;color:#d5dbea}
+.bd ul{margin:6px 0;padding-left:20px}.bd li{margin:3px 0}
+.bd p{margin:6px 0}
+.v{color:#fff;background:rgba(91,157,255,.18);border-radius:6px;padding:0 5px;font-weight:700;white-space:nowrap}
+.v.miss{background:rgba(255,107,107,.2);color:var(--bad)}
+.warn{display:block;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(255,179,71,.12);border:1px solid rgba(255,179,71,.4);color:#ffd7a0;font-size:.92rem}
+.warn::before{content:"⚠ Huom: ";font-weight:700}
+.src{display:block;margin-top:8px;font-size:.8rem;color:var(--mut)}
+.src code,.bd code{background:#0b1020;padding:1px 5px;border-radius:5px;font-size:.82rem}
+.tag{font-size:.72rem;padding:1px 7px;border-radius:20px;background:#0b1020;color:var(--mut);font-weight:500;margin-left:auto;white-space:nowrap}
+.formula{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.formula span{background:#0b1020;border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:.9rem}
+.formula b.op{color:var(--mut)}
+mark{background:#ffcf5b;color:#0f1420;border-radius:3px}
+.hit .bd{display:block}
+footer{max-width:1200px;margin:0 auto 30px;padding:0 20px;color:var(--mut);font-size:.82rem}
+@media (max-width:820px){
+  #map{height:auto;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 20px 0 44px}
+  #map::before{content:"";position:absolute;left:28px;top:40px;bottom:30px;border-left:3px solid var(--line)}
+  #map svg{display:none}
+  .node{position:relative;transform:none;left:auto!important;top:auto!important;width:auto;text-align:left;display:flex;gap:12px;align-items:center;padding:12px 14px}
+  .node::before{content:"";position:absolute;left:-18px;top:50%;width:16px;border-top:3px solid var(--col)}
+  .node:hover,.node:focus{transform:scale(1.02)}
+  .node .nt{margin-top:0}
+  .node>span:not(.ni){display:block}
+  .hub{border-radius:18px;aspect-ratio:auto;width:auto;flex-direction:row}
+  .hub::before{display:none}
+  .tree{margin-left:6px;padding-left:14px}
+  details.leaf::before{left:-17px;width:14px}
+  details.leaf .bd{padding-left:16px}
+}
+@media print{#map,.bar{display:none}details.leaf .bd{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🗺️ Velo – järjestelmäkartta</h1>
+  <p class="sub">Miten koko järjestelmä toimii ja miten auton loppuhinta Suomeen lasketaan. Klikkaa haaraa, avaa kortti tai hae sanalla. Korostetut luvut <span class="v">näin</span> haetaan suoraan koodin asetustiedostoista, joten ne ovat aina ajan tasalla.</p>
+</header>
+<div class="bar">
+  <input id="q" type="search" placeholder="Hae: esim. tulli, 450, Wayke, palvelumaksu, Stripe…" aria-label="Hae kartasta">
+  <button id="all" type="button">Avaa kaikki haarat</button>
+  <button id="reload" type="button">↻ Päivitä luvut</button>
+  <div id="status">Haetaan lukuja asetustiedostoista…</div>
+</div>
+<div id="map" role="navigation" aria-label="Järjestelmän päähaarat"><svg aria-hidden="true"></svg></div>
+<section id="panel" aria-live="polite"></section>
+<footer>
+  Lähteet: <code>config/settings.json</code>, <code>config/rates.json</code>, <code>data/report-config.json</code>, <code>config/nettiauto.json</code>, <code>config/carspecs.json</code>, <code>config/eu-verrokit.json</code>, <code>config/epa-phev.json</code>, <code>config/kokonaismassa.json</code> (repo ayritys11-svg/xauto-data, haara main). Sääntöteksti: CLAUDE.md ja KARTTA.md. ⚠-merkityt kohdat ovat asioita, joita ei löytynyt koodista tai jotka ovat ristiriidassa keskenään.
+</footer>
+<script>
+"use strict";
+// Asetustiedostot. Haetaan ensin samasta osoitteesta (GitHub Pages / raw.githack / paikallinen palvelin), varalla raw.githubusercontent.com.
+const LAHTEET = { s: "config/settings.json", r: "config/rates.json", rc: "data/report-config.json", n: "config/nettiauto.json",
+  c: "config/carspecs.json", e: "config/eu-verrokit.json", p: "config/epa-phev.json", km: "config/kokonaismassa.json" };
+const RAW = "https://raw.githubusercontent.com/ayritys11-svg/xauto-data/main/";
+const PAIVITYS_MS = 5 * 60 * 1000;
+
+// ---------- Kartan sisältö (selkokieli). {{polku|muoto}} = luku asetuksista ----------
+const MAP = [
+{ id: "hinta", hub: true, icon: "💶", t: "Auton loppuhinta", s: "Mistä hinta koostuu", col: "#ffffff", d: "Kaikki erät, joista asiakkaan näkemä loppuhinta Suomeen koostuu. Hintaerittelyssä jokainen erä on omalla rivillään.", k: [
+  { t: "Loppuhinnan kaava yhdellä silmäyksellä", tag: "price.mjs", b: `
+    <div class="formula"><span>Auton hinta</span><b class="op">+</b><span>Kuljetus</span><b class="op">+</b><span>Tulli</span><b class="op">+</b><span>ALV</span><b class="op">+</b><span>Huolinta</span><b class="op">+</b><span>Palvelumaksu</span><b class="op">+</b><span>Autovero</span><b class="op">+</b><span>EU-muutostyöt</span><b class="op">+</b><span>Katsastus ja rekisteröinti</span><b class="op">+</b><span>Luokan lisäkulu</span></div>
+    <p>Hinta näytetään aina <b>haarukkana (min–max)</b>, koska autovero, muutostyöt ja kuljetuksen yläraja ovat arvioita.</p>
+    <ul>
+      <li><b>Sitovat kiinteät erät</b> (tiedossa ennen ostoa): auton hinta, kuljetus, huolinta {{s.huolinta|eur}} ja palvelumaksu {{s.palvelumaksu|eur}}.</li>
+      <li><b>Viranomais- ja muutostyöarviot</b> (veloitetaan toteutuneen mukaan): tulli {{s.tulli|pct}} / 22 %, ALV {{s.alv|pct}}, autovero, EU-muutostyöt, katsastus ja rekisteröinti {{s.katsastusJaRekisterointi|eur}} ja rekisteröintiluokan lisäkulu.</li>
+    </ul>
+    <span class="src">Laskenta <code>scripts/price.mjs</code> (<code>priceBreakdown</code>), näyttö <code>listings.js</code>.</span>` },
+  { t: "Katteen suojaus: mitä EI vähennetä hinnasta", tag: "periaate", b: `
+    <ul>
+      <li>Tulli lasketaan aina <b>ilman</b> USA-alkuperäetuutta (EU 2026/1455). Mahdollinen säästö näytetään vain huomautuksena.</li>
+      <li>Autovero lasketaan aina kokonaismassasta. CARB-verosäästö näytetään vain huomautuksena.</li>
+      <li>Kuljetuksen yläraja = kuljetus × {{s.kuljetusYlarajaKerroin|num}}.</li>
+    </ul>` },
+]},
+{ id: "tyokalut", icon: "🧰", t: "Sovellukset, työkalut & automaatiot", s: "Mitä palveluja käytetään", col: "var(--c1)", d: "Ohjelmat ja palvelut, jotka hakevat autot, laskevat hinnat ja pyörittävät sivua automaattisesti.", k: [
+  { t: "GitHub Actions – automaattiset ajot", tag: ".github/workflows", b: `
+    <ul>
+      <li><b>Autoilmoitukset</b> (yöajo): joka yö klo 4.17 – hakee autot, laskee hinnat ja julkaisee <code>data/listings.json</code>.</li>
+      <li><b>Nettiauto-hinnat</b>: kuun 1. päivä klo 3.15 (täysi ajo) + uusien mallien pikahaku joka yö.</li>
+      <li><b>Veron verotusarvot</b>: kuun 20. päivä klo 5.40.</li>
+      <li><b>Traficom ajoneuvokanta</b>: 5.1. ja 5.7. (kappalemäärät julkaisusääntöön).</li>
+      <li><b>Facebook Marketplace -autot</b>: joka 3. päivä klo 7.10.</li>
+      <li><b>PR-testit</b> (<code>engine-test</code>): jokaisesta muutospyynnöstä ennen julkaisua.</li>
+      <li>Lisäksi kuvien rajaus, VIN-tiedot, raporttipalvelimen asennus ja kuvakaappaukset.</li>
+    </ul><span class="src">Ajat Suomen talviaikaa.</span>` },
+  { t: "WordPress.com + jsDelivr-CDN – verkkosivu", tag: "listings.js", b: `<p>Autot-sivu ja etusivu ovat WordPress.comissa. Sivu lataa ohjelman (<code>listings.js</code>, <code>listings.css</code>) ja autolistan jsDelivr-CDN:stä suoraan GitHubista. 48 autoa / sivu.</p>` },
+  { t: "Cloudflare Worker – historiaraportin palvelin", tag: "report-worker", b: `<p>Palvelin <code>velo-raportti</code> hoitaa raportin maksun, haun ja tallennuksen (KV-tietokanta VIN-numeron mukaan). Tila nyt: {{rc.paalla|onoff}}.</p>` },
+  { t: "Stripe – maksut", tag: "report-worker", b: `<p>Historiaraportin maksu Stripe Checkoutilla. Raportti haetaan vasta, kun Stripe vahvistaa maksun. Jos raporttia ei saada, maksu palautetaan automaattisesti.</p>` },
+  { t: "Apify – Nettiauto- ja Facebook-haut", tag: "config/nettiauto.json", b: `
+    <ul><li>Nettiauto-budjetti: enintään {{n.budjetti.kkMaxUsd|usd}} / kk (≈ 4 €). Pikahaulle varattu {{n.budjetti.pikahakuVarausUsd|usd}}, täysi ajo enintään {{n.budjetti.taysiAjoMaxUsd|usd}}.</li>
+    <li>Budjettivahti: jokainen ajo käynnistetään kulukatolla, ja Apify-tilin oma raja tarkistetaan ennen ajoa. Kun raha loppuu, Apifya ei kutsuta ennen seuraavaa kuuta.</li>
+    <li>Facebook Marketplace käyttää samaa Apify-tiliä.</li></ul>` },
+  { t: "NHTSA vPIC – VIN-tulkinta (ilmainen)", tag: "USA:n viranomainen", b: `<p>VIN-numerosta: teho, vetotapa, kokonaismassaluokka (GVWR), valmistusmaa ja pickupin lavan / akselivälin mitat. Käytössä myös historiaraportissa.</p>` },
+  { t: "Tulli.fi + EKP – valuuttakurssit", tag: "customs-rate.mjs", b: `<p>Tullin vahvistama kuukausikurssi haetaan tulli.fi:stä. EKP antaa pankin päiväkurssin ja varakurssin Tullin omalla säännöllä.</p>` },
+  { t: "eBay Motors US & eBay.de", tag: "ebay-fetcher.mjs", b: `<ul><li>eBay Motors US (autoilmoitukset): {{s.ebay.kaytossa|onoff}}</li><li>eBay.de (Saksan verrokkihinnat verotusarvoon): {{e.ebayDe.kaytossa|onoff}}, enintään {{e.ebayDe.maxHautAjo|num}} hakua / ajo.</li></ul>` },
+  { t: "Wayke.se – Ruotsin verrokkihinnat", tag: "eu-market.mjs", b: `<p>Ruotsin hintoja haetaan harvinaisille malleille, joilla Suomesta ei löydy hintaa. Enintään {{e.wayke.maxHautAjo|num}} hakua / ajo, enintään {{e.maxUudetMallitAjo|num}} uutta mallia / yöajo.</p>` },
+  { t: "auto.dev & MarketCheck – USA:n ilmoitukset", tag: "fetch-listings.mjs", b: `<p>Pääasialliset USA-autojen lähteet eBayn ja Facebookin lisäksi. Ks. haara 2.</p>` },
+  { t: "CarSpecsAPI – kokonaismassat", tag: "config/carspecs.json", b: `<p>Tila: {{c.kaytossa|onoff}}.</p><span class="warn">Pois käytöstä 11.12.2026: ilmaistaso ei anna versiokohtaisia massoja (vaatisi Starter-tilauksen 19,99 $/kk). Massat tulevat NHTSA:lta ja omasta taulukosta.</span>` },
+  { t: "VINData – historiaraportin tietolähde", tag: "tarkista", b: `<span class="warn">VINData-nimeä ei löydy koodista. Palvelin käyttää yleistä historia-API:a (<code>PROVIDER_URL</code>), jonka tarjoajaa ei ole vielä valittu. CLAUDE.md mainitsee One Auto API:n.</span>` },
+]},
+{ id: "lahteet", icon: "📥", t: "Mistä autot tulevat & mitkä julkaistaan", s: "Lähteet ja julkaisusääntö", col: "var(--c2)", d: "Mistä autoilmoitukset haetaan ja millä säännöllä auto pääsee sivulle.", k: [
+  { t: "Ilmoituslähteet ja osavaltiot", tag: "settings.json", b: `
+    <ul>
+      <li><b>auto.dev</b>: osavaltiot {{s.osavaltiot|list}}.</li>
+      <li><b>MarketCheck</b>: {{x.mcN|num}} osavaltiota ({{s.marketcheckOsavaltiot|list}}), {{s.marketcheckRadius|num}} mailin säde satamien lähellä ({{s.marketcheckZips|count}} hakupistettä).</li>
+      <li><b>eBay Motors US</b>: sama osavaltiorajaus kuin muilla.</li>
+      <li><b>Facebook Marketplace</b>: New York / New Jersey, enintään {{s.fbMax|num}} autoa sivulla.</li>
+    </ul>
+    <span class="warn">Listassa on 8 osavaltiota, mutta kaikki eivät ole itärannikolla: Texas (TX) on Meksikonlahden rannalla (Houstonin satama).</span>` },
+  { t: "Perussuodattimet", tag: "settings.json", b: `<ul><li>Vuosimalli vähintään {{s.minVuosi|raw}}, enintään {{s.maxMailit|num}} mailia.</li><li>eBay: vain puhdas title, ei pelkkiä huutokauppoja.</li><li>Auto poistuu, jos sitä ei ole vahvistettu myynnissä {{s.maxIkaPaivaa|num}} päivään.</li></ul>` },
+  { t: "Julkaisusääntö – mikä auto näytetään", tag: "julkaisu.mjs", b: `
+    <p>Auto näytetään, jos <b>vähintään yksi</b> ehto täyttyy:</p>
+    <ul>
+      <li><b>Hinta:</b> loppuhinta Suomeen ≤ Suomen vertailuhinta {{s.julkaisu.hintaKerroin|kerroin}} (eli enintään {{s.julkaisu.hintaKerroin|plus}} kalliimpi).</li>
+      <li><b>Harvinaisuus:</b> mallia / sukupolvea on Suomessa alle {{s.julkaisu.harvinainenRaja|num}} kpl (Traficom).</li>
+      <li><b>Ei verrokkia:</b> Suomesta ei löydy vertailuhintaa.</li>
+    </ul>
+    <p>Syy tallentuu autolle (esim. "max +15 %"). Kaikkien näyttö vianetsintään: {{s.naytaKaikki|onoff}}.</p>` },
+]},
+{ id: "osto", icon: "💱", t: "Ostohinta, valuutat, rahti & marginaalit", s: "Dollareista euroiksi", col: "var(--c3)", d: "Miten USA-hinta muutetaan euroiksi, mitä kuljetus maksaa ja mitkä ovat yrityksen omat kulut.", k: [
+  { t: "Kaksi eri valuuttakurssia", tag: "rates.json", b: `
+    <ul>
+      <li><b>Auton ostohinta</b>: pankin päiväkurssi (EKP) × (1 + pankin marginaali {{s.valuuttaMarginaali|pct}}). Varakurssi {{s.usdEurFallback|raw}} $ / €.</li>
+      <li><b>Tulli ja ALV</b>: Tullin virallinen kuukausikurssi. Nyt {{x.tk|raw}} $ / € (kuukausi {{x.tkKk|raw}}, lähde {{x.tkSrc|raw}}).</li>
+    </ul><span class="src">Varajärjestys: tulli.fi → EKP:n kurssi edellisen kuun toiseksi viimeiseltä keskiviikolta → viimeisin tallennettu kuukausi → pankin kurssi.</span>` },
+  { t: "Kuljetus (rahti)", tag: "settings.json", b: `
+    <ul>
+      <li>Itä: {{s.kuljetus.ita|eur}} / auto.</li>
+      <li>Länsi: {{s.kuljetus.lansi|eur}} / auto (osavaltiot {{s.lansiosavaltiot|list}}).</li>
+      <li>Haarukan yläraja: kuljetus × {{s.kuljetusYlarajaKerroin|num}}.</li>
+    </ul>
+    <span class="warn">Koodi ei laske sisämaan rahtia ja merirahtia erikseen: kuljetus on yksi kiinteä summa alueen mukaan. Asetuksissa on myös Kanada {{s.kuljetus.kanada|eur}}, mutta koodi ei käytä sitä.</span>` },
+  { t: "Yrityksen omat kulut ja kate", tag: "settings.json", b: `
+    <ul>
+      <li><b>Palvelumaksu</b> (yrityksen kate): {{s.palvelumaksu|eur}} / auto, omalla rivillään.</li>
+      <li><b>Huolinta</b>: {{s.huolinta|eur}}.</li>
+      <li><b>Valuuttamarginaali</b>: {{s.valuuttaMarginaali|pct}} (0 = ei käytössä).</li>
+    </ul>` },
+]},
+{ id: "tulli", icon: "🛃", t: "Tulli & EU-muutostyöt", s: "10 % / 22 % ja muutokset", col: "var(--c4)", d: "Tullimaksu, ALV ja muutostyöt, joilla USA-auto saadaan EU-kuntoon.", k: [
+  { t: "Tulli: 10 % vai 22 %?", tag: "vehicle-class.mjs", b: `
+    <ul>
+      <li><b>{{s.tulli|pct}}</b>: henkilöautot ja lyhytlavaiset pickupit.</li>
+      <li><b>22 %</b>: aina N2-pickupit, joiden kokonaismassa on yli 3 500 kg (esim. RAM 2500/3500, F-250/F-350).</li>
+      <li><b>22 %</b>: pickup, jonka lava on yli 50 % akselivälistä <b>ja</b> moottori yli 2,8 l. Pitkälavainen enintään 2,8 l = 10 %.</li>
+    </ul><p>Tullausarvo = auton hinta (Tullin kurssilla) + kuljetus.</p>` },
+  { t: "ALV", tag: "price.mjs", b: `<p>ALV {{s.alv|pct}} lasketaan summasta: auton hinta + kuljetus + tulli + huolinta.</p>` },
+  { t: "USA-alkuperäetuus (EU 2026/1455)", tag: "huomautus", b: `<p>USA:ssa valmistettu auto voi saada 0 % tullin alkuperätodistuksella ja suoralla kuljetuksella. Säästö näytetään tullirivillä huomautuksena, mutta <b>sitä ei vähennetä hinnasta</b>.</p>` },
+  { t: "Vaatimustenmukaisuus- ja vastaavuustodistus", tag: "mods.mjs", b: `<ul><li>Normaali: {{s.muutoskulut.coc|range}}</li><li>Ennen 2001: {{s.muutoskulut.cocVanha|range}}</li><li>N2 yli 3 500 kg: {{s.muutoskulut.cocN2|range}}</li><li>Viritetty / muutettu (tuned, lift kit…): lisäksi {{s.muutoskulut.muutosLisa|range}}</li></ul>` },
+  { t: "EU-valomuutokset (osat + työ)", tag: "mods.mjs", b: `<ul>
+    <li>Edullinen (RAM, F-sarja, Mustang 2015–23, perus-GM, alle 2008): {{s.muutoskulut.valotHalpa|range}}</li>
+    <li>Charger / Challenger 2014 ja vanhemmat: {{s.muutoskulut.valotCC1|range}}</li>
+    <li>Charger / Challenger 2015–: {{s.muutoskulut.valotCC2|range}}</li>
+    <li>Durango / Grand Cherokee 2008–2010: {{s.muutoskulut.valotKeski|range}}</li>
+    <li>Kallis (huipputrimmit, Corvette, Bronco, Wrangler JL, Mustang 2024+, tuntematon malli): {{s.muutoskulut.valotKallis|range}}</li>
+    <li>Eurooppalainen merkki: {{s.muutoskulut.valotEU|range}}</li></ul>` },
+  { t: "Nopeudenrajoitin 89 km/h", tag: "vain N2", b: `<p>{{s.muutoskulut.rajoitin|range}} vain N2-kuorma-autoille (yli 3 500 kg). Muilla rivi piilotetaan.</p>` },
+  { t: "Katsastus ja rekisteröinti", tag: "oma rivi", b: `<p>{{s.katsastusJaRekisterointi|eur}} omalla rivillään loppuhinnassa. Pickupin N1-luokka (takapenkkien poisto + muutoskatsastus): lisäksi {{s.rekisterointiluokkaLisakulu.N1_REDUCED|eur}}.</p><p>Ei mukana: sähköautojen latausmuutokset.</p>` },
+]},
+{ id: "vero", icon: "🧾", t: "Verotusarvo & autovero", s: "5-tasoinen ketju", col: "var(--c5)", d: "Miten Suomen verotusarvo arvioidaan ja miten siitä tulee autovero.", k: [
+  { t: "Verotusarvon 5-tasoinen ketju", tag: "verotusarvo.mjs", b: `
+    <ol>
+      <li><b>Verohallinnon päätökset</b> (viimeiset 12 kk, mallinimet normalisoitu, esim. F-150 / F150).</li>
+      <li><b>Nettiauto-mediaani</b> saman mallin ja vuosimallin autoista – yleiset mallit (Suomessa vähintään {{s.verotusarvo.yleinenMalliRaja|num}} kpl).</li>
+      <li><b>Saksa, eBay.de</b> – takaisinmaksumenetelmä, Saksan ALV {{e.alv.DE|pct}}.</li>
+      <li><b>Ruotsi, Wayke.se</b> – takaisinmaksumenetelmä, Ruotsin ALV {{e.alv.SE|pct}}. Vain jos Veron päätöksiä on alle 10 eikä Nettiaudosta löydy hintaa.</li>
+      <li><b>Tuontikustannuslaskenta</b> – varalla, kun mikään yllä oleva ei anna hintaa.</li>
+    </ol>
+    <p>Takaisinmaksukaava: <b>mediaani ÷ (1 + maan ALV) × 1,255 ÷ (1 − Suomen veroprosentti)</b>.</p>
+    <p>EU-hinnat tallennetaan {{e.jaahyPaivaa|num}} päiväksi. Tulos näytetään aina haarukkana (min–max).</p>` },
+  { t: "Lisävarusteet vain alle 24 kk autoille", tag: "Veron ohje 9.12.", b: `<p>Kalliit varusteet (neliveto, kattoluukku, nahat, vetopaketti) nostavat verotusarvoa <b>vain, jos auto on enintään 24 kk vanha</b>. Vanhemmilla vaikutus on 0 €.</p>` },
+  { t: "CO₂: kokonaismassa + teho/massa-kaava", tag: "calc-co2.js", b: `
+    <ul>
+      <li>EU-CO₂ hyväksytään vain EU/ETA-maasta tuodulle autolle. USA:n EPA-arvoa ei käytetä veroon.</li>
+      <li>Muuten CO₂ kokonaismassasta: bensiini 0,1109 × kg − 5,1164, diesel 0,1109 × kg − 49,8028.</li>
+      <li>Jos teho / massa on vähintään 0,15 kW/kg, arvo × 1,5.</li>
+      <li>Kokonaismassa: NHTSA vPIC → oma taulukko ({{x.kmN|num}} mallia) → korityypin oletus.</li>
+    </ul><span class="src">Vero.fi-esimerkki: 1 570 kg / 257 kW → 254 g/km → 42,9 %.</span>` },
+  { t: "Autovero", tag: "calc-vero.js", b: `<ul><li>Autovero = verotusarvo × veroprosentti (CO₂-taulukko 1, ensirekisteröintipäivän mukaan). M1 ja 5-paikkainen N1.</li><li>N1-pickup: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt.</li><li>N2 yli 3 500 kg: autovero 0 €.</li></ul>` },
+  { t: "CARB-verosäästöhuomautus", tag: "vain huomautus", b: `<p>Kalifornian CARB-hyväksytylle autolle katsastaja voi määrittää pienemmän CO₂-arvon. Arvio: EPA-lukema × {{s.carb.co2Marginaali|num}}, vuosimalli vähintään {{s.carb.minVuosi|raw}}. Näytetään vain, jos säästö on vähintään {{s.carb.minSaasto|eur}}. Lataushybridien varataulukossa {{x.phevN|num}} mallia.</p><p><b>Säästöä ei vähennetä hinnasta.</b></p>` },
+]},
+{ id: "raportti", icon: "📄", t: "Historiaraportti & lisäpalvelut", s: "Maksullinen VIN-raportti", col: "var(--c6)", d: "Asiakkaan ostama USA-auton historiaraportti.", k: [
+  { t: "Hinta ja tila", tag: "report-config.json", b: `<ul><li>Asiakashinta koodissa: {{rc.hinta|eur2}}</li><li>Palvelu: {{rc.paalla|onoff}}</li></ul>
+    <span class="warn">Ristiriita: CLAUDE.md:n mukaan hinta on 2,00 € (Super-raportti), mutta koodissa (<code>data/report-config.json</code> ja palvelimen <code>PRICE_EUR</code>) se on 4,90 €. Patrik päättää, kumpi on oikea.</span>` },
+  { t: "Näin raportti toimii", tag: "worker.js", b: `<ol><li>Asiakas painaa autosivulla "Osta historiaraportti" → Stripe-maksu.</li><li>Raportti haetaan <b>vasta maksun jälkeen</b> (ei etukäteishakuja).</li><li>Tulos tallennetaan KV-välimuistiin VIN-numeron mukaan → seuraava ostaja samasta autosta ei aiheuta API-kulua.</li><li>Asiakas saa oman raporttisivun pysyvällä linkillä.</li></ol>` },
+  { t: "Automaattinen Stripe-palautus", tag: "worker.js", b: `<p>Jos raporttia ei saada tuotettua, maksu palautetaan automaattisesti Stripen kautta, ja asiakas näkee siitä ilmoituksen.</p>` },
+  { t: "Tietolähteet", tag: "tarkista", b: `<ul><li>NHTSA vPIC (ilmainen VIN-tulkinta).</li><li>Maksullinen historia-API (<code>PROVIDER_URL</code>).</li></ul><span class="warn">VINData ei näy koodissa; tarjoaja on valitsematta. CLAUDE.md:n mainitsemia NHTSA Recalls- ja Safety Ratings -hakuja ei vielä ole palvelimen koodissa.</span>` },
+]},
+];
+
+// ---------- Muotoilu ----------
+const nf = (d) => new Intl.NumberFormat("fi-FI", { minimumFractionDigits: d, maximumFractionDigits: d });
+const F = {
+  raw: (v) => String(v),
+  num: (v) => typeof v === "number" ? nf(Number.isInteger(v) ? 0 : 2).format(v) : String(v),
+  eur: (v) => nf(0).format(v) + " €",
+  eur2: (v) => nf(2).format(v) + " €",
+  usd: (v) => nf(2).format(v) + " $",
+  pct: (v) => nf(v * 100 % 1 ? 1 : 0).format(v * 100) + " %",
+  plus: (v) => "+" + nf(0).format(Math.round((v - 1) * 100)) + " %",
+  kerroin: (v) => "× " + nf(2).format(v),
+  range: (v) => nf(0).format(v[0]) + " – " + nf(0).format(v[1]) + " €",
+  list: (v) => v.join(", "),
+  count: (v) => String(v.length),
+  onoff: (v) => v ? "päällä ✅" : "pois päältä ⛔",
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tpl = (h) => h.replace(/\{\{([\w.]+)\|(\w+)\}\}/g, (_, p, f) => `<b class="v" data-p="${p}" data-f="${f}">…</b>`);
+
+// ---------- Kartan piirto ----------
+const $ = (s, el = document) => el.querySelector(s);
+const mapEl = $("#map"), svg = $("#map svg"), panel = $("#panel");
+let active = "hinta", DATA = {};
+
+function drawNodes() {
+  MAP.forEach((b) => {
+    const n = document.createElement("div");
+    n.className = "node" + (b.hub ? " hub" : ""); n.tabIndex = 0; n.dataset.id = b.id; n.style.setProperty("--col", b.col);
+    n.setAttribute("role", "button");
+    n.innerHTML = `<span class="ni">${b.icon}</span><span><span class="nt">${esc(b.t)}</span><span class="ns">${esc(b.s)}</span></span>`;
+    n.onclick = () => open(b.id, true);
+    n.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(b.id, true); } };
+    mapEl.appendChild(n);
+  });
+  layout();
+}
+function layout() {
+  const W = mapEl.clientWidth, H = mapEl.clientHeight, cx = W / 2, cy = H / 2;
+  const br = MAP.filter((b) => !b.hub), rx = Math.min(W / 2 - 130, 420), ry = H / 2 - 70;
+  const hub = mapEl.querySelector(".hub"); hub.style.left = cx + "px"; hub.style.top = cy + "px";
+  let paths = "";
+  br.forEach((b, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / br.length, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+    const el = mapEl.querySelector(`[data-id="${b.id}"]`); el.style.left = x + "px"; el.style.top = y + "px";
+    const mx = (cx + x) / 2;
+    paths += `<path d="M${cx},${cy} C${mx},${cy} ${mx},${y} ${x},${y}" stroke="${getComputedStyle(el).getPropertyValue("--col")}" stroke-width="${b.id === active ? 5 : 3}" fill="none" opacity="${b.id === active ? 1 : .55}"/>`;
+  });
+  svg.innerHTML = paths;
+}
+
+function branchHtml(b, filter) {
+  const ks = filter ? b.k.filter(filter) : b.k;
+  if (!ks.length) return "";
+  return `<div style="--col:${b.col}" data-b="${b.id}"><div class="ph"><span class="ni">${b.icon}</span><div><h2>${esc(b.t)}</h2><p>${esc(b.d)}</p></div></div>
+    <div class="tree">${ks.map((k) => `<details class="leaf"${filter || b.k.length <= 2 ? " open" : ""}><summary>${esc(k.t)}<span class="tag">${esc(k.tag || "")}</span></summary><div class="bd">${tpl(k.b)}</div></details>`).join("")}</div></div>`;
+}
+function open(id, scroll) {
+  active = id; $("#q").value = "";
+  document.querySelectorAll(".node").forEach((n) => { n.classList.toggle("on", n.dataset.id === id); n.classList.remove("dim"); });
+  panel.innerHTML = branchHtml(MAP.find((b) => b.id === id));
+  fill(); layout();
+  if (scroll) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function openAll() {
+  active = ""; document.querySelectorAll(".node").forEach((n) => n.classList.remove("on", "dim"));
+  panel.innerHTML = MAP.map((b) => branchHtml(b)).join('<div style="height:18px"></div>');
+  panel.querySelectorAll("details").forEach((d) => (d.open = true));
+  fill(); layout();
+}
+
+// ---------- Haku ----------
+const plain = (k) => (k.t + " " + (k.tag || "") + " " + tpl(k.b).replace(/<[^>]+>/g, " ")).toLowerCase();
+function valText(k) { // hakuun mukaan myös asetuksista haetut luvut
+  return [...k.b.matchAll(/\{\{([\w.]+)\|(\w+)\}\}/g)].map(([, p, f]) => fmtVal(p, f) || "").join(" ").toLowerCase();
+}
+function search(q) {
+  q = q.trim().toLowerCase();
+  if (!q) return open(active || "hinta");
+  const hit = (k) => plain(k).includes(q) || valText(k).includes(q);
+  const html = MAP.map((b) => branchHtml(b, hit)).filter(Boolean);
+  document.querySelectorAll(".node").forEach((n) => { const b = MAP.find((x) => x.id === n.dataset.id); n.classList.toggle("dim", !b.k.some(hit) && !b.t.toLowerCase().includes(q)); n.classList.remove("on"); });
+  panel.innerHTML = html.length ? html.join('<div style="height:18px"></div>') : `<p class="sub">Ei osumia haulla "${esc(q)}".</p>`;
+  fill();
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+  panel.querySelectorAll(".bd, summary").forEach((el) => mark(el, re));
+}
+function mark(el, re) {
+  [...el.childNodes].forEach((c) => {
+    if (c.nodeType === 3) { if (re.test(c.data)) { re.lastIndex = 0; const s = document.createElement("span"); s.innerHTML = esc(c.data).replace(re, (m) => `<mark>${m}</mark>`); c.replaceWith(s); } re.lastIndex = 0; }
+    else if (c.nodeType === 1 && c.tagName !== "MARK") mark(c, re);
+  });
+}
+
+// ---------- Asetusten haku ----------
+function get(p) { return p.split(".").reduce((o, k) => (o == null ? undefined : o[k]), DATA); }
+function fmtVal(p, f) { const v = get(p); if (v === undefined || v === null) return null; try { return (F[f] || F.raw)(v); } catch { return null; } }
+function fill() {
+  document.querySelectorAll(".v[data-p]").forEach((el) => {
+    const t = fmtVal(el.dataset.p, el.dataset.f);
+    el.textContent = t == null ? "ei saatu" : t; el.classList.toggle("miss", t == null);
+    el.title = "Lähde: " + el.dataset.p;
+  });
+}
+async function fetchJson(path) {
+  const urls = location.protocol.startsWith("http") ? [path, RAW + path] : [RAW + path];
+  for (const u of urls) {
+    try { const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok) return { j: await r.json(), u }; } catch {}
+  }
+  throw new Error(path);
+}
+async function load() {
+  const st = $("#status"); st.className = ""; st.textContent = "Haetaan lukuja asetustiedostoista…";
+  const out = {}, fails = []; let from = "";
+  await Promise.all(Object.entries(LAHTEET).map(async ([k, p]) => {
+    try { const { j, u } = await fetchJson(p); out[k] = j; from = u.startsWith(RAW) ? "GitHub (main)" : "tältä palvelimelta"; } catch { fails.push(p); }
+  }));
+  // Johdetut arvot
+  const x = {};
+  if (out.r && out.r.kuukaudet) {
+    const kk = Object.keys(out.r.kuukaudet).sort().pop(), now = new Date().toISOString().slice(0, 7);
+    const kasin = out.r.kasin && out.r.kasin[now];
+    if (kasin) Object.assign(x, { tk: kasin, tkKk: now, tkSrc: "käsin vahvistettu" });
+    else if (kk) { const m = out.r.kuukaudet[kk]; Object.assign(x, { tk: m.usd, tkKk: kk, tkSrc: m.src }); }
+  }
+  if (out.s) x.mcN = (out.s.marketcheckOsavaltiot || []).length;
+  if (out.p) x.phevN = (out.p.rivit || []).length;
+  if (out.km) x.kmN = Object.keys(out.km.mallit || {}).length;
+  out.x = x; DATA = out; fill();
+  const t = new Date().toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
+  if (fails.length) { st.className = "err"; st.textContent = `Luvut päivitetty klo ${t}, mutta näitä ei saatu: ${fails.join(", ")}. Puuttuvat luvut näkyvät punaisena.`; }
+  else st.textContent = `Luvut haettu klo ${t} ${from} (${Object.keys(LAHTEET).length} asetustiedostoa). Päivittyy automaattisesti 5 minuutin välein.`;
+  if ($("#q").value) search($("#q").value);
+}
+
+drawNodes(); open("hinta", false);
+$("#q").addEventListener("input", (e) => search(e.target.value));
+$("#all").onclick = openAll;
+$("#reload").onclick = load;
+addEventListener("resize", layout);
+load(); setInterval(load, PAIVITYS_MS);
+</script>
+</body>
+</html>
