@@ -76,3 +76,9 @@
 ## 5. SKAALAUTUVUUS JA KANSAINVÄLISYYS (500 000+ AUTON VALMIUS)
 - Pidä korttilista kevyenä (CDN + 48 auton sivutus) ja hae autot aina yhden selkeän hakufunktion kautta (valmius siirtää tausta myöhemmin Cloudflare D1 -tietokantaan).
 - Tallenna jokaiselle autolle lähtömaa (`origin_country`, esim. `US`, `JP`, `DE`, `SE`) tulevia kansainvälisiä lähteitä ja maakohtaisia tulli-/verosääntöjä varten.
+
+## 6. PULL REQUESTIT JA AUTOMAATTINEN MERGE (Patrik 11.12.2026)
+- Aina kun avaat uuden Pull Requestin ja `node scripts/engine-test.mjs` on tulostanut `OK` (sekä muut kohdan 1 testit, jos muutos niitä vaatii), ota PR:lle heti käyttöön GitHubin automaattinen merge, jotta se yhdistyy `main`-haaraan heti kun GitHubin tarkistukset ovat vihreitä:
+  - Komento: `gh pr merge <numero> --auto --merge`. Jos `gh pr` ei toimi (esim. Claude-pilvisessio sallii vain REST-kutsut): `gh api -X PUT repos/ayritys11-svg/xauto-data/pulls/<numero>/ccr/auto_merge -f merge_method=merge`.
+  - Jos testi ei mene läpi, älä ota automaattista mergeä käyttöön: korjaa ensin tai kerro Patrikille.
+- **Huom (tarkistettu 11.12.2026):** repossa "Allow auto-merge" on päällä, mutta `main`-haaralla ei ole branch protectionia eikä pakollisia tarkistuksia, eikä yksikään workflow aja `pull_request`-tapahtumasta. Siksi automaattinen merge yhdistää PR:n käytännössä **heti**, eikä GitHub aja testejä ennen mergeä. Paikallinen `engine-test.mjs` on silloin ainoa portti. Jos Patrik lisää PR-testityön ja pakollisen tarkistuksen, merge odottaa sitä automaattisesti.
