@@ -14,7 +14,7 @@ import { makeNormalizer, buildMarket, tier2, choose, fuelClass, driveClass } fro
 import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
 import { priceBreakdown } from "./price.mjs";
-import { taxCo2, optionsAllowed, euValue, rareValue, tuontiArvo } from "./verotusarvo.mjs";
+import { taxCo2, carbEstimate, optionsAllowed, euValue, rareValue, tuontiArvo } from "./verotusarvo.mjs";
 import { loadEuMarket } from "./eu-market.mjs";
 import { extract as carFeatures } from "../tools/features.mjs";
 import { customsRate } from "./customs-rate.mjs";
@@ -462,7 +462,7 @@ function calc(L, fx) {
   const VF = vehicleFacts(vd, { make: v.make, model: v.model, trim: v.trim, ver: L.mx && L.mx.ver, seats: L.mx && L.mx.seats, title: v.trim, body: L.mx && L.mx.body });
 
   // 1) CO2 ja veroprosentti
-  let cons = null, co2 = null, co2lo = null, co2hi = null, co2src = "", p = 0, pSrc = "", pA = [0, 0], TC = null;
+  let epaV = null, cons = null, co2 = null, co2lo = null, co2hi = null, co2src = "", p = 0, pSrc = "", pA = [0, 0], TC = null;
   if (F.ev) {
     // Täyssähköauto: ei autoveroa, jos otettu käyttöön 1.10.2021 tai myöhemmin. Sitä ennen 0 g/km -auton vero oli 2,7 %.
     const r0 = M.rate(reg, 0, W, false);
@@ -472,7 +472,7 @@ function calc(L, fx) {
   else {
     // EPA:n arvo vain kulutustiedoksi (l/100 km), EI veroprosenttiin (Verohallinnon ohje, Patrik 9.12.2026)
     const e = epaMatch(mk, v, F, cc, year);
-    if (e) cons = e.cons;
+    if (e) { cons = e.cons; epaV = e.v; }
     // CO2 ja veroprosentti: EU-CO2 vain EY-tyyppihyväksytylle (EU/ETA-lähtömaa), muuten kokonaismassan ja käyttövoiman taulukko (scripts/verotusarvo.mjs)
     TC = taxCo2({ X, M, make: mk, models, kw, reg, ptype: F.t, cc, VF, year, body: vd.BodyClass, origin: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(String(rl.state || "").toUpperCase()) ? "CA" : "US"), table: MASS, allowDefault: !!e });
     if (!TC) { DBG && console.error("ei prosenttia", vin, mk, v.model); return null; }
@@ -610,6 +610,8 @@ function calc(L, fx) {
   // Tulli, ALV, rekisteröintiluokka, EU-muutostyöt ja kokonaishinta: scripts/price.mjs (sama kaava kuin regressiotestissä)
   const PB = priceBreakdown({ S, VF, vin, state: st, car, carC, ship, year, make: v.make, model: v.model, trim: v.trim, text: [v.make, v.model, v.trim, L.fbx && L.fbx.d].filter(Boolean).join(" "), p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant: vd.PlantCountry });
   warn.push(...PB.warn);
+  // CARB-verosäästöhuomautus (vain näytetään, ei vaikuta hintaan): EPA-lukemasta laskettu varovainen CARB-veroprosentti vs. massakaava
+  const carb = !F.ev && TC && PB.dc.id === "M1" ? carbEstimate({ M, reg, year, ptype: F.t, epaCo2: epaV, TC, VLo, cfg: S.carb }) : null;
   const { usOrigin, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, tLo, tHi, totLo, totHi, totMid } = PB;
 
   // 5) Suomen hintataso = verotusarvo (Veron arvio vastaavan auton yleisestä myyntihinnasta Suomessa)
@@ -643,7 +645,7 @@ function calc(L, fx) {
       method: (method && method.label) || "Verohallinnon päätökset (" + (best.n || 0) + " päätöstä)", mKey: (method && method.method) || "vero",
       ...(TC ? { co2m: TC.method, ...(TC.mass ? { mass: TC.mass } : {}) } : {}), ...(euR ? { eu: { maa: euR.country, med: euR.med, n: euR.n, alv: euR.vat, src: euR.src } } : {}),
       cons, econs: F.ev ? evCons(mk, v, year) : null, kw, vfb: Math.round(Vfb), kwSrc: KG.src, kwSp: KG.sp == null ? 99 : KG.sp, cc, co2, co2lo, co2hi, co2src, p, pSrc, pRange: [pA[0], pA[1]],
-      a: r0(taxA), same, b: taxB != null ? r0(taxB) : null, avg: r0(tax)
+      ...(carb ? { carb } : {}), a: r0(taxA), same, b: taxB != null ? r0(taxB) : null, avg: r0(tax)
     },
     total: { lo: r100(totLo), hi: r100(totHi), mid: r100(totMid) },
     fleet: fleetCount(mk, models), fiPrice: noCompare ? null : r100(V), saving: saving == null ? null : r100(saving), sure: saving != null && saving > 0 && conf !== "matala", savingPct: saving == null ? null : +(saving / V * 100).toFixed(1), noCompare,
