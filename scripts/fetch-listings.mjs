@@ -2,6 +2,7 @@
 // (kuljetus, tulli, ALV, autovero, rekisteröinti, palvelumaksu) ja kirjoittaa data/listings.json.
 // Ajo: AUTODEV_KEY=... node scripts/fetch-listings.mjs   (tai --mock testidatalla)
 // eBay Motors US (scripts/ebay-fetcher.mjs, avaimet EBAY_CLIENT_ID + EBAY_CLIENT_SECRET): --mock --ebay-mock lisää testiaineiston
+// CarSpecsAPI-kokonaismassat (scripts/carspecs.mjs, avain CARSPECS_API_KEY): --mock --carspecs-mock käyttää testiaineistoa (tests/fixtures/carspecs-mock.json)
 // eBay-autot, --ebay-sample 20 hakee pienen oikean erän ja kirjoittaa vain data/ebay-test.json (ei listings.json:ia eikä data/x:ää).
 import { loadNettiauto, fiMarket } from "./nettiauto-match.mjs";
 import { julkaisuSyy } from "./julkaisu.mjs";
@@ -14,7 +15,8 @@ import { makeNormalizer, buildMarket, tier2, choose, fuelClass, driveClass } fro
 import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
 import { priceBreakdown } from "./price.mjs";
-import { taxCo2, carbEstimate, optionsAllowed, euValue, rareValue, tuontiArvo } from "./verotusarvo.mjs";
+import { taxCo2, carbEstimate, optionsAllowed, euValue, rareValue, tuontiArvo, EU_EEA } from "./verotusarvo.mjs";
+import { loadCarSpecs, mockApi as carSpecsMockApi } from "./carspecs.mjs";
 import { loadEuMarket } from "./eu-market.mjs";
 import { extract as carFeatures } from "../tools/features.mjs";
 import { customsRate } from "./customs-rate.mjs";
@@ -36,6 +38,7 @@ const KEY = process.env.AUTODEV_KEY || "";
 const MOCK = process.argv.includes("--mock");
 const DBG = process.argv.includes("--debug");
 const EBAY_MOCK = MOCK && process.argv.includes("--ebay-mock");
+const CARSPECS_MOCK = MOCK && process.argv.includes("--carspecs-mock");
 const EBAY_SAMPLE = (() => { const i = process.argv.indexOf("--ebay-sample"); return i > 0 ? +process.argv[i + 1] || 20 : 0; })();
 const today = new Date();
 // Ilmoituskohtaiset lisätiedot (kuvalista ja myyjän ilmoittamat varusteet) omiin tiedostoihinsa data/x/VIN.json,
@@ -47,6 +50,8 @@ const M = X.M();
 // Verohallinnon ohje (Patrik 9.12.2026): kokonaismassa-taulukko (ei EU-CO2:ta → massan ja käyttövoiman veroprosentti) ja EU-verrokit (takaisinmaksumenetelmä)
 const MASS = JSON.parse(fs.readFileSync(path.join(ROOT, "config/kokonaismassa.json"), "utf8"));
 const EU = loadEuMarket(ROOT);
+// CarSpecsAPI (Patrik 10.12.2026): valmistajan versiokohtainen kokonaismassa tarkentaa vPIC:n GVWR-luokkaa. Pysyvä välimuisti data/carspecs_cache.json.
+const CSP = (() => { try { return loadCarSpecs(ROOT); } catch (e) { console.error("CarSpecsAPI ei käytössä:", e.message); return { cfg: {}, get: () => null, want: () => {}, refresh: async () => ({}) }; } })();
 const CORE = JSON.parse(fs.readFileSync(path.join(ROOT, "data/autovero_core.json"), "utf8"));
 const FLEET = JSON.parse(fs.readFileSync(path.join(ROOT, "data/fleet.json"), "utf8")).d;
 // Montako samaa mallia Suomessa on liikenteessä (Traficom)
@@ -474,7 +479,8 @@ function calc(L, fx) {
     const e = epaMatch(mk, v, F, cc, year);
     if (e) { cons = e.cons; epaV = e.v; }
     // CO2 ja veroprosentti: EU-CO2 vain EY-tyyppihyväksytylle (EU/ETA-lähtömaa), muuten kokonaismassan ja käyttövoiman taulukko (scripts/verotusarvo.mjs)
-    TC = taxCo2({ X, M, make: mk, models, kw, reg, ptype: F.t, cc, VF, year, body: vd.BodyClass, origin: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(String(rl.state || "").toUpperCase()) ? "CA" : "US"), table: MASS, allowDefault: !!e });
+    const cs = CSP.get(v.make, v.model, year, v.trim);
+    TC = taxCo2({ X, M, make: mk, models, kw, reg, ptype: F.t, cc, VF, year, body: vd.BodyClass, origin: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(String(rl.state || "").toUpperCase()) ? "CA" : "US"), table: MASS, allowDefault: !!e, cs, csTol: CSP.cfg.vpicToleranssiKg ?? 100 });
     if (!TC) { DBG && console.error("ei prosenttia", vin, mk, v.model); return null; }
     co2 = TC.co2; co2lo = TC.co2lo; co2hi = TC.co2hi; co2src = TC.src; p = TC.p; pSrc = TC.pSrc; pA = TC.pA;
     warn.push(...TC.warn);
@@ -806,6 +812,18 @@ const VC = (!MOCK && !DISCOVER) ? await decodeVins(ROOT, raw.map((L) => (L.vehic
 for (const k of Object.keys(FBH)) if (!VC[k]) VC[k] = { EngineHP: FBH[k] };
 // --ebay-mock: testiaineiston vPIC-kentät (teho, vetotapa, GVWR) VIN-dekooderin sijaan, jotta N1/N2-luokittelu testautuu ilman verkkoa
 if (EBAY_MOCK) for (const x of JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/ebay-mock.json"), "utf8")).items) { const vin = (x.localizedAspects.find((a) => /^VIN/.test(a.name)) || {}).value; if (vin && x.vpic) VC[vin] = x.vpic; }
+// CarSpecsAPI-kokonaismassat ennen laskentaa: jonoon mallit, joille välimuistissa ei vielä ole massaa (ei sähköautoja eikä EU/ETA-autoja,
+// joilla on EU-CO2). vPIC ilman GVWR:ää ensin, sitten yleisimmät. Kaikki virheet ohitetaan: silloin käytetään config/kokonaismassa.json-taulukkoa.
+// --mock ei hae verkosta (--mock --carspecs-mock = testiaineisto), --discover ja --ebay-sample eivät hae.
+try {
+  for (const L of raw) {
+    const v = L.vehicle || {}, vin = v.vin || L.vin, vd = VC[vin] || {};
+    if (!v.make || !v.model || fuelOf(v).ev || EU_EEA.test(String(L.origin_country || "").toUpperCase())) continue;
+    CSP.want(v.make, v.model, +v.year, { trim: v.trim, prio: vd.GVWR ? 1 : 0 });
+  }
+  if (CARSPECS_MOCK) await CSP.refresh({ api: await carSpecsMockApi(JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/carspecs-mock.json"), "utf8"))) });
+  else if (!MOCK && !DISCOVER && !EBAY_SAMPLE) await CSP.refresh();
+} catch (e) { console.error("CarSpecsAPI:", e.message); }
 const FBX = {}; // Facebook-ilmoituksen kuvaus ja varusteet ilmoitussivulle (data/x)
 const EURAW = new Map(); // harvinaiset autot, joille EU-verrokkia ei vielä ollut (lasketaan uudelleen eBay.de-haun jälkeen)
 for (const L of raw) {

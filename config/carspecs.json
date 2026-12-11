@@ -1,0 +1,15 @@
+{
+  "_ohje": "CarSpecsAPI (https://api.carspecsapi.com/v2, avain GitHub Secrets CARSPECS_API_KEY) kokonaismassoille, scripts/carspecs.mjs. Patrik 10.12.2026. Haetaan valmistajan versiokohtainen kokonaismassa (grossWeightKg), joka tarkentaa NHTSA vPIC:n GVWR-painoluokkaa (noin 450 kg leveä). Tulokset tallennetaan pysyvästi data/carspecs_cache.json-tiedostoon: samaa mallia ei haeta kahdesti. Kiintiö: Free-taso 100 kutsua / vrk (UTC), siksi maxKutsujaVrk 90 ja varaus 3. Nosta rajoja vasta, jos tilaus on Starter (1 500) tai Pro (6 000). kaytossa: false = ei hakuja eikä välimuistin käyttöä (vain config/kokonaismassa.json).",
+  "kaytossa": true,
+  "maxKutsujaAjo": 60,
+  "maxKutsujaVrk": 90,
+  "varaus": 3,
+  "versioitaPerSukupolvi": 3,
+  "aikakatkaisuMs": 15000,
+  "maxSekunnitAjo": 180,
+  "maxVirheita": 5,
+  "uusintaPaivaa": 180,
+  "listaUusintaPaivaa": 180,
+  "massaRaja": [900, 6000],
+  "vpicToleranssiKg": 100
+}
