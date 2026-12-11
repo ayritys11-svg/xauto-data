@@ -55,7 +55,7 @@ const USA = [
 // käyttövoimasta (taxCo2: vPIC GVWR, muuten config/kokonaismassa.json). Taulukon CO2-sarake (EPA-tyyppinen arvo) jää vain vertailuksi.
 // Harvinaiset (ei päätöksiä tai < 10 päätöstä / hajonta ≥ 0,2): takaisinmaksumenetelmä EU-verrokeista (tests/fixtures/eu-market-mock.json:
 // Bronco 2022 eBay.de) tai tuontikustannuspohjainen arvio (rareValue, sama koodi kuin yöajossa). Yöajon lisäehdot (fleet, tier1b, Nettiauto) eivät ole mukana.
-const { taxCo2, optionsAllowed, takaisinmaksu, euValue, rareValue, tuontiArvo } = await import("./verotusarvo.mjs");
+const { taxCo2, carbEstimate, optionsAllowed, takaisinmaksu, euValue, rareValue, tuontiArvo } = await import("./verotusarvo.mjs");
 const { loadEuMarket } = await import("./eu-market.mjs");
 const MASS = JSON.parse(fs.readFileSync(path.join(ROOT, "config/kokonaismassa.json"), "utf8"));
 const EUF = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/eu-market-mock.json"), "utf8"));
@@ -85,10 +85,14 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const pLo = Math.min(p, pA[0]), pHi = Math.max(p, pA[1]), tax = ev && p === 0 ? 0 : V * p / 100, taxLo = p === 0 ? 0 : VLo * pLo / 100, taxHi = p === 0 ? 0 : VHi * pHi / 100;
   const B = priceBreakdown({ S, VF, vin, state: st, car, ship, year, make: mk, model: md, trim, text: [mk, md, trim, txt].filter(Boolean).join(" "),
     p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax });
+  // CARB-verosäästöhuomautus (11.12.2026): vain huomautus, B.tLo/tHi/total eivät muutu. Testissä EPA-lukemana on taulukon co2-sarake
+  // (kiinteä syöte; yöajossa epaMatch). Huom: EPA-aineistossa ei ole Grand Cherokee 4xe -riviä, joten 4xe:llä huomautus näkyy vasta, kun lukema löytyy.
+  const epaCo2 = ev ? 0 : co2;
+  const carb = !ev && TC && B.dc.id === "M1" ? carbEstimate({ M, reg, year, ptype: fu, epaCo2, TC, VLo, cfg: S.carb }) : null;
   const R = (a) => a.map(Math.round);
   price.push({ name, ...(e.vMake ? { vero: e.vMake + " " + e.vModel } : {}), luokka: B.dc.id, tulli: Math.round(B.DU.rate * 100), duty: Math.round(B.dutyLo), valmistus: B.made.fi, usSave: B.usSave, vat: R([B.vatLo, B.vatHi]),
     co2: TC ? { v: TC.co2, m: TC.method, kg: [TC.mass.lo, TC.mass.hi] } : null, p, pA, V: R([VLo, V, VHi]), menetelma: method, ...(eu ? { eu: eu.country + " " + eu.med } : {}), autovero: R([B.tLo, B.tHi]),
-    coc: B.eu.coc, lights: B.eu.lights, lim: B.eu.lim, mod: B.eu.mod, grp: B.grp, total: R([B.totLo, B.totHi, B.totMid]), warn: B.warn.length });
+    coc: B.eu.coc, lights: B.eu.lights, lim: B.eu.lim, mod: B.eu.mod, grp: B.grp, total: R([B.totLo, B.totHi, B.totMid]), warn: B.warn.length, ...(carb ? { carb } : {}) });
 }
 // Verohallinnon ohjeen säännöt (Patrik 9.12.2026): massataulukko, EPA ei kelpaa, 24 kk varusteraja, takaisinmaksukaava, yleisten mallien Nettiauto-haku
 { const fail = (m, x) => { console.error("VIRHE (verotusarvo):", m, JSON.stringify(x)); process.exit(1); };
@@ -132,6 +136,20 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   if (Math.round(rv.V) !== Math.round(takaisinmaksu(deB.med, 0.19, 45)) || !/Takaisinmaksumenetelmä: Saksa/.test(rv.label)) fail("rareValue Saksa", rv);
   const rf = rareValue({ best: null, EV: null, eu: null, VI: 50000, SI: 0.284 });
   if (rf.V !== 50000 || rf.method !== "tuontihinta") fail("varamenetelmä tuontihinta", rf); }
+// CARB-verosäästöhuomautus (scripts/verotusarvo.mjs carbEstimate, Patrik 11.12.2026): vain huomautus, ei muuta hintaa; säästö >= 500 €, vain B/HB/PB, vm. >= 2010, massapolku
+{ const fail = (m, x) => { console.error("VIRHE (CARB):", m, JSON.stringify(x)); process.exit(1); };
+  const T0 = { method: "massa", p: 48.4 }, base = { M, reg: "2021-10-01", year: 2022, ptype: "HB", epaCo2: 60, TC: T0, VLo: 40000, cfg: S.carb };
+  const c1 = carbEstimate(base); if (!c1 || c1.co2 !== 66 || c1.p !== M.rate("2021-10-01", 66, false, false).p || c1.save !== Math.round(40000 * (48.4 - c1.p) / 100 / 10) * 10) fail("perustapaus", c1);
+  if (carbEstimate({ ...base, ptype: "D" }) || carbEstimate({ ...base, ptype: "E" })) fail("diesel/sähkö ei saa saada huomautusta", 0);
+  if (carbEstimate({ ...base, year: 2009, reg: "2008-10-01" })) fail("vm. < 2010", 0);
+  if (carbEstimate({ ...base, TC: { method: "eu", p: 48.4 } }) || carbEstimate({ ...base, TC: null })) fail("vain massapolku", 0);
+  if (carbEstimate({ ...base, epaCo2: 0 }) || carbEstimate({ ...base, epaCo2: 400 })) fail("ei EPA-lukemaa / ei pienempää prosenttia", 0);
+  const dp = 48.4 - c1.p; // prosenttiyksikköero → raja-arvot VLo:lla (säästö 490 € ei tallennu, 510 € tallentuu)
+  if (carbEstimate({ ...base, VLo: 49000 / dp })) fail("säästö < 500 € ei tallennu", 0);
+  if (!carbEstimate({ ...base, VLo: 51000 / dp })) fail("säästö > 500 € tallentuu", 0);
+  const gc = price.find((x) => /Grand Cherokee 4xe/.test(x.name));
+  if (!gc || !gc.carb || gc.carb.save < 500 || gc.autovero[0] !== Math.round(price.find((x) => x === gc).autovero[0])) fail("Grand Cherokee 4xe", gc);
+  if (!/CARB-päästötodistuksella \(tarkista konepellin tarra\)/.test(fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"))) fail("listings.js huomautusteksti puuttuu", 0); }
 // Valmistusmaa: vPIC PlantCountry voittaa VIN-koodin (esim. USA-merkkinen auto Meksikon tehtaalta ja päinvastoin)
 { const { madeIn } = await import("./price.mjs");
   const T = [[["1GCUYDED5MZ000001", "MEXICO"], false, "Meksiko"], [["3C6UR5DL5LG000003", "UNITED STATES (USA)"], true, "Yhdysvallat"],
@@ -190,7 +208,7 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const B = priceBreakdown({ S, VF: n2, vin: "3C6UR5DL5LG000003", state: "TX", car: 40000, ship: 2000, year: 2020, make: "RAM", model: "2500", trim: "", text: "", p: 30, pLo: 30, pHi: 30, V: 60000, VLo: 55000, VHi: 65000, taxLo: 0, taxHi: 0, tax: 0 });
   if (B.DU.rate !== 0.22 || !B.DU.n2 || B.usSave !== 0) { console.error("VIRHE (N2-tulli):", JSON.stringify(B.DU), B.usSave); process.exit(1); } }
 const gotP = JSON.stringify(price).replace(/},/g, "},\n"), fileP = path.join(ROOT, "tests/price-golden.json");
-if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", tulliEur: x.duty, valmistus: x.valmistus, usSave: x.usSave, autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–") })));
+if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", tulliEur: x.duty, valmistus: x.valmistus, usSave: x.usSave, autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–"), carb: x.carb ? x.carb.co2 + " g/km, " + x.carb.p + " % (massa " + x.carb.pMass + " %), säästö " + x.carb.save + " €" : "" })));
 
 const got = JSON.stringify(out, null, 0).replace(/},/g, "},\n"), file = path.join(ROOT, "tests/engine-golden.json");
 if (process.argv.includes("--update") || !fs.existsSync(file)) { fs.writeFileSync(file, got); console.log("Tallennettu", file, out.length, "tulosta"); }

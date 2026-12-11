@@ -889,6 +889,12 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (R.usSave > 0) return t + " Auto on valmistettu Yhdysvalloissa" + (R.madeSrc === "vPIC" ? " (NHTSA:n tehdastieto)" : " (VIN-koodi)") + ". EU:n USA-alkuperäetuuskohtelun (asetus EU 2026/1455) ansiosta tulli voi olla 0 %, jos autolle saadaan alkuperätodistus ja se kuljetetaan suoraan USA:sta. Silloin säästö on noin " + eur(R.usSave) + " (tulli ja sen arvonlisävero). Hinnassa tulli on mukana, koska etuus varmistuu vasta tullauksessa.";
     return t + (mn ? " Auto on valmistettu maassa " + mn + ", vaikka se ostetaan USA:sta, joten siihen sovelletaan normaalia tullia." : " Valmistusmaata ei saatu selville, joten tulli on laskettu normaalina.") + (R.madeSrc === "vPIC" ? " Tieto on NHTSA:n tehdasrekisteristä." : " Valmistusmaa näkyy VIN-koodista.");
   }
+  /* CARB-päästötodistuksen verosäästöhuomautus (Patrik 11.12.2026): vain tieto ostajalle, hintaan ja autoveroarvioon ei vaikuta (A.carb = {co2, p, save}).
+     Esim. "CARB-päästötodistuksella (tarkista konepellin tarra): laskennallinen CO₂ n. 96 g/km (vero 6,5 %) – arvioitu verosäästö n. 2 400 €." */
+  function carbNote(A) {
+    var B = A && A.carb; if (!B || !(B.save > 0)) return "";
+    return '<br><span class="carb">CARB-päästötodistuksella (tarkista konepellin tarra): laskennallinen CO₂ n. ' + fmt(B.co2) + " g/km (vero " + String(B.p).replace(".", ",") + " %) – arvioitu verosäästö n. " + eur(B.save) + ".</span>";
+  }
   function dutyNote(c) {
     var R = c.rows || {}, mn = madeName(c), k = fxtNote(c);
     if (R.usSave > 0) return "Valmistettu USA:ssa: alkuperätodistuksella 0 % (EU 2026/1455), säästö n. " + eur(R.usSave) + (k ? "<br>" + k : "");
@@ -1054,7 +1060,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       grpHead("Viranomais- ja muutostyöarviot", GRP_NOTE, G.est, "e") +
       (R.duty[0] > 0 ? line("Tulli " + (R.dutyPct || 10) + " % " + QL, dutyNote(c) + '<span class="qht" hidden>' + dutyTxt(c) + "</span>", eur(R.duty[0])) : "") +
       line("Arvonlisävero <span class=\"nw\">25,5 % " + QL + "</span>", '<span class="qht" hidden>Arvonlisävero 25,5 % maksetaan Suomen Tullille auton hinnasta, kuljetuksesta' + (R.duty[0] > 0 ? ", tullista" : "") + ' ja huolinnasta.' + fxtTxt(c) + ' Yksityisasiakkaan puolesta maksamme arvonlisäveron Tullille ja veloitamme sen samalla laskulla. Yritysasiakkaalla arvonlisävero hoituu normaalisti verotuksen kautta.' + (R.vat[0] !== R.vat[1] ? " Summa vaihtelee hieman sen mukaan, paljonko kuljetus lopulta maksaa." : "") + "</span>", rng(R.vat[0], R.vat[1])) +
-      (EVC ? "" : line('Arvioitu autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', A.method && A.p !== 0 ? "Verotusarvo: " + esc(A.method) : "", '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
+      (EVC ? "" : line('Arvioitu autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', (A.method && A.p !== 0 ? "Verotusarvo: " + esc(A.method) : "") + carbNote(A), '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
       modRows(R) +
       vclRow(c) +
       opt("Katsastus ja rekisteröinti", R.reg, [["Perus", "Perusrekisteröinti", 0], ["Pika", "Pikarekisteröinti", REG_FAST]], "Rekisteröintikatsastus ja suomalaiset rekisterikilvet." + (c.vc ? " Kuorma-autoksi (N2) tai pakettiautoksi (N1) rekisteröinnin lisäkulu näkyy Rekisteröintiluokka-rivillä." : "")) +

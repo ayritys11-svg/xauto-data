@@ -117,3 +117,21 @@ export function tuontiArvo({ S, carE, shipE, p }) {
   const Vfb = landedE * 1.10 / (1 - Math.min(p, 50) / 100);
   return { Vfb, VI: Vfb * Math.exp(-0.326), SI: 0.284 };
 }
+
+// CARB-verosäästöhuomautus (Patrik 11.12.2026): vero.fi:n ohjeen mukaan EU-tyyppihyväksymättömän USA-auton veroprosentti määräytyy oletuksena
+// kokonaismassasta ja käyttövoimasta, mutta jos autolla on Kalifornian CARB-päästöhyväksyntä (50-state, yleinen), katsastaja voi määrittää sille
+// EU-asetuksen mukaisen laskennallisen CO2-arvon ja merkitä sen rekisteriin. Tämä on PELKKÄ HUOMAUTUS ostajalle: oletusautovero ja loppuhinta
+// pysyvät massakaavan mukaisina (katteen suojaus), eikä säästöä vähennetä mistään summasta.
+// Varovainen arvio: EPA:n CO2-lukema (g/km) x carb.co2Marginaali (oletus 1,10), veroprosentti taulukosta 1 (NEDC, kuten massapolulla),
+// säästö = verotusarvon ALARAJA (VLo) x (massaprosentti - CARB-prosentti). Palautetaan vain, jos säästö >= carb.minSaasto (oletus 500 €).
+// Vain bensiini ja lataushybridi (B, HB, PB), vm. >= carb.minVuosi (2010), massapolku (EU-CO2 puuttuu), EPA-lukema löytyi.
+export function carbEstimate({ M, reg, year, ptype, epaCo2, TC, VLo, cfg = {} }) {
+  const C = { co2Marginaali: 1.1, minSaasto: 500, minVuosi: 2010, ...cfg };
+  if (!TC || TC.method !== "massa" || !(TC.p > 0)) return null;
+  if (!["B", "HB", "PB"].includes(ptype) || !(+year >= C.minVuosi) || !(epaCo2 > 0) || !(VLo > 0)) return null;
+  const co2 = Math.round(epaCo2 * C.co2Marginaali), r = M.rate(reg, co2, false, false);
+  if (!r || r.p == null || !(r.p < TC.p)) return null;
+  const save = Math.round((VLo * (TC.p - r.p) / 100) / 10) * 10;
+  if (save < C.minSaasto) return null;
+  return { co2, co2epa: Math.round(epaCo2), p: r.p, pMass: TC.p, save };
+}
