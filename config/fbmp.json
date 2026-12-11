@@ -10,14 +10,14 @@
   "NY",
   "NJ"
  ],
- "minYear": 2014,
+ "minYear": 0,
  "minPrice": 4000,
  "maxMiles": 150000,
  "daysSinceListed": "7",
  "maxItems": 40,
  "concurrency": 4,
  "stopAtUsagePct": 90,
- "keepDays": 4,
+ "keepDays": 7,
  "queries": [
   "Chevrolet Corvette",
   "Chevrolet Camaro",
@@ -46,6 +46,15 @@
   "Mercedes-Benz"
  ],
  "actor": "curious_coder/facebook-marketplace",
- "maxPages": 1,
- "queriesPerRun": 4
+ "maxPages": 2,
+ "queriesPerRun": 8,
+ "maxMinuutit": 25,
+ "viiveMs": [
+  2000,
+  4000
+ ],
+ "maxAutotAjo": 400,
+ "maxUsdAjo": 0.6,
+ "usdPerAuto": 0.0015,
+ "_maarat": "Patrik 11.12.2026: tavoite 300-400 Facebook-autoa sivulla (settings.json fbMax 350). Ajo hakee enintään maxAutotAjo ilmoitusta (jaettu tasan queriesPerRun haulle, Apify maxItems), enintään maxUsdAjo $ / ajo, enintään maxMinuutit min (uusia hakuja ei aloiteta viimeisten 3 min aikana, kesken oleva Apify-ajo pysäytetään ja kerätyt ilmoitukset tallennetaan). Hakujen aloitusten välissä satunnainen viiveMs tauko. Näkemättömät autot säilyvät keepDays päivää. minYear 0 = ei vuosimallirajaa. Ei esto- tai tunnistuksen kiertoa: epäonnistunut haku ohitetaan."
 }

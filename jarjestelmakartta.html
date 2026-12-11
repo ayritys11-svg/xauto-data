@@ -98,13 +98,13 @@ footer{max-width:1200px;margin:0 auto 30px;padding:0 20px;color:var(--mut);font-
 <div id="map" role="navigation" aria-label="Järjestelmän päähaarat"><svg aria-hidden="true"></svg></div>
 <section id="panel" aria-live="polite"></section>
 <footer>
-  Lähteet: <code>config/settings.json</code>, <code>config/rates.json</code>, <code>data/report-config.json</code>, <code>config/nettiauto.json</code>, <code>config/carspecs.json</code>, <code>config/eu-verrokit.json</code>, <code>config/epa-phev.json</code>, <code>config/kokonaismassa.json</code> (repo ayritys11-svg/xauto-data, haara main). Sääntöteksti: CLAUDE.md ja KARTTA.md. ⚠-merkityt kohdat ovat asioita, joita ei löytynyt koodista tai jotka ovat ristiriidassa keskenään.
+  Lähteet: <code>config/settings.json</code>, <code>config/rates.json</code>, <code>data/report-config.json</code>, <code>config/nettiauto.json</code>, <code>config/carspecs.json</code>, <code>config/eu-verrokit.json</code>, <code>config/epa-phev.json</code>, <code>config/kokonaismassa.json</code>, <code>config/fbmp.json</code> (repo ayritys11-svg/xauto-data, haara main). Sääntöteksti: CLAUDE.md ja KARTTA.md. ⚠-merkityt kohdat ovat asioita, joita ei löytynyt koodista tai jotka ovat ristiriidassa keskenään.
 </footer>
 <script>
 "use strict";
 // Asetustiedostot. Haetaan ensin samasta osoitteesta (GitHub Pages / raw.githack / paikallinen palvelin), varalla raw.githubusercontent.com.
 const LAHTEET = { s: "config/settings.json", r: "config/rates.json", rc: "data/report-config.json", n: "config/nettiauto.json",
-  c: "config/carspecs.json", e: "config/eu-verrokit.json", p: "config/epa-phev.json", km: "config/kokonaismassa.json" };
+  c: "config/carspecs.json", e: "config/eu-verrokit.json", p: "config/epa-phev.json", km: "config/kokonaismassa.json", f: "config/fbmp.json" };
 const RAW = "https://raw.githubusercontent.com/ayritys11-svg/xauto-data/main/";
 const PAIVITYS_MS = 5 * 60 * 1000;
 
@@ -121,7 +121,7 @@ const MAP = [
     <span class="src">Laskenta <code>scripts/price.mjs</code> (<code>priceBreakdown</code>), näyttö <code>listings.js</code>.</span>` },
   { t: "Katteen suojaus: mitä EI vähennetä hinnasta", tag: "periaate", b: `
     <ul>
-      <li>Tulli lasketaan aina <b>ilman</b> USA-alkuperäetuutta (EU 2026/1455). Mahdollinen säästö näytetään vain huomautuksena.</li>
+      <li><b>Muutos 11.12.2026:</b> USA:ssa valmistetun auton tulli on <b>0 %</b> ja se on vähennetty hinnasta (EU 2026/1455, tila {{s.usAlkuperaEtuus|onoff}}). Oletus: alkuperätodistus + suora kuljetus. Jos todistusta ei saada, tulli on 10/22 % ja hinta nousee – tullirivillä näkyy säästö ja normaali tulli.</li>
       <li>Autovero lasketaan aina kokonaismassasta. CARB-verosäästö näytetään vain huomautuksena.</li>
       <li>Kuljetuksen yläraja = kuljetus × {{s.kuljetusYlarajaKerroin|num}}.</li>
     </ul>` },
@@ -133,7 +133,8 @@ const MAP = [
       <li><b>Nettiauto-hinnat</b>: kuun 1. päivä klo 3.15 (täysi ajo) + uusien mallien pikahaku joka yö.</li>
       <li><b>Veron verotusarvot</b>: kuun 20. päivä klo 5.40.</li>
       <li><b>Traficom ajoneuvokanta</b>: 5.1. ja 5.7. (kappalemäärät julkaisusääntöön).</li>
-      <li><b>Facebook Marketplace -autot</b>: joka 3. päivä klo 7.10.</li>
+      <li><b>Facebook Marketplace -autot</b>: joka 3. päivä klo 7.10 (enintään {{f.maxMinuutit|num}} min, sen jälkeen tallennus).</li>
+      <li><b>EPA-testipainot</b> (kokonaismassa): kuun 5. päivä klo 4.30, <code>epa-etw.yml</code>.</li>
       <li><b>PR-testit</b> (<code>engine-test</code>): jokaisesta muutospyynnöstä ennen julkaisua.</li>
       <li>Lisäksi kuvien rajaus, VIN-tiedot, raporttipalvelimen asennus ja kuvakaappaukset.</li>
     </ul><span class="src">Ajat Suomen talviaikaa.</span>` },
@@ -143,8 +144,10 @@ const MAP = [
   { t: "Apify – Nettiauto- ja Facebook-haut", tag: "config/nettiauto.json", b: `
     <ul><li>Nettiauto-budjetti: enintään {{n.budjetti.kkMaxUsd|usd}} / kk (≈ 4 €). Pikahaulle varattu {{n.budjetti.pikahakuVarausUsd|usd}}, täysi ajo enintään {{n.budjetti.taysiAjoMaxUsd|usd}}.</li>
     <li>Budjettivahti: jokainen ajo käynnistetään kulukatolla, ja Apify-tilin oma raja tarkistetaan ennen ajoa. Kun raha loppuu, Apifya ei kutsuta ennen seuraavaa kuuta.</li>
-    <li>Facebook Marketplace käyttää samaa Apify-tiliä.</li></ul>` },
-  { t: "NHTSA vPIC – VIN-tulkinta (ilmainen)", tag: "USA:n viranomainen", b: `<p>VIN-numerosta: teho, vetotapa, kokonaismassaluokka (GVWR), valmistusmaa ja pickupin lavan / akselivälin mitat. Käytössä myös historiaraportissa.</p>` },
+    <li>Facebook Marketplace käyttää samaa Apify-tiliä: enintään {{f.maxUsdAjo|usd}} / ajo, ja haut pysähtyvät, kun tilin kuukausiraja on {{f.stopAtUsagePct|num}} % käytetty.</li></ul>
+    <span class="warn">300–400 Facebook-autoa vaatii noin 0,6 $ / ajo eli noin 6 $ / kk, mikä ylittää Apifyn ilmaisen 5 $ kuukausikiintiön yhdessä Nettiaudon kanssa. Tili oli 10.12.2026 täynnä (5,07 / 5 $), joten Facebook-haku palautti 0 autoa.</span>` },
+  { t: "NHTSA vPIC – VIN-tulkinta (ilmainen)", tag: "USA:n viranomainen", b: `<p>VIN-numerosta: teho, vetotapa, kokonaismassaluokka (GVWR), omamassa, alimalli (Series/Trim), valmistusmaa ja pickupin lavan / akselivälin mitat. Käytössä myös historiaraportissa.</p>` },
+  { t: "EPA Test Car List – testipainot (ilmainen)", tag: "fetch-epa-etw.py", b: `<p>USA:n ympäristöviraston testiautojen testipaino (Equivalent Test Weight = ajopaino + 300 lb) malleittain ja vuosimalleittain → <code>data/epa_etw.json</code>. Käytetään vain kokonaismassan arvioon, kun vPIC ei anna GVWR-luokkaa. Ensimmäinen haku tehdään Actions-ajolla (EPA:n sivua ei voitu testata kehitysympäristöstä).</p>` },
   { t: "Tulli.fi + EKP – valuuttakurssit", tag: "customs-rate.mjs", b: `<p>Tullin vahvistama kuukausikurssi haetaan tulli.fi:stä. EKP antaa pankin päiväkurssin ja varakurssin Tullin omalla säännöllä.</p>` },
   { t: "eBay Motors US & eBay.de", tag: "ebay-fetcher.mjs", b: `<ul><li>eBay Motors US (autoilmoitukset): {{s.ebay.kaytossa|onoff}}</li><li>eBay.de (Saksan verrokkihinnat verotusarvoon): {{e.ebayDe.kaytossa|onoff}}, enintään {{e.ebayDe.maxHautAjo|num}} hakua / ajo.</li></ul>` },
   { t: "Wayke.se – Ruotsin verrokkihinnat", tag: "eu-market.mjs", b: `<p>Ruotsin hintoja haetaan harvinaisille malleille, joilla Suomesta ei löydy hintaa. Enintään {{e.wayke.maxHautAjo|num}} hakua / ajo, enintään {{e.maxUudetMallitAjo|num}} uutta mallia / yöajo.</p>` },
@@ -158,10 +161,10 @@ const MAP = [
       <li><b>auto.dev</b>: osavaltiot {{s.osavaltiot|list}}.</li>
       <li><b>MarketCheck</b>: {{x.mcN|num}} osavaltiota ({{s.marketcheckOsavaltiot|list}}), {{s.marketcheckRadius|num}} mailin säde satamien lähellä ({{s.marketcheckZips|count}} hakupistettä).</li>
       <li><b>eBay Motors US</b>: sama osavaltiorajaus kuin muilla.</li>
-      <li><b>Facebook Marketplace</b>: New York / New Jersey, enintään {{s.fbMax|num}} autoa sivulla.</li>
+      <li><b>Facebook Marketplace</b>: New York / New Jersey, enintään {{s.fbMax|num}} autoa sivulla (tavoite 300–400). Haku: {{f.queriesPerRun|num}} hakua / ajo, enintään {{f.maxAutotAjo|num}} ilmoitusta ja {{f.maxUsdAjo|usd}} / ajo, aikaraja {{f.maxMinuutit|num}} min, satunnainen 2–4 s tauko hakujen välillä, autot säilyvät {{f.keepDays|num}} päivää. Ei esto- tai tunnistuksen kiertoa: jos Facebook estää, haku ohitetaan.</li>
     </ul>
     <span class="warn">Listassa on 8 osavaltiota, mutta kaikki eivät ole itärannikolla: Texas (TX) on Meksikonlahden rannalla (Houstonin satama).</span>` },
-  { t: "Perussuodattimet", tag: "settings.json", b: `<ul><li>Vuosimalli vähintään {{s.minVuosi|raw}}, enintään {{s.maxMailit|num}} mailia.</li><li>eBay: vain puhdas title, ei pelkkiä huutokauppoja.</li><li>Auto poistuu, jos sitä ei ole vahvistettu myynnissä {{s.maxIkaPaivaa|num}} päivään.</li></ul>` },
+  { t: "Perussuodattimet", tag: "settings.json", b: `<ul><li><b>Ei vuosimallirajaa</b> (2016-raja poistettu 11.12.2026, myös alle 2001 autot; asetus minVuosi = {{s.minVuosi|raw}}), enintään {{s.maxMailit|num}} mailia. Ennen 2008 käyttöön otetun autoveroprosentti tulee vertailuverosta.</li><li>eBay: <b>kaikki title-tilat</b> (vain puhdas title -rajaus poistettu 11.12.2026, tila {{s.ebay.vainPuhdasTitle|onoff}}); tila näkyy autossa (Clean / Rebuilt / Salvage). Rebuilt/Salvage-autoa ei verrata Suomen hintaan. Romutettavat (junk, parts only) aina pois. Ei pelkkiä huutokauppoja.</li><li>Auto poistuu, jos sitä ei ole vahvistettu myynnissä {{s.maxIkaPaivaa|num}} päivään.</li></ul>` },
   { t: "Julkaisusääntö – mikä auto näytetään", tag: "julkaisu.mjs", b: `
     <p>Auto näytetään, jos <b>vähintään yksi</b> ehto täyttyy:</p>
     <ul>
@@ -199,9 +202,15 @@ const MAP = [
       <li><b>22 %</b>: pickup, jonka lava on yli 50 % akselivälistä <b>ja</b> moottori yli 2,8 l. Pitkälavainen enintään 2,8 l = 10 %.</li>
     </ul><p>Tullausarvo = auton hinta (Tullin kurssilla) + kuljetus.</p>` },
   { t: "ALV", tag: "price.mjs", b: `<p>ALV {{s.alv|pct}} lasketaan summasta: auton hinta + kuljetus + tulli + huolinta.</p>` },
-  { t: "USA-alkuperäetuus (EU 2026/1455)", tag: "huomautus", b: `<p>USA:ssa valmistettu auto voi saada 0 % tullin alkuperätodistuksella ja suoralla kuljetuksella. Säästö näytetään tullirivillä huomautuksena, mutta <b>sitä ei vähennetä hinnasta</b>.</p>` },
-  { t: "Vaatimustenmukaisuus- ja vastaavuustodistus", tag: "mods.mjs", b: `<ul><li>Normaali: {{s.muutoskulut.coc|range}}</li><li>Ennen 2001: {{s.muutoskulut.cocVanha|range}}</li><li>N2 yli 3 500 kg: {{s.muutoskulut.cocN2|range}}</li><li>Viritetty / muutettu (tuned, lift kit…): lisäksi {{s.muutoskulut.muutosLisa|range}}</li></ul>` },
-  { t: "EU-valomuutokset (osat + työ)", tag: "mods.mjs", b: `<ul>
+  { t: "USA-alkuperätulli 0 % (EU 2026/1455)", tag: "price.mjs", b: `<p>USA:ssa valmistetun auton (NHTSA vPIC tehdasmaa, muuten VIN) tulli on <b>0 %</b> ja se on <b>vähennetty loppuhinnasta</b> (Patrik 11.12.2026, tila {{s.usAlkuperaEtuus|onoff}}). Tullirivillä: "Tulli 0 % (alkuperätodistuksella ja suoralla kuljetuksella – säästö X €, ilman todistusta tulli Y %)".</p><span class="warn">Oletus: autolle saadaan alkuperätodistus ja se kuljetetaan suoraan USA:sta. Jos todistus puuttuu, tulli (10/22 %) + sen ALV tulee maksettavaksi ja asiakkaan hinta on ollut liian matala. Muissa maissa valmistetut: normaali tulli.</span>` },
+  { t: "Vaatimustenmukaisuus- ja vastaavuustodistus", tag: "mods.mjs", b: `<ul><li>Normaali: {{s.muutoskulut.coc|range}}</li><li>Ennen 2001: {{s.muutoskulut.cocVanha|range}} – näkyy asiakkaalle omana rivinään "(ennen 2001)".</li><li>N2 yli 3 500 kg: {{s.muutoskulut.cocN2|range}}</li><li>Viritetty / muutettu (tuned, lift kit…): lisäksi {{s.muutoskulut.muutosLisa|range}} – automaattisesti ilmoitustekstin sanoista, tai asiakas valitsee autosivulla <b>"Viritetty / muutettu auto"</b> (samassa valikossa kuin "Asiakas hoitaa itse"), jolloin hintaan lisätään vastaavuus- ja muutoskatsastusvaraus ja näytetään huomautus päästö- ja muutosvaatimuksista.</li></ul>` },
+  { t: "EU-valomuutokset: ajoneuvokohtainen laskuri", tag: "mods.mjs", b: `<p>Tila {{s.valomuutokset.kaytossa|onoff}} (11.12.2026). Hinta lasketaan osa kerrallaan ja erittely näkyy asiakkaalle valomuutosrivin alla:</p><ul>
+    <li><b>Takavilkut punaisista keltaisiksi</b>: eurooppalainen merkki {{s.valomuutokset.takavilkut.euro|range}}, koodattavat mallit {{s.valomuutokset.takavilkut.ohjelmointi|range}}, polttimotekniikka (ennen {{s.valomuutokset.vanhaVuosi|raw}} ja ≤ 2007) {{s.valomuutokset.takavilkut.polttimo|range}}, Charger/Challenger 2015– LED-moduuli {{s.valomuutokset.takavilkut.ledModuuli|range}}, sinetöidyt LED-umpiot {{s.valomuutokset.takavilkut.led|range}}</li>
+    <li><b>Takasumuvalo</b>: aktivointi {{s.valomuutokset.takasumuvalo.ohjelmointi|range}}, asennus {{s.valomuutokset.takasumuvalo.asennus|range}}</li>
+    <li><b>Sivuvilkut (lokasuoja / peili)</b>: koodaus {{s.valomuutokset.sivuvilkut.ohjelmointi|range}}, asennus {{s.valomuutokset.sivuvilkut.asennus|range}}</li>
+    <li><b>Ajovalot</b>: koodaus {{s.valomuutokset.ajovalot.koodaus|range}}, halogeeni {{s.valomuutokset.ajovalot.halogeeni|range}}, Xenon {{s.valomuutokset.ajovalot.xenon|range}}, LED {{s.valomuutokset.ajovalot.led|range}}, Matrix {{s.valomuutokset.ajovalot.matrix|range}}</li>
+  </ul><span class="warn">Osahinnat ovat arvioita (johdettu vanhoista luokkahaarukoista 400–900 / 900–1 500 / 1 200–2 500 €), ei korjaamon hinnastosta. Vanhan auton (ennen {{s.valomuutokset.vanhaVuosi|raw}}) laskuri olettaa polttimotekniikan; Traficomin ikäkohtaisia valopoikkeuksia ei ole vielä mallinnettu.</span>
+  <p>Vanha luokkahinta (käytössä vain, jos laskuri on pois päältä):</p><ul>
     <li>Edullinen (RAM, F-sarja, Mustang 2015–23, perus-GM, alle 2008): {{s.muutoskulut.valotHalpa|range}}</li>
     <li>Charger / Challenger 2014 ja vanhemmat: {{s.muutoskulut.valotCC1|range}}</li>
     <li>Charger / Challenger 2015–: {{s.muutoskulut.valotCC2|range}}</li>
@@ -228,14 +237,15 @@ const MAP = [
       <li>EU-CO₂ hyväksytään vain EU/ETA-maasta tuodulle autolle. USA:n EPA-arvoa ei käytetä veroon.</li>
       <li>Muuten CO₂ kokonaismassasta: bensiini 0,1109 × kg − 5,1164, diesel 0,1109 × kg − 49,8028.</li>
       <li>Jos teho / massa on vähintään 0,15 kW/kg, arvo × 1,5.</li>
-      <li>Kokonaismassa: NHTSA vPIC → oma taulukko ({{x.kmN|num}} mallia) → korityypin oletus.</li>
+      <li>Kokonaismassa: NHTSA vPIC GVWR-luokka → oma taulukko ({{x.kmN|num}} mallia; vPIC-alimalli ensin, vetotapa ja pickupin akseliväli kaventavat väliä) → ajopaino + korimallin kantavuuslisä (henkilöauto {{km.kantavuusLisa.henkiloauto|range}}, maasturi {{km.kantavuusLisa.maasturi|range}}, pickup {{km.kantavuusLisa.pickup|range}}; ajopaino NHTSA:n omamassasta tai <b>EPA:n testipainosta</b> − 300 lb, <code>data/epa_etw.json</code>, ilmainen, kerran kuussa) → korityypin oletus.</li>
+      <li>EPA:n painotietoa käytetään vain kokonaismassan arvioon, ei koskaan CO₂:een.</li>
     </ul><span class="src">Vero.fi-esimerkki: 1 570 kg / 257 kW → 254 g/km → 42,9 %.</span>` },
   { t: "Autovero", tag: "calc-vero.js", b: `<ul><li>Autovero = verotusarvo × veroprosentti (CO₂-taulukko 1, ensirekisteröintipäivän mukaan). M1 ja 5-paikkainen N1.</li><li>N1-pickup: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt.</li><li>N2 yli 3 500 kg: autovero 0 €.</li></ul>` },
   { t: "CARB-verosäästöhuomautus", tag: "vain huomautus", b: `<p>Kalifornian CARB-hyväksytylle autolle katsastaja voi määrittää pienemmän CO₂-arvon. Arvio: EPA-lukema × {{s.carb.co2Marginaali|num}}, vuosimalli vähintään {{s.carb.minVuosi|raw}}. Näytetään vain, jos säästö on vähintään {{s.carb.minSaasto|eur}}. Lataushybridien varataulukossa {{x.phevN|num}} mallia.</p><p><b>Säästöä ei vähennetä hinnasta.</b></p>` },
 ]},
 { id: "raportti", icon: "📄", t: "Historiaraportti & lisäpalvelut", s: "Maksullinen VIN-raportti", col: "var(--c6)", d: "Asiakkaan ostama USA-auton historiaraportti.", k: [
   { t: "Hinta ja tila", tag: "report-config.json", b: `<ul><li>Asiakashinta koodissa: {{rc.hinta|eur2}}</li><li>Palvelu: {{rc.paalla|onoff}}</li></ul>
-    <span class="warn">Ristiriita: CLAUDE.md:n mukaan hinta on 2,00 € (Super-raportti), mutta koodissa (<code>data/report-config.json</code> ja palvelimen <code>PRICE_EUR</code>) se on 4,90 €. Patrik päättää, kumpi on oikea.</span>` },
+` },
   { t: "Näin raportti toimii", tag: "worker.js", b: `<ol><li>Asiakas painaa autosivulla "Osta historiaraportti" → Stripe-maksu.</li><li>Raportti haetaan <b>vasta maksun jälkeen</b> (ei etukäteishakuja).</li><li>Tulos tallennetaan KV-välimuistiin VIN-numeron mukaan → seuraava ostaja samasta autosta ei aiheuta API-kulua.</li><li>Asiakas saa oman raporttisivun pysyvällä linkillä.</li></ol>` },
   { t: "Automaattinen Stripe-palautus", tag: "worker.js", b: `<p>Jos raporttia ei saada tuotettua, maksu palautetaan automaattisesti Stripen kautta, ja asiakas näkee siitä ilmoituksen.</p>` },
   { t: "Tietolähteet", tag: "tarkista", b: `<ul><li>NHTSA vPIC (ilmainen VIN-tulkinta).</li><li>Maksullinen historia-API (<code>PROVIDER_URL</code>).</li></ul><span class="warn">VINData ei näy koodissa; tarjoaja on valitsematta. CLAUDE.md:n mainitsemia NHTSA Recalls- ja Safety Ratings -hakuja ei vielä ole palvelimen koodissa.</span>` },

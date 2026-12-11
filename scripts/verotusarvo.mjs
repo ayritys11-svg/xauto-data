@@ -15,7 +15,14 @@ export const EU_EEA = /^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|M
 // cs = CarSpecsAPI-tulos { lo, hi, src } tai null. vPIC-luokan kanssa CarSpecsin massa hyväksytään vain, jos se osuu luokkaan (± tol kg):
 // silloin haarukka kapenee luokan sisällä. Ristiriidassa (esim. EU-version massa) käytetään vPIC-luokkaa.
 // allowDefault = false: ei korityypin oletusta (esim. matkailuauto tai tuntematon ajoneuvo, jota ei ole EPA:n henkilöautoluettelossa) → null.
-export function gvwrFor({ VF, make, model, models, year, body, table, allowDefault = true, cs = null, tol = 100 }) {
+// 11.12.2026 (Patrik): ketjua tarkennettu ennen korityypin yleistä oletusta:
+//   a) vPIC-alimalli (sub = Series / Trim, esim. "F-150 SuperCrew", "1500 Classic") haetaan taulukosta ennen yleistä mallinimeä,
+//   b) vetotapa (drive: 4WD/AWD → vaihteluvälin yläpuolisko, 2WD/FWD/RWD → alapuolisko) ja pickupin akseliväli (≥ 3 700 mm yläpuolisko,
+//      ≤ 3 400 mm alapuolisko) kaventavat taulukon väliä, jos ne eivät ole ristiriidassa (arvio, ei valmistajan tieto),
+//   c) EPA:n testipaino (etw = { lo, hi } paunaa, data/epa_etw.json, Equivalent Test Weight = ajopaino + 300 lb) tai vPIC:n omamassa
+//      (CurbWeightLB) + korimallikohtainen kantavuuslisä (table.kantavuusLisa) → kaventaa taulukon väliä, jos osuu siihen; ilman
+//      taulukkoriviä käytetään sellaisenaan ennen korityypin oletusta.
+export function gvwrFor({ VF, make, model, models, year, body, table, allowDefault = true, cs = null, tol = 100, sub = null, drive = null, etw = null }) {
   const csOk = cs && cs.lo > 0 && cs.hi >= cs.lo;
   if (VF && VF.gvwr_kg_lo > 0 && VF.gvwr_kg_hi > 0) {
     const hi = Math.min(VF.gvwr_kg_hi, VF.gvwr_kg_lo + 1500);
@@ -25,7 +32,22 @@ export function gvwrFor({ VF, make, model, models, year, body, table, allowDefau
   }
   if (csOk) return { lo: cs.lo, hi: cs.hi, src: cs.src, cs: true };
   const T = (table && table.mallit) || {}, mk = up(make), y = +year || 0;
-  for (const md of [...(models || []), model].filter(Boolean).map(up)) {
+  const bk = (VF && VF.pickup) || /pickup/i.test(String(body || "")) ? "pickup" : /van|cargo/i.test(String(body || "")) ? "pakettiauto" : /sport utility|suv|multipurpose|mpv/i.test(String(body || "")) ? "maasturi" : "henkiloauto";
+  const LS = ((table && table.kantavuusLisa) || {})[bk];
+  // Ajopainosta arvioitu kokonaismassa: vPIC omamassa (vain NHTSA:n mittaama) tai EPA:n testipaino − 136 kg (300 lb), + kantavuuslisä
+  let est = null;
+  if (LS && VF && VF.curb_src === "NHTSA" && VF.curb_weight_kg > 600) est = { lo: VF.curb_weight_kg + LS[0], hi: VF.curb_weight_kg + LS[1], src: "NHTSA vPIC omamassa " + VF.curb_weight_kg + " kg + kantavuuslisä (" + bk + ", arvio)" };
+  else if (LS && etw && etw.lo > 1000) { const c0 = Math.round(etw.lo * 0.4536) - 136, c1 = Math.round((etw.hi || etw.lo) * 0.4536) - 136; est = { lo: c0 + LS[0], hi: c1 + LS[1], src: "EPA testipaino " + etw.lo + (etw.hi > etw.lo ? "–" + etw.hi : "") + " lb (ajopaino " + c0 + (c1 > c0 ? "–" + c1 : "") + " kg) + kantavuuslisä (" + bk + ", arvio)" }; }
+  const dr = String(drive || "").toUpperCase(), wb = VF && VF.wheelbase_mm;
+  const half = (lo, hi) => {
+    const up4 = /4WD|4X4|AWD|ALL.WHEEL|FOUR/.test(dr), dn2 = /2WD|4X2|FWD|RWD|FRONT|REAR/.test(dr) && !up4;
+    const wUp = bk === "pickup" && wb >= 3700, wDn = bk === "pickup" && wb > 0 && wb <= 3400;
+    const u = up4 || wUp, d = dn2 || wDn;
+    if (hi - lo < 100 || (u && d) || (!u && !d)) return null;
+    const m = Math.round((lo + hi) / 2);
+    return u ? { lo: m, hi, why: up4 ? "neliveto" : "pitkä akseliväli" } : { lo, hi: m, why: dn2 ? "kaksivetoinen" : "lyhyt akseliväli" };
+  };
+  for (const md of [...(sub || []), ...(models || []), model].filter(Boolean).map(up)) {
     let hit = null;
     for (const [k, v] of Object.entries(T)) {
       const [m1, m2, yr] = k.split("|");
@@ -33,8 +55,14 @@ export function gvwrFor({ VF, make, model, models, year, body, table, allowDefau
       if (yr) { const [a, b] = yr.split("-").map((x) => (x ? +x : null)); if ((a && y < a) || (b && y > b)) continue; hit = v; break; }
       if (!hit) hit = v;
     }
-    if (hit) return { lo: hit[0], hi: hit[1], src: "tyypillinen kokonaismassa (config/kokonaismassa.json)" };
+    if (hit) {
+      let lo = hit[0], hi = hit[1], src = "tyypillinen kokonaismassa (config/kokonaismassa.json" + ((sub || []).map(up).includes(md) ? ", vPIC-alimalli " + md : "") + ")";
+      const h = half(lo, hi); if (h) { lo = h.lo; hi = h.hi; src += ", " + h.why + " → välin " + (h.lo === hit[0] ? "alapuolisko" : "yläpuolisko") + " (arvio)"; }
+      if (est && est.hi >= lo && est.lo <= hi) { const a = Math.max(lo, est.lo), b = Math.min(hi, est.hi); if (b > a) { lo = a; hi = b; src += "; kavennettu: " + est.src; } }
+      return { lo, hi, src };
+    }
   }
+  if (est) return { lo: est.lo, hi: est.hi, src: est.src };
   const D = (table && table.oletus) || {}, b = String(body || "");
   if (!allowDefault && !(VF && VF.pickup) && !/sedan|coupe|convertible|hatchback|wagon|sport utility|crossover|minivan|pickup/i.test(b)) return null;
   const k = (VF && VF.pickup) || /pickup/i.test(b) ? "pickup" : /van|cargo/i.test(b) ? "pakettiauto" : /sport utility|suv|multipurpose|mpv/i.test(b) ? "maasturi" : "henkiloauto";
@@ -44,7 +72,7 @@ export function gvwrFor({ VF, make, model, models, year, body, table, allowDefau
 
 // CO2 ja veroprosentti. X = loadEngine(), M = X.M(). ptype: B, D, HB, HD, PB, PD. origin = lähtömaa (US, CA, DE, SE ...).
 // Palauttaa { co2, co2lo, co2hi, wltp, p, pA: [min, max], method: "eu" | "massa", src, mass?, warn: [] } tai null (ei prosenttia).
-export function taxCo2({ X, M, make, models, kw, reg, ptype, cc, VF, year, body, origin, table, allowDefault = true, cs = null, csTol = 100 }) {
+export function taxCo2({ X, M, make, models, kw, reg, ptype, cc, VF, year, body, origin, table, allowDefault = true, cs = null, csTol = 100, sub = null, drive = null, etw = null }) {
   const warn = [], mk = up(make), diesel = ptype === "D" || ptype === "HD";
   if (EU_EEA.test(String(origin || "").toUpperCase())) {
     for (const md of models) {
@@ -59,7 +87,7 @@ export function taxCo2({ X, M, make, models, kw, reg, ptype, cc, VF, year, body,
   }
   // Ei henkilöauto (keskeneräinen alusta, matkailuauto, linja-auto tai muu kuin pickup yli 3 500 kg): ei M1-autoveroa tällä taulukolla → null (kuten ennen)
   if (!(VF && VF.pickup) && ((VF && VF.gvwr_kg_lo > 3500) || /incomplete|motorhome|bus\b|trailer/i.test(String(body || "")))) return null;
-  const g = gvwrFor({ VF, make, models, year, body, table, allowDefault, cs, tol: csTol });
+  const g = gvwrFor({ VF, make, models, year, body, table, allowDefault, cs, tol: csTol, sub, drive, etw });
   if (!g) return null;
   const mLo = X.massCo2(g.lo, kw, diesel), mHi = X.massCo2(g.hi, kw, diesel), mMid = X.massCo2((g.lo + g.hi) / 2, kw, diesel);
   const r = M.rate(reg, mMid.v, false, false);
@@ -134,4 +162,24 @@ export function carbEstimate({ M, reg, year, ptype, epaCo2, TC, VLo, cfg = {} })
   const save = Math.round((VLo * (TC.p - r.p) / 100) / 10) * 10;
   if (save < C.minSaasto) return null;
   return { co2, co2epa: Math.round(epaCo2), p: r.p, pMass: TC.p, save };
+}
+
+// EPA:n testipaino (Equivalent Test Weight, paunaa) mallille ja vuosimallille: data/epa_etw.json (tools/fetch-epa-etw.py, EPA Test Car List).
+// Rakenne { d: { MERKKI: { MALLI: [[vuosi, minLb, maxLb, n], ...] } } }. Malli osuu, jos EPA:n mallinimi alkaa ilmoituksen mallilla
+// (välilyönnit ja väliviivat pois, esim. F-150 → F150 PICKUP 4WD). Sama vuosi, muuten ±1 v. Palauttaa { lo, hi, n } tai null.
+export function etwLookup(E, make, models, year) {
+  const D = E && E.d && E.d[up(make)]; if (!D) return null;
+  const z = (x) => up(x).replace(/[^A-Z0-9]/g, ""), y = +year || 0;
+  for (const dy of [0, -1, 1]) {
+    let lo = Infinity, hi = 0, n = 0;
+    for (const md of (models || []).filter(Boolean)) {
+      const k = z(md); if (k.length < 2) continue;
+      for (const [em, rows] of Object.entries(D)) {
+        if (z(em).indexOf(k) !== 0) continue;
+        for (const r of rows) if (r[0] === y + dy) { lo = Math.min(lo, r[1]); hi = Math.max(hi, r[2]); n += r[3] || 1; }
+      }
+      if (n) return { lo, hi, n };
+    }
+  }
+  return null;
 }

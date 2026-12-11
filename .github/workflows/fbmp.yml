@@ -24,6 +24,8 @@ jobs:
         with:
           node-version: 22
       - name: Hae Facebook Marketplace -autot Apifyllä
+        timeout-minutes: 30   # skripti lopettaa itse 25 min kohdalla (config/fbmp.json maxMinuutit) ja tallentaa; tämä on varmistus
+        continue-on-error: true
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN_2 || secrets.APIFY_TOKEN }}
           FBMP_PROBE: ${{ github.event.inputs.probe }}

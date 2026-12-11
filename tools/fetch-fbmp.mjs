@@ -14,6 +14,11 @@ const API = "https://api.apify.com/v2";
 const C = JSON.parse(fs.readFileSync("config/fbmp.json", "utf8"));
 const OUT = "data/fbmp.json";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Eräajo ja aikaraja (Patrik 11.12.2026): enintään maxMinuutit (25) min hakuja, jotta tallennus ehtii aina. Uusia hakuja ei aloiteta
+// viimeisten 3 minuutin aikana; kesken oleva Apify-ajo pysäytetään aikarajalla ja sen siihen mennessä keräämät ilmoitukset otetaan talteen.
+// Hakujen aloitusten väliin satunnainen 2–4 s tauko (viiveMs). Ei esto- tai tunnistuksen kiertoa: jos Facebook / actor epäonnistuu, haku ohitetaan.
+const T0 = Date.now(), DEADLINE = T0 + (C0.maxMinuutit || 25) * 60e3;
+const pause = () => { const [a, b] = C0.viiveMs || [2000, 4000]; return sleep(a + Math.random() * (b - a)); };
 
 async function api(path, opts = {}) {
   const url = `${API}${path}${path.includes("?") ? "&" : "?"}token=${TOKEN}`;
@@ -36,7 +41,7 @@ async function usagePct() {
   } catch (e) { console.log("Käyttörajaa ei saatu:", e.message); return null; }
 }
 
-async function runQuery(q) {
+async function runQuery(q, maxItems) {
   const input = CC ? {
     searchKeyword: q, latitude: C.center[0], longitude: C.center[1], radiusKm: Math.round(C.radiusMiles * 1.609), sortBy: "creation_time_descend",
     ...(C.daysSinceListed && C.daysSinceListed !== "0" ? { daysSinceListed: C.daysSinceListed } : {}), minPrice: C.minPrice || 0,
@@ -45,11 +50,17 @@ async function runQuery(q) {
     searchQuery: q, marketplaceLocation: C.location, categories: ["vehicles"], sortBy: "creation_time_descend",
     daysSinceListed: C.daysSinceListed || "0", minPrice: C.minPrice || 0, includeSeller: true, getAllListingPhotos: true, maxItems: C.maxItems || 40,
   };
-  const r = await api(`/acts/${ACTOR}/runs?memory=1024`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
+  // Kulukatto: maxItems (pay-per-result) ja maxTotalChargeUsd (pay-per-event) rajaavat yhden haun kulut, ks. config/fbmp.json maxUsdAjo
+  const cap = maxItems ? `&maxItems=${maxItems}&maxTotalChargeUsd=${Math.max(0.05, maxItems * (C.usdPerAuto || 0.0015)).toFixed(2)}` : "";
+  const r = await api(`/acts/${ACTOR}/runs?memory=1024${cap}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
   const id = r.data.id;
-  let run; const t0 = Date.now();
-  do { run = (await api(`/actor-runs/${id}?waitForFinish=60`)).data; }
-  while (["READY", "RUNNING"].includes(run.status) && Date.now() - t0 < 40 * 60e3);
+  let run;
+  do { run = (await api(`/actor-runs/${id}?waitForFinish=${Math.max(1, Math.min(60, Math.floor((DEADLINE - Date.now()) / 1000)))}`)).data; }
+  while (["READY", "RUNNING"].includes(run.status) && Date.now() < DEADLINE);
+  if (["READY", "RUNNING"].includes(run.status)) { // aikaraja: pysäytetään ja otetaan jo kerätyt ilmoitukset talteen
+    console.log(`${q}: aikaraja ${C.maxMinuutit || 25} min, Apify-ajo pysäytetään`);
+    try { run = (await api(`/actor-runs/${id}/abort`, { method: "POST" })).data; } catch (e) { console.log("Pysäytys epäonnistui:", e.message); }
+  }
   const items = await api(`/datasets/${run.defaultDatasetId}/items?clean=true&format=json`);
   console.log(`${q}: ${items.length} ilmoitusta, ${run.status}, ${(run.usageTotalUsd || 0).toFixed(3)} $`);
   return { q, status: run.status, usd: run.usageTotalUsd || 0, items };
@@ -168,13 +179,18 @@ const per = Math.min(C.queriesPerRun || C.queries.length, C.queries.length), sta
 const pick = Array.from({ length: per }, (_, i) => C.queries[(start + i) % C.queries.length]);
 const res = LOCAL ? [{ q: "local", status: "LOCAL", usd: 0, items: LOCAL }] : [], queue = LOCAL ? [] : pick;
 if (!LOCAL) console.log("Haut tässä ajossa:", pick.join(", "));
-let stop = false;
+let stop = false, usdRun = 0, got = 0;
+const perQ = Math.max(10, Math.ceil((C.maxAutotAjo || 400) / Math.max(1, per)));
 async function worker() {
   while (queue.length && !stop) {
+    if (Date.now() > DEADLINE - 3 * 60e3) { console.log("Aikaraja lähellä: uusia hakuja ei aloiteta, tallennetaan"); stop = true; break; }
+    if (C.maxUsdAjo && usdRun >= C.maxUsdAjo) { console.log(`Ajon kulukatto ${C.maxUsdAjo} $ täynnä, haut lopetetaan`); stop = true; break; }
+    if (C.maxAutotAjo && got >= C.maxAutotAjo) { console.log(`${got} ilmoitusta haettu (raja ${C.maxAutotAjo}), haut lopetetaan`); stop = true; break; }
     const q = queue.shift();
     const u = await usagePct();
     if (u && u.pct >= (C.stopAtUsagePct || 90)) { console.log("Apifyn kuukausiraja lähes käytetty, haut lopetetaan"); stop = true; break; }
-    try { res.push(await runQuery(q)); } catch (e) { console.error(q, "epäonnistui:", e.message); res.push({ q, status: "FAILED", usd: 0, items: [] }); }
+    await pause(); // satunnainen 2–4 s tauko hakujen välillä (eräajo)
+    try { const r = await runQuery(q, perQ); usdRun += r.usd; got += r.items.length; res.push(r); } catch (e) { console.error(q, "epäonnistui (ohitetaan):", e.message); res.push({ q, status: "FAILED", usd: 0, items: [] }); }
   }
 }
 await Promise.all(Array.from({ length: C.concurrency || 3 }, worker));

@@ -1,35 +1,439 @@
 {
   "_ohje": "Kokonaismassa (GVWR, kg) autoveron massataulukkoa varten, kun NHTSA vPIC ei anna GVWR-luokkaa. Arvot ovat valmistajien tyyppikilpien tyypillisiä vaihteluvälejä (min-max). Tarkka arvo luetaan auton ovenpielen tyyppikilvestä. Lisää malli muodossa \"MERKKI|MALLI\": [min, max], valinnaisesti vuosirajalla \"MERKKI|MALLI|2024-\". Patrik 9.12.2026 / Verohallinnon ohje: ilman EU-CO2:ta veroprosentti kokonaismassasta ja käyttövoimasta. Tarkistettu 10.12.2026 valmistajien GVWR-vaihteluväleihin (esim. Wrangler JL 5 000–6 400 lb, Durango 6 500–7 100 lb). Ensisijainen lähde on nyt CarSpecsAPI (scripts/carspecs.mjs, data/carspecs_cache.json) ja NHTSA vPIC; tämä taulukko on varalla, kun kumpikaan ei anna massaa.",
   "mallit": {
-    "FORD|MUSTANG": [2050, 2250],
-    "FORD|MUSTANG|2024-": [2100, 2300],
-    "FORD|MUSTANG|-2004": [1750, 1950],
-    "CHEVROLET|CAMARO": [2050, 2250],
-    "DODGE|CHALLENGER": [2250, 2450],
-    "DODGE|CHARGER": [2300, 2500],
-    "CHEVROLET|CORVETTE": [1900, 2050],
-    "FORD|BRONCO": [2400, 2850],
-    "JEEP|WRANGLER": [2270, 2900],
-    "JEEP|GRAND CHEROKEE": [2720, 3050],
-    "DODGE|DURANGO": [2950, 3220],
-    "FORD|EXPLORER": [2700, 2900],
-    "CHEVROLET|TAHOE": [3130, 3450],
-    "GMC|YUKON": [3130, 3450],
-    "CADILLAC|ESCALADE": [3300, 3550],
-    "FORD|F150": [2750, 3250],
-    "FORD|F-150": [2750, 3250],
-    "RAM|1500": [2730, 3220],
-    "CHEVROLET|SILVERADO": [2770, 3220],
-    "GMC|SIERRA": [2770, 3220],
-    "TOYOTA|TUNDRA": [3050, 3250],
-    "TOYOTA|TACOMA": [2400, 2720],
-    "TESLA|MODEL 3": [2150, 2300],
-    "TESLA|MODEL Y": [2500, 2650]
+    "FORD|MUSTANG": [
+      2050,
+      2250
+    ],
+    "FORD|MUSTANG|2024-": [
+      2100,
+      2300
+    ],
+    "FORD|MUSTANG|-2004": [
+      1750,
+      1950
+    ],
+    "CHEVROLET|CAMARO": [
+      2050,
+      2250
+    ],
+    "DODGE|CHALLENGER": [
+      2250,
+      2450
+    ],
+    "DODGE|CHARGER": [
+      2300,
+      2500
+    ],
+    "CHEVROLET|CORVETTE": [
+      1900,
+      2050
+    ],
+    "FORD|BRONCO": [
+      2400,
+      2850
+    ],
+    "JEEP|WRANGLER": [
+      2270,
+      2900
+    ],
+    "JEEP|GRAND CHEROKEE": [
+      2720,
+      3050
+    ],
+    "DODGE|DURANGO": [
+      2950,
+      3220
+    ],
+    "FORD|EXPLORER": [
+      2700,
+      2900
+    ],
+    "CHEVROLET|TAHOE": [
+      3130,
+      3450
+    ],
+    "GMC|YUKON": [
+      3130,
+      3450
+    ],
+    "CADILLAC|ESCALADE": [
+      3300,
+      3550
+    ],
+    "FORD|F150": [
+      2750,
+      3250
+    ],
+    "FORD|F-150": [
+      2750,
+      3250
+    ],
+    "RAM|1500": [
+      2730,
+      3220
+    ],
+    "CHEVROLET|SILVERADO": [
+      2770,
+      3220
+    ],
+    "GMC|SIERRA": [
+      2770,
+      3220
+    ],
+    "TOYOTA|TUNDRA": [
+      3050,
+      3250
+    ],
+    "TOYOTA|TACOMA": [
+      2400,
+      2720
+    ],
+    "TESLA|MODEL 3": [
+      2150,
+      2300
+    ],
+    "TESLA|MODEL Y": [
+      2500,
+      2650
+    ],
+    "CHEVROLET|MALIBU": [
+      1950,
+      2050
+    ],
+    "CHEVROLET|IMPALA": [
+      2000,
+      2100
+    ],
+    "CHEVROLET|CAMARO|-2002": [
+      1850,
+      1950
+    ],
+    "CHEVROLET|CORVETTE|-2013": [
+      1750,
+      1850
+    ],
+    "TOYOTA|CAMRY": [
+      2040,
+      2130
+    ],
+    "TOYOTA|COROLLA": [
+      1720,
+      1810
+    ],
+    "TOYOTA|AVALON": [
+      2100,
+      2200
+    ],
+    "TOYOTA|PRIUS": [
+      1750,
+      1850
+    ],
+    "HONDA|ACCORD": [
+      1950,
+      2050
+    ],
+    "HONDA|CIVIC": [
+      1770,
+      1860
+    ],
+    "NISSAN|ALTIMA": [
+      1950,
+      2050
+    ],
+    "NISSAN|MAXIMA": [
+      2050,
+      2150
+    ],
+    "HYUNDAI|SONATA": [
+      1950,
+      2050
+    ],
+    "HYUNDAI|ELANTRA": [
+      1750,
+      1850
+    ],
+    "FORD|FUSION": [
+      2000,
+      2100
+    ],
+    "FORD|TAURUS": [
+      2150,
+      2250
+    ],
+    "FORD|CROWN VICTORIA": [
+      2250,
+      2350
+    ],
+    "MERCURY|GRAND MARQUIS": [
+      2250,
+      2350
+    ],
+    "LINCOLN|TOWN CAR": [
+      2250,
+      2350
+    ],
+    "CHRYSLER|300": [
+      2200,
+      2350
+    ],
+    "DODGE|CHARGER|-2010": [
+      2200,
+      2350
+    ],
+    "DODGE|VIPER": [
+      1700,
+      1800
+    ],
+    "PONTIAC|FIREBIRD": [
+      1850,
+      1950
+    ],
+    "CADILLAC|CTS": [
+      2100,
+      2250
+    ],
+    "CADILLAC|DEVILLE": [
+      2150,
+      2250
+    ],
+    "TESLA|MODEL S": [
+      2450,
+      2650
+    ],
+    "TESLA|MODEL X": [
+      2850,
+      3100
+    ],
+    "TOYOTA|RAV4": [
+      2130,
+      2270
+    ],
+    "TOYOTA|HIGHLANDER": [
+      2720,
+      2860
+    ],
+    "TOYOTA|4RUNNER": [
+      2850,
+      2950
+    ],
+    "TOYOTA|SEQUOIA": [
+      3200,
+      3450
+    ],
+    "TOYOTA|SIENNA": [
+      2700,
+      2800
+    ],
+    "TOYOTA|LAND CRUISER": [
+      3200,
+      3350
+    ],
+    "HONDA|CR-V": [
+      2090,
+      2220
+    ],
+    "HONDA|PILOT": [
+      2720,
+      2810
+    ],
+    "HONDA|ODYSSEY": [
+      2700,
+      2800
+    ],
+    "NISSAN|ROGUE": [
+      2090,
+      2180
+    ],
+    "NISSAN|PATHFINDER": [
+      2700,
+      2800
+    ],
+    "NISSAN|ARMADA": [
+      3250,
+      3400
+    ],
+    "FORD|ESCAPE": [
+      2090,
+      2220
+    ],
+    "FORD|EDGE": [
+      2400,
+      2500
+    ],
+    "FORD|EXPLORER|-2010": [
+      2680,
+      2810
+    ],
+    "FORD|EXPEDITION": [
+      3310,
+      3490
+    ],
+    "LINCOLN|NAVIGATOR": [
+      3400,
+      3540
+    ],
+    "LINCOLN|AVIATOR": [
+      2900,
+      3050
+    ],
+    "CHEVROLET|EQUINOX": [
+      2090,
+      2220
+    ],
+    "CHEVROLET|TRAVERSE": [
+      2720,
+      2810
+    ],
+    "CHEVROLET|SUBURBAN": [
+      3310,
+      3540
+    ],
+    "CHEVROLET|TAHOE|-2006": [
+      3080,
+      3310
+    ],
+    "GMC|ACADIA": [
+      2600,
+      2750
+    ],
+    "JEEP|CHEROKEE": [
+      2270,
+      2490
+    ],
+    "JEEP|COMPASS": [
+      2130,
+      2220
+    ],
+    "JEEP|GRAND CHEROKEE|-1998": [
+      2350,
+      2450
+    ],
+    "JEEP|GRAND CHEROKEE|1999-2010": [
+      2650,
+      2750
+    ],
+    "JEEP|WRANGLER|-2006": [
+      2000,
+      2130
+    ],
+    "JEEP|WRANGLER|2007-2017": [
+      2270,
+      2630
+    ],
+    "CHRYSLER|PACIFICA": [
+      2700,
+      2800
+    ],
+    "DODGE|GRAND CARAVAN": [
+      2700,
+      2800
+    ],
+    "JEEP|GLADIATOR": [
+      2720,
+      2840
+    ],
+    "CHEVROLET|COLORADO": [
+      2590,
+      2720
+    ],
+    "GMC|CANYON": [
+      2590,
+      2720
+    ],
+    "FORD|RANGER|2019-": [
+      2720,
+      2860
+    ],
+    "FORD|RANGER|-2012": [
+      2100,
+      2350
+    ],
+    "NISSAN|FRONTIER": [
+      2490,
+      2720
+    ],
+    "NISSAN|TITAN": [
+      3180,
+      3310
+    ],
+    "HONDA|RIDGELINE": [
+      2700,
+      2750
+    ],
+    "FORD|MAVERICK": [
+      2490,
+      2630
+    ],
+    "FORD|F-150|-2008": [
+      2700,
+      3200
+    ],
+    "FORD|F150|-2008": [
+      2700,
+      3200
+    ],
+    "RAM|1500|-2008": [
+      2720,
+      3040
+    ],
+    "DODGE|RAM 1500|-2008": [
+      2720,
+      3040
+    ],
+    "CHEVROLET|SILVERADO|-2006": [
+      2810,
+      3175
+    ],
+    "GMC|SIERRA|-2006": [
+      2810,
+      3175
+    ],
+    "TOYOTA|TUNDRA|-2006": [
+      2650,
+      2900
+    ],
+    "TOYOTA|TACOMA|-2004": [
+      2100,
+      2400
+    ]
   },
   "oletus": {
-    "henkiloauto": [1900, 2300],
-    "maasturi": [2500, 3100],
-    "pickup": [2900, 3400],
-    "pakettiauto": [2800, 3500]
-  }
+    "henkiloauto": [
+      1900,
+      2300
+    ],
+    "maasturi": [
+      2500,
+      3100
+    ],
+    "pickup": [
+      2900,
+      3400
+    ],
+    "pakettiauto": [
+      2800,
+      3500
+    ]
+  },
+  "kantavuusLisa": {
+    "henkiloauto": [
+      400,
+      550
+    ],
+    "maasturi": [
+      500,
+      700
+    ],
+    "pickup": [
+      600,
+      900
+    ],
+    "pakettiauto": [
+      800,
+      1200
+    ]
+  },
+  "_kantavuusLisa": "Patrik 11.12.2026: kokonaismassa = ajopaino (NHTSA vPIC CurbWeightLB tai EPA:n testipaino - 300 lb, data/epa_etw.json) + tämä korimallikohtainen kantavuuslisä (kg, min-max). Käytetään, kun vPIC ei anna GVWR-luokkaa: kaventaa mallirivin väliä tai korvaa korityypin oletuksen (scripts/verotusarvo.mjs gvwrFor). ARVIO (Claude 11.12.2026), ei valmistajan tieto.",
+  "_laajennus": "11.12.2026: lisätty 75 yleistä USA-henkilöautoa, maasturia, avolavaa ja vanhempaa (< 2016) mallia. Nämä uudet rivit ovat Clauden yleistietoon perustuvia tyypillisiä GVWR-välejä (lb muunnettu kg), EI tarkistettu valmistajan tyyppikilvistä: tarkista ja korjaa tarvittaessa. Vanhat 24 riviä (tarkistettu 10.12.2026) ennallaan."
 }
