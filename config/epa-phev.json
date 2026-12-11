@@ -1,0 +1,12 @@
+{
+  "_ohje": "Varataulukko USA-lataushybridien EPA tailpipe CO2 -lukemille (g/km), kun data/epa_co2.json ei sisällä mallia. Käytetään vain, jos epaMatch ei löydä riviä, ja vain CARB-verosäästöhuomautukseen (scripts/verotusarvo.mjs carbEstimate). Ei vaikuta autoveroon, verotusarvoon eikä loppuhintaan. Lähde: Patrikin antama (11.12.2026), ei Clauden tarkistamia. Malli on regex isoilla kirjaimilla (merkki + malli + trim).",
+  "lahde": "Patrikin antama 11.12.2026",
+  "rivit": [
+    {"nimi": "Jeep Grand Cherokee 4xe", "merkki": "JEEP", "malli": "^GRAND CHEROKEE\\b.*\\b4XE\\b|^GRAND CHEROKEE 4XE", "vuosi": [2022, 2026], "co2": 61},
+    {"nimi": "Jeep Wrangler 4xe", "merkki": "JEEP", "malli": "^WRANGLER\\b.*\\b4XE\\b|^WRANGLER 4XE", "vuosi": [2021, 2026], "co2": 73},
+    {"nimi": "Chrysler Pacifica Hybrid", "merkki": "CHRYSLER", "malli": "^PACIFICA\\b", "vuosi": [2017, 2026], "co2": 55},
+    {"nimi": "Toyota RAV4 Prime / Plug-in Hybrid", "merkki": "TOYOTA", "malli": "^RAV4\\b.*(PRIME|PLUG)", "vuosi": [2021, 2026], "co2": 38},
+    {"nimi": "Ford Escape Plug-In Hybrid", "merkki": "FORD", "malli": "^ESCAPE\\b", "vuosi": [2020, 2026], "co2": 38},
+    {"nimi": "Lincoln Aviator Grand Touring", "merkki": "LINCOLN", "malli": "^AVIATOR\\b.*GRAND TOURING", "vuosi": [2020, 2025], "co2": 75}
+  ]
+}
