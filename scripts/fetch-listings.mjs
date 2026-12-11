@@ -51,6 +51,8 @@ const M = X.M();
 // Verohallinnon ohje (Patrik 9.12.2026): kokonaismassa-taulukko (ei EU-CO2:ta → massan ja käyttövoiman veroprosentti) ja EU-verrokit (takaisinmaksumenetelmä)
 const MASS = JSON.parse(fs.readFileSync(path.join(ROOT, "config/kokonaismassa.json"), "utf8"));
 const EU = loadEuMarket(ROOT);
+// Wayke-kohdennus (Patrik 11.12.2026): Ruotsi haetaan vain malleille, joille ei löydy Suomen markkinahintaa Nettiautosta (fiMarket) eikä >= 10 Veron päätöstä
+const NAW = (() => { try { return loadNettiauto(ROOT); } catch (e) { console.error("Nettiauto (Wayke-kohdennus):", e.message); return null; } })();
 // CarSpecsAPI (Patrik 10.12.2026): valmistajan versiokohtainen kokonaismassa tarkentaa vPIC:n GVWR-luokkaa. Pysyvä välimuisti data/carspecs_cache.json.
 const CSP = (() => { try { return loadCarSpecs(ROOT); } catch (e) { console.error("CarSpecsAPI ei käytössä:", e.message); return { cfg: {}, get: () => null, want: () => {}, refresh: async () => ({}) }; } })();
 const CORE = JSON.parse(fs.readFileSync(path.join(ROOT, "data/autovero_core.json"), "utf8"));
@@ -531,7 +533,9 @@ function calc(L, fx) {
   // Tuontihinta-arvion kalibrointi (11/2026): luotettavilla arvioilla (s < 0,13, 428 autoa) ln(V / Vfb) keskimäärin -0,326, hajonta 0,284
   // Harvinaiset mallit: Verohallinnon takaisinmaksumenetelmä EU-verrokeista (Saksa → Ruotsi → muu EU, scripts/eu-market.mjs), varalla tuontihinta
   let euR = null, EV = null, method = null;
-  const euFor = () => { euR = EU.get(mk, String(v.model), year, { models }); EV = euValue(euR, p, S.alv); if (!euR) euKey = EU.key(mk, models[0], year); };
+  // Wayke (Ruotsi) vain, jos Veron päätöksiä < 10 JA Nettiaudosta ei löydy Suomen markkinahintaa (scripts/nettiauto-match.mjs fiMarket, sama malli/käyttövoima/vuosi/km/teho)
+  const fiNa = () => [String(v.model), ...models].some((md) => fiMarket(NAW, { make: v.make, model: md, fuel: F.fi, year, km, autovero: { kw } }));
+  const euFor = () => { euR = EU.get(mk, String(v.model), year, { models, noSe: (!!best && (best.n || 0) >= 10) || fiNa() }); EV = euValue(euR, p, S.alv); if (!euR) euKey = EU.key(mk, models[0], year); };
   if (!best) {
     euFor();
     const R = rareValue({ best: null, EV, eu: euR, VI, SI });
