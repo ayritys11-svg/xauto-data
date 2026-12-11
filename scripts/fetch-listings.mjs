@@ -388,7 +388,8 @@ function kwGuess(mk, models, t, cc, fu, year) {
 }
 
 // EPA-haku: sama merkki, malli, vuosimalli, iskutilavuus, hybridi/ei, veto ja vaihteisto
-const EPAPHEV = loadEpaPhev(ROOT); // varataulukko lataushybrideille, joita EPA-aineistossa ei ole (vain CARB-huomautus)
+let EPAPHEV = { rivit: [] }; // varataulukko lataushybrideille, joita EPA-aineistossa ei ole (vain CARB-huomautus); virhe ei saa kaataa yöajoa
+try { EPAPHEV = loadEpaPhev(ROOT); } catch (e) { console.warn("config/epa-phev.json ei lataudu, CARB-varataulukko pois käytöstä:", e.message); }
 const EPA = JSON.parse(fs.readFileSync(path.join(ROOT, "data/epa_co2.json"), "utf8")).d;
 function epaMatch(mk, v, F, cc, year) {
   const D = EPA[mk]; if (!D) return null;
@@ -480,7 +481,7 @@ function calc(L, fx) {
     // EPA:n arvo vain kulutustiedoksi (l/100 km), EI veroprosenttiin (Verohallinnon ohje, Patrik 9.12.2026)
     const e = epaMatch(mk, v, F, cc, year);
     if (e) { cons = e.cons; epaV = e.v; }
-    else { const fb = epaPhevCo2(EPAPHEV, { make: v.make, model: v.model, trim: v.trim, year, ptype: F.t }); if (fb) epaV = fb; } // vain CARB-huomautukseen, ei allowDefault eikä kulutus
+    else { try { const fb = epaPhevCo2(EPAPHEV, { make: v.make, model: v.model, trim: v.trim, year, ptype: F.t }); if (fb) epaV = fb; } catch (_) { /* varataulukko ei saa kaataa laskentaa */ } } // vain CARB-huomautukseen, ei allowDefault eikä kulutus
     // CO2 ja veroprosentti: EU-CO2 vain EY-tyyppihyväksytylle (EU/ETA-lähtömaa), muuten kokonaismassan ja käyttövoiman taulukko (scripts/verotusarvo.mjs)
     const cs = CSP.get(v.make, v.model, year, v.trim);
     TC = taxCo2({ X, M, make: mk, models, kw, reg, ptype: F.t, cc, VF, year, body: vd.BodyClass, origin: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(String(rl.state || "").toUpperCase()) ? "CA" : "US"), table: MASS, allowDefault: !!e, cs, csTol: CSP.cfg.vpicToleranssiKg ?? 100 });
@@ -620,7 +621,8 @@ function calc(L, fx) {
   const PB = priceBreakdown({ S, VF, vin, state: st, car, carC, ship, year, make: v.make, model: v.model, trim: v.trim, text: [v.make, v.model, v.trim, L.fbx && L.fbx.d].filter(Boolean).join(" "), p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant: vd.PlantCountry });
   warn.push(...PB.warn);
   // CARB-verosäästöhuomautus (vain näytetään, ei vaikuta hintaan): EPA-lukemasta laskettu varovainen CARB-veroprosentti vs. massakaava
-  const carb = !F.ev && TC && PB.dc.id === "M1" ? carbEstimate({ M, reg, year, ptype: F.t, epaCo2: epaV, TC, VLo, cfg: S.carb }) : null;
+  let carb = null; // vain huomautus: virhe ei saa kaataa laskentaa eikä muuttaa hintaa
+  try { carb = !F.ev && TC && PB.dc.id === "M1" ? carbEstimate({ M, reg, year, ptype: F.t, epaCo2: epaV, TC, VLo, cfg: S.carb }) : null; } catch (e) { carb = null; }
   const { usOrigin, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, tLo, tHi, totLo, totHi, totMid } = PB;
 
   // 5) Suomen hintataso = verotusarvo (Veron arvio vastaavan auton yleisestä myyntihinnasta Suomessa)
