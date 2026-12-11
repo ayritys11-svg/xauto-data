@@ -35,6 +35,9 @@ jobs:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           CARSPECS_API_KEY: ${{ secrets.CARSPECS_API_KEY }}   # kokonaismassat (scripts/carspecs.mjs); puuttuva avain = taulukko config/kokonaismassa.json
+          SCRAPFLY_API_KEY: ${{ secrets.SCRAPFLY_API_KEY }}       # valinnainen varapalvelu Wayke-hauille (vain 403/429, scripts/eu-market.mjs)
+          SCRAPINGBEE_API_KEY: ${{ secrets.SCRAPINGBEE_API_KEY }}
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
         run: node scripts/fetch-listings.mjs
       - name: Tallenna
         run: |

@@ -170,6 +170,14 @@
  "expect": {
   "deN": 4,
   "deMed": 63445,
-  "seMed": 60030
+  "seMed": 60030,
+  "wayke": {
+   "n": 3,
+   "min": 58410
+  }
+ },
+ "wayke": {
+  "html": "<html><script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"ItemList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"item\": {\"@type\": \"Car\", \"name\": \"Ford Bronco Badlands\", \"brand\": {\"name\": \"Ford\"}, \"model\": \"Bronco\", \"vehicleModelDate\": \"2022\", \"url\": \"/objekt/Ford Bronco Badlands699000\", \"offers\": {\"@type\": \"Offer\", \"price\": 699000, \"priceCurrency\": \"SEK\"}}}, {\"@type\": \"ListItem\", \"item\": {\"@type\": \"Car\", \"name\": \"Ford Bronco Black Diamond\", \"brand\": {\"name\": \"Ford\"}, \"model\": \"Bronco\", \"vehicleModelDate\": \"2021\", \"url\": \"/objekt/Ford Bronco Black Diamond649000\", \"offers\": {\"@type\": \"Offer\", \"price\": 649000, \"priceCurrency\": \"SEK\"}}}, {\"@type\": \"ListItem\", \"item\": {\"@type\": \"Car\", \"name\": \"Ford Bronco Outer Banks\", \"brand\": {\"name\": \"Ford\"}, \"model\": \"Bronco\", \"vehicleModelDate\": \"2023\", \"url\": \"/objekt/Ford Bronco Outer Banks759000\", \"offers\": {\"@type\": \"Offer\", \"price\": 759000, \"priceCurrency\": \"SEK\"}}}, {\"@type\": \"ListItem\", \"item\": {\"@type\": \"Car\", \"name\": \"Ford Bronco Sport\", \"brand\": {\"name\": \"Ford\"}, \"model\": \"Bronco\", \"vehicleModelDate\": \"2022\", \"url\": \"/objekt/Ford Bronco Sport399000\", \"offers\": {\"@type\": \"Offer\", \"price\": 399000, \"priceCurrency\": \"SEK\"}}}, {\"@type\": \"ListItem\", \"item\": {\"@type\": \"Car\", \"name\": \"Ford Bronco Wildtrak\", \"brand\": {\"name\": \"Ford\"}, \"model\": \"Bronco\", \"vehicleModelDate\": \"2022\", \"url\": \"/objekt/Ford Bronco Wildtrak5000\", \"offers\": {\"price\": 5000, \"priceCurrency\": \"SEK\"}}}]}</script></html>",
+  "linkHtml": "<a href=\"/objekt/00b9\"><h3>Ford Mustang Mach 1</h3><p>Årsmodell 2022 5 998 mil</p><p>569 900 kr</p></a><a href=\"/objekt/aaa\"><p>Ford Mustang 2021 Leasing 4 900 kr/mån</p></a>"
  }
 }
