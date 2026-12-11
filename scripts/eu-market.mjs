@@ -5,7 +5,7 @@
 // Välimuisti data/eu_market.json: avain MERKKI|MALLI|VUOSI, sama malli haetaan eBaysta uudelleen vasta jaahyPaivaa (30) päästä.
 // 11.12.2026: Ruotsi haetaan nyt myös automaattisesti Wayke.se:n julkisilta hakusivuilta (config wayke; robots.txt sallii /sok, llms.txt kuvaa sen),
 // SEK -> EUR EKP:n kurssilla. AutoScout24:ää EI haravoida (robots.txt kieltää /lst-hakusivut ja listing-search-api:n kaikilta boteilta).
-// Kohdennus: vain mallit, joille ei ole Suomen vertailuhintaa (fetch-listings.mjs euFor); enintään maxUudetMallitAjo (10) mallia / ajo, 90 pv välimuisti.
+// Kohdennus: vain mallit, joille ei ole Suomen vertailuhintaa (fetch-listings.mjs euFor); Wayke lisäksi vain, jos Veron päätöksiä < 10 JA Nettiaudosta ei löydy markkinahintaa (noSe, 11.12.2026). Enintään maxUudetMallitAjo (10) mallia / ajo, 90 pv välimuisti.
 // Varapalvelu (SCRAPFLY_API_KEY / SCRAPINGBEE_API_KEY / FIRECRAWL_API_KEY) vain, jos suora haku Waykeen saa 403/429; kaikki haut try/catch + 15 s aikakatkaisu.
 // calc() (fetch-listings.mjs) on synkroninen: get() lukee vain välimuistin ja taulukot, puuttuvat eBay-haut jonotetaan (want) ja
 // haetaan refresh()-kutsulla ajon lopussa, minkä jälkeen kyseiset autot lasketaan uudelleen.
@@ -129,10 +129,11 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
   const jaahy = cfg.jaahyPaivaa || 90, W = cfg.wayke || {};
   const deFresh = (e) => e && age(e.at) < jaahy;                      // eBay.de haettu (tai yritetty) < 90 pv sitten
   const seFresh = (e) => e && age(e.seAt) < jaahy;                    // Wayke haettu (tai yritetty) < 90 pv sitten
-  const need = (e) => !!((cfg.ebayDe && cfg.ebayDe.kaytossa && !deFresh(e)) || (W.kaytossa && !seFresh(e)));
+  // noSe = mallilla on >= 10 Veron päätöstä tai Suomen markkinahinta Nettiaudosta → Wayke-hakua ei tarvita (Patrik 11.12.2026)
+  const need = (e, noSe) => !!((cfg.ebayDe && cfg.ebayDe.kaytossa && !deFresh(e)) || (W.kaytossa && !noSe && !seFresh(e)));
 
   // Paras EU-verrokki: Saksa (eBay.de + DE-havainnot) → Ruotsi → muut maat (eniten havaintoja). Palauttaa { country, med, lo, hi, n, vat, src } tai null.
-  function get(make, model, year, { models } = {}) {
+  function get(make, model, year, { models, noSe = false } = {}) {
     if (!cfg.kaytossa) return null;
     const names = [...new Set([model, ...(models || [])].filter(Boolean))];
     // a) Saksa
@@ -143,7 +144,7 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
     let s = stats(de);
     if (s && s.n >= minN) return { country: "DE", ...s, vat: VAT.DE ?? 0.19, src: [...deSrc].join(" + ") };
     // Ei riittävästi Saksan havaintoja: jonotetaan haku (eBay.de ja/tai Wayke), jos jokin lähde on vanhentunut (> jaahyPaivaa, 90 pv)
-    if (!names.some((m) => !need(cache.malli[key(make, m, year)]))) queue.set(key(make, names[0], year), { make, model: names[0], year });
+    if (!names.some((m) => !need(cache.malli[key(make, m, year)], noSe))) { const k = key(make, names[0], year), q = queue.get(k); queue.set(k, { make, model: names[0], year, noSe: !!noSe && (!q || q.noSe) }); }
     // b) Ruotsi (Wayke-välimuisti EUR + käsin ylläpidetty SEK-taulukko)
     const se = [], seSrc = new Set();
     const cs = names.map((m) => cache.malli[key(make, m, year)]).find((e) => e && e.se);
@@ -166,7 +167,7 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
     const doDe = !!(cfg.kaytossa && E.kaytossa), doSe = !!(cfg.kaytossa && W.kaytossa);
     if (!queue.size || !(doDe || doSe)) return res;
     const maxM = cfg.maxUudetMallitAjo || 10, byModel = new Map();
-    for (const q of queue.values()) { const k = up(q.make) + "|" + up(q.model); (byModel.get(k) || byModel.set(k, { make: q.make, model: q.model, years: [] }).get(k)).years.push(q.year); }
+    for (const q of queue.values()) { const k = up(q.make) + "|" + up(q.model), b = byModel.get(k) || byModel.set(k, { make: q.make, model: q.model, years: [], seYears: [] }).get(k); b.years.push(q.year); if (!q.noSe) b.seYears.push(q.year); }
     const id = (process.env.EBAY_CLIENT_ID || "").trim(), sec = (process.env.EBAY_CLIENT_SECRET || "").trim();
     const deOk = doDe && (api || (id && sec));
     if (doDe && !deOk) log("EU-verrokit: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET puuttuu, eBay.de ohitetaan");
@@ -176,7 +177,7 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
     const page = apiSe ? async (u) => { const a = await apiSe(u); return a && a.status === 200 ? { status: 200, text: a.text, via: "testi" } : null; } : (doSe ? makePageFetcher(W, log) : null);
     const fx = doSe && page ? (sekEur ? { rate: sekEur, src: "testi" } : await ecbSekEur(cfg.sekEur || 0.087)) : null;
     let tok = null, deStop = false, seStop = false;
-    for (const { make, model, years } of byModel.values()) {
+    for (const { make, model, years, seYears } of byModel.values()) {
       if (res.models >= maxM) { res.stop = "maxUudetMallitAjo"; break; }
       res.models++;
       const ent = {}; for (const y of years) ent[y] = cache.malli[key(make, model, y)] || {};
@@ -205,9 +206,9 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
           } catch (e) { log("EU-verrokit: eBay.de:", e.name === "TimeoutError" ? "aikakatkaisu 15 s" : e.message); deStop = true; }
         }
       }
-      // b) Ruotsi: Wayke.se (vuodet y-tol..y+tol, yksi sivu / vuosi, 1,5 s väli)
-      if (page && !seStop && years.some((y) => !seFresh(ent[y]))) {
-        const ys = [...new Set(years.flatMap((y) => Array.from({ length: 2 * tol + 1 }, (_, i) => y - tol + i)))].filter((y) => y >= 1980).sort(), got = [];
+      // b) Ruotsi: Wayke.se (vuodet y-tol..y+tol, yksi sivu / vuosi, 1,5 s väli) vain vuosille, joilta puuttuu Nettiauto-hinta ja >= 10 Veron päätöstä (seYears)
+      if (page && !seStop && seYears.some((y) => !seFresh(ent[y]))) {
+        const ys = [...new Set(seYears.flatMap((y) => Array.from({ length: 2 * tol + 1 }, (_, i) => y - tol + i)))].filter((y) => y >= 1980).sort(), got = [];
         let ok = true, fails = 0;
         for (const y of ys) {
           if (res.wayke >= (W.maxHautAjo || 30)) { seStop = true; ok = false; break; }
@@ -219,7 +220,7 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
           } catch (e) { log("EU-verrokit: Wayke:", e.message); ok = false; }
           if (!apiSe) await new Promise((r2) => setTimeout(r2, W.valiMs || 1500));
         }
-        if (ok || got.length) for (const y of years) {
+        if (ok || got.length) for (const y of seYears) {
           const P = [...new Map(got.filter((x) => Math.abs(x.y - y) <= tol).map((x) => [x.id, x])).values()];
           ent[y] = Object.assign(ent[y], { seAt: day }); delete ent[y].se;
           if (P.length) { ent[y].se = { p: P.map((x) => Math.round(x.sek * fx.rate)), src: "Wayke", kurssi: +fx.rate.toFixed(5), kurssiLahde: fx.src }; res.foundSe++; }
@@ -270,6 +271,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const sew = W.get("FORD", "BRONCO", 2022);
   if (!sew || sew.country !== "SE" || sew.n !== F.expect.wayke.n || sew.vat !== 0.25) fail("Ruotsi takaisinmaksu-syöte", sew);
   if (W.queue.has("DODGE|DURANGO|2022") === false) fail("raja-ylittävä malli jää jonoon", [...W.queue.keys()]);
+  // Kohdennus (Patrik 11.12.2026): noSe (Nettiauto-hinta löytyy tai >= 10 Veron päätöstä) → ei Wayke-hakua (eBay.de ennallaan)
+  const W3 = loadEuMarket(tmp2, { now: new Date("2026-12-09T12:00:00Z") }); W3.cache.malli = {};
+  W3.get("TOYOTA", "TUNDRA", 2022, { noSe: true }); W3.get("GMC", "YUKON", 2022);
+  // eBay.de on testikonfiguraatiossa päällä, joten malli jonoutuu yhä Saksan hakuun, mutta noSe-lipulla (Wayke ohitetaan)
+  if ((W3.queue.get("TOYOTA|TUNDRA|2022") || { noSe: true }).noSe !== true || !W3.queue.has("GMC|YUKON|2022") || W3.queue.get("GMC|YUKON|2022").noSe) fail("Wayke-kohdennus: noSe-lippu", [...W3.queue.values()]);
+  const u3 = []; await W3.refresh({ apiSe: async (u) => { u3.push(u); return { status: 200, text: "<html></html>" }; }, sekEur: 0.09, log: () => {} });
+  if (u3.some((u) => /tundra/.test(u)) || !u3.some((u) => /yukon/.test(u))) fail("Wayke-kohdennus: URLit", u3);
   const html2 = parseWayke(F.wayke.linkHtml, { make: "FORD", model: "MUSTANG", year: 2021, tol: 1 });
   if (html2.length !== 1 || html2[0].sek !== 569900) fail("Wayke linkkiteksti-varapolku", html2);
   console.log("OK: eu-market Wayke (", sew.n, "ilmoitusta, mediaani", sew.med, "€; 403 → ohitus; 2 mallia/ajo)");
