@@ -20,10 +20,22 @@ git add -A -- "${paths[@]}"
 git diff --cached --quiet && { echo "Ei muutoksia tallennettavaksi."; exit 0; }
 git commit -q -m "$msg"
 mine=$(git rev-parse HEAD)
+# push: työnnä mainiin; jos GitHubin sääntö (ruleset, esim. pakollinen engine-test-tarkistus) hylkää pushin, uudelleenyritys ei auta →
+# lopetetaan heti selkeällä virheellä (11.12.2026: GH013 "Required status check engine-test is expected" kaatoi ajon 5 turhan yrityksen jälkeen)
+push() {
+  local out
+  if out=$(git push -q origin HEAD:main 2>&1); then return 0; fi
+  echo "$out" >&2
+  if echo "$out" | grep -qE "GH013|repository rule violations|protected branch"; then
+    echo "::error title=Tallennus estetty::GitHubin sääntö (Settings → Rules → main) estää yöajon pushin mainiin. Lisää GitHub Actions säännön ohituslistalle (bypass) tai poista pakollinen tarkistus. Uudelleenyritys ei auta."
+    exit 1
+  fi
+  return 1
+}
 for i in 1 2 3 4 5; do
   git fetch -q origin main || { echo "fetch epäonnistui (yritys $i)"; sleep $((i * 10)); continue; }
   if git rebase -X theirs -q origin/main >/dev/null 2>&1; then
-    git push -q origin HEAD:main && { echo "Tallennettu (rebase, yritys $i)."; exit 0; }
+    push && { echo "Tallennettu (rebase, yritys $i)."; exit 0; }
   else
     git rebase --abort >/dev/null 2>&1 || true
     echo "Rebase ristiriitaan (yritys $i) → rakennetaan tulos tuoreen mainin päälle."
@@ -33,7 +45,7 @@ for i in 1 2 3 4 5; do
     git add -A -- "${paths[@]}"
     if git diff --cached --quiet; then echo "Main on jo ajan tulosten mukainen."; exit 0; fi
     git commit -q -m "$msg"
-    git push -q origin HEAD:main && { echo "Tallennettu (tuoreen mainin päälle, yritys $i)."; exit 0; }
+    push && { echo "Tallennettu (tuoreen mainin päälle, yritys $i)."; exit 0; }
   fi
   git reset -q --hard "$mine"   # push hylättiin (main ehti muuttua): palataan omaan committiin ja yritetään uudelleen
   sleep $((i * 10))
