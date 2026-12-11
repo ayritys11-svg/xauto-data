@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}   # jonossa ollut push-ajo checkoutaa muuten vanhan commitin (github.sha) ja laskee tuloksen vanhan datan päälle
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -36,18 +38,8 @@ jobs:
         run: node scripts/fetch-listings.mjs
       - name: Tallenna
         run: |
-          git config user.name "xauto-bot"
-          git config user.email "xauto-bot@users.noreply.github.com"
-          git add -A config/rates.json data/listings.json data/vin_cache.json data/mc_usage.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/eu_market.json data/carspecs_cache.json data/nettiauto.json.gz data/nettiauto_state.json data/x
-          git diff --cached --quiet || git commit -m "Ilmoitukset päivitetty $(date -u +%F)"
-          # Toinen ajo (esim. Facebook-autot tai push-ajo) on voinut tallentaa samaan aikaan. listings.json on yksi rivi, joten
-          # rinnakkainen muutos = ristiriita koko tiedostossa → otetaan tämän ajon tuore versio (-X theirs = oma commit rebasessa)
-          # ja yritetään uudelleen. Ennen: "git pull --rebase || true" jätti rebasen kesken ja push kaatoi ajon (exit 128).
-          for i in 1 2 3 4 5; do
-            if git pull --rebase -X theirs -q origin main; then git push && exit 0; else git rebase --abort || true; fi
-            sleep $((i * 10))
-          done
-          exit 1
+          # Tallennus ja rebase-ristiriitojen ratkaisu: scripts/tallenna.sh (11.12.2026: data/x-tiedostojen rename/delete-ristiriidat kaatoivat vanhan rebase-silmukan)
+          bash scripts/tallenna.sh "Ilmoitukset päivitetty $(date -u +%F)" config/rates.json data/listings.json data/vin_cache.json data/mc_usage.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/eu_market.json data/carspecs_cache.json data/nettiauto.json.gz data/nettiauto_state.json data/x
       - name: Tyhjennä jsDelivr-välimuisti
         run: |
           for f in data/listings.json listings.js listings.css; do curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" > /dev/null || true; done
