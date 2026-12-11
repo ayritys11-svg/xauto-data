@@ -1,12 +1,15 @@
-// CarSpecsAPI: auton valmistajan ilmoittama kokonaismassa (grossWeightKg) autoveron massataulukkoon (Patrik 10.12.2026).
+// CarSpecsAPI: auton valmistajan ilmoittama kokonaismassa (fullWeightKg) autoveron massataulukkoon (Patrik 10.12.2026).
 // Miksi: NHTSA vPIC antaa vain GVWR-painoluokan (esim. Class 1D 2 268–2 722 kg). Luokan leveys (≈ 450 kg) on ≈ 50 g/km CO2:ta ja
 // useita prosenttiyksiköitä autoveroa. CarSpecsAPI kertoo versiokohtaisen kokonaismassan, joten haarukka kapenee.
 //
-// Rajapinta (dokumentaatio https://carspecsapi.pages.dev/docs, tarkistettu 10.12.2026):
-//   https://api.carspecsapi.com/v2, otsikko X-API-Key, vastaus { success, data, meta }. Ei hakuparametreja, vain polkuja:
+// Rajapinta (virallinen dokumentaatio https://carspecsapi.com/docs, tarkistettu 11.12.2026; carspecsapi.pages.dev on vanha kopio,
+// jonka osoite api.carspecsapi.com ei toimi: yöajo 11.12. "fetch failed"):
+//   https://carspecsapi.com/api/v2, otsikko X-API-Key, vastaus { success, data, meta }. Ei hakuparametreja, vain polkuja:
 //   GET /cars/makes → [{id,name}]  GET /cars/makes/{id}/models → [{id,name}]  GET /cars/models/{id}/generations → [{id,name,yearFrom,yearTo}]
-//   GET /cars/generations/{id}/trims → [{id,trim,...}]  GET /cars/trims/{id} → { grossWeightKg, curbWeightKg, year, ... }
-//   Vuorokausiraja (Free 100, Starter 1 500, Pro 6 000), nollautuu UTC-keskiyöllä; 429 = raja täynnä.
+//   GET /cars/generations/{id}/trims → [{id,trim,...}]  GET /cars/trims/{id} → { fullWeightKg (= kokonaismassa), curbWeightKg, ... }
+//   Id:t voivat olla merkkijonoja. yearTo puuttuu tuotannossa olevalta sukupolvelta.
+//   Vuorokausiraja (Free 100, Starter 1 500, Pro 6 000), nollautuu UTC-keskiyöllä: 429 RATE_LIMIT_EXCEEDED → lopetus.
+//   Sekuntiraja (Free 3/s, Starter 10/s): 429 BURST_LIMIT_EXCEEDED + Retry-After → odotus ja yksi uusi yritys. Kutsujen väli minVaeliMs (400 ms).
 //   VIN-dekooderi (POST /vin-decoder/decode) antaa vain saman GVWR-luokan tekstinä, joten sitä ei käytetä.
 //
 // Välimuisti data/carspecs_cache.json: kaikki vastaukset (merkit, mallit, sukupolvet, versiot, versioiden massat) tallennetaan
@@ -18,7 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const BASE = "https://api.carspecsapi.com/v2";
+const BASE = "https://carspecsapi.com/api/v2";
 const up = (x) => String(x || "").trim().toUpperCase().replace(/\s+/g, " ");
 const nz = (x) => up(x).replace(/[^A-Z0-9]/g, "");
 // Merkkialiakset: ilmoituksen merkki → CarSpecsAPI:n mahdolliset nimet
@@ -59,7 +62,7 @@ export function trimIs(trim, name) { const a = words(trim), b = words(name); ret
 
 // Kelpaako rajapinnan massa: järkevä väli ja suurempi kuin omamassa
 export function validKg(spec, [lo, hi] = [900, 6000]) {
-  const g = +(spec && spec.grossWeightKg), c = +(spec && spec.curbWeightKg) || 0;
+  const g = +(spec && (spec.fullWeightKg ?? spec.grossWeightKg)), c = +(spec && spec.curbWeightKg) || 0;
   return g >= lo && g <= hi && (!c || g > c) ? Math.round(g) : null;
 }
 
@@ -104,24 +107,31 @@ export function loadCarSpecs(root, { now = new Date(), cfgFile = "config/carspec
     let left = Infinity; const t0 = Date.now(), maxMs = (cfg.maxSekunnitAjo || 180) * 1000;
     class Stop extends Error {}
     // Yksi kutsu: aikakatkaisu, kiintiö, 401/403/429 → lopetus, 404 → null, muut virheet → poikkeus (ei tallenneta välimuistiin)
+    const gap = cfg.minVaeliMs ?? 400, sleep = (t) => new Promise((r) => setTimeout(r, t));
+    let last = 0;
+    async function raw(p) {
+      if (api) return api(BASE + p);
+      const w = last + gap - Date.now(); if (w > 0) await sleep(w);
+      last = Date.now();
+      const x = await fetch(BASE + p, { headers: { "X-API-Key": apiKey, Accept: "application/json" }, signal: AbortSignal.timeout(ms) });
+      let j = null; try { j = await x.json(); } catch (e) {}
+      return { status: x.status, json: j, headers: { remaining: x.headers.get("x-ratelimit-remaining"), retry: x.headers.get("retry-after") } };
+    }
     async function call(p) {
       if (res.calls >= maxRun) throw new Stop("maxKutsujaAjo");
       if (u.calls >= maxDay) throw new Stop("maxKutsujaVrk");
       if (left <= (cfg.varaus ?? 3)) throw new Stop("rajapinnan vuorokausiraja");
       if (Date.now() - t0 > maxMs) throw new Stop("aikaraja " + (maxMs / 1000) + " s");
       res.calls++; u.calls++;
-      let r;
-      if (api) r = await api(BASE + p);
-      else {
-        const x = await fetch(BASE + p, { headers: { "X-API-Key": apiKey, Accept: "application/json" }, signal: AbortSignal.timeout(ms) });
-        let j = null; try { j = await x.json(); } catch (e) {}
-        r = { status: x.status, json: j, headers: { remaining: x.headers.get("x-ratelimit-remaining") } };
-      }
+      let r = await raw(p);
+      const code = (r) => (r.json && r.json.error && r.json.error.code) || "";
+      // Sekuntiraja: odota Retry-After (enintään 10 s) ja yritä kerran uudelleen
+      if (r.status === 429 && code(r) === "BURST_LIMIT_EXCEEDED") { await sleep(Math.min(10, +(r.headers && r.headers.retry) || 1) * 1000); res.calls++; u.calls++; r = await raw(p); }
       if (r.headers && r.headers.remaining != null && r.headers.remaining !== "") left = +r.headers.remaining;
-      if (r.status === 401 || r.status === 403) throw new Stop("HTTP " + r.status + " (avain tai oikeus)");
-      if (r.status === 429) throw new Stop("HTTP 429 (vuorokausiraja)");
+      if (r.status === 401 || r.status === 403) throw new Stop("HTTP " + r.status + " " + code(r) + " (avain tai oikeus)");
+      if (r.status === 429) throw new Stop("HTTP 429 " + (code(r) || "(vuorokausiraja)"));
       if (r.status === 404 || r.status === 400) return null;
-      if (r.status !== 200 || !r.json || r.json.success === false) throw new Error("HTTP " + r.status);
+      if (r.status !== 200 || !r.json || r.json.success === false) throw new Error("HTTP " + r.status + " " + code(r));
       return r.json.data;
     }
     const list = async (slot, id, p) => {
@@ -157,7 +167,7 @@ export function loadCarSpecs(root, { now = new Date(), cfgFile = "config/carspec
         queue.delete(k);
       } catch (e) {
         if (e instanceof Stop) { res.stop = e.message; break; }
-        log("CarSpecsAPI:", q.make, q.model, q.year, e.name === "TimeoutError" ? "aikakatkaisu" : e.message);
+        log("CarSpecsAPI:", q.make, q.model, q.year, e.name === "TimeoutError" ? "aikakatkaisu" : e.message + (e.cause ? " (" + (e.cause.code || e.cause.message || e.cause) + ")" : ""));
         if (++res.err >= (cfg.maxVirheita || 5)) { res.stop = "liian monta virhettä"; break; }
       }
     }
@@ -217,6 +227,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   C = loadCarSpecs(tmp, { now }); C.want("CHEVROLET", "CAMARO", 2019);
   const r6 = await C.refresh({ api: async () => { const e = new Error("aikakatkaisu"); e.name = "TimeoutError"; throw e; }, log: () => {} });
   if (r6.stop && r6.stop !== "liian monta virhettä") fail("aikakatkaisu", r6);
+  // 5b) Sekuntiraja: 429 BURST_LIMIT_EXCEEDED → odotus ja uusi yritys; 429 RATE_LIMIT_EXCEEDED → lopetus
+  { const T3 = fs.mkdtempSync(path.join(os.tmpdir(), "csp-")); fs.mkdirSync(path.join(T3, "config")); fs.writeFileSync(path.join(T3, "config/carspecs.json"), JSON.stringify(F.config));
+    let n = 0; const ok = await mockApi(F);
+    C = loadCarSpecs(T3, { now }); C.want("FORD", "MUSTANG", 2019);
+    const rb = await C.refresh({ api: async (u) => (++n === 2 ? { status: 429, json: { success: false, error: { code: "BURST_LIMIT_EXCEEDED" } }, headers: { retry: "0" } } : ok(u)), log: () => {} });
+    if (!C.get("FORD", "MUSTANG", 2019) || rb.stop) fail("BURST_LIMIT_EXCEEDED → uusi yritys", rb);
+    C = loadCarSpecs(T3, { now }); C.want("CHEVROLET", "CAMARO", 2019);
+    const rr = await C.refresh({ api: async () => ({ status: 429, json: { success: false, error: { code: "RATE_LIMIT_EXCEEDED" } } }), log: () => {} });
+    if (rr.stop.indexOf("RATE_LIMIT_EXCEEDED") < 0) fail("RATE_LIMIT_EXCEEDED lopettaa", rr);
+    fs.rmSync(T3, { recursive: true, force: true }); }
   // 6) Kiintiö: maxKutsujaAjo rajoittaa
   const T2 = fs.mkdtempSync(path.join(os.tmpdir(), "csp-")); fs.mkdirSync(path.join(T2, "config"));
   fs.writeFileSync(path.join(T2, "config/carspecs.json"), JSON.stringify({ ...F.config, maxKutsujaAjo: 2 }));
@@ -224,5 +244,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const r7 = await C.refresh({ api: await mockApi(F), log: () => {} });
   if (r7.calls !== 2 || r7.stop !== "maxKutsujaAjo") fail("maxKutsujaAjo", r7);
   fs.rmSync(tmp, { recursive: true, force: true }); fs.rmSync(T2, { recursive: true, force: true });
+  if (BASE !== "https://carspecsapi.com/api/v2") fail("perusosoite (https://carspecsapi.com/docs)", BASE);
   console.log("OK: carspecs (Mustang", mu.lo + "–" + mu.hi, "kg, F-150", f1x.lo + "–" + f1x.hi, "kg (Lariat", f1.lo + "), RAM", ram.lo, "kg; kutsuja", r1.calls, "→ välimuistista 0)");
 }
