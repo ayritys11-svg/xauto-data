@@ -100,6 +100,21 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const us = taxCo2({ ...ch, origin: "US" }), de = taxCo2({ ...ch, origin: "DE" });
   if (us.method !== "massa" || us.mass.lo !== 2250 || de.method !== "eu") fail("EU-CO2 vain EU-lähtömaalle", [us.method, us.mass, de && de.method]);
   if (taxCo2({ ...ch, origin: "US", VF: vehicleFacts({ BodyClass: "Incomplete - Commercial Chassis", GVWR: "Class 3: 10,001 - 14,000 lb (4,536 - 6,350 kg)" }, { make: "X", model: "Y" }), body: "Incomplete - Commercial Chassis" }) !== null) fail("keskeneräinen alusta > 3 500 kg ei M1", 0);
+  // CarSpecsAPI-kokonaismassa (Patrik 10.12.2026, scripts/carspecs.mjs): tarkentaa vPIC-luokkaa, ristiriitainen arvo ohitetaan, ilman vPIC:iä käytetään sellaisenaan
+  { const { gvwrFor } = await import("./verotusarvo.mjs");
+    const VF1 = vehicleFacts({ GVWR: "Class 1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)" }, { make: "DODGE", model: "CHALLENGER" }), cs = { lo: 2380, hi: 2430, src: "CarSpecsAPI (testi)" };
+    const a = gvwrFor({ VF: VF1, make: "DODGE", models: ["CHALLENGER"], year: 2018, table: MASS, cs }), b = gvwrFor({ VF: VF1, make: "DODGE", models: ["CHALLENGER"], year: 2018, table: MASS, cs: { lo: 1900, hi: 1950, src: "x" } });
+    const c = gvwrFor({ VF: vehicleFacts({}, { make: "DODGE", model: "CHALLENGER" }), make: "DODGE", models: ["CHALLENGER"], year: 2018, table: MASS, cs }), d = gvwrFor({ VF: VF1, make: "DODGE", models: ["CHALLENGER"], year: 2018, table: MASS });
+    if (a.lo !== 2380 || a.hi !== 2430 || !a.cs || b.lo !== 2268 || b.cs || c.lo !== 2380 || !c.cs || d.lo !== 2268 || d.hi !== 2722) fail("gvwrFor + CarSpecsAPI", [a, b, c, d]);
+    const t1 = taxCo2({ ...ch, origin: "US", VF: VF1, cs }); if (t1.mass.lo !== 2380 || t1.mass.hi !== 2430) fail("taxCo2 cs", t1.mass);
+    const t0 = taxCo2({ ...ch, origin: "US", VF: VF1 }); if (!(t1.pA[1] - t1.pA[0] <= t0.pA[1] - t0.pA[0])) fail("CarSpecsAPI kaventaa veroprosentin haarukkaa", [t1.pA, t0.pA]); }
+  // Laskuri (calc.html): 24 kk sääntö sama kuin yöajossa (calc-vero.js optionsOk), kokonaismassan ehdotus (calc-co2.js massHint: CarSpecsAPI-välimuisti → taulukko)
+  { const now2 = new RD("2026-12-09T12:00:00Z");
+    for (const reg of ["2024-12-09", "2024-12-10", "2024-12-08", "2024-11-08", "2026-01-01", "2019-10-01"]) if (X.optionsOk(reg, now2) !== optionsAllowed(reg, now2)) fail("calc optionsOk ≠ optionsAllowed " + reg, X.optionsOk(reg, now2));
+    X.setMass({ km: MASS, cs: { malli: { "FORD|MUSTANG|2019": { kg: [2010, 2195], name: "Ford Mustang S550" } } } });
+    const h1 = X.massHint("ford", "mustang", 2019), h2 = X.massHint("FORD", "MUSTANG", 2024), h3 = X.massHint("JEEP", "WRANGLER UNLIMITED", 2021), h4 = X.massHint("FOO", "BAR", 2020);
+    if (!h1 || h1.lo !== 2010 || !/CarSpecs/.test(h1.src) || h2.lo !== MASS.mallit["FORD|MUSTANG|2024-"][0] || h3.lo !== MASS.mallit["JEEP|WRANGLER"][0] || h4 !== null) fail("calc massHint", [h1, h2, h3, h4]);
+    X.setMass({}); }
   // 24 kk varusteraja
   const now = new RD("2026-12-09T12:00:00Z");
   for (const [reg, ok] of [["2024-12-09", true], ["2024-12-10", true], ["2024-12-08", true], ["2024-11-08", false], ["2026-01-01", true], ["2019-10-01", false]]) if (optionsAllowed(reg, now) !== ok) fail("optionsAllowed " + reg, optionsAllowed(reg, now));

@@ -5,7 +5,7 @@ on:
   workflow_dispatch: {}      # käsin: Actions -> Autoilmoitukset -> Run workflow
   push:                      # ajetaan myös kun hakuja, kuluja tai laskentaa muutetaan
     branches: [main]
-    paths: ["config/searches.json", "config/settings.json", "config/rates.json", "config/kokonaismassa.json", "config/eu-verrokit.json", "scripts/**", "tools/valuation.mjs", "tools/features.mjs", "calc.js", "calc-data.js", "calc-co2.js", "calc-vero.js", "data/autovero_core.json"]
+    paths: ["config/searches.json", "config/settings.json", "config/rates.json", "config/kokonaismassa.json", "config/carspecs.json", "config/eu-verrokit.json", "scripts/**", "tools/valuation.mjs", "tools/features.mjs", "calc.js", "calc-data.js", "calc-co2.js", "calc-vero.js", "data/autovero_core.json"]
 permissions:
   contents: write
 concurrency:              # push-ajo ja yöajo eivät aja päällekkäin (päällekkäisyys kaatoi Tallenna-vaiheen 5.12. ja 7.12.)
@@ -32,12 +32,13 @@ jobs:
           MARKETCHECK_KEY: ${{ secrets.MARKETCHECK_KEY }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          CARSPECS_API_KEY: ${{ secrets.CARSPECS_API_KEY }}   # kokonaismassat (scripts/carspecs.mjs); puuttuva avain = taulukko config/kokonaismassa.json
         run: node scripts/fetch-listings.mjs
       - name: Tallenna
         run: |
           git config user.name "xauto-bot"
           git config user.email "xauto-bot@users.noreply.github.com"
-          git add -A config/rates.json data/listings.json data/vin_cache.json data/mc_usage.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/eu_market.json data/nettiauto.json.gz data/nettiauto_state.json data/x
+          git add -A config/rates.json data/listings.json data/vin_cache.json data/mc_usage.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/eu_market.json data/carspecs_cache.json data/nettiauto.json.gz data/nettiauto_state.json data/x
           git diff --cached --quiet || git commit -m "Ilmoitukset päivitetty $(date -u +%F)"
           # Toinen ajo (esim. Facebook-autot tai push-ajo) on voinut tallentaa samaan aikaan. listings.json on yksi rivi, joten
           # rinnakkainen muutos = ristiriita koko tiedostossa → otetaan tämän ajon tuore versio (-X theirs = oma commit rebasessa)

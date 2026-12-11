@@ -10,10 +10,20 @@
 const up = (x) => String(x || "").trim().toUpperCase().replace(/\s+/g, " ");
 export const EU_EEA = /^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE|NO|IS|LI)$/;
 
-// Kokonaismassa (kg): NHTSA vPIC GVWR-luokka → config/kokonaismassa.json (malli, vuosiraja) → korityypin oletus.
+// Kokonaismassa (kg): CarSpecsAPI (valmistajan versiokohtainen massa, scripts/carspecs.mjs, 10.12.2026) → NHTSA vPIC GVWR-luokka
+// → config/kokonaismassa.json (malli, vuosiraja) → korityypin oletus.
+// cs = CarSpecsAPI-tulos { lo, hi, src } tai null. vPIC-luokan kanssa CarSpecsin massa hyväksytään vain, jos se osuu luokkaan (± tol kg):
+// silloin haarukka kapenee luokan sisällä. Ristiriidassa (esim. EU-version massa) käytetään vPIC-luokkaa.
 // allowDefault = false: ei korityypin oletusta (esim. matkailuauto tai tuntematon ajoneuvo, jota ei ole EPA:n henkilöautoluettelossa) → null.
-export function gvwrFor({ VF, make, model, models, year, body, table, allowDefault = true }) {
-  if (VF && VF.gvwr_kg_lo > 0 && VF.gvwr_kg_hi > 0) return { lo: VF.gvwr_kg_lo, hi: Math.min(VF.gvwr_kg_hi, VF.gvwr_kg_lo + 1500), src: "NHTSA vPIC (GVWR-luokka)" };
+export function gvwrFor({ VF, make, model, models, year, body, table, allowDefault = true, cs = null, tol = 100 }) {
+  const csOk = cs && cs.lo > 0 && cs.hi >= cs.lo;
+  if (VF && VF.gvwr_kg_lo > 0 && VF.gvwr_kg_hi > 0) {
+    const hi = Math.min(VF.gvwr_kg_hi, VF.gvwr_kg_lo + 1500);
+    const cl = (x) => Math.min(hi, Math.max(VF.gvwr_kg_lo, x));
+    if (csOk && cs.lo >= VF.gvwr_kg_lo - tol && cs.hi <= hi + tol) return { lo: cl(cs.lo), hi: cl(cs.hi), src: cs.src + ", NHTSA-luokan " + VF.gvwr_kg_lo + "–" + hi + " kg sisällä", cs: true };
+    return { lo: VF.gvwr_kg_lo, hi, src: "NHTSA vPIC (GVWR-luokka)" + (csOk ? "; CarSpecsAPI:n " + cs.lo + "–" + cs.hi + " kg ei osu luokkaan, ei käytetty" : "") };
+  }
+  if (csOk) return { lo: cs.lo, hi: cs.hi, src: cs.src, cs: true };
   const T = (table && table.mallit) || {}, mk = up(make), y = +year || 0;
   for (const md of [...(models || []), model].filter(Boolean).map(up)) {
     let hit = null;
@@ -34,7 +44,7 @@ export function gvwrFor({ VF, make, model, models, year, body, table, allowDefau
 
 // CO2 ja veroprosentti. X = loadEngine(), M = X.M(). ptype: B, D, HB, HD, PB, PD. origin = lähtömaa (US, CA, DE, SE ...).
 // Palauttaa { co2, co2lo, co2hi, wltp, p, pA: [min, max], method: "eu" | "massa", src, mass?, warn: [] } tai null (ei prosenttia).
-export function taxCo2({ X, M, make, models, kw, reg, ptype, cc, VF, year, body, origin, table, allowDefault = true }) {
+export function taxCo2({ X, M, make, models, kw, reg, ptype, cc, VF, year, body, origin, table, allowDefault = true, cs = null, csTol = 100 }) {
   const warn = [], mk = up(make), diesel = ptype === "D" || ptype === "HD";
   if (EU_EEA.test(String(origin || "").toUpperCase())) {
     for (const md of models) {
@@ -49,15 +59,16 @@ export function taxCo2({ X, M, make, models, kw, reg, ptype, cc, VF, year, body,
   }
   // Ei henkilöauto (keskeneräinen alusta, matkailuauto, linja-auto tai muu kuin pickup yli 3 500 kg): ei M1-autoveroa tällä taulukolla → null (kuten ennen)
   if (!(VF && VF.pickup) && ((VF && VF.gvwr_kg_lo > 3500) || /incomplete|motorhome|bus\b|trailer/i.test(String(body || "")))) return null;
-  const g = gvwrFor({ VF, make, models, year, body, table, allowDefault });
+  const g = gvwrFor({ VF, make, models, year, body, table, allowDefault, cs, tol: csTol });
   if (!g) return null;
   const mLo = X.massCo2(g.lo, kw, diesel), mHi = X.massCo2(g.hi, kw, diesel), mMid = X.massCo2((g.lo + g.hi) / 2, kw, diesel);
   const r = M.rate(reg, mMid.v, false, false);
   if (!r || r.p == null) return null;
   const pA = [M.rate(reg, Math.min(mLo.v, mHi.v), false, false).p, M.rate(reg, Math.max(mLo.v, mHi.v), false, false).p];
-  warn.push("Autolla ei ole virallista EU-CO₂-arvoa (EY-tyyppihyväksyntää), joten Verohallinto laskee veroprosentin kokonaismassasta (" + g.lo + "–" + g.hi + " kg) ja käyttövoimasta. USA:n EPA-arvoa ei hyväksytä ilman erillistä päästömittausta. Tarkka kokonaismassa näkyy auton tyyppikilvestä.");
+  const kg = g.lo === g.hi ? g.lo + " kg" : g.lo + "–" + g.hi + " kg";
+  warn.push("Autolla ei ole virallista EU-CO₂-arvoa (EY-tyyppihyväksyntää), joten Verohallinto laskee veroprosentin kokonaismassasta (" + kg + ") ja käyttövoimasta. USA:n EPA-arvoa ei hyväksytä ilman erillistä päästömittausta. Tarkka kokonaismassa näkyy auton tyyppikilvestä.");
   return { co2: mMid.v, co2lo: Math.min(mLo.v, mHi.v), co2hi: Math.max(mLo.v, mHi.v), wltp: false, p: r.p, pSrc: "kokonaismassan ja käyttövoiman taulukko (" + r.src + ")", pA, method: "massa",
-    mass: { lo: g.lo, hi: g.hi, src: g.src, mult: mMid.mult, diesel }, src: "kokonaismassasta " + g.lo + "–" + g.hi + " kg, " + (diesel ? "diesel" : "bensiini") + (mMid.mult ? ", teho/massa ≥ 0,15 → × 1,5" : "") + " (" + g.src + ")", warn };
+    mass: { lo: g.lo, hi: g.hi, src: g.src, mult: mMid.mult, diesel }, src: "kokonaismassasta " + kg + ", " + (diesel ? "diesel" : "bensiini") + (mMid.mult ? ", teho/massa ≥ 0,15 → × 1,5" : "") + " (" + g.src + ")", warn };
 }
 
 // Lisävarusteet ja varustelutaso verotusarvossa vain, kun auto on enintään 24 kk vanha (Verohallinnon ohje, Patrik 9.12.2026).

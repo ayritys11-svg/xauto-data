@@ -157,6 +157,10 @@ function makeAutovero(D){
     return B.r;}
   return{rate:rate,estimate:estimate};
 }
-return{set:set,veroNames:veroNames,makeAutovero:makeAutovero,anResolve:anResolve,anP:anP,sameCar:sameCar,anEst:anEst,anReg:anReg};
+/* Lisävarusteet ja varustelutaso verotusarvossa vain, kun auto on enintään 24 kk vanha (Verohallinnon ohje, Patrik 9.12.2026).
+   Sama sääntö kuin scripts/verotusarvo.mjs optionsAllowed (engine-test vertaa). reg = "VVVV-KK-PP", today = Date. */
+function optionsOk(reg,today){if(!reg)return false;today=today||new Date();var d=new Date(reg+"T00:00:00Z");
+  var m=(today.getUTCFullYear()-d.getUTCFullYear())*12+(today.getUTCMonth()-d.getUTCMonth())-(today.getUTCDate()<d.getUTCDate()?1:0);return m<=24;}
+return{set:set,veroNames:veroNames,makeAutovero:makeAutovero,anResolve:anResolve,anP:anP,sameCar:sameCar,anEst:anEst,anReg:anReg,optionsOk:optionsOk};
 };
 })(typeof globalThis!=="undefined"?globalThis:window);
