@@ -3,6 +3,10 @@
 //                         + config/eu-verrokit.json DE-havainnot, b) Ruotsi = config/eu-verrokit.json ruotsi (SEK -> EUR),
 //                         c) muut EU-maat = config/eu-verrokit.json havainnot (esim. mobile.de / AutoScout24 -käsihavainnot).
 // Välimuisti data/eu_market.json: avain MERKKI|MALLI|VUOSI, sama malli haetaan eBaysta uudelleen vasta jaahyPaivaa (30) päästä.
+// 11.12.2026: Ruotsi haetaan nyt myös automaattisesti Wayke.se:n julkisilta hakusivuilta (config wayke; robots.txt sallii /sok, llms.txt kuvaa sen),
+// SEK -> EUR EKP:n kurssilla. AutoScout24:ää EI haravoida (robots.txt kieltää /lst-hakusivut ja listing-search-api:n kaikilta boteilta).
+// Kohdennus: vain mallit, joille ei ole Suomen vertailuhintaa (fetch-listings.mjs euFor); enintään maxUudetMallitAjo (10) mallia / ajo, 90 pv välimuisti.
+// Varapalvelu (SCRAPFLY_API_KEY / SCRAPINGBEE_API_KEY / FIRECRAWL_API_KEY) vain, jos suora haku Waykeen saa 403/429; kaikki haut try/catch + 15 s aikakatkaisu.
 // calc() (fetch-listings.mjs) on synkroninen: get() lukee vain välimuistin ja taulukot, puuttuvat eBay-haut jonotetaan (want) ja
 // haetaan refresh()-kutsulla ajon lopussa, minkä jälkeen kyseiset autot lasketaan uudelleen.
 //   node scripts/eu-market.mjs --mock   -> testi ilman verkkoa (tests/fixtures/eu-market-mock.json)
@@ -40,6 +44,77 @@ export function parseDe(items, { make, model, year, tol = 1, minEur = 2000 }) {
   return out;
 }
 
+
+// Wayke.se-hakusivu (palvelinpuolella renderöity; schema.org JSON-LD jos saatavilla, muuten /objekt/-linkkien tekstit) -> [{ sek, y, name }]
+const slug = (x) => String(x || "").trim().toLowerCase().replace(/[^a-z0-9åäö]+/g, "-").replace(/^-|-$/g, "");
+const txt = (h) => String(h || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+export function parseWayke(html, { make, model, year, tol = 1, minSek = 20000 }) {
+  const mk = nz(make), md = nz(model), items = [], seen = new Set();
+  const push = (name, sek, y, id) => {
+    const T = nz(name);
+    if (md === "BRONCO" && /BRONCOSPORT/.test(T)) return;
+    if (!(sek >= minSek) || !y || Math.abs(y - year) > tol || BAD.test(name) || T.indexOf(md) < 0 || (T.indexOf(mk) < 0 && !(mk === "RAM" && /DODGE/.test(T)))) return;
+    const k = id || name + sek + y; if (seen.has(k)) return; seen.add(k);
+    items.push({ sek: Math.round(sek), y, name: String(name).slice(0, 80) });
+  };
+  const walk = (o) => {
+    if (!o || typeof o !== "object") return;
+    if (Array.isArray(o)) return o.forEach(walk);
+    const t = [].concat(o["@type"] || []).join(" ");
+    if (/Car|Vehicle|Product/.test(t) && o.offers) {
+      const of = [].concat(o.offers)[0] || {}, price = +String(of.price ?? of.lowPrice ?? "").replace(/\s/g, "");
+      const ys = String(o.vehicleModelDate || o.modelDate || o.productionDate || o.dateVehicleFirstRegistered || "").match(/(19|20)\d\d/);
+      const nm = [o.brand && (o.brand.name || o.brand), o.name, o.model && (o.model.name || o.model)].filter((x) => typeof x === "string").join(" ");
+      if ((!of.priceCurrency || of.priceCurrency === "SEK")) push(nm, price, ys ? +ys[0] : 0, o.url || o["@id"]);
+    }
+    for (const v of Object.values(o)) if (v && typeof v === "object") walk(v);
+  };
+  for (const m of String(html || "").matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) { try { walk(JSON.parse(m[1])); } catch (e) {} }
+  if (!items.length) { // varalla: /objekt/-linkkien näkyvä teksti ("Ford Mustang … Årsmodell 2017 … 299 900 kr")
+    for (const m of String(html || "").matchAll(/<a[^>]+href="(\/objekt\/[^"#?]+)[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const t = txt(m[2]); if (/kr\s*\/\s*mån/i.test(t)) continue;
+      const pr = t.match(/(\d{1,3}(?:[\s ]\d{3})+|\d{5,7})\s*kr\b(?!\s*\/)/i), ys = t.match(/(?:Årsmodell|Modellår)?\s*\b((?:19|20)\d\d)\b/);
+      if (pr && ys) push(t, +pr[1].replace(/[\s ]/g, ""), +ys[1], m[1]);
+    }
+  }
+  return items;
+}
+
+export async function ecbSekEur(fallback = 0.087, get = null) {
+  try {
+    const t = get ? await get("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml") : await (await fetch("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", { signal: AbortSignal.timeout(15000) })).text();
+    const m = String(t).match(/currency=['"]SEK['"]\s+rate=['"]([\d.]+)['"]/);
+    if (m && +m[1] > 5 && +m[1] < 20) return { rate: 1 / +m[1], src: "EKP" };
+  } catch (e) {}
+  return { rate: fallback, src: "asetukset" };
+}
+
+// Yksi sivu: suora haku (15 s) → 403/429/virhe → varapalvelu (jos avain GitHub Secretsissä, enintään maxKutsujaAjo / ajo). Palauttaa { status, text, via } tai null.
+function makePageFetcher(W, log) {
+  let direct = true, fb = 0;
+  const T = (W.aikakatkaisuMs || 15000), maxFb = (W.varapalvelu && W.varapalvelu.maxKutsujaAjo) || 8;
+  const viaService = async (url) => {
+    const e = process.env; let r = null, via = "";
+    if (e.SCRAPFLY_API_KEY) { via = "Scrapfly"; r = await fetch("https://api.scrapfly.io/scrape?" + new URLSearchParams({ key: e.SCRAPFLY_API_KEY.trim(), url, asp: "true", country: "se" }), { signal: AbortSignal.timeout(T * 3) }); if (r.ok) { const j = await r.json(); return { status: 200, text: (j.result && j.result.content) || "", via }; } }
+    else if (e.SCRAPINGBEE_API_KEY) { via = "ScrapingBee"; r = await fetch("https://app.scrapingbee.com/api/v1/?" + new URLSearchParams({ api_key: e.SCRAPINGBEE_API_KEY.trim(), url, render_js: "false" }), { signal: AbortSignal.timeout(T * 3) }); if (r.ok) return { status: 200, text: await r.text(), via }; }
+    else if (e.FIRECRAWL_API_KEY) { via = "Firecrawl"; r = await fetch("https://api.firecrawl.dev/v1/scrape", { method: "POST", headers: { Authorization: "Bearer " + e.FIRECRAWL_API_KEY.trim(), "Content-Type": "application/json" }, body: JSON.stringify({ url, formats: ["rawHtml"] }), signal: AbortSignal.timeout(T * 3) }); if (r.ok) { const j = await r.json(); return { status: 200, text: (j.data && j.data.rawHtml) || "", via }; } }
+    else return null;
+    log("EU-verrokit: varapalvelu " + via + " HTTP " + (r && r.status)); return null;
+  };
+  return async (url) => {
+    let st = 0;
+    if (direct) {
+      try {
+        const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; xauto-data/1.0)", "Accept-Language": "sv-SE,sv;q=0.9", Accept: "text/html" }, signal: AbortSignal.timeout(T) });
+        st = r.status; if (r.ok) return { status: 200, text: await r.text(), via: "suora" };
+        if (st === 429) direct = false; // ei jatketa suoraan, kun sivusto pyytää hidastamaan
+      } catch (e) { log("EU-verrokit: Wayke-haku epäonnistui:", e.name === "TimeoutError" ? "aikakatkaisu " + T / 1000 + " s" : e.message); st = -1; }
+    }
+    if ((st === 403 || st === 429 || !direct) && fb < maxFb) { fb++; try { return await viaService(url); } catch (e) { log("EU-verrokit: varapalvelu:", e.message); } }
+    return null;
+  };
+}
+
 export function loadEuMarket(root, { now = new Date() } = {}) {
   const cfgP = path.join(root, "config/eu-verrokit.json"), cacheP = path.join(root, "data/eu_market.json");
   let cfg = { kaytossa: false };
@@ -50,7 +125,11 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
   const queue = new Map(), day = now.toISOString().slice(0, 10);
   const key = (make, model, year) => up(make) + "|" + up(model) + "|" + year;
   const hit = (o, make, model, year) => up(o.merkki) === up(make) && (nz(o.malli) === nz(model) || nz(model).indexOf(nz(o.malli)) === 0) && Math.abs(+o.vuosi - year) <= tol;
-  const fresh = (e) => e && e.at && (now - new Date(e.at + "T00:00:00Z")) / 86400000 < (cfg.jaahyPaivaa || 30);
+  const age = (d) => d ? (now - new Date(d + "T00:00:00Z")) / 86400000 : Infinity;
+  const jaahy = cfg.jaahyPaivaa || 90, W = cfg.wayke || {};
+  const deFresh = (e) => e && age(e.at) < jaahy;                      // eBay.de haettu (tai yritetty) < 90 pv sitten
+  const seFresh = (e) => e && age(e.seAt) < jaahy;                    // Wayke haettu (tai yritetty) < 90 pv sitten
+  const need = (e) => !!((cfg.ebayDe && cfg.ebayDe.kaytossa && !deFresh(e)) || (W.kaytossa && !seFresh(e)));
 
   // Paras EU-verrokki: Saksa (eBay.de + DE-havainnot) → Ruotsi → muut maat (eniten havaintoja). Palauttaa { country, med, lo, hi, n, vat, src } tai null.
   function get(make, model, year, { models } = {}) {
@@ -60,15 +139,18 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
     const de = [], deSrc = new Set();
     const c = names.map((m) => cache.malli[key(make, m, year)]).find((e) => e && e.de);
     if (c) { de.push(...c.de.p); deSrc.add("eBay.de"); }
-    else if (cfg.ebayDe && cfg.ebayDe.kaytossa && !names.some((m) => fresh(cache.malli[key(make, m, year)]))) queue.set(key(make, names[0], year), { make, model: names[0], year });
     for (const o of cfg.havainnot || []) if (up(o.maa) === "DE" && names.some((m) => hit(o, make, m, year)) && o.hintaEur > 0) { de.push(+o.hintaEur); deSrc.add(o.lahde || "DE-havainto"); }
     let s = stats(de);
     if (s && s.n >= minN) return { country: "DE", ...s, vat: VAT.DE ?? 0.19, src: [...deSrc].join(" + ") };
-    // b) Ruotsi (SEK -> EUR)
+    // Ei riittävästi Saksan havaintoja: jonotetaan haku (eBay.de ja/tai Wayke), jos jokin lähde on vanhentunut (> jaahyPaivaa, 90 pv)
+    if (!names.some((m) => !need(cache.malli[key(make, m, year)]))) queue.set(key(make, names[0], year), { make, model: names[0], year });
+    // b) Ruotsi (Wayke-välimuisti EUR + käsin ylläpidetty SEK-taulukko)
     const se = [], seSrc = new Set();
+    const cs = names.map((m) => cache.malli[key(make, m, year)]).find((e) => e && e.se);
+    if (cs) { se.push(...cs.se.p); seSrc.add(cs.se.src || "Wayke"); }
     for (const o of cfg.ruotsi || []) if (names.some((m) => hit(o, make, m, year)) && o.hintaSek > 0) { se.push(o.hintaSek * (cfg.sekEur || 0.087)); seSrc.add(o.lahde || "Ruotsi"); }
     s = stats(se);
-    if (s && s.n >= minN) return { country: "SE", ...s, vat: VAT.SE ?? 0.25, src: [...seSrc].join(" + ") + " (SEK × " + (cfg.sekEur || 0.087) + ")" };
+    if (s && s.n >= minN) return { country: "SE", ...s, vat: VAT.SE ?? 0.25, src: [...seSrc].join(" + ") + " (SEK → EUR)" };
     // c) Muut EU-maat
     const by = {};
     for (const o of cfg.havainnot || []) { const m = up(o.maa); if (m === "DE" || !(VAT[m] >= 0) || !(o.hintaEur > 0) || !names.some((x) => hit(o, make, x, year))) continue; (by[m] = by[m] || { p: [], s: new Set() }).p.push(+o.hintaEur); by[m].s.add(o.lahde || m); }
@@ -77,44 +159,78 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
     return null;
   }
 
-  // Hakee jonossa olevat mallit eBay.de:stä (enintään maxHautAjo, yhteinen eBayn vuorokausikiintiö). api(url) = testin korvike fetchille.
-  async function refresh({ S = {}, log = console.log, api = null } = {}) {
-    const E = cfg.ebayDe || {}, res = { calls: 0, found: 0, stop: "" };
-    if (!cfg.kaytossa || !E.kaytossa || !queue.size) return res;
+  // Hakee jonossa olevat mallit: enintään maxUudetMallitAjo (10) eri mallia / ajo. Yksi malli = yksi eBay.de-haku (kaikki jonon vuodet) + Wayke (vuodet ±tol).
+  // api(url) / apiSe(url) / ecb = testin korvikkeet. Kaikki haut try/catch: virhe ohittaa mallin eikä kaada yöajoa.
+  async function refresh({ S = {}, log = console.log, api = null, apiSe = null, sekEur = null } = {}) {
+    const E = cfg.ebayDe || {}, res = { calls: 0, found: 0, foundSe: 0, models: 0, wayke: 0, stop: "" };
+    const doDe = !!(cfg.kaytossa && E.kaytossa), doSe = !!(cfg.kaytossa && W.kaytossa);
+    if (!queue.size || !(doDe || doSe)) return res;
+    const maxM = cfg.maxUudetMallitAjo || 10, byModel = new Map();
+    for (const q of queue.values()) { const k = up(q.make) + "|" + up(q.model); (byModel.get(k) || byModel.set(k, { make: q.make, model: q.model, years: [] }).get(k)).years.push(q.year); }
     const id = (process.env.EBAY_CLIENT_ID || "").trim(), sec = (process.env.EBAY_CLIENT_SECRET || "").trim();
-    if (!api && (!id || !sec)) { log("EU-verrokit: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET puuttuu, eBay.de ohitetaan"); return res; }
+    const deOk = doDe && (api || (id && sec));
+    if (doDe && !deOk) log("EU-verrokit: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET puuttuu, eBay.de ohitetaan");
     const usageP = path.join(root, "data/ebay_usage.json"), maxVrk = (S.ebay && S.ebay.hakuKutsujaMaxVrk) || 4500;
     let usage = { day, search: 0, items: 0, item: 0 };
     if (!api) try { const u = JSON.parse(fs.readFileSync(usageP, "utf8")); if (u.day === day) usage = Object.assign(usage, u); } catch (e) {}
-    let tok = null;
-    for (const { make, model, year } of queue.values()) {
-      if (res.calls >= (E.maxHautAjo || 40)) { res.stop = "maxHautAjo"; break; }
-      if (usage.search + usage.item >= maxVrk) { res.stop = "eBayn vuorokausikiintiö"; break; }
-      const url = "https://api.ebay.com/buy/browse/v1/item_summary/search?" + new URLSearchParams({ q: (up(make) === "RAM" ? "Dodge RAM " : make + " ") + model, category_ids: String(E.kategoria || 9801),
-        filter: "itemLocationCountry:DE,price:[" + (E.minHintaEur || 2000) + "..],priceCurrency:EUR,buyingOptions:{FIXED_PRICE|BEST_OFFER}", limit: "200" }).toString();
-      res.calls++; usage.search++; usage.de = (usage.de || 0) + 1;
-      let j = null;
-      try {
-        if (api) { const a = await api(url); j = a.status === 200 ? a.json : null; }
+    const page = apiSe ? async (u) => { const a = await apiSe(u); return a && a.status === 200 ? { status: 200, text: a.text, via: "testi" } : null; } : (doSe ? makePageFetcher(W, log) : null);
+    const fx = doSe && page ? (sekEur ? { rate: sekEur, src: "testi" } : await ecbSekEur(cfg.sekEur || 0.087)) : null;
+    let tok = null, deStop = false, seStop = false;
+    for (const { make, model, years } of byModel.values()) {
+      if (res.models >= maxM) { res.stop = "maxUudetMallitAjo"; break; }
+      res.models++;
+      const ent = {}; for (const y of years) ent[y] = cache.malli[key(make, model, y)] || {};
+      // a) Saksa: eBay.de
+      if (deOk && !deStop && years.some((y) => !deFresh(ent[y]))) {
+        if (res.calls >= (E.maxHautAjo || 40)) deStop = true;
+        else if (usage.search + usage.item >= maxVrk) { deStop = true; res.stop = "eBayn vuorokausikiintiö"; }
         else {
-          tok = tok || await token(id, sec);
-          const r = await fetch(url, { headers: { Authorization: "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": E.marketplace || "EBAY_DE", "Accept-Language": "de-DE" }, signal: AbortSignal.timeout(30000) });
-          if (r.status === 429) { res.stop = "eBay 429"; break; }
-          j = r.ok ? await r.json() : null;
-          if (!r.ok) log("EU-verrokit: eBay.de HTTP", r.status, make, model);
+          const url = "https://api.ebay.com/buy/browse/v1/item_summary/search?" + new URLSearchParams({ q: (up(make) === "RAM" ? "Dodge RAM " : make + " ") + model, category_ids: String(E.kategoria || 9801),
+            filter: "itemLocationCountry:DE,price:[" + (E.minHintaEur || 2000) + "..],priceCurrency:EUR,buyingOptions:{FIXED_PRICE|BEST_OFFER}", limit: "200" }).toString();
+          res.calls++; usage.search++; usage.de = (usage.de || 0) + 1;
+          try {
+            let j = null;
+            if (api) { const a = await api(url); j = a.status === 200 ? a.json : null; }
+            else {
+              tok = tok || await token(id, sec);
+              const r = await fetch(url, { headers: { Authorization: "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": E.marketplace || "EBAY_DE", "Accept-Language": "de-DE" }, signal: AbortSignal.timeout(15000) });
+              if (r.status === 429) { deStop = true; res.stop = "eBay 429"; }
+              else { j = r.ok ? await r.json() : null; if (!r.ok) log("EU-verrokit: eBay.de HTTP", r.status, make, model); }
+            }
+            if (j) for (const y of years) {
+              const P = parseDe(j.itemSummaries, { make, model, year: y, tol, minEur: E.minHintaEur || 2000 });
+              ent[y] = Object.assign(ent[y], { at: day }); delete ent[y].de;
+              if (P.length) { ent[y].de = { p: P.map((x) => x.eur), ids: P.slice(0, 30).map((x) => x.id), src: "eBay.de" }; res.found++; }
+            }
+          } catch (e) { log("EU-verrokit: eBay.de:", e.name === "TimeoutError" ? "aikakatkaisu 15 s" : e.message); deStop = true; }
         }
-      } catch (e) { log("EU-verrokit:", e.message); res.stop = "virhe"; break; }
-      if (!j) continue;
-      const P = parseDe(j.itemSummaries, { make, model, year, tol, minEur: E.minHintaEur || 2000 });
-      cache.malli[key(make, model, year)] = { at: day, ...(P.length ? { de: { p: P.map((x) => x.eur), ids: P.slice(0, 30).map((x) => x.id), src: "eBay.de" } } : {}) };
-      if (P.length) res.found++;
-      queue.delete(key(make, model, year));
+      }
+      // b) Ruotsi: Wayke.se (vuodet y-tol..y+tol, yksi sivu / vuosi, 1,5 s väli)
+      if (page && !seStop && years.some((y) => !seFresh(ent[y]))) {
+        const ys = [...new Set(years.flatMap((y) => Array.from({ length: 2 * tol + 1 }, (_, i) => y - tol + i)))].filter((y) => y >= 1980).sort(), got = [];
+        let ok = true, fails = 0;
+        for (const y of ys) {
+          if (res.wayke >= (W.maxHautAjo || 30)) { seStop = true; ok = false; break; }
+          res.wayke++;
+          try {
+            const r = await page("https://www.wayke.se/sok/" + slug(make) + "/" + slug(model) + "/" + y);
+            if (!r) { ok = false; if (++fails >= 3) { seStop = true; break; } continue; }
+            got.push(...parseWayke(r.text, { make, model, year: y, tol: 0, minSek: W.minHintaSek || 20000 }).map((x) => ({ ...x, id: x.name + x.sek })));
+          } catch (e) { log("EU-verrokit: Wayke:", e.message); ok = false; }
+          if (!apiSe) await new Promise((r2) => setTimeout(r2, W.valiMs || 1500));
+        }
+        if (ok || got.length) for (const y of years) {
+          const P = [...new Map(got.filter((x) => Math.abs(x.y - y) <= tol).map((x) => [x.id, x])).values()];
+          ent[y] = Object.assign(ent[y], { seAt: day }); delete ent[y].se;
+          if (P.length) { ent[y].se = { p: P.map((x) => Math.round(x.sek * fx.rate)), src: "Wayke", kurssi: +fx.rate.toFixed(5), kurssiLahde: fx.src }; res.foundSe++; }
+        }
+      }
+      for (const y of years) { cache.malli[key(make, model, y)] = ent[y]; queue.delete(key(make, model, y)); }
     }
-    if (!api) {
-      fs.writeFileSync(cacheP, JSON.stringify(cache));
-      fs.writeFileSync(usageP, JSON.stringify(usage));
+    if (!api && !apiSe) {
+      try { fs.writeFileSync(cacheP, JSON.stringify(cache)); fs.writeFileSync(usageP, JSON.stringify(usage)); } catch (e) { log("EU-verrokit: tallennus:", e.message); }
     }
-    log("EU-verrokit: eBay.de-hakuja", res.calls, "osumia", res.found, res.stop ? "(" + res.stop + ")" : "");
+    log("EU-verrokit: malleja", res.models, "| eBay.de-hakuja", res.calls, "osumia", res.found, "| Wayke-sivuja", res.wayke, "osumia", res.foundSe, res.stop ? "(" + res.stop + ")" : "");
     return res;
   }
   return { cfg, cache, queue, get, refresh, key };
@@ -137,5 +253,25 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   if (!se || se.country !== "SE" || se.med !== F.expect.seMed) fail("Ruotsi (SEK)", se);
   const nl = EU.get("DODGE", "DURANGO", 2021);
   if (!nl || nl.country !== "NL" || nl.vat !== 0.21) fail("muu EU-maa", nl);
+  // Wayke (Ruotsi): HTML-fixtuuri -> JSON-LD ja varalla linkkiteksti; SEK -> EUR; 10 mallin raja; virhe ei kaada
+  const tmp2 = fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "eum2-"));
+  fs.mkdirSync(path.join(tmp2, "config")); fs.mkdirSync(path.join(tmp2, "data"));
+  fs.writeFileSync(path.join(tmp2, "config/eu-verrokit.json"), JSON.stringify({ ...F.config, jaahyPaivaa: 90, maxUudetMallitAjo: 2, wayke: { kaytossa: true, maxHautAjo: 30 } }));
+  const W = loadEuMarket(tmp2, { now: new Date("2026-12-09T12:00:00Z") });
+  const wl = [];
+  const gw = (mk, md, y) => { const r = W.get(mk, md, y); return r; };
+  for (const [mk, md] of [["FORD", "BRONCO"], ["JEEP", "WRANGLER"], ["DODGE", "DURANGO"]]) gw(mk, md, 2022);
+  const urls = [];
+  const rs = await W.refresh({ apiSe: async (u) => { urls.push(u); if (/ford\/bronco\/202[123]$/.test(u)) return { status: 200, text: F.wayke.html }; if (/jeep/.test(u)) return { status: 403, text: "" }; return { status: 200, text: "<html></html>" }; }, sekEur: 0.09, log: (...a) => wl.push(a.join(" ")) });
+  if (rs.models !== 2 || rs.stop !== "maxUudetMallitAjo") fail("10 mallin raja (testissä 2)", rs);
+  const sw = W.cache.malli["FORD|BRONCO|2022"];
+  if (!sw || !sw.se || sw.se.p.length !== F.expect.wayke.n || sw.se.p.sort((a, b) => a - b)[0] !== F.expect.wayke.min) fail("Wayke-ilmoitukset", sw);
+  if (!urls.some((u) => /\/sok\/ford\/bronco\/2021$/.test(u))) fail("Wayke-URL", urls);
+  const sew = W.get("FORD", "BRONCO", 2022);
+  if (!sew || sew.country !== "SE" || sew.n !== F.expect.wayke.n || sew.vat !== 0.25) fail("Ruotsi takaisinmaksu-syöte", sew);
+  if (W.queue.has("DODGE|DURANGO|2022") === false) fail("raja-ylittävä malli jää jonoon", [...W.queue.keys()]);
+  const html2 = parseWayke(F.wayke.linkHtml, { make: "FORD", model: "MUSTANG", year: 2021, tol: 1 });
+  if (html2.length !== 1 || html2[0].sek !== 569900) fail("Wayke linkkiteksti-varapolku", html2);
+  console.log("OK: eu-market Wayke (", sew.n, "ilmoitusta, mediaani", sew.med, "€; 403 → ohitus; 2 mallia/ajo)");
   console.log("OK: eu-market (Saksa", de.n, "ilmoitusta, mediaani", de.med, "€; Ruotsi", se.med, "€; NL", nl.med, "€)");
 }
