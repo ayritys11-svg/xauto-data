@@ -644,7 +644,7 @@ function calc(L, fx) {
   const car = priceUsd / fx.rate * (1 + (+S.valuuttaMarginaali || 0)); // pankin päiväkurssi (+ vaihtomarginaali): auton hinta myyjälle
   const carC = priceUsd / fxT.rate; // Tullin kuukausikurssi: tullausarvo (tulli + ALV), scripts/customs-rate.mjs
   // Tulli, ALV, rekisteröintiluokka, EU-muutostyöt ja kokonaishinta: scripts/price.mjs (sama kaava kuin regressiotestissä)
-  const PB = priceBreakdown({ S, VF, vin, state: st, car, carC, ship, year, make: v.make, model: v.model, trim: v.trim, text: [v.make, v.model, v.trim, L.fbx && L.fbx.d].filter(Boolean).join(" "), p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant: vd.PlantCountry });
+  const PB = priceBreakdown({ S, VF, vin, state: st, car, carC, ship, year, make: v.make, model: v.model, trim: v.trim, text: [v.make, v.model, v.trim, L.fbx && L.fbx.d].filter(Boolean).join(" "), p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant: vd.PlantCountry, headlamp: vd.LowerBeamHeadlampLightSource });
   warn.push(...PB.warn);
   // CARB-verosäästöhuomautus (vain näytetään, ei vaikuta hintaan): EPA-lukemasta laskettu varovainen CARB-veroprosentti vs. massakaava
   let carb = null; // vain huomautus: virhe ei saa kaataa laskentaa eikä muuttaa hintaa
@@ -673,7 +673,7 @@ function calc(L, fx) {
     rows: {
       car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, dutyPct: Math.round(DU.rate * 100), made: PB.made.fi, madeSrc: PB.made.src, usSave: PB.usSave, ...(PB.usZero ? { usZero: true, dutyStd: r0(PB.dutyStd), dutyStdPct: Math.round(DU.rate * 100) } : {}), huolinta: S.huolinta,
-      vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, cocWhy: eu.cocWhy, modAdd: eu.modAdd, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lightParts ? { lightParts: eu.lightParts } : {}), ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),
+      vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, cocWhy: eu.cocWhy, modAdd: eu.modAdd, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lightClass ? { lightClass: eu.lightClass, lightsTitle: eu.lightsTitle } : {}), ...(eu.lightParts ? { lightParts: eu.lightParts } : {}), ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),
       tax: [r0(tLo), r0(tHi)], grp: PB.grp, ...(VF.pickup ? { dutyPct: Math.round(DU.rate * 100), cn: DU.cn } : {})
     },
     ...(VF.pickup ? { vc: { def: EC.def, opts: vcl, regBase: REG, facts: VF, duty: DU, uncertain: EC.uncertain } } : {}),

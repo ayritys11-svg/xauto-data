@@ -19,7 +19,7 @@ function modHit(text) {
 }
 const PREMIUM_TRIM = /\b(platinum|king ranch|limited|raptor|high country|denali|zr2)\b/i;
 
-export function modCosts({ year, make, model, trim, text, n2, M, VL }) {
+export function modCosts({ year, make, model, trim, text, n2, M, VL, headlamp }) {
   M = M || {};
   const mk = String(make || "").toUpperCase(), md = String(model || "").toUpperCase(), tr = String(trim || "");
   const y = +year || 0;
@@ -68,7 +68,7 @@ export function modCosts({ year, make, model, trim, text, n2, M, VL }) {
   //     LED / Matrix -umpioiden koodaus tai muutos). Tekniikka päätellään vuosimallista, merkistä, mallista ja varustelusta (samat ryhmät kuin yllä).
   //     Osahinnat ovat arvioita, jotka on johdettu CLAUDE.md:n luokkahaarukoista (400–900 / 900–1 500 / 1 200–2 500 €).
   let lightParts = null;
-  if (VL && VL.kaytossa !== false && VL.takavilkut) {
+  if (VL && VL.kaytossa !== false && VL.takavilkut && !(VL.luokat && !EURO && y)) {
     const T = String(tr + " " + (text || ""));
     const vanha = y && y < (VL.vanhaVuosi || 2001);
     const coded = !premium && ((isRam && (ramN || mk === "RAM")) || isF || (mk === "FORD" && /^MUSTANG/.test(md) && y >= 2015 && y <= 2023) ||
@@ -96,11 +96,31 @@ export function modCosts({ year, make, model, trim, text, n2, M, VL }) {
     why = rearW;
   }
 
+  // 2c) Traficomin ikärajat ja valotekniikka (Patrik 13.12.2026, settings.json → valomuutokset.luokat): korvaa osahinnoittelun muille kuin
+  //     eurooppalaisille merkeille. vm ≤ 1994 kevyt perusmuutos, 1995–1997 keltaiset takavilkut + etuparkit + sivuvilkut (ei takasumuvaloa),
+  //     1998+ kaikki EU-muutokset: halogeeni / Xenon-HID / moderni LED (vm 2016+ tai LED-valot) / urheiluautot (Corvette, Camaro, Mustang GT vm 2018+).
+  //     Luokkahinnat ovat Patrikin antamia arvioita (ei korjaamojen hinnastoista tarkistettuja).
+  let lightClass = null, lightsTitle = null;
+  if (VL && VL.kaytossa !== false && VL.luokat && !EURO && y) {
+    const T = String(tr + " " + (text || "")), hl = String(headlamp || "");
+    const ledTxt = /\bled\b.{0,20}(headl|head ?lamp|taill|tail ?lamp|lights?)|\b(headl|taill)\w*\s+led\b/i.test(T) || /LED/i.test(hl) || /\b(matrix|pixel|digital light|adaptive (driving|led) beam)\b/i.test(T);
+    const hid = !ledTxt && (/\b(xenon|hid)\b/i.test(T) || /Xenon|HID/i.test(hl));
+    const sport = y >= 2018 && ((mk === "CHEVROLET" && /^(CORVETTE|CAMARO)/.test(md)) || (mk === "FORD" && /^MUSTANG/.test(md) && /\b(gt|gt350|gt500|shelby|mach ?1|bullitt)\b/i.test(T)));
+    const k = y <= 1994 ? "vm1994" : y <= 1997 ? "vm1995" : sport ? "urheilu" : (ledTxt || y >= 2016) ? "led" : hid ? "xenon" : "halogeeni";
+    const C = VL.luokat[k];
+    if (C) {
+      lightClass = k; lightsTitle = C.otsikko.replace("{vm}", y);
+      lightParts = C.osat.map((o) => ({ k: o.k, t: o.t, r: o.r.slice(), w: o.w || "" }));
+      lights = [lightParts.reduce((a, x) => a + x.r[0], 0), lightParts.reduce((a, x) => a + x.r[1], 0)];
+      why = C.syy;
+    }
+  }
+
   // 3) Nopeudenrajoitin 89 km/h ja asennustodistus: vain N2 (GVWR > 3 500 kg)
   const lim = n2 ? (M.rajoitin || [450, 800]).slice() : null;
 
   const parts = [coc, lights.slice()].concat(lim ? [lim] : []);
   const lo = parts.reduce((s, p) => s + p[0], 0), hi = parts.reduce((s, p) => s + p[1], 0);
   const cocWhy = n2 ? "N2" : y && y < 2001 ? "vanha" : "perus";
-  return { coc, cocWhy, modAdd: (M.muutosLisa || [400, 1200]).slice(), mod: hit ? hit.toLowerCase() : null, lights: lights.slice(), lightsWhy: why, ...(lightParts ? { lightParts } : {}), lim, lo, hi, mid: (lo + hi) / 2 };
+  return { coc, cocWhy, modAdd: (M.muutosLisa || [400, 1200]).slice(), mod: hit ? hit.toLowerCase() : null, lights: lights.slice(), lightsWhy: why, ...(lightParts ? { lightParts } : {}), ...(lightClass ? { lightClass, lightsTitle } : {}), lim, lo, hi, mid: (lo + hi) / 2 };
 }

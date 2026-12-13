@@ -38,7 +38,7 @@ export function madeIn(vin, plant) {
 //
 // Valuuttakurssit (Patrik 8.12.2026): car = auton hinta euroina pankin päiväkurssilla (maksetaan myyjälle), carC = sama hinta
 // Tullin vahvistamalla kuukausikurssilla (scripts/customs-rate.mjs). Tullausarvo (tulli + ALV) lasketaan carC:stä. Jos carC puuttuu, käytetään car:ia.
-export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make, model, trim, text, p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant }) {
+export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make, model, trim, text, p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant, headlamp }) {
   const cv = carC > 0 ? carC : car; // tullausarvon auton osuus (Tullin kuukausikurssi)
   const warn = [];
   const st = String(state || "").toUpperCase();
@@ -70,7 +70,7 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
   const cntry = /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US";
   let eu = null;
   if (!EU_COUNTRY.test(cntry)) {
-    eu = modCosts({ year, make, model, trim, text, n2, M: S.muutoskulut, VL: S.valomuutokset });
+    eu = modCosts({ year, make, model, trim, text, n2, M: S.muutoskulut, VL: S.valomuutokset, headlamp });
     if (eu.mod) warn.push("Ilmoituksen tekstissä on muutokseen viittaava sana (" + eu.mod + "). Viritetty tai muutettu auto vaatii lisäselvityksiä, mikä on huomioitu vastaavuustodistuksen hinnassa.");
   }
   const vcl = EC.classes.map((k) => {
