@@ -18,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ssh-key: ${{ secrets.DEPLOY_KEY }}   # deploy key ohittaa mainin rulesetin (tyhjä → tavallinen GITHUB_TOKEN)
           ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
