@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.DEPLOY_KEY }}   # deploy key ohittaa mainin rulesetin (tyhjä → tavallinen GITHUB_TOKEN)
       - run: |
           mkdir -p shots && cd shots
           npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null

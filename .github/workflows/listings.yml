@@ -17,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ssh-key: ${{ secrets.DEPLOY_KEY }}   # deploy key ohittaa mainin rulesetin (tyhjä → tavallinen GITHUB_TOKEN)
           ref: ${{ github.ref }}   # jonossa ollut push-ajo checkoutaa muuten vanhan commitin (github.sha) ja laskee tuloksen vanhan datan päälle
       - uses: actions/setup-node@v4
         with:
