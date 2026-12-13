@@ -219,7 +219,11 @@ const MAP = [
     <li><b>Takasumuvalo</b>: aktivointi {{s.valomuutokset.takasumuvalo.ohjelmointi|range}}, asennus {{s.valomuutokset.takasumuvalo.asennus|range}}</li>
     <li><b>Sivuvilkut (lokasuoja / peili)</b>: koodaus {{s.valomuutokset.sivuvilkut.ohjelmointi|range}}, asennus {{s.valomuutokset.sivuvilkut.asennus|range}}</li>
     <li><b>Ajovalot</b>: koodaus {{s.valomuutokset.ajovalot.koodaus|range}}, halogeeni {{s.valomuutokset.ajovalot.halogeeni|range}}, Xenon {{s.valomuutokset.ajovalot.xenon|range}}, LED {{s.valomuutokset.ajovalot.led|range}}, Matrix {{s.valomuutokset.ajovalot.matrix|range}}</li>
-  </ul><span class="warn">Osahinnat ovat arvioita (johdettu vanhoista luokkahaarukoista 400–900 / 900–1 500 / 1 200–2 500 €), ei korjaamon hinnastosta. Vanhan auton (ennen {{s.valomuutokset.vanhaVuosi|raw}}) laskuri olettaa polttimotekniikan; Traficomin ikäkohtaisia valopoikkeuksia ei ole vielä mallinnettu.</span>
+  </ul><p><b>Traficomin ikärajat ja valotekniikka (13.12.2026)</b> – eurooppalaisia merkkejä lukuun ottamatta hinta tulee vuosimallista ja valotekniikasta:</p><ul>
+    <li>vm ≤ 1994: etuparkit + sivuvilkut {{s.valomuutokset.luokat.vm1994.osat.0.r|range}} + {{s.valomuutokset.luokat.vm1994.osat.1.r|range}} (n. 250 €)</li>
+    <li>vm 1995–1997: keltaiset takavilkut, etuparkit, sivuvilkut (ei takasumuvaloa), n. 490 €</li>
+    <li>vm 1998+ halogeeni n. 690 €, Xenon/HID n. 1 140 € (+ pesurit ja korkeudensäätö), moderni LED (vm 2016+) n. 1 390 €, urheiluautot (Corvette, Camaro, Mustang GT vm 2018+) n. 1 650 €</li>
+  </ul><span class="warn">Hinnat ovat Patrikin antamia arvioita (haarukka ±~12 % lisätty), ei tarkistettu korjaamojen hinnastoista (Autonvalomuutos.fi, USA-Autohuolto) eikä Traficomin ohjeista. Osahinnat yllä koskevat enää eurooppalaisia merkkejä ja varapolkua.</span>
   <p>Vanha luokkahinta (käytössä vain, jos laskuri on pois päältä):</p><ul>
     <li>Edullinen (RAM, F-sarja, Mustang 2015–23, perus-GM, alle 2008): {{s.muutoskulut.valotHalpa|range}}</li>
     <li>Charger / Challenger 2014 ja vanhemmat: {{s.muutoskulut.valotCC1|range}}</li>

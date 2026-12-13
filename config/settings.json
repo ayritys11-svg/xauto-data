@@ -111,6 +111,270 @@
     "takasumuvalo": { "ohjelmointi": [50, 150], "asennus": [120, 250] },
     "sivuvilkut": { "ohjelmointi": [50, 150], "asennus": [80, 200] },
     "ajovalot": { "koodaus": [80, 200], "halogeeni": [50, 100], "xenon": [250, 500], "led": [400, 850], "matrix": [600, 1200] },
+    "luokat": {
+      "vm1994": {
+        "otsikko": "Valomuutokset (vm. {vm}, ennen 1995 käyttöönotettu): etuparkit ja sivuvilkut",
+        "syy": "vuosimalli 1994 tai vanhempi: punaiset takavilkut ja DOT-etuvalot sallitaan, ei takasumuvalopakkoa",
+        "osat": [
+          {
+            "k": "etuparkit",
+            "t": "Valkoiset etuparkit",
+            "r": [
+              120,
+              170
+            ],
+            "w": "parkkivalojen muutos valkoisiksi"
+          },
+          {
+            "k": "sivuvilkut",
+            "t": "Sivuvilkut (tarvittaessa)",
+            "r": [
+              80,
+              130
+            ],
+            "w": "lisävilkkujen asennus"
+          }
+        ]
+      },
+      "vm1995": {
+        "otsikko": "Valomuutokset (vm. {vm}): keltaiset takavilkut, valkoiset etuparkit ja sivuvilkut",
+        "syy": "vuosimalli 1995–1997: ei takasumuvalopakkoa (pakollinen 1.1.1998 alkaen), keltaiset takavilkut, valkoiset etuparkit ja sivuvilkut vaaditaan",
+        "osat": [
+          {
+            "k": "takavilkut",
+            "t": "Keltaiset takavilkut",
+            "r": [
+              200,
+              260
+            ],
+            "w": "takavilkut punaisista keltaisiksi"
+          },
+          {
+            "k": "etuparkit",
+            "t": "Valkoiset etuparkit",
+            "r": [
+              120,
+              160
+            ],
+            "w": ""
+          },
+          {
+            "k": "sivuvilkut",
+            "t": "Sivuvilkut",
+            "r": [
+              100,
+              140
+            ],
+            "w": "lokasuoja / peili"
+          }
+        ]
+      },
+      "halogeeni": {
+        "otsikko": "Valomuutokset (halogeenitekniikka, vm. {vm}): keltaiset takavilkut, takasumuvalo, sivuvilkut, etuparkit ja ajovalojen suuntaus",
+        "syy": "vuosimalli 1998 tai uudempi, halogeeni- / perusumpiovalot: kaikki EU-valomuutokset",
+        "osat": [
+          {
+            "k": "takavilkut",
+            "t": "Keltaiset takavilkut",
+            "r": [
+              200,
+              260
+            ],
+            "w": ""
+          },
+          {
+            "k": "takasumuvalo",
+            "t": "Takasumuvalo ja merkkivalo",
+            "r": [
+              150,
+              190
+            ],
+            "w": "asennus, johdotus ja kojetaulun merkkivalo"
+          },
+          {
+            "k": "sivuvilkut",
+            "t": "Sivuvilkut",
+            "r": [
+              100,
+              140
+            ],
+            "w": ""
+          },
+          {
+            "k": "ajovalot",
+            "t": "Valkoiset etuparkit ja ajovalojen suuntaus / muutos",
+            "r": [
+              150,
+              190
+            ],
+            "w": ""
+          }
+        ]
+      },
+      "xenon": {
+        "otsikko": "Valomuutokset (Xenon/HID-tekniikka, vm. {vm}): keltaiset takavilkut, takasumuvalo, sivuvilkut, etuparkit, ajovalojen pesurit ja korkeudensäätö",
+        "syy": "vuosimalli 1998 tai uudempi, Xenon/HID-ajovalot: halogeenin muutokset + yli 2 000 lumenin valojen vaatimat pesurit ja korkeudensäätö",
+        "osat": [
+          {
+            "k": "takavilkut",
+            "t": "Keltaiset takavilkut",
+            "r": [
+              200,
+              260
+            ],
+            "w": ""
+          },
+          {
+            "k": "takasumuvalo",
+            "t": "Takasumuvalo ja merkkivalo",
+            "r": [
+              150,
+              190
+            ],
+            "w": ""
+          },
+          {
+            "k": "sivuvilkut",
+            "t": "Sivuvilkut",
+            "r": [
+              100,
+              140
+            ],
+            "w": ""
+          },
+          {
+            "k": "ajovalot",
+            "t": "Valkoiset etuparkit ja ajovalojen suuntaus / muutos",
+            "r": [
+              150,
+              190
+            ],
+            "w": ""
+          },
+          {
+            "k": "pesurit",
+            "t": "Ajovalojen pesurit (Xenon)",
+            "r": [
+              300,
+              380
+            ],
+            "w": "vaaditaan yli 2 000 lumenin valoille"
+          },
+          {
+            "k": "korkeudensaato",
+            "t": "Ajovalojen automaattinen korkeudensäätö",
+            "r": [
+              100,
+              120
+            ],
+            "w": ""
+          }
+        ]
+      },
+      "led": {
+        "otsikko": "Valomuutokset (LED-tekniikka, vm. {vm}): keltaiset LED-takavilkut, takasumuvalo, sivuvilkut, etuparkit ja LED-ajovalojen koodaus ja pesurit",
+        "syy": "moderni LED-valoinen auto (vm. 2016+ tai LED-valot): LED-takavalojen muutos keltaisiksi + LED-etuvalojen koodaus ja pesurit",
+        "osat": [
+          {
+            "k": "takavilkut",
+            "t": "Keltaiset LED-takavilkut",
+            "r": [
+              450,
+              600
+            ],
+            "w": "LED-takavalojen modifiointi tai vaihto"
+          },
+          {
+            "k": "takasumuvalo",
+            "t": "Takasumuvalo ja merkkivalo",
+            "r": [
+              150,
+              190
+            ],
+            "w": ""
+          },
+          {
+            "k": "sivuvilkut",
+            "t": "Sivuvilkut",
+            "r": [
+              100,
+              140
+            ],
+            "w": ""
+          },
+          {
+            "k": "etuparkit",
+            "t": "Valkoiset etuparkit",
+            "r": [
+              100,
+              130
+            ],
+            "w": ""
+          },
+          {
+            "k": "ajovalot",
+            "t": "LED-ajovalojen koodaus ja ajovalojen pesurit",
+            "r": [
+              400,
+              520
+            ],
+            "w": ""
+          }
+        ]
+      },
+      "urheilu": {
+        "otsikko": "Valomuutokset (urheiluauto, LED-tekniikka, vm. {vm}): keltaiset LED-takavilkut, takasumuvalo, sivuvilkut, etuparkit ja LED-ajovalojen koodaus ja pesurit",
+        "syy": "urheiluauto (Corvette / Camaro / Mustang GT, vm. 2018+): vaativampi LED-valojen muutos ja koodaus",
+        "osat": [
+          {
+            "k": "takavilkut",
+            "t": "Keltaiset LED-takavilkut",
+            "r": [
+              550,
+              700
+            ],
+            "w": "LED-takavalojen modifiointi tai vaihto"
+          },
+          {
+            "k": "takasumuvalo",
+            "t": "Takasumuvalo ja merkkivalo",
+            "r": [
+              150,
+              190
+            ],
+            "w": ""
+          },
+          {
+            "k": "sivuvilkut",
+            "t": "Sivuvilkut",
+            "r": [
+              100,
+              140
+            ],
+            "w": ""
+          },
+          {
+            "k": "etuparkit",
+            "t": "Valkoiset etuparkit",
+            "r": [
+              100,
+              130
+            ],
+            "w": ""
+          },
+          {
+            "k": "ajovalot",
+            "t": "LED-ajovalojen koodaus ja ajovalojen pesurit",
+            "r": [
+              550,
+              690
+            ],
+            "w": ""
+          }
+        ]
+      }
+    },
+    "_luokat": "Patrik 13.12.2026: Traficomin ikärajat + valotekniikka (vm ≤1994 ~250 €, 1995–1997 ~490 €, 1998+ halogeeni ~690 €, Xenon/HID ~1 140 €, LED vm 2016+ ~1 390 €, urheiluautot ~1 650 €). Keskihinnat ovat Patrikin arvioita, haarukka (±~12 %) on lisätty; EI tarkistettu korjaamojen hinnastoista. Eurooppalaiset merkit käyttävät edelleen osahinnoittelua (alla). Poista luokat-avain → vanha osahinnoittelu.",
     "_ohje": "Patrik 11.12.2026: ajoneuvokohtainen EU-valomuutoslaskuri (scripts/mods.mjs, osat + työ, euroa min-max). Valomuutos = takavilkut punaisista keltaisiksi + takasumuvalo + sivuvilkut (lokasuoja/peili) + ajovalot. Tekniikka päätellään vuosimallista, merkistä, mallista ja varustelusta: euro = eurooppalainen merkki, ohjelmointi = koodattavat mallit (RAM, F-sarja, Mustang 2015-23, Durango/Grand Cherokee 2011-21, GM perusmallit), polttimo = ennen vanhaVuosi tai 2007 ja vanhemmat sekä Charger/Challenger -2014, ledModuuli = Charger/Challenger 2015-, led = huippuvarustelu, urheilu-/erikoismallit, 2024- ja tuntemattomat. Ajovalot: matrix/xenon ilmoitustekstistä, halogeeni vanhoille, koodaus koodattaville, muuten led. ARVIOITA (Claude 11.12.2026): johdettu CLAUDE.md:n luokkahaarukoista 400-900 / 900-1 500 / 1 200-2 500 euroa, ei korjaamon hinnastosta - tarkista. kaytossa=false palauttaa vanhan luokkahinnan (muutoskulut.valot*)."
   },
   "carb": {"minSaasto": 500, "minVuosi": 2010, "co2Marginaali": 1.1, "_ohje": "Patrik 11.12.2026: CARB-verosäästöhuomautus (scripts/verotusarvo.mjs carbEstimate). Vain huomautus, ei vaikuta hintaan. Säästö näytetään vain, jos >= minSaasto €; CO2 = EPA-lukema x co2Marginaali (varovaisuus)."},

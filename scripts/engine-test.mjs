@@ -225,17 +225,77 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const MX = priceBreakdown({ ...base, S: { ...S, usAlkuperaEtuus: true }, vin: "3FA6P8CF4K5000005", car: 30000 });
   if (MX.usZero || Math.round(MX.dutyLo) !== 3200) fail("Meksikossa valmistettu: normaali tulli", [MX.usZero, MX.dutyLo]); }
 // EU-muutostyöt (Patrik 11.12.2026, scripts/mods.mjs): todistus ennen 2001 omana hintanaan, ajoneuvokohtainen valomuutoslaskuri (osat summautuvat)
-{ const { modCosts } = await import("./mods.mjs"), fail = (m, x) => { console.error("VIRHE (muutostyöt):", m, JSON.stringify(x)); process.exit(1); };
-  const o = modCosts({ year: 1999, make: "FORD", model: "MUSTANG", trim: "GT", text: "", n2: false, M: S.muutoskulut, VL: S.valomuutokset });
+{ const { modCosts } = await import("./mods.mjs"), VO = { ...S.valomuutokset, luokat: undefined }, fail = (m, x) => { console.error("VIRHE (muutostyöt):", m, JSON.stringify(x)); process.exit(1); };
+  const o = modCosts({ year: 1999, make: "FORD", model: "MUSTANG", trim: "GT", text: "", n2: false, M: S.muutoskulut, VL: VO });
   if (o.cocWhy !== "vanha" || o.coc.join() !== S.muutoskulut.cocVanha.join()) fail("todistus ennen 2001", o);
   if (!o.lightParts || o.lightParts.length !== 4 || o.lights[0] !== o.lightParts.reduce((a, x) => a + x.r[0], 0) || o.lights[1] !== o.lightParts.reduce((a, x) => a + x.r[1], 0)) fail("valomuutoksen osat", o);
-  if (o.lightParts[0].r.join() !== S.valomuutokset.takavilkut.polttimo.join() || o.lightParts[3].r.join() !== S.valomuutokset.ajovalot.halogeeni.join()) fail("ennen 2001: polttimo + halogeeni", o.lightParts);
-  const ram = modCosts({ year: 2020, make: "RAM", model: "1500", trim: "Big Horn", text: "", n2: false, M: S.muutoskulut, VL: S.valomuutokset });
-  const kr = modCosts({ year: 2021, make: "FORD", model: "F150", trim: "King Ranch", text: "", n2: false, M: S.muutoskulut, VL: S.valomuutokset });
-  const mx = modCosts({ year: 2022, make: "AUDI", model: "Q7", trim: "Prestige", text: "Matrix LED headlights", n2: false, M: S.muutoskulut, VL: S.valomuutokset });
-  if (ram.lightParts[0].r.join() !== S.valomuutokset.takavilkut.ohjelmointi.join() || kr.lightParts[0].r.join() !== S.valomuutokset.takavilkut.led.join() || mx.lightParts[3].r.join() !== S.valomuutokset.ajovalot.matrix.join() || mx.lightParts[0].r[1] !== 0) fail("valotekniikka (RAM ohjelmointi / King Ranch LED / Matrix)", [ram.lightParts, kr.lightParts, mx.lightParts]);
-  const old = modCosts({ year: 2020, make: "RAM", model: "1500", trim: "", text: "", n2: false, M: S.muutoskulut, VL: { ...S.valomuutokset, kaytossa: false } });
+  if (o.lightParts[0].r.join() !== VO.takavilkut.polttimo.join() || o.lightParts[3].r.join() !== VO.ajovalot.halogeeni.join()) fail("ennen 2001: polttimo + halogeeni", o.lightParts);
+  const ram = modCosts({ year: 2020, make: "RAM", model: "1500", trim: "Big Horn", text: "", n2: false, M: S.muutoskulut, VL: VO });
+  const kr = modCosts({ year: 2021, make: "FORD", model: "F150", trim: "King Ranch", text: "", n2: false, M: S.muutoskulut, VL: VO });
+  const mx = modCosts({ year: 2022, make: "AUDI", model: "Q7", trim: "Prestige", text: "Matrix LED headlights", n2: false, M: S.muutoskulut, VL: VO });
+  if (ram.lightParts[0].r.join() !== VO.takavilkut.ohjelmointi.join() || kr.lightParts[0].r.join() !== VO.takavilkut.led.join() || mx.lightParts[3].r.join() !== VO.ajovalot.matrix.join() || mx.lightParts[0].r[1] !== 0) fail("valotekniikka (RAM ohjelmointi / King Ranch LED / Matrix)", [ram.lightParts, kr.lightParts, mx.lightParts]);
+  const old = modCosts({ year: 2020, make: "RAM", model: "1500", trim: "", text: "", n2: false, M: S.muutoskulut, VL: { ...VO, kaytossa: false } });
   if (old.lightParts || old.lights.join() !== S.muutoskulut.valotHalpa.join()) fail("valomuutokset kaytossa false → vanha luokkahinta", old); }
+// Traficomin ikärajat ja valotekniikka (Patrik 13.12.2026, settings.json → valomuutokset.luokat): kaikki kuusi luokkaa, erittelyn työvaiheet ja summat
+{ const { modCosts } = await import("./mods.mjs"), fail = (m, x) => { console.error("VIRHE (valoluokat):", m, JSON.stringify(x)); process.exit(1); };
+  const VL = S.valomuutokset, M = S.muutoskulut, mid = (o) => (o.lights[0] + o.lights[1]) / 2;
+  const T = [
+    ["vm1994", { year: 1992, make: "FORD", model: "MUSTANG", trim: "LX" }, 250],
+    ["vm1995", { year: 1996, make: "CHEVROLET", model: "CAMARO", trim: "Z28" }, 490],
+    ["halogeeni", { year: 2008, make: "FORD", model: "F150", trim: "XLT" }, 690],
+    ["xenon", { year: 2012, make: "CADILLAC", model: "ESCALADE", trim: "Platinum", text: "HID xenon headlights" }, 1140],
+    ["led", { year: 2021, make: "FORD", model: "F150", trim: "XLT" }, 1390],
+    ["led", { year: 2012, make: "JEEP", model: "GRAND CHEROKEE", trim: "", text: "LED headlights" }, 1390],
+    ["urheilu", { year: 2019, make: "CHEVROLET", model: "CORVETTE", trim: "Stingray" }, 1650],
+    ["urheilu", { year: 2020, make: "FORD", model: "MUSTANG", trim: "GT" }, 1650],
+    ["led", { year: 2020, make: "FORD", model: "MUSTANG", trim: "EcoBoost" }, 1390],
+  ];
+  for (const [k, c, want] of T) {
+    const o = modCosts({ ...c, text: c.text || "", n2: false, M, VL });
+    if (o.lightClass !== k || mid(o) !== want) fail("luokka " + k + " " + c.year + " " + c.make + " " + c.model, [o.lightClass, o.lights]);
+    if (!o.lightsTitle || !o.lightsTitle.includes(String(c.year)) || o.lights[0] !== o.lightParts.reduce((a, x) => a + x.r[0], 0) || o.lights[1] !== o.lightParts.reduce((a, x) => a + x.r[1], 0)) fail("erittely/otsikko " + k, o.lightsTitle);
+  }
+  const pesurit = (c) => modCosts({ ...c, text: c.text || "", n2: false, M, VL }).lightParts.some((x) => x.k === "pesurit");
+  if (!pesurit(T[3][1]) || pesurit(T[2][1])) fail("Xenon-luokassa pesurit, halogeenissa ei", 0);
+  if (modCosts({ year: 1992, make: "FORD", model: "MUSTANG", trim: "", text: "", n2: false, M, VL }).lightParts.some((x) => x.k === "takasumuvalo")) fail("ei takasumuvaloa ennen 1998", 0);
+  if (modCosts({ year: 1997, make: "FORD", model: "F150", trim: "", text: "", n2: false, M, VL }).lightParts.some((x) => x.k === "takasumuvalo")) fail("ei takasumuvaloa 1995–1997", 0);
+  const hl = modCosts({ year: 2012, make: "FORD", model: "F150", trim: "", text: "", n2: false, M, VL, headlamp: "HID" });
+  if (hl.lightClass !== "xenon") fail("vPIC HID → Xenon", hl.lightClass);
+  const eu = modCosts({ year: 2019, make: "BMW", model: "X5", trim: "", text: "", n2: false, M, VL });
+  if (eu.lightClass || !eu.lightParts) fail("eurooppalainen merkki käyttää osahinnoittelua", eu.lightClass);
+  const off = modCosts({ year: 2021, make: "FORD", model: "F150", trim: "", text: "", n2: false, M, VL: { ...VL, luokat: undefined } });
+  if (off.lightClass) fail("luokat pois → vanha osahinnoittelu", off.lightClass); }
+
+// Traficomin ikärajat ja valotekniikka (Patrik 13.12.2026, settings.json → valomuutokset.luokat): kaikki kuusi luokkaa, erittelyn työvaiheet ja summat
+{ const { modCosts } = await import("./mods.mjs"), fail = (m, x) => { console.error("VIRHE (valoluokat):", m, JSON.stringify(x)); process.exit(1); };
+  const VL = S.valomuutokset, M = S.muutoskulut, mid = (o) => (o.lights[0] + o.lights[1]) / 2;
+  const T = [
+    ["vm1994", { year: 1992, make: "FORD", model: "MUSTANG", trim: "LX" }, 250],
+    ["vm1995", { year: 1996, make: "CHEVROLET", model: "CAMARO", trim: "Z28" }, 490],
+    ["halogeeni", { year: 2008, make: "FORD", model: "F150", trim: "XLT" }, 690],
+    ["xenon", { year: 2012, make: "CADILLAC", model: "ESCALADE", trim: "Platinum", text: "HID xenon headlights" }, 1140],
+    ["led", { year: 2021, make: "FORD", model: "F150", trim: "XLT" }, 1390],
+    ["led", { year: 2012, make: "JEEP", model: "GRAND CHEROKEE", trim: "", text: "LED headlights" }, 1390],
+    ["urheilu", { year: 2019, make: "CHEVROLET", model: "CORVETTE", trim: "Stingray" }, 1650],
+    ["urheilu", { year: 2020, make: "FORD", model: "MUSTANG", trim: "GT" }, 1650],
+    ["led", { year: 2020, make: "FORD", model: "MUSTANG", trim: "EcoBoost" }, 1390],
+  ];
+  for (const [k, c, want] of T) {
+    const o = modCosts({ ...c, text: c.text || "", n2: false, M, VL });
+    if (o.lightClass !== k || mid(o) !== want) fail("luokka " + k + " " + c.year + " " + c.make + " " + c.model, [o.lightClass, o.lights]);
+    if (!o.lightsTitle || !o.lightsTitle.includes(String(c.year)) || o.lights[0] !== o.lightParts.reduce((a, x) => a + x.r[0], 0) || o.lights[1] !== o.lightParts.reduce((a, x) => a + x.r[1], 0)) fail("erittely/otsikko " + k, o.lightsTitle);
+  }
+  const pesurit = (c) => modCosts({ ...c, text: c.text || "", n2: false, M, VL }).lightParts.some((x) => x.k === "pesurit");
+  if (!pesurit(T[3][1]) || pesurit(T[2][1])) fail("Xenon-luokassa pesurit, halogeenissa ei", 0);
+  if (modCosts({ year: 1992, make: "FORD", model: "MUSTANG", trim: "", text: "", n2: false, M, VL }).lightParts.some((x) => x.k === "takasumuvalo")) fail("ei takasumuvaloa ennen 1998", 0);
+  if (modCosts({ year: 1997, make: "FORD", model: "F150", trim: "", text: "", n2: false, M, VL }).lightParts.some((x) => x.k === "takasumuvalo")) fail("ei takasumuvaloa 1995–1997", 0);
+  const hl = modCosts({ year: 2012, make: "FORD", model: "F150", trim: "", text: "", n2: false, M, VL, headlamp: "HID" });
+  if (hl.lightClass !== "xenon") fail("vPIC HID → Xenon", hl.lightClass);
+  const eu = modCosts({ year: 2019, make: "BMW", model: "X5", trim: "", text: "", n2: false, M, VL });
+  if (eu.lightClass || !eu.lightParts) fail("eurooppalainen merkki käyttää osahinnoittelua", eu.lightClass);
+  const off = modCosts({ year: 2021, make: "FORD", model: "F150", trim: "", text: "", n2: false, M, VL: { ...VL, luokat: undefined } });
+  if (off.lightClass) fail("luokat pois → vanha osahinnoittelu", off.lightClass); }
+
 // Kokonaismassan tarkennus (Patrik 11.12.2026, scripts/verotusarvo.mjs gvwrFor): vPIC-alimalli, vetotapa, EPA-testipaino / vPIC-omamassa + kantavuuslisä
 { const { gvwrFor, etwLookup } = await import("./verotusarvo.mjs"), fail = (m, x) => { console.error("VIRHE (kokonaismassa):", m, JSON.stringify(x)); process.exit(1); };
   const VF0 = vehicleFacts({}, { make: "FORD", model: "F150" }), base = { VF: VF0, make: "FORD", models: ["F150"], year: 2019, table: MASS };

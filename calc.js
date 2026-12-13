@@ -200,7 +200,7 @@ function extras(r,inp){
     try{mc=MODS.modCosts({year:year,make:inp.make,model:inp.model,trim:"",text:"",n2:n2,M:SET.muutoskulut,VL:SET.valomuutokset});}catch(x){el2.innerHTML="";return;}
     var h='<h3>Muutostyöt ja todistukset Suomeen tuotaessa (arvio)</h3><table>';
     h+='<tr><td>EU-vaatimustenmukaisuus ja vastaavuustodistus'+(mc.cocWhy==="vanha"?' (ennen 2001)':'')+'<small>EU:n ulkopuolelta tuotava auto tarvitsee todistuksen ennen rekisteröintiä.'+(mc.cocWhy==="vanha"?' Ennen vuotta 2001 valmistetulle autolle todistus on edullisempi.':'')+'</small></td><td>'+rg(mc.coc)+'</td></tr>';
-    h+='<tr><td>EU-valomuutokset (osat ja työ)<small>'+esc(mc.lightsWhy||"")+'</small></td><td>'+rg(mc.lights)+'</td></tr>';
+    h+='<tr><td>'+esc(mc.lightsTitle||"EU-valomuutokset (osat ja työ)")+'<small>'+esc(mc.lightsWhy||"")+(mc.lightClass?' Tekniikka päätellään vuosimallista; Xenon/HID-ajovalot lisäävät hintaa (pesurit ja korkeudensäätö).':'')+'</small></td><td>'+rg(mc.lights)+'</td></tr>';
     if(mc.lightParts)mc.lightParts.forEach(function(x){h+='<tr><td style="padding-left:18px"><small>'+esc(x.t)+(x.w?' – '+esc(x.w):'')+'</small></td><td><small>'+rg(x.r)+'</small></td></tr>';});
     if(mc.lim)h+='<tr><td>Nopeudenrajoitin 89 km/h ja asennustodistus<small>Vain yli 3 500 kg:n kuorma-autolle (N2).</small></td><td>'+rg(mc.lim)+'</td></tr>';
     h+='</table><p class="m">Osahinnat ovat arvioita, ei korjaamon hinnastoa. Rekisteröintikatsastuksen hintaa ei ole mukana.</p>';
