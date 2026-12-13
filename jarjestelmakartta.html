@@ -104,7 +104,7 @@ footer{max-width:1200px;margin:0 auto 30px;padding:0 20px;color:var(--mut);font-
 "use strict";
 // Asetustiedostot. Haetaan ensin samasta osoitteesta (GitHub Pages / raw.githack / paikallinen palvelin), varalla raw.githubusercontent.com.
 const LAHTEET = { s: "config/settings.json", r: "config/rates.json", rc: "data/report-config.json", n: "config/nettiauto.json",
-  c: "config/carspecs.json", e: "config/eu-verrokit.json", p: "config/epa-phev.json", km: "config/kokonaismassa.json", f: "config/fbmp.json" };
+  c: "config/carspecs.json", e: "config/eu-verrokit.json", p: "config/epa-phev.json", km: "config/kokonaismassa.json", f: "config/fbmp.json", er: "config/ei-rekisteroitavat.json" };
 const RAW = "https://raw.githubusercontent.com/ayritys11-svg/xauto-data/main/";
 const PAIVITYS_MS = 5 * 60 * 1000;
 
@@ -173,6 +173,16 @@ const MAP = [
       <li><b>Ei verrokkia:</b> Suomesta ei löydy vertailuhintaa.</li>
     </ul>
     <p>Syy tallentuu autolle (esim. "max +15 %"). Kaikkien näyttö vianetsintään: {{s.naytaKaikki|onoff}}.</p>` },
+  { t: "Varoitus: ei rekisteröitävissä Suomessa", tag: "rekisterointi.mjs", b: `
+    <p>Autoa <b>ei poisteta sivulta</b> eikä sen hintaa, veroja tai hakuehtoja muuteta. Tunnistetuille näytetään vain punainen/oranssi varoitus sekä listakortissa että avatussa ilmoituksessa (kytkin: {{er.kaytossa|onoff}}).</p>
+    <ul>
+      <li><b>Mallit:</b> Tesla Cybertruck (kaikki vuosimallit), Ford Mustang Cobra Jet, Chevrolet COPO Camaro.</li>
+      <li><b>Raskaat alustat:</b> Ford F-450 / F-550 / F-650 ja RAM 4500 / 5500.</li>
+      <li><b>Ilmoitusteksti:</b> "Off-Road Use Only", "Track Only", "Not Street Legal".</li>
+      <li><b>Title-tila:</b> Junk, Certificate of Destruction, Parts Only, Non-Repairable.</li>
+      <li><b>Leveys:</b> yli {{er.maxLeveysM|raw}} m, jos leveys on ilmoituksen tiedoissa (MarketCheck).</li>
+    </ul>
+    <span class="src">Säännöt: config/ei-rekisteroitavat.json, tunnistus yöajossa (autolle kenttä eiRek). eBayn haussa romutettavat title-autot (Junk, Parts Only ym.) suodatetaan edelleen pois jo haussa, joten varoitus koskee niistä vain muista lähteistä tulevia.</span>` },
 ]},
 { id: "osto", icon: "💱", t: "Ostohinta, valuutat, rahti & marginaalit", s: "Dollareista euroiksi", col: "var(--c3)", d: "Miten USA-hinta muutetaan euroiksi, mitä kuljetus maksaa ja mitkä ovat yrityksen omat kulut.", k: [
   { t: "Kaksi eri valuuttakurssia", tag: "rates.json", b: `

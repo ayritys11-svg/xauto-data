@@ -750,6 +750,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   swScan(document.body);
   /* Kosketus tai hiiri: lataa heti seuraavat kuvat */
   ["touchstart", "mouseover"].forEach(function (ev) { document.addEventListener(ev, function (e) { var w = e.target && e.target.closest ? e.target.closest(".xl .car .phw") : null; if (w) { buildSwipe(w); swWarm(w, 5); } }, { passive: true, capture: true }); });
+  /* Ei-rekisteröitävä auto (Patrik 13.12.2026): vain varoitus, auto pysyy sivulla. Tunnistus scripts/rekisterointi.mjs → c.eiRek (syy), teksti sama kuin config/ei-rekisteroitavat.json */
+  var EIREK_TXT = "Huomio: Ei ole rekisteröitävissä tieliikennekäyttöön Suomessa (soveltuu vain suljetulle alueelle, kilpakäyttöön tai vientiin EU:n ulkopuolelle).";
+  function eiRekHtml(c, full) { return c.eiRek ? '<div class="eirek' + (full ? " eirek-d" : "") + '" role="alert"><b>⚠ ' + esc(EIREK_TXT) + "</b>" + (full ? "<small>Tunnistuksen syy: " + esc(c.eiRek) + "</small>" : "") + "</div>" : ""; }
   function card(c) {
     /* Jokaisella kortilla samat neljä tietoa samassa järjestyksessä (Patrik 7.12.2026); puuttuva tieto näkyy viivana */
     var eng = cardEng(c).replace(/[()]/g, "").replace(".", ",");
@@ -759,7 +762,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     return '<a class="car" data-id="' + esc(c.id) + '" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
       '<div class="phw" data-n="' + n + '">' + photo(c, null) + "</div>" +
       '<div class="cmain"><h3><span class="tt">' + esc(cardName(c)) + '</span></h3><dl class="specs">' + sp + "</dl>" +
-      (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + "</div>" +
+      (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + eiRekHtml(c) + "</div>" +
       '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + alkHtml(c) + '</b><small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
       '<div class="row arvo r1"><span>Sama malli Suomessa</span> <b' + (isRare(c) ? ' class="rc"' : "") + ">" + (c.fleet != null ? fleetTxt(c) : "–") + "</b></div>" +
       conf(c) +
@@ -1135,7 +1138,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<div class="hd">' + gallery(c) + '<div class="info"><div class="ttl"><h1>' + esc(cardName(c)) + '</h1>' + favBtn(c) + "</div>" + '<p class="spec dsp">' + [fmt(c.km) + " km", c.fuel, (cardEng(c) ? cardEng(c).replace(/[()]/g, "").replace(".", ",") + " l" : ""), tehoTxt(c, A, 0)].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" +
       '<div><small style="color:var(--muted)">Hinta Suomessa rekisteröitynä</small><div class="big"><span class="xmid" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</span>' + alkHtml(c, 1) + '</div><div class="bigr"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>" + saveBadge(c, 1) + conf(c) +
       '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title)) + '">Kysy lisätietoa</a>' + ebayBox(c) +
-      "</div></div>" +
+      "</div></div>" + eiRekHtml(c, 1) +
       '<section class="sec"><h2><b>1</b>Mistä hinta koostuu</h2>' + s1 + "</section>" +
       (EVC ? "" : '<section class="sec sec2" id="xl-sec2"><h2><span>Mistä autoveroarvio koostuu</span><button type="button" class="qh qr" aria-label="Näytä selitys" aria-expanded="false">?</button></h2><p class="lead qht" hidden>Autovero = auton arvo Suomessa × veroprosentti. Auton arvo Suomessa on arvioitu Verohallinnon omista päätöksistä, veroprosentti CO₂-taulukosta ja valmiista päätöksistä.</p>' + s2 +
       ('<ul class="warn"><li>Tarkka autovero lasketaan tarjousvaiheessa auton VIN-numeron ja tarkkojen tietojen perusteella. Lopullisen autoveron määrää Verohallinto.</li>' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>") + "</section>") +

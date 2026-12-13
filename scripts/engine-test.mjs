@@ -163,6 +163,27 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const T = [[["1GCUYDED5MZ000001", "MEXICO"], false, "Meksiko"], [["3C6UR5DL5LG000003", "UNITED STATES (USA)"], true, "Yhdysvallat"],
     [["1FTEW1E53KFA00001", ""], true, "Yhdysvallat"], [["2C3CDZBT8JH000004", ""], false, "Kanada"], [["WP0AB2A9XPS000001", "GERMANY"], false, "Saksa"], [["7SAYGDEE0PF000003", ""], true, "Yhdysvallat"]];
   for (const [a, us, fi] of T) { const m = madeIn(...a); if (m.us !== us || m.fi !== fi) { console.error("VIRHE (valmistusmaa):", a, JSON.stringify(m)); process.exit(1); } } }
+// Ei-rekisteröitävät ajoneuvot (scripts/rekisterointi.mjs, Patrik 13.12.2026): vain varoitus, ei muuta hintaa
+{ const { eiRekisteroitava: ER } = await import("./rekisterointi.mjs"), RC = JSON.parse(fs.readFileSync(path.join(ROOT, "config/ei-rekisteroitavat.json"), "utf8"));
+  const fail = (m, x) => { console.error("VIRHE (ei-rekisteröitävät):", m, JSON.stringify(x)); process.exit(1); };
+  const T = [
+    [{ make: "Tesla", model: "Cybertruck", trim: "AWD Foundation Series" }, true], [{ make: "Tesla", model: "CYBERTRUCK" }, true], [{ make: "TESLA", model: "Cyber Truck" }, true],
+    [{ make: "Tesla", model: "Model Y" }, false], [{ make: "Tesla", model: "Model 3" }, false],
+    [{ make: "Ford", model: "Mustang Cobra Jet" }, true], [{ make: "Ford", model: "Mustang", trim: "GT" }, false], [{ make: "Ford", model: "Mustang", trim: "Cobra Jet" }, true],
+    [{ make: "Chevrolet", model: "Camaro", trim: "COPO" }, true], [{ make: "Chevrolet", model: "Camaro", trim: "SS" }, false],
+    [{ make: "Ford", model: "F-450 Super Duty" }, true], [{ make: "Ford", model: "F-550" }, true], [{ make: "Ford", model: "F650" }, true], [{ make: "Ford", model: "F-150" }, false], [{ make: "Ford", model: "F-250 Super Duty" }, false], [{ make: "Ford", model: "F-350" }, false],
+    [{ make: "RAM", model: "5500" }, true], [{ make: "Ram", model: "4500 Chassis Cab" }, true], [{ make: "Dodge", model: "Ram 5500" }, true], [{ make: "RAM", model: "1500" }, false], [{ make: "RAM", model: "2500" }, false], [{ make: "RAM", model: "3500" }, false],
+    [{ make: "Ford", model: "Mustang", text: "Drag car, Off-Road Use Only" }, true], [{ make: "Dodge", model: "Challenger", text: "track only build" }, true], [{ make: "Dodge", model: "Charger", text: "Not Street Legal" }, true], [{ make: "Ford", model: "Mustang", text: "street legal, clean" }, false],
+    [{ make: "Honda", model: "Civic", titleStatus: "Junk" }, true], [{ make: "Honda", model: "Civic", titleStatus: "Certificate of Destruction" }, true], [{ make: "Honda", model: "Civic", titleStatus: "Parts Only" }, true], [{ make: "Honda", model: "Civic", titleStatus: "Non-Repairable" }, true],
+    [{ make: "Honda", model: "Civic", titleStatus: "Clean" }, false], [{ make: "Honda", model: "Civic", titleStatus: "Rebuilt" }, false], [{ make: "Honda", model: "Civic", titleStatus: "Salvage" }, false],
+    [{ make: "Ford", model: "Transit", widthIn: 101 }, true], [{ make: "Ford", model: "Transit", widthIn: 100 }, false], [{ make: "Ford", model: "F-150", widthIn: 80 }, false], [{ make: "Ford", model: "F-150" }, false]];
+  for (const [c, want] of T) { const got = !!ER(c, RC); if (got !== want) fail("tunnistus", [c, got, want]); }
+  if (ER({ make: "Tesla", model: "Cybertruck" }, { ...RC, kaytossa: false }) !== null || ER({ make: "Tesla", model: "Cybertruck" }, null) !== null) fail("kaytossa false / ei asetuksia", 0);
+  if (!/Cybertruck/.test(ER({ make: "Tesla", model: "Cybertruck" }, RC))) fail("syy", ER({ make: "Tesla", model: "Cybertruck" }, RC));
+  const LJ = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), CSS = fs.readFileSync(path.join(ROOT, "listings.css"), "utf8");
+  if (!LJ.includes(RC.teksti) || !/c\.eiRek/.test(LJ) || !/eiRekHtml\(c\)/.test(LJ) || !/eiRekHtml\(c, 1\)/.test(LJ) || !/\.eirek\{/.test(CSS)) fail("listings.js / css: varoitus kortilla ja ilmoituksessa", 0);
+  // Varoitus ei saa muuttaa hintaa: priceBreakdown ei lue ei-rekisteröitävyyttä
+  if (/eirek|eiRek/i.test(fs.readFileSync(path.join(ROOT, "scripts/price.mjs"), "utf8"))) fail("price.mjs ei saa käyttää eiRek-tunnistusta", 0); }
 // Julkaisusääntö (scripts/julkaisu.mjs, Patrik 7.12.2026): rajatapaukset +15 % ja 2 000 kpl
 { const { julkaisuSyy } = await import("./julkaisu.mjs"), J = S.julkaisu;
   if (!J || J.hintaKerroin !== 1.15 || J.harvinainenRaja !== 2000 || S.naytaKaikki) { console.error("VIRHE (julkaisu): settings.json julkaisu pitää olla 1,15 / 2000 ja naytaKaikki false", JSON.stringify(J), S.naytaKaikki); process.exit(1); }

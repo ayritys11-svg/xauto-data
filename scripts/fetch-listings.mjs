@@ -6,6 +6,7 @@
 // eBay-autot, --ebay-sample 20 hakee pienen oikean erän ja kirjoittaa vain data/ebay-test.json (ei listings.json:ia eikä data/x:ää).
 import { loadNettiauto, fiMarket } from "./nettiauto-match.mjs";
 import { julkaisuSyy } from "./julkaisu.mjs";
+import { eiRekisteroitava } from "./rekisterointi.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +27,7 @@ import { vehicleFacts, getEligibleVehicleClasses, dutyFor, n1Deduction, LABELS }
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8"));
+let EIREK = null; try { EIREK = JSON.parse(fs.readFileSync(path.join(ROOT, "config/ei-rekisteroitavat.json"), "utf8")); } catch (e) { EIREK = null; } // vain varoitus, ei vaikuta hintaan
 // Taso 2: verotusarvon tarkennus Nettiauton hinnoilla (tools/valuation.mjs), vain asetuksen taso2Mallit-malleille
 const T2 = (() => { try {
   const N = makeNormalizer(JSON.parse(fs.readFileSync(path.join(ROOT, "data/model_alias.json"), "utf8")));
@@ -899,6 +901,16 @@ for (const c of cars) delete c._euKey;
     c.noCompare = true; c.fiPrice = null; c.saving = null; c.savingPct = null; c.sure = false;
     c.warnings = [...new Set([...(c.warnings || []), "Autolla on USA:ssa " + c.titleStatus + " -title (vaurioitunut tai korjattu). Suomen hintaan ei verrata, ja kunto ja korjaukset tarkistetaan ennen ostoa."])].slice(0, 4);
   }
+}
+// Ei-rekisteröitävät (Patrik 13.12.2026, scripts/rekisterointi.mjs): vain varoitus kentässä eiRek. Autoa ei poisteta eikä hintaa, veroa tai hakuehtoja muuteta.
+{
+  let n = 0;
+  for (const c of cars) {
+    let r = null;
+    try { r = eiRekisteroitava({ make: c.make, model: c.model, trim: c.trim, titleStatus: c.titleStatus || (c.fb && c.fb.title), text: FBX[c.vin] && FBX[c.vin].d, widthIn: c.mx && c.mx.wid }, EIREK); } catch (e) { r = null; }
+    if (r) { c.eiRek = r; n++; } else delete c.eiRek;
+  }
+  console.log("Ei-rekisteröitävät (varoitus):", n);
 }
 // Julkaisusääntö (Patrik 7.12.2026, scripts/julkaisu.mjs): näytetään, jos loppuhinta <= Suomen vertailuhinta × 1,15
 // TAI malli/sukupolvi on Suomessa harvinainen (< 2 000 kpl) tai Suomen vertailuhintaa ei ole. Syy tallennetaan kenttään julkaisusyy.
