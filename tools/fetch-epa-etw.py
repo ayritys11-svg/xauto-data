@@ -20,10 +20,22 @@ MIN_YEAR = int(os.environ.get("ETW_MIN_YEAR", "2000"))
 UA = {"User-Agent": "xauto-data/1.0 (EPA test car list fetch)"}
 
 
-def get(url, timeout=120):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+def get(url, timeout=120, tries=4):
+    """Lataus uudelleenyrityksin (verkkovirhe, 429/5xx): 4 yritystä, odotus 5/10/15 s."""
+    import time
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001
+            last = e
+            code = getattr(e, "code", None)
+            if code is not None and code < 500 and code != 429:
+                break  # 403/404: uusinta ei auta
+            time.sleep(5 * (i + 1))
+    raise last
 
 
 def links(html):
