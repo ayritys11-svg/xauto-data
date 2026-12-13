@@ -892,6 +892,11 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   /* CARB-päästötodistuksen verosäästöhuomautus (Patrik 11.12.2026): vain tieto ostajalle, hintaan ja autoveroarvioon ei vaikuta (A.carb = {co2, p, save}).
      Esim. "CARB-päästötodistuksella (tarkista konepellin tarra): laskennallinen CO₂ n. 96 g/km (vero 6,5 %) – arvioitu verosäästö n. 2 400 €." */
+  /* Kilometrikorjaus (Patrik 13.12.2026, scripts/verotusarvo.mjs kmKorjaus): mittarilukema vs. tyypillinen ajo (18 000 km/v x ikä) */
+  function kmAdjTxt(K) {
+    var f = function (n) { return fmt(n) + " km"; };
+    return "Mittarilukema " + f(K.km) + ", saman ikäisen auton tyypillinen ajo noin " + f(K.typ) + ". Verohallinnon päätösten ikä- ja km-malli on mukana arvossa; vaikutus tyypilliseen ajoon verrattuna " + (K.effPct >= 0 ? "+" : "−") + String(Math.abs(K.effPct)).replace(".", ",") + " %." + (K.cut ? " Korjausta leikattu ääripäissä (" + esc(K.why) + "): arvo " + (K.factor < 1 ? "laski" : "nousi") + " " + String(Math.abs(Math.round((K.factor - 1) * 1000) / 10)).replace(".", ",") + " %." : "");
+  }
   function carbNote(A) {
     var B = A && A.carb; if (!B || !(B.save > 0)) return "";
     return '<br><span class="carb">CARB-päästötodistuksella (tarkista konepellin tarra): laskennallinen CO₂ n. ' + fmt(B.co2) + " g/km (vero " + String(B.p).replace(".", ",") + " %) – arvioitu verosäästö n. " + eur(B.save) + ".</span>";
@@ -1086,7 +1091,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (A.p === 0) {
       s2 = line("Veroprosentti", esc(A.pSrc), "0 %") + '<div class="ln sum"><div class="t">Autovero</div><div class="v">0 €</div></div>';
     } else {
-      s2 = (A.method ? line("Verotusarvon menetelmä", esc(A.method) + (A.eu ? " · mediaani " + eur(A.eu.med) + " sis. ALV " + Math.round(A.eu.alv * 100) + " % → ilman ALV:ta × 1,255 / (1 − " + pc(A.p) + ")" : ""), "") : "") +
+      s2 = (A.kmAdj ? line("Kilometrikorjaus (verotusarvo)", kmAdjTxt(A.kmAdj), (A.kmAdj.effPct >= 0 ? "+" : "−") + String(Math.abs(A.kmAdj.effPct)).replace(".", ",") + " %") : "") +
+        (A.method ? line("Verotusarvon menetelmä", esc(A.method) + (A.eu ? " · mediaani " + eur(A.eu.med) + " sis. ALV " + Math.round(A.eu.alv * 100) + " % → ilman ALV:ta × 1,255 / (1 − " + pc(A.p) + ")" : ""), "") : "") +
         line('Auton arvo Suomessa <button type="button" class="qh ql" aria-label="Näytä selitys" aria-expanded="false">?</button>', '<span class="qht" hidden>' + esc(A.level) + ". " + (A.n && !/päätös/.test(A.level) ? A.n + " päätöstä. " : "") + "Tyypillinen heitto ±" + pc((A.s * 100).toFixed(1)) + "</span>", eur(A.V)) +
         line('a) CO₂-laskenta ' + QL, '<span class="qht" hidden>CO₂ ' + A.co2 + " g/km (" + esc(A.co2src) + ") → " + esc(A.pSrc) + " " + pc(A.p) + "</span>", eur(A.a)) +
         (A.same ? line("b) Valmiit autoveropäätökset", A.same.n + " päätöstä samasta mallista ja teholla (" + A.kw + " kW). Mediaani " + pc(A.same.p) + " (vaihtelu " + pc(A.same.lo) + " – " + pc(A.same.hi) + ")", eur(A.b)) :

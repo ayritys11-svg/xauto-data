@@ -234,6 +234,22 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   if (sb.lo !== MASS.mallit["JEEP|GRAND CHEROKEE"][0] || !/alimalli/.test(sb.src)) fail("vPIC-alimalli ensin", sb);
   // Vanha malli: vuosiraja (Wrangler TJ -2006)
   if (gvwrFor({ ...base, make: "JEEP", models: ["WRANGLER"], year: 2004 }).hi !== MASS.mallit["JEEP|WRANGLER|-2006"][1]) fail("vanhempi malli vuosirajalla", 0); }
+// Kilometrikorjaus (Patrik 13.12.2026, scripts/verotusarvo.mjs kmKorjaus): suojarajat vain ääripäille, erittely aina
+{ const { kmKorjaus } = await import("./verotusarvo.mjs"), fail = (m, x) => { console.error("VIRHE (kilometrikorjaus):", m, JSON.stringify(x)); process.exit(1); };
+  const CF = S.kilometrikorjaus, est = (k) => 20000 * Math.exp(-0.05 * k / 10000); // −5 % / 10 000 km, V(typ) kiinteä
+  if (!CF || CF.kmVuosi !== 18000 || CF.korkeaKm !== 200000) fail("settings.kilometrikorjaus puuttuu", CF);
+  const age = 5, typ = 90000;
+  const k0 = kmKorjaus({ estAt: est, km: typ, age, cfg: CF });
+  if (!k0 || k0.typ !== typ || k0.cut || k0.factor !== 1 || k0.effPct !== 0) fail("tyypillinen km: ei korjausta", k0);
+  const k1 = kmKorjaus({ estAt: est, km: 70000, age, cfg: CF });
+  if (k1.cut || k1.factor !== 1 || !(k1.effPct > 0 && k1.effPct < 15)) fail("lievä poikkeama: ei leikkausta, vaikutus näkyy", k1);
+  const kLow = kmKorjaus({ estAt: est, km: 5000, age, cfg: CF });
+  if (!kLow.cut || !(kLow.factor < 1) || kLow.kmEff !== typ * CF.matalaOsuus || kLow.effPct > 15 || !/vähän/.test(kLow.why)) fail("erittäin vähän ajettu: hyvitys rajataan", kLow);
+  const kHi = kmKorjaus({ estAt: est, km: 400000, age, cfg: CF });
+  if (!kHi.cut || !(kHi.factor > 1) || kHi.kmEff !== CF.korkeaKm || kHi.effPct < -30 || !/paljon/.test(kHi.why)) fail("erittäin paljon ajettu: vähennys rajataan", kHi);
+  const off = kmKorjaus({ estAt: est, km: 5000, age, cfg: { ...CF, kaytossa: false } });
+  if (off.cut || off.factor !== 1) fail("kaytossa false: ei muutosta", off);
+  if (kmKorjaus({ estAt: () => null, km: 1, age: 1, cfg: CF }) !== null) fail("estimaatti puuttuu → null", 0); }
 // Pickupin lava ja tulli (vehicle-class.mjs dutyFor + price.mjs N2, Patrik 8.12.2026): lava > 50 % akselivälistä tai GVWR > 3 500 kg → 22 %
 { const C2b = "Class 2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)", DUx = (vp, v) => { const VF = vehicleFacts({ BodyClass: "Pickup", GVWR: C2b, DisplacementL: 5.0, ...vp }, { make: "FORD", model: "F150", ...v }); return { VF, D: dutyFor(VF, 0.1) }; };
   const { dutyFor } = await import("./vehicle-class.mjs");

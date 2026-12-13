@@ -183,3 +183,30 @@ export function etwLookup(E, make, models, year) {
   }
   return null;
 }
+
+// Kilometrikorjaus (Patrik 13.12.2026): auton mittarilukema vs. saman ikäisen auton tyypillinen ajo (cfg.kmVuosi, oletus 18 000 km/v).
+// Verohallinnon päätösten regressio (calc-vero.js estimate: log V = ... + g4 x km / 10 000) sisältää jo km-vaikutuksen, mutta se ekstrapoloi
+// lineaarisesti ääripäihin (esim. 20 000 km 8 v vanhalla tai 300 000 km). Suojarajat leikkaavat vain ääripäät:
+//   1) km arvioidaan vähintään matalaOsuus x tyypillinen (0,4) ja enintään korkeaKm (200 000) → ääriarvojen ekstrapolointi pois,
+//   2) kokonaisvaikutus tyypilliseen km-määrään verrattuna rajataan välille -maxMinus ... +maxPlus (0,30 / 0,15).
+// estAt(km) = verotusarvon estimaatti (€) annetulla kilometrimäärällä, muuten samoilla tiedoilla (tai null). Palauttaa erittelyn tai null:
+// { km, typ, kmEff, effPct (lopullinen vaikutus tyypilliseen, %), factor (kerroin V:lle, 1 = ei leikkausta), cut, why }.
+// Normaalitapauksessa factor = 1 eikä verotusarvo muutu; erittely näytetään silti läpinäkyvästi.
+export function kmKorjaus({ estAt, km, age, cfg = {} }) {
+  const C = { kaytossa: true, kmVuosi: 18000, matalaOsuus: 0.4, korkeaKm: 200000, maxPlus: 0.15, maxMinus: 0.3, ...cfg };
+  if (typeof estAt !== "function" || !(+km >= 0) || !(+age >= 0)) return null;
+  const typ = Math.round(C.kmVuosi * Math.max(+age, 0.25));
+  const low = typ * C.matalaOsuus;
+  const kmEff = !C.kaytossa ? +km : +km < low ? Math.round(low) : +km > C.korkeaKm ? C.korkeaKm : +km;
+  const V0 = estAt(+km), Ve = kmEff === +km ? V0 : estAt(kmEff), Vt = estAt(typ);
+  if (!(V0 > 0) || !(Ve > 0) || !(Vt > 0)) return null;
+  let f = Ve / V0, why = [];
+  if (kmEff !== +km) why.push(+km < kmEff ? "erittäin vähän ajettu: km-hyvitys rajattu tasoon " + Math.round(kmEff).toLocaleString("fi-FI") + " km" : "erittäin paljon ajettu: km-vähennys ei jatku yli " + Math.round(kmEff).toLocaleString("fi-FI") + " km");
+  let r = Ve / Vt;
+  if (C.kaytossa) {
+    const cl = Math.min(1 + C.maxPlus, Math.max(1 - C.maxMinus, r));
+    if (cl !== r) { f *= cl / r; r = cl; why.push(cl > Ve / Vt ? "km-vähennys rajattu " + Math.round(C.maxMinus * 100) + " %:iin" : "km-hyvitys rajattu " + Math.round(C.maxPlus * 100) + " %:iin"); }
+  } else f = 1;
+  const effPct = +((V0 * f / Vt - 1) * 100).toFixed(1);
+  return { km: Math.round(+km), typ, kmEff: Math.round(kmEff), effPct, factor: +f.toFixed(4), cut: Math.abs(f - 1) > 0.002, why: why.join("; ") };
+}

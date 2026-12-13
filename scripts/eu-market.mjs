@@ -91,7 +91,7 @@ export async function ecbSekEur(fallback = 0.087, get = null) {
 
 // Yksi sivu: suora haku (15 s) → 403/429/virhe → varapalvelu (jos avain GitHub Secretsissä, enintään maxKutsujaAjo / ajo). Palauttaa { status, text, via } tai null.
 function makePageFetcher(W, log) {
-  let direct = true, fb = 0;
+  let direct = true, fb = 0, diag = 0;
   const T = (W.aikakatkaisuMs || 15000), maxFb = (W.varapalvelu && W.varapalvelu.maxKutsujaAjo) || 8;
   const viaService = async (url) => {
     const e = process.env; let r = null, via = "";
@@ -107,6 +107,9 @@ function makePageFetcher(W, log) {
       try {
         const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; xauto-data/1.0)", "Accept-Language": "sv-SE,sv;q=0.9", Accept: "text/html" }, signal: AbortSignal.timeout(T) });
         st = r.status; if (r.ok) return { status: 200, text: await r.text(), via: "suora" };
+        // 404 = ei tuloksia / tuntematon polku (ei esto): tyhjä sivu, jolloin tulos (ei osumia) tallentuu 90 pv välimuistiin eikä lasketa epäonnistumiseksi (13.12.2026)
+        if (st === 404) return { status: 200, text: "", via: "suora (404)" };
+        if (diag++ < 5) log("EU-verrokit: Wayke HTTP " + st + " " + url + (st === 403 ? " (esto: varapalvelu-avain puuttuu?)" : ""));
         if (st === 429) direct = false; // ei jatketa suoraan, kun sivusto pyytää hidastamaan
       } catch (e) { log("EU-verrokit: Wayke-haku epäonnistui:", e.name === "TimeoutError" ? "aikakatkaisu " + T / 1000 + " s" : e.message); st = -1; }
     }
