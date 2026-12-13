@@ -93,7 +93,7 @@ def parse(rows):
         except (ValueError, IndexError, TypeError):
             continue
         mk, md = str(r[cm]).strip().upper(), re.sub(r"\s+", " ", str(r[cd]).strip().upper())
-        if mk and md and 1500 <= w <= 12000:
+        if mk and md and not mk.isdigit() and 1500 <= w <= 12000:  # vuosiluku "merkkinä" = sarakkeet väärin päin (EPA:n uudet xlsx-tiedostot)
             out.append((mk, md, y, int(w)))
     return out
 

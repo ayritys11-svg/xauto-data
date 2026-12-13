@@ -231,6 +231,7 @@ const MAP = [
     </ol>
     <p>Takaisinmaksukaava: <b>mediaani ÷ (1 + maan ALV) × 1,255 ÷ (1 − Suomen veroprosentti)</b>.</p>
     <p>EU-hinnat tallennetaan {{e.jaahyPaivaa|num}} päiväksi. Tulos näytetään aina haarukkana (min–max).</p>` },
+  { t: "Kilometrikorjaus", tag: "verotusarvo.mjs kmKorjaus", b: `<p>Auton mittarilukemaa verrataan saman ikäisen auton tyypilliseen ajoon (<b>{{s.kilometrikorjaus.kmVuosi|num}} km/v × ikä</b>). Verohallinnon päätösten ikä- ja km-malli on jo mukana verotusarvossa; korjaus leikkaa vain ääripäät:</p><ul><li>Hyvitys erittäin vähän ajetusta: km arvioidaan vähintään {{s.kilometrikorjaus.matalaOsuus|pct}} tyypillisestä, kokonaishyvitys enintään {{s.kilometrikorjaus.maxPlus|pct}}.</li><li>Paljon ajettu: vähennys ei jatku yli {{s.kilometrikorjaus.korkeaKm|num}} km, kokonaisvähennys enintään {{s.kilometrikorjaus.maxMinus|pct}}.</li></ul><p>Erittely (mittarilukema, tyypillinen ajo, vaikutus-%) näkyy ilmoitussivun ja laskurin verotusarvorivillä. Koskee Verohallinnon päätöksiin perustuvia ei-sähköautoja.</p>` },
   { t: "Lisävarusteet vain alle 24 kk autoille", tag: "Veron ohje 9.12.", b: `<p>Kalliit varusteet (neliveto, kattoluukku, nahat, vetopaketti) nostavat verotusarvoa <b>vain, jos auto on enintään 24 kk vanha</b>. Vanhemmilla vaikutus on 0 €.</p>` },
   { t: "CO₂: kokonaismassa + teho/massa-kaava", tag: "calc-co2.js", b: `
     <ul>

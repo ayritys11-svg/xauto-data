@@ -16,7 +16,7 @@ import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
 import { priceBreakdown } from "./price.mjs";
 import { loadEpaPhev, epaPhevCo2 } from "./epa-phev.mjs";
-import { taxCo2, carbEstimate, optionsAllowed, euValue, rareValue, tuontiArvo, EU_EEA, etwLookup } from "./verotusarvo.mjs";
+import { taxCo2, carbEstimate, optionsAllowed, kmKorjaus, euValue, rareValue, tuontiArvo, EU_EEA, etwLookup } from "./verotusarvo.mjs";
 import { loadCarSpecs, mockApi as carSpecsMockApi } from "./carspecs.mjs";
 import { loadEuMarket } from "./eu-market.mjs";
 import { extract as carFeatures } from "../tools/features.mjs";
@@ -508,13 +508,13 @@ function calc(L, fx) {
   // 2) Verotusarvo (paras malli-nimi = pienin hajonta)
   let best = null;
   for (const md of models) {
-    const e = M.estimate({ reg, co2: co2 || 0, wltp: W, ev: !!F.ev, make: mk, model: md, kw, km, fu: F.fu });
-    if (e && !e.error && e.V && (!best || e.s < best.s)) best = Object.assign(e, { md });
+    const qa = { reg, co2: co2 || 0, wltp: W, ev: !!F.ev, make: mk, model: md, kw, km, fu: F.fu }, e = M.estimate(qa);
+    if (e && !e.error && e.V && (!best || e.s < best.s)) best = Object.assign(e, { md, _a: qa });
   }
   if (F.ev) {
     for (const md of models) {
-      const e = M.estimate({ reg, co2: 100, wltp: W, ev: false, make: mk, model: md, kw, km, fu: F.fu });
-      if (e && !e.error && e.V && (!best || e.s < (best.s || 9))) best = Object.assign(e, { md });
+      const qa = { reg, co2: 100, wltp: W, ev: false, make: mk, model: md, kw, km, fu: F.fu }, e = M.estimate(qa);
+      if (e && !e.error && e.V && (!best || e.s < (best.s || 9))) best = Object.assign(e, { md, _a: qa });
     }
   }
   // Tuontihintaan perustuva verotusarvo: (tuonti + rekisteröinti + 10 % kate) / (1 - veroprosentti)
@@ -535,11 +535,11 @@ function calc(L, fx) {
     for (const k of Object.keys(AN.d)) { const p = k.split("|"); if (p[0] !== vmk || !nameHit(p[1], vnm)) continue; for (const w of Object.keys(AN.d[k].kw || {})) if (AN.d[k].kw[w][0] >= 10) cand.add(+w); }
     const near = [...cand].filter((w) => Math.abs(w - kw) / kw <= 0.12).sort((a, b) => Math.abs(a - kw) - Math.abs(b - kw));
     for (const w of near) {
-      const e = M.estimate({ reg, co2: F.ev ? 100 : (co2 || 0), wltp: W, ev: false, make: mk, model: best.md, kw: w, km, fu: F.fu });
+      const qa = { reg, co2: F.ev ? 100 : (co2 || 0), wltp: W, ev: false, make: mk, model: best.md, kw: w, km, fu: F.fu }, e = M.estimate(qa);
       // Lähin tehoryhmä kelpaa vain, jos sen päätökset koskevat samanikäisiä autoja (esim. 2025 X5 M60i ei saa käyttää 2008 X5 4.8i:n 261 kW ryhmää)
       const ag = anAges(vmk, vnm, w);
       if (ag && e && e.age != null && (e.age < ag[0] - 2 || e.age > ag[1] + 2)) continue;
-      if (e && !e.error && e.V && (e.n || 0) >= 10) { best = Object.assign(e, { md: best.md }); warn.push(F.ev && p === 0 ? "Vertailuhinta Suomessa on laskettu lähimmästä yleisestä versiosta (" + w + " kW), koska tästä tehoversiosta (" + kw + " kW) on vähän tietoa." : "Tästä tehoversiosta (" + kw + " kW) on vähän verotuspäätöksiä, joten auton arvo Suomessa on laskettu lähimmästä yleisestä versiosta (" + w + " kW)."); break; }
+      if (e && !e.error && e.V && (e.n || 0) >= 10) { best = Object.assign(e, { md: best.md, _a: qa }); warn.push(F.ev && p === 0 ? "Vertailuhinta Suomessa on laskettu lähimmästä yleisestä versiosta (" + w + " kW), koska tästä tehoversiosta (" + kw + " kW) on vähän tietoa." : "Tästä tehoversiosta (" + kw + " kW) on vähän verotuspäätöksiä, joten auton arvo Suomessa on laskettu lähimmästä yleisestä versiosta (" + w + " kW)."); break; }
     }
   }
   // Tuontihinta-arvion kalibrointi (11/2026): luotettavilla arvioilla (s < 0,13, 428 autoa) ln(V / Vfb) keskimäärin -0,326, hajonta 0,284
@@ -608,6 +608,14 @@ function calc(L, fx) {
       method = { method: ((method && method.method) || "vero") + "+nettiauto", label: (method ? method.label : "Verohallinnon päätökset") + " + Nettiauto-mediaani (" + t.n + " saman mallin ilmoitusta" + (t.eqAdj ? ", varustekorjaus " + String(t.eqAdj).replace(".", ",") + " %" : "") + ")" };
     }
   }
+  // Kilometrikorjaus (Patrik 13.12.2026, scripts/verotusarvo.mjs kmKorjaus): erittely aina Verohallinnon päätöksiin perustuville arvioille, suojarajat vain ääripäille.
+  let kmAdj = null;
+  if (best._a && !noCompare && (!method || /^vero/.test(method.method || "")) && !F.ev) {
+    try {
+      const ka = kmKorjaus({ estAt: (k) => { const e = M.estimate({ ...best._a, km: k }); return e && !e.error && e.V ? e.V : null; }, km, age: best.age != null ? best.age : Math.max(0, (today - new Date(reg + "T00:00:00Z")) / (365.25 * 864e5)), cfg: S.kilometrikorjaus });
+      if (ka) { kmAdj = ka; if (ka.cut) best = Object.assign({}, best, { V: best.V * ka.factor, VLow: best.VLow * ka.factor, VHigh: best.VHigh * ka.factor, level: (best.level || "") + ", kilometrikorjaus " + String(ka.effPct).replace(".", ",") + " %" }); }
+    } catch (e) { kmAdj = null; }
+  }
   const V = best.V, VLo = best.VLow, VHi = best.VHigh;
 
   // 3) Valmiit autoveropäätökset samasta autosta (vain veroprosentin varmistus)
@@ -673,7 +681,7 @@ function calc(L, fx) {
       method: (method && method.label) || "Verohallinnon päätökset (" + (best.n || 0) + " päätöstä)", mKey: (method && method.method) || "vero",
       ...(TC ? { co2m: TC.method, ...(TC.mass ? { mass: TC.mass } : {}) } : {}), ...(euR ? { eu: { maa: euR.country, med: euR.med, n: euR.n, alv: euR.vat, src: euR.src } } : {}),
       cons, econs: F.ev ? evCons(mk, v, year) : null, kw, vfb: Math.round(Vfb), kwSrc: KG.src, kwSp: KG.sp == null ? 99 : KG.sp, cc, co2, co2lo, co2hi, co2src, p, pSrc, pRange: [pA[0], pA[1]],
-      ...(carb ? { carb } : {}), a: r0(taxA), same, b: taxB != null ? r0(taxB) : null, avg: r0(tax)
+      ...(carb ? { carb } : {}), ...(kmAdj ? { kmAdj } : {}), a: r0(taxA), same, b: taxB != null ? r0(taxB) : null, avg: r0(tax)
     },
     total: { lo: r100(totLo), hi: r100(totHi), mid: r100(totMid) },
     fleet: fleetCount(mk, models), fiPrice: noCompare ? null : r100(V), saving: saving == null ? null : r100(saving), sure: saving != null && saving > 0 && conf !== "matala", savingPct: saving == null ? null : +(saving / V * 100).toFixed(1), noCompare,
