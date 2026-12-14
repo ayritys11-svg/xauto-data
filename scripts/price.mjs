@@ -38,7 +38,7 @@ export function madeIn(vin, plant) {
 //
 // Valuuttakurssit (Patrik 8.12.2026): car = auton hinta euroina pankin päiväkurssilla (maksetaan myyjälle), carC = sama hinta
 // Tullin vahvistamalla kuukausikurssilla (scripts/customs-rate.mjs). Tullausarvo (tulli + ALV) lasketaan carC:stä. Jos carC puuttuu, käytetään car:ia.
-export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make, model, trim, text, p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant, headlamp }) {
+export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make, model, trim, text, p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant, headlamp, docFeeUsd, fxRate }) {
   const cv = carC > 0 ? carC : car; // tullausarvon auton osuus (Tullin kuukausikurssi)
   const warn = [];
   const st = String(state || "").toUpperCase();
@@ -73,6 +73,14 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
     eu = modCosts({ year, make, model, trim, text, n2, M: S.muutoskulut, VL: S.valomuutokset, headlamp });
     if (eu.mod) warn.push("Ilmoituksen tekstissä on muutokseen viittaava sana (" + eu.mod + "). Viritetty tai muutettu auto vaatii lisäselvityksiä, mikä on huomioitu vastaavuustodistuksen hinnassa.");
   }
+  // Patrik 14.12.2026: USA-vientitullaus (AES + Title) omana ARVIO-rivinään ja myyjän ilmoituksessa mainitsema Doc Fee (vain tekstistä, ei arvausta).
+  // Dollarit euroiksi ajon pankin päiväkurssilla (fxRate = USD / EUR); ilman sitä asetusten varakurssi. Vain USA (Kanada ei).
+  const VI = S.vienti || {}, usd = fxRate > 0 ? fxRate : S.usdEurFallback || 1;
+  const aesOn = cntry === "US" && VI.aes && VI.aes.kaytossa !== false && Array.isArray(VI.aes.usd);
+  const aes = aesOn ? VI.aes.usd.map((x) => x / usd) : null;
+  const dfCfg = VI.docFee || {};
+  const dfOk = cntry === "US" && dfCfg.kaytossa !== false && docFeeUsd >= (dfCfg.minUsd || 50) && docFeeUsd <= (dfCfg.maxUsd || 1500);
+  const docFee = dfOk ? docFeeUsd / usd : 0;
   const vcl = EC.classes.map((k) => {
     if (k.id === "N2") return { id: k.id, label: k.label, tax: [0, 0], avg: 0, p: 0, extra: XK.N2 || 0 };
     if (k.id === "N1_REDUCED") {
@@ -85,11 +93,12 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
   const dc = vcl.find((x) => x.id === EC.def) || vcl[0];
   const tLo = dc.id === "M1" ? taxLo : dc.tax[0], tHi = dc.id === "M1" ? taxHi : dc.tax[1], tMid = dc.id === "M1" ? tax : dc.avg;
   const fixed = S.huolinta + REG + dc.extra + S.palvelumaksu;
-  const totLo = car + ship + dutyLo + vatLo + fixed + tLo + (eu ? eu.lo : 0);
-  const totHi = car + ship * S.kuljetusYlarajaKerroin + dutyHi + vatHi + fixed + tHi + (eu ? eu.hi : 0);
-  const totMid = car + ship + (dutyLo + dutyHi) / 2 + (vatLo + vatHi) / 2 + fixed + tMid + (eu ? eu.mid : 0);
+  const aesLo = aes ? aes[0] : 0, aesHi = aes ? aes[1] : 0;
+  const totLo = car + ship + dutyLo + vatLo + fixed + tLo + (eu ? eu.lo : 0) + aesLo + docFee;
+  const totHi = car + ship * S.kuljetusYlarajaKerroin + dutyHi + vatHi + fixed + tHi + (eu ? eu.hi : 0) + aesHi + docFee;
+  const totMid = car + ship + (dutyLo + dutyHi) / 2 + (vatLo + vatHi) / 2 + fixed + tMid + (eu ? eu.mid : 0) + (aesLo + aesHi) / 2 + docFee;
   // Ryhmien summat (min–max): sitovat kiinteät erät ja viranomais- ja muutostyöarviot. Yhteensä = totLo / totHi.
-  const bind = [car + ship + S.huolinta + S.palvelumaksu, car + ship * S.kuljetusYlarajaKerroin + S.huolinta + S.palvelumaksu];
+  const bind = [car + ship + S.huolinta + S.palvelumaksu + docFee, car + ship * S.kuljetusYlarajaKerroin + S.huolinta + S.palvelumaksu + docFee];
   const est = [totLo - bind[0], totHi - bind[1]];
-  return { usOrigin, usZero, dutyStd, made: MI, usSave, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, dc, tLo, tHi, tMid, fixed, totLo, totHi, totMid, grp: { bind: bind.map(r0), est: est.map(r0) }, warn };
+  return { aes, aesUsd: aesOn ? VI.aes.usd.slice() : null, aesRate: usd, docFee, docFeeUsd: dfOk ? docFeeUsd : 0, usOrigin, usZero, dutyStd, made: MI, usSave, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, dc, tLo, tHi, tMid, fixed, totLo, totHi, totMid, grp: { bind: bind.map(r0), est: est.map(r0) }, warn };
 }

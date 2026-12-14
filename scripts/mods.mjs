@@ -17,6 +17,8 @@ function modHit(text) {
   }
   return null;
 }
+// Eurooppalaiset merkit, joilla on EU-tyyppihyväksyntä (edullisempi CoC-todistus USA:sta tuotaessa)
+const COC_EURO = /^(BMW|MERCEDES-BENZ|MERCEDES|AUDI|PORSCHE|VOLVO|VOLKSWAGEN|VW|MINI|POLESTAR|LAND ROVER|JAGUAR|FIAT|ALFA ROMEO|MASERATI|SAAB|OPEL|SMART|BENTLEY|ROLLS-ROYCE|LAMBORGHINI|FERRARI|MCLAREN|ASTON MARTIN|LOTUS|SKODA|SEAT|CUPRA|RENAULT|PEUGEOT|CITROEN|DS)$/;
 const PREMIUM_TRIM = /\b(platinum|king ranch|limited|raptor|high country|denali|zr2)\b/i;
 
 export function modCosts({ year, make, model, trim, text, n2, M, VL, headlamp }) {
@@ -24,9 +26,11 @@ export function modCosts({ year, make, model, trim, text, n2, M, VL, headlamp })
   const mk = String(make || "").toUpperCase(), md = String(model || "").toUpperCase(), tr = String(trim || "");
   const y = +year || 0;
 
-  // 1) Vaatimustenmukaisuus- ja vastaavuustodistus
-  let coc = n2 ? (M.cocN2 || [250, 450]) : y && y < 2001 ? (M.cocVanha || [100, 200]) : (M.coc || [180, 300]);
-  coc = coc.slice();
+  // 1) Vaatimustenmukaisuus- ja vastaavuustodistus (Patrik 14.12.2026, hinnat ovat arvioita): käyttöönotto <= 1997 → 0 € (Traficomin siirtymäsäännöt),
+  //    eurooppalaiset merkit vm 1998+ → cocEU, muut (USA-merkit, ei EU-tyyppihyväksyntää) vm 1998+ → cocUSA, N2 > 3 500 kg vm 1998+ → cocN2.
+  const euCoc = COC_EURO.test(mk);
+  const cocWhy = y && y <= (M.cocEnnenVuosi || 1997) ? "ennen1998" : n2 ? "N2" : euCoc ? "eu" : "usa";
+  let coc = (cocWhy === "ennen1998" ? (M.cocEnnen || [0, 0]) : cocWhy === "N2" ? (M.cocN2 || [250, 450]) : cocWhy === "eu" ? (M.cocEU || [250, 350]) : (M.cocUSA || [550, 850])).slice();
   // Muutoksiin viittaavat sanat ilmoitustekstissä. Tehtaan varustetaso (esim. Range Rover "Supercharged") ei ole muutos.
   const hit = modHit(tr ? String(text || "").split(tr).join(" ") : text);
   if (hit) { const a = M.muutosLisa || [400, 1200]; coc = [coc[0] + a[0], coc[1] + a[1]]; }
@@ -121,6 +125,5 @@ export function modCosts({ year, make, model, trim, text, n2, M, VL, headlamp })
 
   const parts = [coc, lights.slice()].concat(lim ? [lim] : []);
   const lo = parts.reduce((s, p) => s + p[0], 0), hi = parts.reduce((s, p) => s + p[1], 0);
-  const cocWhy = n2 ? "N2" : y && y < 2001 ? "vanha" : "perus";
   return { coc, cocWhy, modAdd: (M.muutosLisa || [400, 1200]).slice(), mod: hit ? hit.toLowerCase() : null, lights: lights.slice(), lightsWhy: why, ...(lightParts ? { lightParts } : {}), ...(lightClass ? { lightClass, lightsTitle } : {}), lim, lo, hi, mid: (lo + hi) / 2 };
 }
