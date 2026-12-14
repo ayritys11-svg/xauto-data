@@ -83,7 +83,7 @@ export function mapDetail(it, cfg, S) {
   if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return { x: "ei VIN" };
   const year = num(asp(it, "Year")) || num((String(it.title || "").match(/\b(19|20)\d{2}\b/) || [])[0]);
   if (!year || year < (S.minVuosi || 0)) return { x: "vuosi" };
-  const miles = num(asp(it, "Mileage"));
+  const mRaw = asp(it, "Mileage"), miles = /\d/.test(String(mRaw || "")) ? num(mRaw) : null; // puuttuva = null (ei 0), vahvistettu 0 = 0 (Patrik 14.12.2026)
   if (S.maxMailit && miles > S.maxMailit) return { x: "mailit" };
   const titleSt = asp(it, "Vehicle Title", "Title Status");
   if (cfg.vainPuhdasTitle && BAD_TITLE.test(titleSt)) return { x: "title" };
@@ -94,7 +94,7 @@ export function mapDetail(it, cfg, S) {
   let engine = asp(it, "Engine", "Engine Size");
   if (cyl && engine && !/V\d|I\d|cyl/i.test(engine)) engine += " " + cyl + " cyl";
   return {
-    vin, year, miles,
+    vin, year, miles, mOk: miles !== null,
     make: asp(it, "Make"), model: asp(it, "Model"), trim: asp(it, "Trim", "Sub Model"),
     engine, fuel: fuelEb(asp(it, "Fuel Type"), it.title || ""), drivetrain: asp(it, "Drive Type"), transmission: asp(it, "Transmission"),
     body: asp(it, "Body Type"), color: asp(it, "Exterior Color"), interior: asp(it, "Interior Color"), title: titleSt,
@@ -114,7 +114,7 @@ export function toRow(id, d, sum, es) {
     ebayUrl: ebayUrl(id), priceAt: new Date().toISOString(), // eBayn käyttöehdot: alkuperäinen kohdelinkki ja hinnan päivitysaika näkyviin
     vehicle: { vin: d.vin, year: d.year, make: d.make, model: d.model, trim: d.trim, engine: d.engine, fuel: d.fuel,
       drivetrain: d.drivetrain, transmission: d.transmission, exteriorColor: d.color, interiorColor: d.interior },
-    retailListing: { price: num(sum.price && sum.price.value), miles: d.miles, city: loc.city || d.city, state: st,
+    retailListing: { price: num(sum.price && sum.price.value), miles: d.miles ?? null, ...(d.mOk ? { milesOk: true } : {}), city: loc.city || d.city, state: st,
       primaryImage: d.photos[0] || "", photoCount: d.photos.length, photoList: d.photos },
     ...(d.body ? { mx: { body: d.body } } : {}),
   };

@@ -614,8 +614,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function sameN(c) { return c.fleet != null && c.fleetModel != null ? Math.min(c.fleet, c.fleetModel) : c.fleet; }
   function kplTxt(n, c) { return n != null ? fmt(n) + " kpl" : c.perusMalli === null ? "Ei tiedossa" : ""; }
   function fleetTxt(c) { return kplTxt(sameN(c), c); }
-  /* Puuttuva mittarilukema (Patrik 14.12.2026): null / tyhjä / 0 km käytetyssä autossa näytetään viivana, ei "0 km" */
-  function kmTxt(c) { return c.km == null || c.kmPuuttuu || (!(+c.km > 0) && +c.year < new Date().getFullYear()) ? "–" : fmt(c.km) + " km"; }
+  /* Mittarilukema (Patrik 14.12.2026): tuntematon (null / tyhjä / puuttuu) = "–"; vahvistettu 0 (kmVahvistettu) = "0 km"; vanha tallennettu 0 ilman lippua käytetyssä autossa = "–" */
+  function kmTxt(c) { return c.km == null || c.km === "" || c.kmPuuttuu || (!(+c.km > 0) && !c.kmVahvistettu && +c.year < new Date().getFullYear()) ? "–" : fmt(c.km) + " km"; }
   // Haku: kirjoitettu teksti osuu, jos se löytyy nimestä (kirjainkoolla ei väliä)
   // "|" erottaa vaihtoehdot (esim. etusivun korityypit: Sedan|Coupé)
   /* Etusivun hakulomake käyttää samoja suodattimia ja samaa logiikkaa kuin Autot-sivu */
