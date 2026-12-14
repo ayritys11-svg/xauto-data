@@ -7,6 +7,8 @@
 import { loadNettiauto, fiMarket } from "./nettiauto-match.mjs";
 import { julkaisuSyy } from "./julkaisu.mjs";
 import { eiRekisteroitava } from "./rekisterointi.mjs";
+import { mittarilukema } from "./mittarilukema.mjs";
+import { perusMalliKanta, kokoMalliKpl, osuuMalliin, kantaAvain, versioTunnus, samaMalliKpl } from "./traficom-malli.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -136,12 +138,37 @@ function genOf(c) {
   const g = GEN[String(c.make).toUpperCase() + "|" + String(c.model).toUpperCase()], y = +c.year;
   return g ? g.find((r) => y >= r[0] && y <= r[1]) || null : null;
 }
-function fleetDetail(c) {
-  const z = (x) => String(x).toUpperCase().replace(/[\s\-\.\/]/g, "");
+// Traficomin kappalemäärät kahdella tasolla (Patrik 14.12.2026, scripts/traficom-malli.mjs):
+//   Koko malli Suomessa = perusmalli (vPIC Model tai puhdistettu teksti, esim. "Defender Base 3dr 4WD SUV" -> DEFENDER), kaikki versiot.
+//   Sama malli Suomessa = saman perusmallin rivit rajattuna versioon (fleetDetail). Ehdoton sääntö: sama <= koko.
+// [merkki Traficomissa, perusmalli siellä]: RAM-autot ovat rekisterissä merkillä DODGE ja mallilla "RAM 1500".
+function tfMakes(mk, base) {
+  const out = [...new Set([mk, mk.replace(/ /g, "-")])].map((m) => [m, base]);
+  if (mk === "RAM" && base && !/^RAM\b/.test(base)) out.push(["DODGE", "RAM " + base]);
+  return out;
+}
+function perusOf(c) {
+  const mk = up(c.make), keys = [];
+  for (const [m] of tfMakes(mk, "")) keys.push(...Object.keys(FLEET[m] || {}), ...Object.keys(FD[m] || {}));
+  return perusMalliKanta(mk, c.model, (VC[c.vin] || {}).Model, keys);
+}
+function fleetKoko(c, base) {
+  if (!base) return null;
+  let n = 0;
+  for (const [m, b] of tfMakes(up(c.make), base)) n += kokoMalliKpl(b, m, FLEET[m], FD[m]) || 0;
+  return n;
+}
+function fleetDetail(c, base) {
   const mk = String(c.make || "").toUpperCase(), year = +c.year || 0;
-  const keys = [z(c.model).slice(0, 14), z(c.make + " " + c.model).slice(0, 14)].filter(Boolean);
+  base = base || perusOf(c);
+  if (!base) { c.fleetWhy = []; return null; }
+  let pairs = [];
+  for (const [m, b] of tfMakes(mk, base)) for (const [md, r] of Object.entries(FD[m] || {})) if (osuuMalliin(md, b, m)) pairs.push([md, r, b, m]);
+  // varustetaso / versio Traficomin nimessä (esim. Defender "110", Mustang "GT"): mukaan versiomerkityt + nimet ilman versiota
+  const ver = pairs.length ? versioTunnus(String(c.model || "") + " " + String(c.trim || ""), pairs[0][2], pairs[0][3], pairs.filter((x) => x[3] === pairs[0][3]).map((x) => x[0])) : "";
+  if (ver) pairs = pairs.filter(([md, , b, m]) => { const sf = kantaAvain(md, m).slice(b.replace(/[\s\-\.\/]/g, "").length); return !sf || sf.indexOf(ver) === 0; });
   let rows = [];
-  for (const m of new Set([mk, mk.replace(/ /g, "-")])) for (const [md, r] of Object.entries(FD[m] || {})) if (keys.some((k) => md.indexOf(k) === 0)) rows = rows.concat(r);
+  for (const x of pairs) rows = rows.concat(x[1]);
   // [vuosi, kW, korityyppi, käyttövoima, hybridi, kpl]
   // harvinaisuuden syyt: kirjataan, mikä rajaus pudottaa määrää selvästi (≥ 40 %)
   const sum = (a) => a.reduce((n, r) => n + r[5], 0);
@@ -177,7 +204,7 @@ function fleetDetail(c) {
   }
   // korimalli näytetään aina; muista enintään kaksi voimakkainta rajausta, alkuperäisessä järjestyksessä
   const keep = why.slice().sort((a, b) => a[1] - b[1]).slice(0, g ? 2 : 3).map((x) => x[0]);
-  c.fleetWhy = why.map((x) => x[0]).filter((x) => keep.includes(x));
+  c.fleetWhy = (ver ? [ver] : []).concat(why.map((x) => x[0]).filter((x) => keep.includes(x)));
   return sum(rows);
 }
 const AN = JSON.parse(fs.readFileSync(path.join(ROOT, "data/analog.json"), "utf8"));
@@ -467,7 +494,10 @@ function calc(L, fx) {
   if (!vin || !priceUsd || !year || year < (L.src === "fb" ? S.fbMinVuosi || S.minVuosi : S.minVuosi)) { DBG && console.error("perustiedot puuttuu", vin); return null; }
   const mk = up(v.make), F = fuelOf(v), cc = ccOf(v), models = veroModels(v.model);
   const reg = (year - 1) + "-10-01"; // USA:n mallivuosi alkaa tyypillisesti edellisenä syksynä
-  const km = Math.round(miles * 1.609344);
+  // Puuttuva mittarilukema (Patrik 14.12.2026): 0 / tyhjä käytetyssä autossa (vuosimalli ennen kuluvaa vuotta) EI tarkoita 0 km ajettua.
+  // Ikä-/km-laskentaan käytetään saman ikäisen auton tyypillistä ajoa (settings.json kilometrikorjaus.kmVuosi × ikä), sivulla näkyy "–".
+  const ML = mittarilukema({ miles, year, reg, today, kmVuosi: (S.kilometrikorjaus && S.kilometrikorjaus.kmVuosi) || 18000 });
+  const kmPuuttuu = ML.puuttuu, km = ML.kmLaskenta;
   const W = reg >= "2018-09-01"; // WLTP-taulukko vain 1.9.2018 alkaen rekisteröidyille
   const evk = F.ev ? evKw(mk, models, v) : 0;
   const vd = VC[vin] || {}, vinKw = vd.EngineKW ? Math.round(+vd.EngineKW) : vd.EngineHP ? Math.round(+vd.EngineHP * 0.7457) : 0;
@@ -616,7 +646,7 @@ function calc(L, fx) {
   if (best._a && !noCompare && (!method || /^vero/.test(method.method || "")) && !F.ev) {
     try {
       const ka = kmKorjaus({ estAt: (k) => { const e = M.estimate({ ...best._a, km: k }); return e && !e.error && e.V ? e.V : null; }, km, age: best.age != null ? best.age : Math.max(0, (today - new Date(reg + "T00:00:00Z")) / (365.25 * 864e5)), cfg: S.kilometrikorjaus });
-      if (ka) { kmAdj = ka; if (ka.cut) best = Object.assign({}, best, { V: best.V * ka.factor, VLow: best.VLow * ka.factor, VHigh: best.VHigh * ka.factor, level: (best.level || "") + ", kilometrikorjaus " + String(ka.effPct).replace(".", ",") + " %" }); }
+      if (ka) { kmAdj = kmPuuttuu ? { ...ka, puuttuu: true } : ka; if (ka.cut) best = Object.assign({}, best, { V: best.V * ka.factor, VLow: best.VLow * ka.factor, VHigh: best.VHigh * ka.factor, level: (best.level || "") + ", kilometrikorjaus " + String(ka.effPct).replace(".", ",") + " %" }); }
     } catch (e) { kmAdj = null; }
   }
   const V = best.V, VLo = best.VLow, VHi = best.VHigh;
@@ -665,7 +695,7 @@ function calc(L, fx) {
   return {
     id: vin, vin, year, make: v.make, model: v.model, trim: v.trim || "",
     title: [year, v.make, v.model, v.trim].filter(Boolean).join(" "),
-    miles, km, engine: v.engine || "", fuel: F.fi, drivetrain: v.drivetrain || "", transmission: v.transmission || "",
+    miles, km: kmPuuttuu ? null : km, ...(kmPuuttuu ? { kmPuuttuu: true, kmOletus: km } : {}), engine: v.engine || "", fuel: F.fi, drivetrain: v.drivetrain || "", transmission: v.transmission || "",
     img: rl.primaryImage || "", photos: rl.photoCount || 0, ...(rl.photoList && rl.photoList.length ? { photoList: rl.photoList.slice(0, 40) } : {}), ...(L.src ? { src: L.src } : {}), ...(L.mcId ? { mcId: L.mcId } : {}), ...(L.ebayId ? { ebayId: L.ebayId, es: L.es, ebayUrl: L.ebayUrl || "", priceAt: L.priceAt || "" } : {}),
     color: v.exteriorColor || v.color || "", interior: v.interiorColor || "", cpo: !!(rl.cpo || rl.certified), oneOwner: !!((L.history && L.history.oneOwner) || (L.mx && L.mx.c1)), ...(L.mx ? { mx: L.mx } : {}),
     country: /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US", city: rl.city || "", state: st, // myyjän nimeä ja linkkiä ei julkaista
@@ -957,9 +987,16 @@ if (!MOCK && !DISCOVER) {
       if (bi >= 0 && c.spec[bi][1] === "Sedan" && +dr === 2) { c.spec[bi][1] = "Coupé"; c.body = "Coupé"; }
     }
   }}
-// Liikennemäärä tarkemmin: sama malli, korimalli, moottoriversio ja lähivuosimallit (koko mallin luku talteen)
+// Liikennemäärä kahdella tasolla (Patrik 14.12.2026): Koko malli (perusmalli) ja Sama malli (versio, aina <= koko malli)
 if (!MOCK && !DISCOVER) {
-  for (const c of cars) { c.fleetModel = c.fleetModel != null ? c.fleetModel : c.fleet; c.fleet = fleetDetail(c); c.gen = genOf(c); }
+  for (const c of cars) {
+    // Koko malli = perusmallin kaikki versiot; Sama malli = versio. Tunnistamaton teksti -> null ("Ei tiedossa"), ei löydy -> 0 kpl.
+    const base = perusOf(c);
+    c.perusMalli = base || null;
+    c.fleetModel = fleetKoko(c, base);
+    c.fleet = samaMalliKpl(fleetDetail(c, base), c.fleetModel);
+    c.gen = genOf(c);
+  }
 }
 // Suomen markkinahinnat Nettiautosta (sama malli, käyttövoima, teho, vuosi ja km lähellä): näytetään ilmoitussivulla
 if (!DISCOVER) {

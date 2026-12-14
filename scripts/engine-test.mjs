@@ -402,6 +402,51 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const OLD = price.slice(-4);
   for (const x of OLD) { if (x.p > 50 || !(x.total[2] < 1e6) || !(x.autovero[1] <= x.V[2] * 0.5 + 1)) fail("vanhan auton hinta", x); }
   if (OLD.map((x) => x.p).join() !== "38,35,35,35") fail("vanhojen autojen veroprosentit", OLD.map((x) => x.p)); }
+// Traficom-kappalemäärät kahdella tasolla + puuttuva mittarilukema (Patrik 14.12.2026, scripts/traficom-malli.mjs, mittarilukema.mjs, listings.js).
+// Lukee Traficomin kannan (data/fleet.json, fleet_detail.json); tarkistaa vain säännöt (ei kappalemääriä), joten puolivuosittainen päivitys ei riko testiä.
+{ const TM = await import("./traficom-malli.mjs"), { mittarilukema } = await import("./mittarilukema.mjs");
+  const fail = (m, x) => { console.error("VIRHE (Traficom-mallit / mittarilukema):", m, JSON.stringify(x)); process.exit(1); };
+  const FL = JSON.parse(fs.readFileSync(path.join(ROOT, "data/fleet.json"), "utf8")).d, FDD = JSON.parse(fs.readFileSync(path.join(ROOT, "data/fleet_detail.json"), "utf8")).d;
+  const keysOf = (mk) => [...Object.keys(FL[mk] || {}), ...Object.keys(FDD[mk] || {})];
+  const koko = (mk, base) => TM.kokoMalliKpl(base, mk, FL[mk], FDD[mk]);
+  // Sama malli = perusmallin detail-rivit rajattuna versioon (kuten fetch-listings.mjs fleetDetail) → ei voi ylittää kokoa
+  const sama = (mk, base, txt) => { const ks = Object.keys(FDD[mk] || {}).filter((k) => TM.osuuMalliin(k, base, mk)), v = TM.versioTunnus(txt, base, mk, ks);
+    let n = 0; for (const k of ks) { const sf = TM.kantaAvain(k, mk).slice(TM.Z(base).length); if (!v || !sf || sf.indexOf(v) === 0) for (const r of FDD[mk][k]) n += r[5]; } return TM.samaMalliKpl(n, koko(mk, base)); };
+  // 1) Land Rover Defender Base 3dr 4WD SUV -> koko malli = Defender-kanta, sama <= koko
+  const lr = TM.perusMalliKanta("LAND ROVER", "Defender Base 3dr 4WD SUV", null, keysOf("LAND ROVER"));
+  if (lr !== "DEFENDER") fail("Defender-perusmalli", lr);
+  const kD = koko("LAND ROVER", lr);
+  if (!(kD > 0) || kD < (FL["LAND ROVER"].DEFENDER || 0)) fail("Defenderin kanta puuttuu", kD);
+  for (const t of ["Defender Base 3dr 4WD SUV", "110 HSE", "90", "130 S", ""]) { const s = sama("LAND ROVER", lr, t); if (!(s >= 0 && s <= kD)) fail("Defender: sama > koko", [t, s, kD]); }
+  if (TM.perusMalli("LAND ROVER", "LAND ROVER DEFENDER 110 S CARFAX CERT") !== "DEFENDER" || TM.perusMalli("Land Rover", "x", "Defender") !== "DEFENDER") fail("Defender: merkki tekstissä / vPIC Model", 0);
+  // 2) Ford GT - Carbon Wheels... -> vain Ford GT, ei Mustang GT:tä
+  const gt = TM.perusMalliKanta("FORD", "GT - Carbon Wheels, Lightweight Pkg", null, keysOf("FORD"));
+  if (gt !== "GT") fail("Ford GT -perusmalli", gt);
+  const gtKeys = keysOf("FORD").filter((k) => TM.osuuMalliin(k, gt, "FORD"));
+  if (gtKeys.some((k) => /MUSTANG/.test(k))) fail("Ford GT summautuu Mustang GT:hen", gtKeys);
+  if (!(koko("FORD", "GT") < koko("FORD", "MUSTANG"))) fail("Ford GT >= Mustang", [koko("FORD", "GT"), koko("FORD", "MUSTANG")]);
+  if (TM.perusMalliKanta("FORD", "Mustang GT", null, keysOf("FORD")) !== "MUSTANG") fail("Mustang GT -> MUSTANG", 0);
+  if (keysOf("FORD").some((k) => TM.osuuMalliin(k, "MUSTANG", "FORD") && /MACHE/.test(k))) fail("Mustang ei saa sisältää Mach-E:tä", 0);
+  // Muut puhdistukset: F-150 / F150, sama <= koko aina, tunnistamaton -> "", ei löydy -> 0 kpl
+  const PM = [["FORD", "F-150 Lariat SuperCrew", "F-150"], ["FORD", "F150 XLT 4X4", "F150"], ["LAND ROVER", "Range Rover Sport HSE", "RANGE ROVER SPORT"], ["MAZDA", "MX-5 Miata", "MX-5"],
+    ["JEEP", "Grand Cherokee L Limited", "GRAND CHEROKEE"], ["TESLA", "Model 3 Long Range", "MODEL 3"], ["BMW", "3-Series", "3-SERIES"], ["KIA", "Other", ""], ["FORD", "", ""]];
+  for (const [mk, md, want] of PM) { const b = TM.perusMalliKanta(mk, md, null, keysOf(mk)); if (b !== want) fail("perusmalli", [mk, md, b, want]); }
+  if (TM.Z(TM.perusMalliKanta("FORD", "F-150 Lariat", null, keysOf("FORD"))) !== "F150" || koko("FORD", "F-150") !== koko("FORD", "F150")) fail("F-150 = F150", 0);
+  if (TM.osuuMalliin("F1500", "F-150", "FORD") || !TM.osuuMalliin("2DMUSTANGGT", "MUSTANG", "FORD") || TM.osuuMalliin("RANGEROVERSPORT", "RANGE ROVER", "LAND ROVER")) fail("avainvertailu", 0);
+  if (TM.samaMalliKpl(900, 500) !== 500 || TM.samaMalliKpl(null, 500) !== 0 || TM.samaMalliKpl(null, null) !== null || TM.samaMalliKpl(3, 500) !== 3) fail("sama <= koko", 0);
+  // 3) Puuttuva mittarilukema: laskentaan tyypillinen ajo, ei 0 km; sivulla "–"
+  const now = new Date("2026-12-14T12:00:00Z");
+  const m0 = mittarilukema({ miles: 0, year: 2015, reg: "2014-10-01", today: now }), mN = mittarilukema({ miles: undefined, year: 2011, reg: "2010-10-01", today: now });
+  if (m0.km !== null || !m0.puuttuu || !(m0.kmLaskenta > 200000) || mN.km !== null || !(mN.kmLaskenta > 0)) fail("puuttuva km laskennassa", [m0, mN]);
+  const mOk = mittarilukema({ miles: 10000, year: 2020, reg: "2019-10-01", today: now }), mNew = mittarilukema({ miles: 0, year: 2026, reg: "2025-10-01", today: now });
+  if (mOk.km !== 16093 || mOk.puuttuu || mNew.km !== 0 || mNew.puuttuu) fail("oikea km / uusi auto", [mOk, mNew]);
+  const LJ = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), src = (LJ.match(/function kmTxt\(c\) \{[^\n]*\}/) || [])[0];
+  if (!src) fail("listings.js kmTxt puuttuu", 0);
+  const kmTxt = new Function("fmt", src + "; return kmTxt;")((n) => String(n));
+  for (const c of [{ km: null, year: 2015 }, { km: undefined, year: 2015 }, { km: 0, year: 2015 }, { km: "", year: 2015 }, { km: null, kmPuuttuu: true, year: 2015 }]) if (kmTxt(c) !== "–") fail("puuttuva km ei näy viivana", c);
+  if (kmTxt({ km: 12000, year: 2015 }) !== "12000 km") fail("km-teksti", kmTxt({ km: 12000, year: 2015 }));
+  if (/\(c\.km\)\s*\+\s*" km"/.test(LJ.replace(src, "")) || (LJ.match(/kmTxt\(c\)/g) || []).length < 3) fail("listings.js: kortti ja ilmoitus käyttävät kmTxt()", 0);
+  if (!/Ei tiedossa/.test(LJ) || !/Math\.min\(c\.fleet, c\.fleetModel\)/.test(LJ)) fail("listings.js: Ei tiedossa / sama <= koko", 0); }
 const gotP = JSON.stringify(price).replace(/},/g, "},\n"), fileP = path.join(ROOT, "tests/price-golden.json");
 if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", tulliEur: x.duty, valmistus: x.valmistus, usSave: x.usSave, autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–"), carb: x.carb ? x.carb.co2 + " g/km, " + x.carb.p + " % (massa " + x.carb.pMass + " %), säästö " + x.carb.save + " €" : "" })));
 
