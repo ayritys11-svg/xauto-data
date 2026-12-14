@@ -15,14 +15,21 @@ const FIELDS = ["BodyClass", "Doors", "Seats", "SeatRows", "EngineCylinders", "D
   "BatteryType", "Trim2", "EntertainmentSystem",
   // v3: lisää teknisiä tietoja
   "SteeringLocation", "BrakeSystemType", "WheelBaseLong", "TrackWidth", "BedLengthIN", "CabType", "EVDriveUnit", "ChargerLevel", "BatteryV",
-  "AutomaticPedestrianAlertingSound", "CAN_AACN", "EDR", "AutoReverseSystem", "BasePrice", "FuelInjectionType", "CoolingType", "Windows", "WheelBaseType"];
+  "AutomaticPedestrianAlertingSound", "CAN_AACN", "EDR", "AutoReverseSystem", "BasePrice", "FuelInjectionType", "CoolingType", "Windows", "WheelBaseType",
+  // 14.12.2026: puhdas perusmalli Traficomin "Koko malli Suomessa" -lukuun (scripts/traficom-malli.mjs)
+  "Model"];
 const CACHE_V = 3; // nosta, kun FIELDS muuttuu: vanhat välimuistirivit haetaan uudelleen
+// Model lisättiin 14.12.2026 ilman versionnostoa: vanhoista riveistä haetaan uudelleen enintään MODEL_REFRESH / ajo (vPIC-kuorma pysyy pienenä),
+// siihen asti perusmalli puhdistetaan ilmoituksen tekstistä.
+const MODEL_REFRESH = 500;
 
 export async function decodeVins(root, vins) {
   const p = path.join(root, "data/vin_cache.json");
   let cache = {};
   try { cache = JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) {}
-  const todo = [...new Set(vins)].filter((v) => v && !(cache[v] && cache[v]._v >= CACHE_V));
+  const uniq = [...new Set(vins)].filter(Boolean);
+  const todo = uniq.filter((v) => !(cache[v] && cache[v]._v >= CACHE_V))
+    .concat(uniq.filter((v) => cache[v] && cache[v]._v >= CACHE_V && !cache[v].Model && !cache[v]._noModel).slice(0, MODEL_REFRESH));
   for (let i = 0; i < todo.length; i += 50) {
     const batch = todo.slice(i, i + 50);
     try {
@@ -36,6 +43,7 @@ export async function decodeVins(root, vins) {
       for (const r of j.Results || []) {
         const o = { _v: CACHE_V };
         for (const f of FIELDS) { const v = String(r[f] ?? "").trim(); if (v && v !== "Not Applicable" && v !== "0") o[f] = v; }
+        if (!o.Model) o._noModel = 1; // vPIC ei tunne mallia: ei haeta uudelleen
         if (r.VIN) cache[r.VIN] = o;
       }
     } catch (e) { console.error("vPIC", e.message); }

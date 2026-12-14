@@ -610,7 +610,12 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function gear(t) { return !t ? "" : /MANUAL|MT\b|STICK/i.test(t) ? "Manuaali" : "Automaatti"; }
   var RARE = 1500;
   function isRare(c) { return c.fleet != null && c.fleet < RARE; }
-  function fleetTxt(c) { return c.fleet === 0 ? "ei yhtään" : fmt(c.fleet) + " kpl"; }
+  /* Traficom-kappalemäärät (Patrik 14.12.2026): Sama malli <= Koko malli aina; ei löydy = "0 kpl", tunnistamaton malli = "Ei tiedossa" */
+  function sameN(c) { return c.fleet != null && c.fleetModel != null ? Math.min(c.fleet, c.fleetModel) : c.fleet; }
+  function kplTxt(n, c) { return n != null ? fmt(n) + " kpl" : c.perusMalli === null ? "Ei tiedossa" : ""; }
+  function fleetTxt(c) { return kplTxt(sameN(c), c); }
+  /* Puuttuva mittarilukema (Patrik 14.12.2026): null / tyhjä / 0 km käytetyssä autossa näytetään viivana, ei "0 km" */
+  function kmTxt(c) { return c.km == null || c.kmPuuttuu || (!(+c.km > 0) && +c.year < new Date().getFullYear()) ? "–" : fmt(c.km) + " km"; }
   // Haku: kirjoitettu teksti osuu, jos se löytyy nimestä (kirjainkoolla ei väliä)
   // "|" erottaa vaihtoehdot (esim. etusivun korityypit: Sedan|Coupé)
   /* Etusivun hakulomake käyttää samoja suodattimia ja samaa logiikkaa kuin Autot-sivu */
@@ -756,7 +761,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function card(c) {
     /* Jokaisella kortilla samat neljä tietoa samassa järjestyksessä (Patrik 7.12.2026); puuttuva tieto näkyy viivana */
     var eng = cardEng(c).replace(/[()]/g, "").replace(".", ",");
-    var rows = [["Vuosimalli", c.year], ["Mittarilukema", c.km != null ? fmt(c.km) + " km" : ""], ["Polttoaine", String(c.fuel || "").replace(/\s*\(.*\)\s*$/, "")], ["Moottori", c.fuel === "Sähkö" ? "Sähkö" : eng ? eng + " l" : ""]];
+    var rows = [["Vuosimalli", c.year], ["Mittarilukema", kmTxt(c)], ["Polttoaine", String(c.fuel || "").replace(/\s*\(.*\)\s*$/, "")], ["Moottori", c.fuel === "Sähkö" ? "Sähkö" : eng ? eng + " l" : ""]];
     var sp = rows.map(function (r) { return "<dt>" + r[0] + ":</dt><dd>" + esc(r[1] || "–") + "</dd>"; }).join("");
     var n = Math.max(+c.photos || 1, 1);
     return '<a class="car" data-id="' + esc(c.id) + '" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
@@ -764,7 +769,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<div class="cmain"><h3><span class="tt">' + esc(cardName(c)) + '</span></h3><dl class="specs">' + sp + "</dl>" +
       (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + eiRekHtml(c) + "</div>" +
       '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + alkHtml(c) + '</b><small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
-      '<div class="row arvo r1"><span>Sama malli Suomessa</span> <b' + (isRare(c) ? ' class="rc"' : "") + ">" + (c.fleet != null ? fleetTxt(c) : "–") + "</b></div>" +
+      '<div class="row arvo r1"><span>Sama malli Suomessa</span> <b' + (isRare(c) ? ' class="rc"' : "") + ">" + (fleetTxt(c) || "–") + "</b></div>" +
       conf(c) +
       "</div></a>";
   }
@@ -898,6 +903,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Kilometrikorjaus (Patrik 13.12.2026, scripts/verotusarvo.mjs kmKorjaus): mittarilukema vs. tyypillinen ajo (18 000 km/v x ikä) */
   function kmAdjTxt(K) {
     var f = function (n) { return fmt(n) + " km"; };
+    if (K.puuttuu) return "Mittarilukema puuttuu ilmoituksesta: laskennassa on käytetty saman ikäisen auton tyypillistä ajoa noin " + f(K.km) + " (ei 0 km). Tarkista todellinen mittarilukema myyjältä.";
     return "Mittarilukema " + f(K.km) + ", saman ikäisen auton tyypillinen ajo noin " + f(K.typ) + ". Verohallinnon päätösten ikä- ja km-malli on mukana arvossa; vaikutus tyypilliseen ajoon verrattuna " + (K.effPct >= 0 ? "+" : "−") + String(Math.abs(K.effPct)).replace(".", ",") + " %." + (K.cut ? " Korjausta leikattu ääripäissä (" + esc(K.why) + "): arvo " + (K.factor < 1 ? "laski" : "nousi") + " " + String(Math.abs(Math.round((K.factor - 1) * 1000) / 10)).replace(".", ",") + " %." : "");
   }
   function carbNote(A) {
@@ -1121,14 +1127,14 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
         '<div class="ln sum"><div class="t">' + (exact(c) ? "Autovero" : "Autoveroarvio") + '</div><div class="d">' + (A.same ? "a- ja b-tavan keskiarvo, " : "") + "vaihteluväli " + rng(R.tax[0], R.tax[1]) + '</div><div class="v">' + eur(A.avg) + "</div></div>";
     }
     var SP = (c.spec || []).map(function (x) { return EVC ? (x[0] === "Moottori" ? ["Moottori", "Sähkö"] : x) : x; }), has = function (k) { return SP.some(function (x) { return x[0] === k; }); };
-    var facts = [["Vuosimalli", c.year], ["Varustelu", c.trim], ["Ajettu", fmt(c.km) + " km"], ["Väri", c.color], ["Sisustus", c.interior], ["Valmistajan sertifioima käytetty (CPO)", c.cpo ? "Kyllä" : ""]]
+    var facts = [["Vuosimalli", c.year], ["Varustelu", c.trim], ["Ajettu", kmTxt(c)], ["Väri", c.color], ["Sisustus", c.interior], ["Valmistajan sertifioima käytetty (CPO)", c.cpo ? "Kyllä" : ""]]
       .concat(has("Moottori") ? [] : [["Moottori", EVC ? "Sähkö" : c.engine]])
       .concat(has("Polttoaine") ? [] : [["Käyttövoima", c.fuel]])
       .concat(has("Vaihteisto") ? [] : [["Vaihteisto", gear(c.transmission)]])
       .concat(has("Veto") ? [] : [["Veto", ({ AWD: "Neliveto (AWD)", "4WD": "Neliveto (4WD)", FWD: "Etuveto", RWD: "Takaveto" })[c.drivetrain] || c.drivetrain]])
       .concat(SP)
       .concat(has("Teho (valmistaja)") || !(c.hp || A.kw) ? [] : [["Teho", tehoTxt(c, A, 1)]])
-      .concat([["Teho autoverolaskennassa", A.kw ? (kwHvOk(c, A) ? Math.round(A.kw / 0.7355) + " hv / " : "") + A.kw + " kW" : ""], ["Sama malli Suomessa" + ((function () { var AB = { "bensiini": "bens.", "diesel": "dies.", "hybridi": "hybr.", "avoauto": "avo", "farmari": "farm.", "viistoperä": "viistop.", "sedan": "sedan" }; var w = (c.gen ? ["kori " + c.gen[0] + (c.gen[1] < 2090 ? " – " + c.gen[1] : " –")] : []).concat((c.fleetWhy || []).map(function (x) { return AB[x] || x; })).slice(0, 3); return w.length ? " (" + w.join(", ") + ")" : ""; })()), c.fleet != null ? fleetTxt(c) : ""], ["Koko malli Suomessa", c.fleetModel != null ? (c.fleetModel === 0 ? "ei yhtään" : fmt(c.fleetModel) + " kpl") : ""], ["Myynnissä Suomessa (Nettiauto)", c.fiMkt ? c.fiMkt.n + " kpl, pyyntihinta yleensä " + (c.fiMkt.lo === c.fiMkt.hi ? eur(c.fiMkt.med) : fmt(c.fiMkt.lo) + " – " + eur(c.fiMkt.hi)) : ""], ["Sijainti", [c.city, c.state].filter(Boolean).join(", ")], ["VIN", /^[A-HJ-NPR-Z0-9]{17}$/i.test(c.vin) ? c.vin : ""]])
+      .concat([["Teho autoverolaskennassa", A.kw ? (kwHvOk(c, A) ? Math.round(A.kw / 0.7355) + " hv / " : "") + A.kw + " kW" : ""], ["Sama malli Suomessa" + ((function () { var AB = { "bensiini": "bens.", "diesel": "dies.", "hybridi": "hybr.", "avoauto": "avo", "farmari": "farm.", "viistoperä": "viistop.", "sedan": "sedan" }; var w = (c.gen ? ["kori " + c.gen[0] + (c.gen[1] < 2090 ? " – " + c.gen[1] : " –")] : []).concat((c.fleetWhy || []).map(function (x) { return AB[x] || x; })).slice(0, 3); return w.length ? " (" + w.join(", ") + ")" : ""; })()), fleetTxt(c)], ["Koko malli Suomessa" + (c.perusMalli ? " (" + c.perusMalli + ", kaikki versiot)" : ""), kplTxt(c.fleetModel, c)], ["Myynnissä Suomessa (Nettiauto)", c.fiMkt ? c.fiMkt.n + " kpl, pyyntihinta yleensä " + (c.fiMkt.lo === c.fiMkt.hi ? eur(c.fiMkt.med) : fmt(c.fiMkt.lo) + " – " + eur(c.fiMkt.hi)) : ""], ["Sijainti", [c.city, c.state].filter(Boolean).join(", ")], ["VIN", /^[A-HJ-NPR-Z0-9]{17}$/i.test(c.vin) ? c.vin : ""]])
       .concat(c.titleStatus ? [["Title (USA)", /^clean/i.test(c.titleStatus) ? "Puhdas (Clean title)" : /rebuil/i.test(c.titleStatus) ? "Rebuilt (korjattu vaurioauto)" : /salvage/i.test(c.titleStatus) ? "Salvage (vaurioauto)" : c.titleStatus]] : [])
       .concat(c.fb ? [["Myyjä", c.fb.seller === "private" ? "Yksityishenkilö" : ""], ["Omistajia", c.fb.owners || ""], ["Title (USA)", c.fb.title === "CLEAN" ? "Puhdas (clean title)" : "Myyjä ei ilmoittanut, tarkistetaan ennen ostoa"]] : [])
       .filter(function (f) { return f[1]; });
@@ -1153,7 +1159,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     facts = facts.map(function (f) { return f[0] === "__CONS__" ? '<span class="frow">' + f[1].map(box).join("") + "</span>" : box(f); }).join("");
     root.innerHTML =
       '<a class="back" href="#" aria-label="Takaisin kaikkiin autoihin"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>' +
-      '<div class="hd">' + gallery(c) + '<div class="info"><div class="ttl"><h1>' + esc(cardName(c)) + '</h1>' + favBtn(c) + "</div>" + '<p class="spec dsp">' + [fmt(c.km) + " km", c.fuel, (cardEng(c) ? cardEng(c).replace(/[()]/g, "").replace(".", ",") + " l" : ""), tehoTxt(c, A, 0)].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" +
+      '<div class="hd">' + gallery(c) + '<div class="info"><div class="ttl"><h1>' + esc(cardName(c)) + '</h1>' + favBtn(c) + "</div>" + '<p class="spec dsp">' + [kmTxt(c), c.fuel, (cardEng(c) ? cardEng(c).replace(/[()]/g, "").replace(".", ",") + " l" : ""), tehoTxt(c, A, 0)].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" +
       '<div><small style="color:var(--muted)">Hinta Suomessa rekisteröitynä</small><div class="big"><span class="xmid" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</span>' + alkHtml(c, 1) + '</div><div class="bigr"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>" + saveBadge(c, 1) + conf(c) +
       '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title)) + '">Kysy lisätietoa</a>' + ebayBox(c) +
       "</div></div>" + eiRekHtml(c, 1) +
