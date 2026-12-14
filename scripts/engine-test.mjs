@@ -49,6 +49,11 @@ const USA = [
   ["Chevrolet Tahoe 2006 (pre-2008)", "1GNEK13Z36R000013", "PA", 2006, "CHEVROLET", "TAHOE", "LT 5.3L V8", 9000, 239, 330, "B", "", {}],
   ["Ford Mustang GT 1999 (pre-2001)", "1FAFP42X3XF000014", "NJ", 1999, "FORD", "MUSTANG", "GT 4.6L V8", 9000, 194, 300, "B", "", {}],
   ["Tesla Model 3 (BEV)", "5YJ3E1EA6PF000015", "CA", 2023, "TESLA", "MODEL 3", "Long Range AWD", 30000, 324, 0, "E", "", {}],
+  // Vanhat autot (14.12.2026): Verohallinnon ikäluokkataulukko (<= 1992 38 %, 1993–1997 35 %), ikäpolynomin rajaus, yläraja 50 %
+  ["Land Rover Defender 1979 (ikäluokka <= 1992)", "SALLDVAD7XA000016", "NJ", 1979, "LAND ROVER", "DEFENDER", "", 35000, 57, 0, "B", "", {}],
+  ["Land Rover Defender 90 1994 (ikäluokka 1993–1997)", "SALLDVAD9RA000017", "NJ", 1994, "LAND ROVER", "DEFENDER 90", "", 55000, 83, 0, "D", "", {}],
+  ["Land Rover Defender 1997 (ikäluokka 1993–1997)", "SALLDVAD1VA000018", "NJ", 1997, "LAND ROVER", "DEFENDER", "", 45000, 83, 0, "D", "", {}],
+  ["Ford Mustang LX 1993 (ikäluokka 1993–1997)", "1FACP41E5PF000019", "FL", 1993, "FORD", "MUSTANG", "LX 5.0", 12000, 168, 0, "B", "", {}],
 ];
 // RAM-autot haetaan ilmoituksen nimellä (RAM 1500): calc-vero.js etsii itse myös Verohallinnon nimen DODGE "RAM 1500" (veroNames).
 // Verohallinnon ohje (Patrik 9.12.2026, scripts/verotusarvo.mjs): USA-autolla ei ole EU-CO2:ta → CO2 ja veroprosentti kokonaismassasta ja
@@ -71,7 +76,7 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   // CO2 ja veroprosentti: sähköauto 0 g/km; muut kokonaismassasta (USA-auto, ei EY-tyyppihyväksyntää). Ennen 2008: vertailuvero (oldRate, TC = null).
   const TC = ev ? null : taxCo2({ X, M, make: mk, models: [md], kw, reg, ptype: fu, cc: 0, VF, year, body: vp.BodyClass, origin: "US", table: MASS });
   const co2u = ev ? 0 : TC ? TC.co2 : co2, Wu = TC ? false : W;
-  const r = M.rate(reg, co2u, Wu, ev), e = M.estimate({ reg, co2: co2u, wltp: Wu, ev, make: mk, model: md, kw, km: 60000, fu });
+  const r = M.rate(reg, co2u, Wu, ev), e = M.estimate({ reg, co2: co2u, wltp: Wu, ev, make: mk, model: md, kw, km: 60000, fu, my: year });
   const p = r ? r.p : e.p, pA = TC ? TC.pA : [p, p];
   const car = usd / FX, ship = S.lansiosavaltiot.includes(st) ? S.kuljetus.lansi : S.kuljetus.ita;
   // Verotusarvo: päätökset, harvinaisille takaisinmaksu (EU) tai tuontihinta (rareValue)
@@ -378,6 +383,25 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const n2 = vehicleFacts({ BodyClass: "Pickup", GVWR: "Class 3: 10,001 - 14,000 lb (4,536 - 6,350 kg)", DisplacementL: 6.7, CabType: "Crew Cab", BedLengthIN: 67, WheelBaseShort: 149 }, { make: "RAM", model: "2500" });
   const B = priceBreakdown({ S, VF: n2, vin: "3C6UR5DL5LG000003", state: "TX", car: 40000, ship: 2000, year: 2020, make: "RAM", model: "2500", trim: "", text: "", p: 30, pLo: 30, pHi: 30, V: 60000, VLo: 55000, VHi: 65000, taxLo: 0, taxHi: 0, tax: 0 });
   if (B.DU.rate !== 0.22 || !B.DU.n2 || B.usSave !== 0) { console.error("VIRHE (N2-tulli):", JSON.stringify(B.DU), B.usSave); process.exit(1); } }
+// Vanhat autot (Patrik 14.12.2026): ikäluokkataulukko, 50 % yläraja ja verotusarvon räjähdyssuoja (ikäpolynomi ei ekstrapoloi aineiston yli)
+{ const fail = (m, x) => { console.error("VIRHE (vanhat autot):", m, JSON.stringify(x)); process.exit(1); };
+  const pOf = (reg, my) => M.estimate({ reg, co2: 0, wltp: false, ev: false, make: "FORD", model: "MUSTANG", kw: 150, km: 100000, fu: "B", my }).p;
+  for (const [reg, my, ex] of [["1978-10-01", 1979, 38], ["1991-06-01", 0, 38], ["1992-12-31", 0, 38], ["1993-01-01", 0, 35], ["1997-12-31", 0, 35], ["1998-01-01", 0, 32], ["2002-12-31", 0, 32], ["2003-01-01", 0, 29], ["2007-12-31", 0, 29], ["1992-10-01", 1993, 35], ["1997-10-01", 1998, 32], ["2002-10-01", 2003, 29]])
+    if (pOf(reg, my) !== ex) fail("ikäluokka " + reg + " my " + my, [pOf(reg, my), ex]);
+  // 2008 ja myöhemmin: CO2-taulukko, ei ikäluokkataulukkoa
+  if (M.rate("2008-01-01", 150, false, false).p === 29) fail("2008 käyttää CO2-taulukkoa", M.rate("2008-01-01", 150, false, false));
+  // Yläraja 50 %: mikään CO2-arvo eikä pOv-ohitus ylitä
+  for (const reg of ["2008-01-01", "2009-06-01", "2013-01-01", "2017-01-01", "2019-06-01"]) for (const W of [false, true]) for (let c = 0; c <= 400; c += 5) { const r = M.rate(reg, c, W, false); if (r && r.p != null && r.p > 50) fail("p > 50 %", [reg, W, c, r.p]); }
+  if (M.estimate({ reg: "1990-01-01", co2: 0, wltp: false, ev: false, make: "FORD", model: "MUSTANG", kw: 150, km: 1000, fu: "B", price: 10000, pOv: 80, pSrc: "testi" }).p !== 50) fail("pOv > 50 ei rajattu", 0);
+  // Räjähdyssuoja: nelitahoinen haku (1979–1997) ei tuota järjetöntä verotusarvoa millään teholla / km:llä (aiemmin 10^7 – 10^31 €)
+  for (const [mk, md, y] of [["LAND ROVER", "DEFENDER", 1979], ["LAND ROVER", "DEFENDER 90", 1994], ["LAND ROVER", "DEFENDER", 1997], ["FORD", "MUSTANG", 1993], ["FORD", "MUSTANG LX", 1993]])
+    for (let kw = 20; kw <= 450; kw += 10) for (const km of [0, 100000, 400000]) for (const fu of ["B", "D"]) {
+      const e = M.estimate({ reg: (y - 1) + "-10-01", co2: 0, wltp: false, ev: false, make: mk, model: md, kw, km, fu, my: y });
+      if (e && !e.error && e.V && !(e.V < 1e6 && e.taxHigh < 5e5)) fail("verotusarvo räjähti", [mk, md, y, kw, km, fu, e.V, e.taxHigh]); }
+  // Hintaerittely: autovero = verotusarvo x p <= 50 % verotusarvosta, loppuhinta järkevä (< 1 M€) neljälle autolle
+  const OLD = price.slice(-4);
+  for (const x of OLD) { if (x.p > 50 || !(x.total[2] < 1e6) || !(x.autovero[1] <= x.V[2] * 0.5 + 1)) fail("vanhan auton hinta", x); }
+  if (OLD.map((x) => x.p).join() !== "38,35,35,35") fail("vanhojen autojen veroprosentit", OLD.map((x) => x.p)); }
 const gotP = JSON.stringify(price).replace(/},/g, "},\n"), fileP = path.join(ROOT, "tests/price-golden.json");
 if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", tulliEur: x.duty, valmistus: x.valmistus, usSave: x.usSave, autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–"), carb: x.carb ? x.carb.co2 + " g/km, " + x.carb.p + " % (massa " + x.carb.pMass + " %), säästö " + x.carb.save + " €" : "" })));
 
