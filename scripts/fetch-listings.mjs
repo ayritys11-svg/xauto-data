@@ -236,7 +236,7 @@ async function search(q, state) {
     const p = new URLSearchParams({ "vehicle.make": q.make, "vehicle.model": q.model, "vehicle.year": q.year, page: String(page), limit: String(LIMIT) });
     if (state) p.set("retailListing.state", state);
     if (q.price) p.set("retailListing.price", q.price);
-    p.set("retailListing.miles", "1-" + S.maxMailit);
+    p.set("retailListing.miles", "0-" + S.maxMailit); // 0 sallittu (uudet / esittelyautot, Patrik 14.12.2026)
     if (adCalls >= AD_MAX) { FAILED.add(q.make + "|" + q.model); console.error("auto.dev: ajon hakuraja", AD_MAX, "täynnä"); break; }
     adCalls++;
     const url = "https://api.auto.dev/listings?" + p.toString();
@@ -282,7 +282,7 @@ async function searchMCZip(q, ZIP) {
   const p = new URLSearchParams({ api_key: MCKEY, make: q.make, model: q.model, zip: ZIP, radius: String(S.marketcheckRadius || 100), car_type: "used", rows: "50", start: String(pg * 50) });
   if (q.year) { const [a, b] = String(q.year).split("-").map(Number); const ys = []; for (let y = a; y <= (b || a); y++) ys.push(y); p.set("year", ys.join(",")); }
   if (q.price) p.set("price_range", q.price);
-  p.set("miles_range", "1-" + S.maxMailit);
+  p.set("miles_range", "0-" + S.maxMailit); // 0 sallittu (uudet / esittelyautot, Patrik 14.12.2026)
   try {
     // ilmaistaso: enintään 5 hakua sekunnissa -> tauko jokaisen haun väliin ja yksi uusintayritys, jos raja tulee vastaan
     let res;

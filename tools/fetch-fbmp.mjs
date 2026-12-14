@@ -155,7 +155,7 @@ function reason(c) {
   if (c.dist == null || c.dist > C.radiusMiles) return "etäisyys";
   if (!c.year || c.year < C.minYear) return "vuosi";
   if (!c.priceUsd || c.priceUsd < (C.minPrice || 0)) return "hinta";
-  if (!c.miles || c.miles > C.maxMiles) return "mailit";
+  if (c.miles != null && c.miles > C.maxMiles) return "mailit"; // puuttuva (null) ja vahvistettu 0 sallittu (Patrik 14.12.2026)
   if (!c.make || !c.model) return "malli";
   if (/\b(lease|takeover|down ?payment|parts|part out|salvage|rebuilt)\b/i.test(c.titleRaw)) return "teksti";
   if (/\b(part out|for parts|salvage title|rebuilt title|flood|not running|doesn'?t run|does not run|mechanic special|lease (takeover|transfer))\b/i.test(c.description)) return "teksti";

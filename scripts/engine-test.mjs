@@ -449,6 +449,15 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const kmTxt = new Function("fmt", src + "; return kmTxt;")((n) => String(n));
   for (const c of [{ km: null, year: 2015 }, { km: undefined, year: 2015 }, { km: 0, year: 2015 }, { km: "", year: 2015 }, { km: null, kmPuuttuu: true, year: 2015 }, { km: 0, kmPuuttuu: true, kmVahvistettu: true, year: 2015 }]) if (kmTxt(c) !== "–") fail("tuntematon km ei näy viivana", c);
   for (const c of [{ km: 0, kmVahvistettu: true, year: 2015 }, { km: 0, kmVahvistettu: true, year: 2026 }]) if (kmTxt(c) !== "0 km") fail("vahvistettu 0 km ei näy muodossa 0 km", c);
+  // Hakurajaukset sallivat 0 mailia (Patrik 14.12.2026): MarketCheck / auto.dev 0..max, FB ei hylkää puuttuvaa tai 0:aa
+  const FLs = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8"), FBs = fs.readFileSync(path.join(ROOT, "tools/fetch-fbmp.mjs"), "utf8");
+  if (!/"miles_range", "0-"/.test(FLs) || !/"retailListing\.miles", "0-"/.test(FLs) || /"(miles_range|retailListing\.miles)", "1-"/.test(FLs)) fail("MarketCheck / auto.dev mailirajaus pitää olla 0..max", 0);
+  const fbRule = (FBs.match(/if \(([^\n]*)\) return "mailit";/) || [])[1];
+  if (!fbRule || /!c\.miles/.test(fbRule)) fail("FB hylkää puuttuvan tai 0 mailin auton", fbRule);
+  { const f = new Function("c", "C", "return " + fbRule), C0 = { maxMiles: 150000 };
+    if (f({ miles: null }, C0) || f({ miles: 0 }, C0) || !f({ miles: 200000 }, C0)) fail("FB mailisääntö: null ja 0 sallittu, yli max hylätään", fbRule); }
+  // Lähde ilmoittaa 0 -> kmVahvistettu; tyhjä -> ei (calc-putki ei muuta puuttuvaa nollaksi)
+  if (!/miles === 0 \? \{ kmVahvistettu: true \}/.test(FLs)) fail("kmVahvistettu puuttuu fetch-listings.mjs:stä", 0);
   if (kmTxt({ km: 12000, year: 2015 }) !== "12000 km") fail("km-teksti", kmTxt({ km: 12000, year: 2015 }));
   if (/\(c\.km\)\s*\+\s*" km"/.test(LJ.replace(src, "")) || (LJ.match(/kmTxt\(c\)/g) || []).length < 3) fail("listings.js: kortti ja ilmoitus käyttävät kmTxt()", 0);
   if (!/Ei tiedossa/.test(LJ) || !/Math\.min\(c\.fleet, c\.fleetModel\)/.test(LJ)) fail("listings.js: Ei tiedossa / sama <= koko", 0); }
