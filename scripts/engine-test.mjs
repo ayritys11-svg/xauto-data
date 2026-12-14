@@ -92,7 +92,7 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const R = (a) => a.map(Math.round);
   price.push({ name, ...(e.vMake ? { vero: e.vMake + " " + e.vModel } : {}), luokka: B.dc.id, tulli: Math.round(B.DU.rate * 100), duty: Math.round(B.dutyLo), valmistus: B.made.fi, usSave: B.usSave, vat: R([B.vatLo, B.vatHi]),
     co2: TC ? { v: TC.co2, m: TC.method, kg: [TC.mass.lo, TC.mass.hi] } : null, p, pA, V: R([VLo, V, VHi]), menetelma: method, ...(eu ? { eu: eu.country + " " + eu.med } : {}), autovero: R([B.tLo, B.tHi]),
-    coc: B.eu.coc, lights: B.eu.lights, ...(B.eu.lightParts ? { valot: B.eu.lightParts.map((x) => x.k + " " + x.r.join("–")) } : {}), ...(B.usZero ? { usZero: true, dutyStd: Math.round(B.dutyStd) } : {}), lim: B.eu.lim, mod: B.eu.mod, grp: B.grp, total: R([B.totLo, B.totHi, B.totMid]), warn: B.warn.length, ...(carb ? { carb } : {}) });
+    coc: B.eu.coc, lights: B.eu.lights, ...(B.eu.lightParts ? { valot: B.eu.lightParts.map((x) => x.k + " " + x.r.join("–")) } : {}), ...(B.usZero ? { usZero: true, dutyStd: Math.round(B.dutyStd) } : {}), lim: B.eu.lim, ...(B.aes ? { aes: B.aes.map(Math.round) } : {}), mod: B.eu.mod, grp: B.grp, total: R([B.totLo, B.totHi, B.totMid]), warn: B.warn.length, ...(carb ? { carb } : {}) });
 }
 // Verohallinnon ohjeen säännöt (Patrik 9.12.2026): massataulukko, EPA ei kelpaa, 24 kk varusteraja, takaisinmaksukaava, yleisten mallien Nettiauto-haku
 { const fail = (m, x) => { console.error("VIRHE (verotusarvo):", m, JSON.stringify(x)); process.exit(1); };
@@ -227,7 +227,7 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
 // EU-muutostyöt (Patrik 11.12.2026, scripts/mods.mjs): todistus ennen 2001 omana hintanaan, ajoneuvokohtainen valomuutoslaskuri (osat summautuvat)
 { const { modCosts } = await import("./mods.mjs"), VO = { ...S.valomuutokset, luokat: undefined }, fail = (m, x) => { console.error("VIRHE (muutostyöt):", m, JSON.stringify(x)); process.exit(1); };
   const o = modCosts({ year: 1999, make: "FORD", model: "MUSTANG", trim: "GT", text: "", n2: false, M: S.muutoskulut, VL: VO });
-  if (o.cocWhy !== "vanha" || o.coc.join() !== S.muutoskulut.cocVanha.join()) fail("todistus ennen 2001", o);
+  if (o.cocWhy !== "usa" || o.coc.join() !== S.muutoskulut.cocUSA.join()) fail("USA-merkki vm 1999 → cocUSA (ei enää ennen 2001 -erikoishintaa)", o);
   if (!o.lightParts || o.lightParts.length !== 4 || o.lights[0] !== o.lightParts.reduce((a, x) => a + x.r[0], 0) || o.lights[1] !== o.lightParts.reduce((a, x) => a + x.r[1], 0)) fail("valomuutoksen osat", o);
   if (o.lightParts[0].r.join() !== VO.takavilkut.polttimo.join() || o.lightParts[3].r.join() !== VO.ajovalot.halogeeni.join()) fail("ennen 2001: polttimo + halogeeni", o.lightParts);
   const ram = modCosts({ year: 2020, make: "RAM", model: "1500", trim: "Big Horn", text: "", n2: false, M: S.muutoskulut, VL: VO });
@@ -236,6 +236,34 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   if (ram.lightParts[0].r.join() !== VO.takavilkut.ohjelmointi.join() || kr.lightParts[0].r.join() !== VO.takavilkut.led.join() || mx.lightParts[3].r.join() !== VO.ajovalot.matrix.join() || mx.lightParts[0].r[1] !== 0) fail("valotekniikka (RAM ohjelmointi / King Ranch LED / Matrix)", [ram.lightParts, kr.lightParts, mx.lightParts]);
   const old = modCosts({ year: 2020, make: "RAM", model: "1500", trim: "", text: "", n2: false, M: S.muutoskulut, VL: { ...VO, kaytossa: false } });
   if (old.lightParts || old.lights.join() !== S.muutoskulut.valotHalpa.join()) fail("valomuutokset kaytossa false → vanha luokkahinta", old); }
+// Todistus-, doc fee-, AES- ja N2-rajoitintarkennukset (Patrik 14.12.2026, scripts/mods.mjs, docfee.mjs, price.mjs)
+{ const { modCosts } = await import("./mods.mjs"), { docFee } = await import("./docfee.mjs"), fail = (m, x) => { console.error("VIRHE (todistus/docfee/AES):", m, JSON.stringify(x)); process.exit(1); };
+  const M = S.muutoskulut, mc = (year, make, n2) => modCosts({ year, make, model: "X", trim: "", text: "", n2: !!n2, M, VL: S.valomuutokset });
+  const a = mc(1997, "FORD"), b = mc(1998, "FORD"), c = mc(1998, "BMW"), d = mc(2021, "MERCEDES-BENZ"), e = mc(1990, "BMW"), f = mc(2020, "RAM", true), g = mc(1997, "CHEVROLET", true), h = mc(2020, "TOYOTA");
+  if (a.cocWhy !== "ennen1998" || a.coc.join() !== "0,0") fail("vm 1997 → 0 €", a);
+  if (b.cocWhy !== "usa" || b.coc.join() !== "550,850") fail("USA-merkki vm 1998 → 550–850", b);
+  if (c.cocWhy !== "eu" || c.coc.join() !== "250,350" || d.coc.join() !== "250,350") fail("eurooppalainen merkki vm 1998+ → 250–350", [c, d]);
+  if (e.cocWhy !== "ennen1998" || e.coc.join() !== "0,0") fail("eurooppalainen vm 1990 → 0 €", e);
+  if (f.cocWhy !== "N2" || f.coc.join() !== "250,450" || g.coc.join() !== "0,0") fail("N2 vm 1998+ ennallaan, N2 vm 1997 → 0", [f, g]);
+  if (h.cocWhy !== "usa" || h.coc.join() !== "550,850") fail("japanilainen merkki ilman EU-hyväksyntää = 550–850", h);
+  const tuned = modCosts({ year: 2020, make: "FORD", model: "F150", trim: "", text: "lifted with lift kit", n2: false, M, VL: S.valomuutokset });
+  if (tuned.coc.join() !== [550 + M.muutosLisa[0], 850 + M.muutosLisa[1]].join()) fail("viritetty: lisävaraus kuten ennen", tuned.coc);
+  if (f.lim.join() !== "550,750" || mc(2020, "FORD").lim !== null) fail("N2-rajoitin 550–750, muille ei riviä", [f.lim, mc(2020, "FORD").lim]);
+  // Doc Fee vain tekstistä, ei arvauksia, 50–1 500 $
+  for (const [t, w] of [["Plus $599 doc fee", 599], ["Doc fee: $1,299", 1299], ["documentation fee of $85 applies", 85], ["dealer fee $495", 495], ["Processing Fee - $250", 250], ["$699 dealer processing fee", 699],
+    ["No doc fee!", null], ["doc fee waived $599", null], ["Doc fee $0", null], ["doc fee $2500", null], ["doc fee $49", null], ["Price excludes doc fee", null], ["", null], [undefined, null], ["Clean car, one owner $12,999", null]]) {
+    const r = docFee(t); if ((r ? r.usd : null) !== w) fail("docFee: " + t, r);
+  }
+  // Hintaerittely: AES omana arviorivinä (kuuluu hintaan), Doc Fee vain kun tekstistä löytyy
+  const VFd = vehicleFacts({}, { make: "FORD", model: "MUSTANG" });
+  const bd = (x) => priceBreakdown({ S, VF: VFd, vin: "1FA6P8CF0J5000002", state: "TX", car: 20000, ship: 1500, year: 2018, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 20, pLo: 20, pHi: 20, V: 40000, VLo: 38000, VHi: 42000, taxLo: 8000, taxHi: 8000, tax: 8000, fxRate: 1.1, ...x });
+  const b0 = bd({}), b1 = bd({ docFeeUsd: 599 }), b2 = bd({ docFeeUsd: 5000 }), b3 = bd({ state: "ON" });
+  if (!b0.aes || Math.abs(b0.aes[0] - 150 / 1.1) > 1e-6 || Math.abs(b0.aes[1] - 250 / 1.1) > 1e-6 || b0.docFee !== 0) fail("AES 150–250 $ / kurssi, ei doc feetä", [b0.aes, b0.docFee]);
+  if (Math.abs(b1.docFee - 599 / 1.1) > 1e-6 || Math.abs((b1.totMid - b0.totMid) - 599 / 1.1) > 1e-6 || Math.abs(b1.grp.bind[0] - b0.grp.bind[0] - Math.round(599 / 1.1)) > 1) fail("Doc Fee lisää hintaan ja sitoviin eriin", [b1.docFee, b1.totMid - b0.totMid]);
+  if (b2.docFee !== 0 || b2.totMid !== b0.totMid) fail("yli 1 500 $ ei Doc Feetä", b2.docFee);
+  if (b3.aes !== null || b3.docFee !== 0) fail("Kanada: ei AES eikä Doc Fee", [b3.aes, b3.docFee]);
+  const off = priceBreakdown({ S: { ...S, vienti: { aes: { kaytossa: false } } }, VF: VFd, vin: "1FA6P8CF0J5000002", state: "TX", car: 20000, ship: 1500, year: 2018, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 20, pLo: 20, pHi: 20, V: 40000, VLo: 38000, VHi: 42000, taxLo: 8000, taxHi: 8000, tax: 8000, fxRate: 1.1 });
+  if (off.aes !== null || Math.abs((b0.totMid - off.totMid) - 200 / 1.1) > 1e-6) fail("AES kaytossa false → ei riviä eikä hintaa", [off.aes, b0.totMid - off.totMid]); }
 // Traficomin ikärajat ja valotekniikka (Patrik 13.12.2026, settings.json → valomuutokset.luokat): kaikki kuusi luokkaa, erittelyn työvaiheet ja summat
 { const { modCosts } = await import("./mods.mjs"), fail = (m, x) => { console.error("VIRHE (valoluokat):", m, JSON.stringify(x)); process.exit(1); };
   const VL = S.valomuutokset, M = S.muutoskulut, mid = (o) => (o.lights[0] + o.lights[1]) / 2;
