@@ -434,16 +434,21 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   if (TM.Z(TM.perusMalliKanta("FORD", "F-150 Lariat", null, keysOf("FORD"))) !== "F150" || koko("FORD", "F-150") !== koko("FORD", "F150")) fail("F-150 = F150", 0);
   if (TM.osuuMalliin("F1500", "F-150", "FORD") || !TM.osuuMalliin("2DMUSTANGGT", "MUSTANG", "FORD") || TM.osuuMalliin("RANGEROVERSPORT", "RANGE ROVER", "LAND ROVER")) fail("avainvertailu", 0);
   if (TM.samaMalliKpl(900, 500) !== 500 || TM.samaMalliKpl(null, 500) !== 0 || TM.samaMalliKpl(null, null) !== null || TM.samaMalliKpl(3, 500) !== 3) fail("sama <= koko", 0);
-  // 3) Puuttuva mittarilukema: laskentaan tyypillinen ajo, ei 0 km; sivulla "–"
+  // 3) Mittarilukema: tuntematon (null/undefined/tyhjä) -> laskentaan tyypillinen ajo ja "–"; vahvistettu 0 -> 0 km laskentaan ja "0 km" (Patrik 14.12.2026)
   const now = new Date("2026-12-14T12:00:00Z");
-  const m0 = mittarilukema({ miles: 0, year: 2015, reg: "2014-10-01", today: now }), mN = mittarilukema({ miles: undefined, year: 2011, reg: "2010-10-01", today: now });
-  if (m0.km !== null || !m0.puuttuu || !(m0.kmLaskenta > 200000) || mN.km !== null || !(mN.kmLaskenta > 0)) fail("puuttuva km laskennassa", [m0, mN]);
-  const mOk = mittarilukema({ miles: 10000, year: 2020, reg: "2019-10-01", today: now }), mNew = mittarilukema({ miles: 0, year: 2026, reg: "2025-10-01", today: now });
-  if (mOk.km !== 16093 || mOk.puuttuu || mNew.km !== 0 || mNew.puuttuu) fail("oikea km / uusi auto", [mOk, mNew]);
+  for (const raw of [null, undefined, "", "  ", NaN, -1]) { const m = mittarilukema({ miles: raw, year: 2015, reg: "2014-10-01", today: now });
+    if (m.km !== null || !m.puuttuu || !(m.kmLaskenta > 100000)) fail("tuntematon km ei anna tyypillistä ajoa", [raw, m]); }
+  const mN = mittarilukema({ miles: undefined, year: 2011, reg: "2010-10-01", today: now });
+  if (mN.km !== null || !(mN.kmLaskenta > 0)) fail("puuttuva km laskennassa", mN);
+  for (const raw of [0, "0"]) for (const [y, reg] of [[2015, "2014-10-01"], [2026, "2025-10-01"]]) { const m = mittarilukema({ miles: raw, year: y, reg, today: now });
+    if (m.km !== 0 || m.kmLaskenta !== 0 || m.puuttuu) fail("vahvistettu 0 km pitää säilyä nollana", [raw, y, m]); }
+  const mOk = mittarilukema({ miles: 10000, year: 2020, reg: "2019-10-01", today: now });
+  if (mOk.km !== 16093 || mOk.puuttuu) fail("oikea km", mOk);
   const LJ = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), src = (LJ.match(/function kmTxt\(c\) \{[^\n]*\}/) || [])[0];
   if (!src) fail("listings.js kmTxt puuttuu", 0);
   const kmTxt = new Function("fmt", src + "; return kmTxt;")((n) => String(n));
-  for (const c of [{ km: null, year: 2015 }, { km: undefined, year: 2015 }, { km: 0, year: 2015 }, { km: "", year: 2015 }, { km: null, kmPuuttuu: true, year: 2015 }]) if (kmTxt(c) !== "–") fail("puuttuva km ei näy viivana", c);
+  for (const c of [{ km: null, year: 2015 }, { km: undefined, year: 2015 }, { km: 0, year: 2015 }, { km: "", year: 2015 }, { km: null, kmPuuttuu: true, year: 2015 }, { km: 0, kmPuuttuu: true, kmVahvistettu: true, year: 2015 }]) if (kmTxt(c) !== "–") fail("tuntematon km ei näy viivana", c);
+  for (const c of [{ km: 0, kmVahvistettu: true, year: 2015 }, { km: 0, kmVahvistettu: true, year: 2026 }]) if (kmTxt(c) !== "0 km") fail("vahvistettu 0 km ei näy muodossa 0 km", c);
   if (kmTxt({ km: 12000, year: 2015 }) !== "12000 km") fail("km-teksti", kmTxt({ km: 12000, year: 2015 }));
   if (/\(c\.km\)\s*\+\s*" km"/.test(LJ.replace(src, "")) || (LJ.match(/kmTxt\(c\)/g) || []).length < 3) fail("listings.js: kortti ja ilmoitus käyttävät kmTxt()", 0);
   if (!/Ei tiedossa/.test(LJ) || !/Math\.min\(c\.fleet, c\.fleetModel\)/.test(LJ)) fail("listings.js: Ei tiedossa / sama <= koko", 0); }

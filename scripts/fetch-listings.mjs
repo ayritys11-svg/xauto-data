@@ -488,7 +488,11 @@ function evCons(mk, v, year) {
 function calc(L, fx) {
   const v = L.vehicle || {}, rl = L.retailListing || {};
   const vin = v.vin || L.vin;
-  const priceUsd = +rl.price || 0, miles = +rl.miles || +rl.mileage || +L.miles || 0;
+  const priceUsd = +rl.price || 0;
+  // Mittarilukema: puuttuva (null/undefined/tyhjä) pysyy nullina, vahvistettu 0 pysyy nollana (Patrik 14.12.2026). eBayn vanhat välimuistirivit (0 = puuttuva, ei milesOk-lippua) tulkitaan tuntemattomiksi.
+  let miles = [rl.miles, rl.mileage, L.miles].find((x) => x !== null && x !== undefined && String(x).trim() !== "" && isFinite(+x));
+  miles = miles === undefined ? null : +miles;
+  if (miles === 0 && ((L.src === "ebay" && !rl.milesOk))) miles = null;
   const year = +v.year;
   if (S.osavaltiot && S.osavaltiot.length && ![...S.osavaltiot, ...(S.marketcheckOsavaltiot || []), ...(L.src === "ebay" ? (S.ebay && S.ebay.osavaltiot) || [] : [])].includes(String(rl.state || "").toUpperCase())) return null;
   if (!vin || !priceUsd || !year || year < (L.src === "fb" ? S.fbMinVuosi || S.minVuosi : S.minVuosi)) { DBG && console.error("perustiedot puuttuu", vin); return null; }
@@ -695,7 +699,7 @@ function calc(L, fx) {
   return {
     id: vin, vin, year, make: v.make, model: v.model, trim: v.trim || "",
     title: [year, v.make, v.model, v.trim].filter(Boolean).join(" "),
-    miles, km: kmPuuttuu ? null : km, ...(kmPuuttuu ? { kmPuuttuu: true, kmOletus: km } : {}), engine: v.engine || "", fuel: F.fi, drivetrain: v.drivetrain || "", transmission: v.transmission || "",
+    miles, km: kmPuuttuu ? null : km, ...(miles === 0 ? { kmVahvistettu: true } : {}), ...(kmPuuttuu ? { kmPuuttuu: true, kmOletus: km } : {}), engine: v.engine || "", fuel: F.fi, drivetrain: v.drivetrain || "", transmission: v.transmission || "",
     img: rl.primaryImage || "", photos: rl.photoCount || 0, ...(rl.photoList && rl.photoList.length ? { photoList: rl.photoList.slice(0, 40) } : {}), ...(L.src ? { src: L.src } : {}), ...(L.mcId ? { mcId: L.mcId } : {}), ...(L.ebayId ? { ebayId: L.ebayId, es: L.es, ebayUrl: L.ebayUrl || "", priceAt: L.priceAt || "" } : {}),
     color: v.exteriorColor || v.color || "", interior: v.interiorColor || "", cpo: !!(rl.cpo || rl.certified), oneOwner: !!((L.history && L.history.oneOwner) || (L.mx && L.mx.c1)), ...(L.mx ? { mx: L.mx } : {}),
     country: /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US", city: rl.city || "", state: st, // myyjän nimeä ja linkkiä ei julkaista
@@ -841,7 +845,7 @@ if (!MOCK && !DISCOVER && !EBAY_SAMPLE) {
       if (!RECOMPUTE && c.seen && Date.now() - Date.parse(c.seen) > maxAge) { dropped++; continue; }
       have.add(c.vin); kept++;
       raw.push({ vin: c.vin, createdAt: c.listedAt, seen: c.seen, mz: c.mz, vehicle: { vin: c.vin, year: c.year, make: c.make, model: c.model, trim: c.trim, engine: c.engine, fuel: c.fuel === "Sähkö" ? "Electric" : c.fuel === "Hybridi" ? "Hybrid" : c.fuel === "Lataushybridi" ? "Plug-In Hybrid" : c.fuel === "Diesel" ? "Diesel" : "Gasoline", drivetrain: c.drivetrain, transmission: c.transmission, exteriorColor: c.color, interiorColor: c.interior },
-        retailListing: { price: c.priceUsd, miles: c.miles, state: c.state, city: c.city, primaryImage: c.img, photoCount: c.photos, photoList: c.photoList || readX(c.vin).p } , src: c.src, mcId: c.mcId, ...(c.ebayId ? { ebayId: c.ebayId, es: c.es, origin_country: c.origin_country, ebayUrl: c.ebayUrl, priceAt: c.priceAt } : {}), ...(c.ver ? { mx: { ver: c.ver } } : {}) });
+        retailListing: { price: c.priceUsd, miles: c.kmPuuttuu ? null : c.miles, ...(c.kmVahvistettu ? { milesOk: true } : {}), state: c.state, city: c.city, primaryImage: c.img, photoCount: c.photos, photoList: c.photoList || readX(c.vin).p } , src: c.src, mcId: c.mcId, ...(c.ebayId ? { ebayId: c.ebayId, es: c.es, origin_country: c.origin_country, ebayUrl: c.ebayUrl, priceAt: c.priceAt } : {}), ...(c.ver ? { mx: { ver: c.ver } } : {}) });
     }
     console.log(`Edellisestä ajosta säilytetty ${kept}, poistettu myytynä ${gone}, vanhentunut ${dropped}`);
   } catch (e) { console.error("Edelliset autot", e.message); }
