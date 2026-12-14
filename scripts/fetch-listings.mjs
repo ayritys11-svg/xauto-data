@@ -496,7 +496,7 @@ function calc(L, fx) {
     if (!TC && reg < "2008-01-01" && !(VF && VF.gvwr_kg_lo > 3500 && !VF.pickup)) {
       // Ennen 2008 käyttöön otettu (vuosimalliraja poistettu 11.12.2026): CO2-taulukkoa ei ole, vero lasketaan moottorin vanhalla
       // vertailuverosäännöllä (calc-vero.js oldRate, sama kuin laskurissa ja regressiotestissä: p = M.estimate().p)
-      const e0 = models.map((md) => M.estimate({ reg, co2: 0, wltp: false, ev: false, make: mk, model: md, kw, km, fu: F.fu })).find((x) => x && x.p != null && x.p > 0);
+      const e0 = models.map((md) => M.estimate({ reg, co2: 0, wltp: false, ev: false, make: mk, model: md, kw, km, fu: F.fu, my: year })).find((x) => x && x.p != null && x.p > 0);
       if (e0) { p = e0.p; pSrc = e0.pSource || "vertailuvero (ennen 2008)"; pA = [p, p]; co2src = "ennen 2008 käyttöön otettu: vertailuvero"; warn.push(...(e0.warnings || []).slice(0, 2)); }
       else { DBG && console.error("ei prosenttia (ennen 2008)", vin, mk, v.model); return null; }
     }
@@ -511,12 +511,12 @@ function calc(L, fx) {
   // 2) Verotusarvo (paras malli-nimi = pienin hajonta)
   let best = null;
   for (const md of models) {
-    const qa = { reg, co2: co2 || 0, wltp: W, ev: !!F.ev, make: mk, model: md, kw, km, fu: F.fu }, e = M.estimate(qa);
+    const qa = { reg, co2: co2 || 0, wltp: W, ev: !!F.ev, make: mk, model: md, kw, km, fu: F.fu, my: year }, e = M.estimate(qa);
     if (e && !e.error && e.V && (!best || e.s < best.s)) best = Object.assign(e, { md, _a: qa });
   }
   if (F.ev) {
     for (const md of models) {
-      const qa = { reg, co2: 100, wltp: W, ev: false, make: mk, model: md, kw, km, fu: F.fu }, e = M.estimate(qa);
+      const qa = { reg, co2: 100, wltp: W, ev: false, make: mk, model: md, kw, km, fu: F.fu, my: year }, e = M.estimate(qa);
       if (e && !e.error && e.V && (!best || e.s < (best.s || 9))) best = Object.assign(e, { md, _a: qa });
     }
   }
@@ -538,7 +538,7 @@ function calc(L, fx) {
     for (const k of Object.keys(AN.d)) { const p = k.split("|"); if (p[0] !== vmk || !nameHit(p[1], vnm)) continue; for (const w of Object.keys(AN.d[k].kw || {})) if (AN.d[k].kw[w][0] >= 10) cand.add(+w); }
     const near = [...cand].filter((w) => Math.abs(w - kw) / kw <= 0.12).sort((a, b) => Math.abs(a - kw) - Math.abs(b - kw));
     for (const w of near) {
-      const qa = { reg, co2: F.ev ? 100 : (co2 || 0), wltp: W, ev: false, make: mk, model: best.md, kw: w, km, fu: F.fu }, e = M.estimate(qa);
+      const qa = { reg, co2: F.ev ? 100 : (co2 || 0), wltp: W, ev: false, make: mk, model: best.md, kw: w, km, fu: F.fu, my: year }, e = M.estimate(qa);
       // Lähin tehoryhmä kelpaa vain, jos sen päätökset koskevat samanikäisiä autoja (esim. 2025 X5 M60i ei saa käyttää 2008 X5 4.8i:n 261 kW ryhmää)
       const ag = anAges(vmk, vnm, w);
       if (ag && e && e.age != null && (e.age < ag[0] - 2 || e.age > ag[1] + 2)) continue;
@@ -575,7 +575,7 @@ function calc(L, fx) {
   // Jos juuri tällä teholla on runsaasti päätöksiä (>= 15), arvio on luotettava, vaikka koko mallin keskiarvo olisi eri
   // (esim. Mustang: Suomessa enimmäkseen V8-malleja, EcoBoost 2.3 on halvempi). Silloin ei varoiteta.
   if (kw && !((best.n || 0) >= 15 && /teho/.test(best.level || ""))) {
-    const alt = M.estimate({ reg, co2: F.ev ? 100 : (co2 || 0), wltp: W, ev: false, make: mk, model: best.md, kw: 0, km, fu: F.fu });
+    const alt = M.estimate({ reg, co2: F.ev ? 100 : (co2 || 0), wltp: W, ev: false, make: mk, model: best.md, kw: 0, km, fu: F.fu, my: year });
     if (alt && alt.V && (best.V / alt.V > 1.5 || best.V / alt.V < 0.67)) {
       clash = true;
       warn.push("Auton arvo Suomessa poikkeaa paljon saman mallin muista päätöksistä (" + Math.round(alt.V / 100) * 100 + " €). Moottoriversio ja teho varmistetaan VIN-numerosta tarjousvaiheessa.");
