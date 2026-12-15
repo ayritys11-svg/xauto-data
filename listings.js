@@ -962,6 +962,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       (+c.fx > 0 ? ", auton hinta pankin päiväkurssilla 1 € = " + fxNum(c.fx) + " $." : ".");
   }
   /* eBay-ilmoitus: alkuperäinen kohdelinkki ja hinnan päivitysaika (eBayn käyttöehdot) */
+  /* S-18 (Patrik 15.12.2026): Hinta tarkistettu -leima ja ilmoituksen ikä. Hinta tarkistettu = eBayn priceAt tai yöajon päivitysaika; ikä listedAt-kentästä. */
+  function tarkBox(c) {
+    var t = c.priceAt ? new Date(c.priceAt) : (DATA && DATA.updated ? new Date(DATA.updated) : null), l = c.listedAt ? new Date(String(c.listedAt).replace(" ", "T")) : null, out = [];
+    if (t && !isNaN(t)) out.push("Hinta tarkistettu " + t.toLocaleDateString("fi-FI") + " klo " + t.toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" }));
+    if (l && !isNaN(l)) { var d = Math.floor((Date.now() - l.getTime()) / 864e5); if (d >= 0 && d < 1000) out.push(d === 0 ? "ilmoitus lisätty tänään" : "ilmoitus lisätty " + d + " pv sitten"); }
+    return out.length ? '<p class="tark" style="margin:8px 0 0"><small style="color:var(--muted)">' + esc(out.join(" · ")) + ". USA-ilmoitukset myydään nopeasti: vahvistamme saatavuuden ja hinnan ennen tarjousta.</small></p>" : "";
+  }
   function ebayBox(c) {
     if (c.src !== "ebay" || !/^https:\/\/www\.ebay\.com\/itm\/\d+$/.test(c.ebayUrl || "")) return "";
     var t = c.priceAt ? new Date(c.priceAt) : null;
@@ -1190,7 +1197,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<a class="back" href="#" aria-label="Takaisin kaikkiin autoihin"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>' +
       '<div class="hd">' + gallery(c) + '<div class="info"><div class="ttl"><h1>' + esc(cardName(c)) + '</h1>' + favBtn(c) + "</div>" + '<p class="spec dsp">' + [kmTxt(c), c.fuel, (cardEng(c) ? cardEng(c).replace(/[()]/g, "").replace(".", ",") + " l" : ""), tehoTxt(c, A, 0)].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" +
       '<div><small style="color:var(--muted)">Hinta Suomessa rekisteröitynä</small><div class="big"><span class="xmid" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</span>' + alkHtml(c, 1) + '</div><div class="bigr"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>" + saveBadge(c, 1) + conf(c) +
-      '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title)) + '">Kysy lisätietoa</a>' + ebayBox(c) +
+      '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title)) + '">Kysy lisätietoa</a>' + ebayBox(c) + tarkBox(c) +
       "</div></div>" + eiRekHtml(c, 1) + hintaTarkHtml(c, 1) +
       '<section class="sec"><h2><b>1</b>Mistä hinta koostuu</h2>' + s1 + "</section>" +
       (EVC ? "" : '<section class="sec sec2" id="xl-sec2"><h2><span>Mistä autoveroarvio koostuu</span><button type="button" class="qh qr" aria-label="Näytä selitys" aria-expanded="false">?</button></h2><p class="lead qht" hidden>Autovero = auton arvo Suomessa × veroprosentti. Auton arvo Suomessa on arvioitu Verohallinnon omista päätöksistä, veroprosentti CO₂-taulukosta ja valmiista päätöksistä.</p>' + s2 +
@@ -1444,6 +1451,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     root.__fsig = fsig;
     root.innerHTML = '<div class="sortbox"><label for="xl-fsort">Järjestys</label><select id="xl-fsort" aria-label="Järjestys"><option value="">Suositellut</option>' + SORTOPTS + "</select></div>" +
       '<div class="grid">' + pick.map(card).join("") + '</div><div class="more"><a href="' + esc(LISTURL) + '">Näytä kaikki autot</a></div>';
+    Array.prototype.slice.call(root.querySelectorAll(".grid .car img"), 0, 2).forEach(function (im) { im.setAttribute("loading", "eager"); im.setAttribute("fetchpriority", "high"); }); /* S-15: ensimmäiset kuvat heti (LCP) */
     var fs = root.querySelector("#xl-fsort"); fs.value = FSORT;
     fs.addEventListener("change", function () { FSORT = fs.value; if (FSORT) { F.sort = FSORT; keep(); } featured(); });
   }
