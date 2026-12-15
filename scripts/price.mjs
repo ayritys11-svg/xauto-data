@@ -38,10 +38,23 @@ export function madeIn(vin, plant) {
 //
 // Valuuttakurssit (Patrik 8.12.2026): car = auton hinta euroina pankin päiväkurssilla (maksetaan myyjälle), carC = sama hinta
 // Tullin vahvistamalla kuukausikurssilla (scripts/customs-rate.mjs). Tullausarvo (tulli + ALV) lasketaan carC:stä. Jos carC puuttuu, käytetään car:ia.
-export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make, model, trim, text, p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant, headlamp, docFeeUsd, fxRate }) {
+export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make, model, trim, text, p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant, headlamp, docFeeUsd, docFeeNo, fxRate }) {
   const cv = carC > 0 ? carC : car; // tullausarvon auton osuus (Tullin kuukausikurssi)
   const warn = [];
   const st = String(state || "").toUpperCase();
+  const cntry = /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US";
+  const VI = S.vienti || {}, usd = fxRate > 0 ? fxRate : S.usdEurFallback || 1;
+  const dfCfg = VI.docFee || {};
+  // Doc Fee (Patrik 15.12.2026): ilmoituksen täsmällinen summa (50–1 500 $) käytetään sellaisenaan. Jos ilmoitus ei mainitse Doc Feetä eikä sano
+  // "no doc fee" / "waived", lisätään keskimääräinen ARVIO (settings.json → vienti.docFee.oletusUsd, esim. 500 $) omana rivinään. Molemmat
+  // (ilmoitettu ja arvioitu) lisätään tullausarvoon (hinta + rahti + Doc Fee, EU:n tullikoodeksi), joten ne huomioidaan tullissa ja ALV:ssä.
+  const dfStated = cntry === "US" && dfCfg.kaytossa !== false && docFeeUsd >= (dfCfg.minUsd || 50) && docFeeUsd <= (dfCfg.maxUsd || 1500);
+  const dfEstUsd = +dfCfg.oletusUsd > 0 && cntry === "US" && dfCfg.kaytossa !== false && !dfStated && !docFeeNo ? +dfCfg.oletusUsd : 0;
+  const dfOk = dfStated || dfEstUsd > 0, dfEst = !dfStated && dfEstUsd > 0;
+  const dfUsd = dfStated ? docFeeUsd : dfEstUsd;
+  const docFee = dfOk ? dfUsd / usd : 0;
+  // Tullausarvo (EU:n tullikoodeksi): auton hinta + rahti + Doc Fee, Tullin kuukausikurssilla (sama kurssisuhde kuin auton hinnassa)
+  const docFeeC = car > 0 && cv > 0 ? docFee * cv / car : docFee;
   const MI = madeIn(vin, plant), usOrigin = MI.us;
   // Rekisteröintiluokka (pickupit: M1 / N1 alennettu vero / N2) ja tullinimike auton rakenteen mukaan
   const EC = getEligibleVehicleClasses(VF);
@@ -58,16 +71,15 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
   // USA-alkuperätulli 0 % (Patrik 11.12.2026, kumoaa 7.12.2026 linjauksen): USA:ssa valmistetun auton tulli on 0 % ja se vähennetään suoraan
   // hinnasta. Oletus: auto saa alkuperätodistuksen ja kuljetetaan suoraan USA:sta (EU 2026/1455). dutyStd = normaali tulli ilman todistusta,
   // usSave = säästö (normaali tulli + sen ALV). Pois päältä: settings.json → usAlkuperaEtuus false (palauttaa vanhan huomautusmallin).
-  const dutyStd = (cv + ship) * DU.rate;
+  const dutyStd = (cv + docFeeC + ship) * DU.rate;
   const usZero = usOrigin && S.usAlkuperaEtuus !== false;
   const dutyLo = usZero ? 0 : dutyStd, dutyHi = dutyLo;
   const usSave = usOrigin ? Math.round(dutyStd * (1 + S.alv)) : 0;
-  const vatLo = (cv + ship + dutyLo + S.huolinta) * S.alv, vatHi = (cv + ship * S.kuljetusYlarajaKerroin + dutyHi + S.huolinta) * S.alv;
+  const vatLo = (cv + docFeeC + ship + dutyLo + S.huolinta) * S.alv, vatHi = (cv + docFeeC + ship * S.kuljetusYlarajaKerroin + dutyHi + S.huolinta) * S.alv;
   // Luokkakohtainen autovero ja muutoskulu. N1: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt (lattia 0 %). N2: ei autoveroa.
   const XK = S.rekisterointiluokkaLisakulu || { N1_REDUCED: 400, N2: 650 };
   const REG = S.katsastusJaRekisterointi;
   // USA-auton muutoskulut (EU:n ulkopuolelta tuotava auto), arvio per auto: vastaavuustodistus, EU-valomuutokset, N2-nopeudenrajoitin
-  const cntry = /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US";
   let eu = null;
   if (!EU_COUNTRY.test(cntry)) {
     eu = modCosts({ year, make, model, trim, text, n2, M: S.muutoskulut, VL: S.valomuutokset, headlamp });
@@ -75,12 +87,8 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
   }
   // Patrik 14.12.2026: USA-vientitullaus (AES + Title) omana ARVIO-rivinään ja myyjän ilmoituksessa mainitsema Doc Fee (vain tekstistä, ei arvausta).
   // Dollarit euroiksi ajon pankin päiväkurssilla (fxRate = USD / EUR); ilman sitä asetusten varakurssi. Vain USA (Kanada ei).
-  const VI = S.vienti || {}, usd = fxRate > 0 ? fxRate : S.usdEurFallback || 1;
   const aesOn = cntry === "US" && VI.aes && VI.aes.kaytossa !== false && Array.isArray(VI.aes.usd);
   const aes = aesOn ? VI.aes.usd.map((x) => x / usd) : null;
-  const dfCfg = VI.docFee || {};
-  const dfOk = cntry === "US" && dfCfg.kaytossa !== false && docFeeUsd >= (dfCfg.minUsd || 50) && docFeeUsd <= (dfCfg.maxUsd || 1500);
-  const docFee = dfOk ? docFeeUsd / usd : 0;
   const vcl = EC.classes.map((k) => {
     if (k.id === "N2") return { id: k.id, label: k.label, tax: [0, 0], avg: 0, p: 0, extra: XK.N2 || 0 };
     if (k.id === "N1_REDUCED") {
@@ -98,7 +106,8 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
   const totHi = car + ship * S.kuljetusYlarajaKerroin + dutyHi + vatHi + fixed + tHi + (eu ? eu.hi : 0) + aesHi + docFee;
   const totMid = car + ship + (dutyLo + dutyHi) / 2 + (vatLo + vatHi) / 2 + fixed + tMid + (eu ? eu.mid : 0) + (aesLo + aesHi) / 2 + docFee;
   // Ryhmien summat (min–max): sitovat kiinteät erät ja viranomais- ja muutostyöarviot. Yhteensä = totLo / totHi.
-  const bind = [car + ship + S.huolinta + S.palvelumaksu + docFee, car + ship * S.kuljetusYlarajaKerroin + S.huolinta + S.palvelumaksu + docFee];
+  const dfB = dfEst ? 0 : docFee; // arvioitu Doc Fee kuuluu arvioryhmään, vain ilmoituksen täsmällinen summa on sitova
+  const bind = [car + ship + S.huolinta + S.palvelumaksu + dfB, car + ship * S.kuljetusYlarajaKerroin + S.huolinta + S.palvelumaksu + dfB];
   const est = [totLo - bind[0], totHi - bind[1]];
-  return { aes, aesUsd: aesOn ? VI.aes.usd.slice() : null, aesRate: usd, docFee, docFeeUsd: dfOk ? docFeeUsd : 0, usOrigin, usZero, dutyStd, made: MI, usSave, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, dc, tLo, tHi, tMid, fixed, totLo, totHi, totMid, grp: { bind: bind.map(r0), est: est.map(r0) }, warn };
+  return { aes, aesUsd: aesOn ? VI.aes.usd.slice() : null, aesRate: usd, docFee, docFeeUsd: dfOk ? dfUsd : 0, docFeeEst: dfEst, docFeeC, usOrigin, usZero, dutyStd, made: MI, usSave, EC, DU, dutyLo, dutyHi, vatLo, vatHi, REG, eu, vcl, dc, tLo, tHi, tMid, fixed, totLo, totHi, totMid, grp: { bind: bind.map(r0), est: est.map(r0) }, warn };
 }

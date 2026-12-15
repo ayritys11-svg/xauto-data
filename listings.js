@@ -191,7 +191,22 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var o = im.getAttribute("data-o");
     if (o && !im.__w0 && String(im.src).indexOf("/s-l800.") > -1) { im.__w0 = 1; im.src = o; return; }
     if (o && !im.__w) { im.__w = 1; im.style.objectViewBox = ""; im.src = wsv(o, 640, 82); return; }
-    im.replaceWith(document.createRange().createContextualFragment(window.__xlCar));
+    /* Pääkuva ei lataudu (403/404, vanhentunut osoite): kokeillaan auton seuraavia kuvaosoitteita, ja jos mikään ei toimi,
+       näytetään selkokielinen paikkakortti rikkinäisen kuvakkeen sijaan (Patrik 15.12.2026) */
+    var key = im.getAttribute("data-k"), car = key && DATA && DATA.cars ? DATA.cars.filter(function (x) { return x.img === key; })[0] : null;
+    var next = function () {
+      var pl = (car && car.photoList) || [], i = im.__ni || 1;
+      while (i < pl.length && i < 5 && (pl[i] === key || pl[i] === im.getAttribute("data-o"))) i++;
+      if (i < pl.length && i < 5) { im.__ni = i + 1; im.__w = 0; im.__w0 = 0; im.setAttribute("data-o", pl[i]); im.removeAttribute("data-cr"); im.style.objectViewBox = ""; im.src = pl[i]; return true; }
+      return false;
+    };
+    if (car && !car._x && !im.__lx && typeof loadX === "function") { im.__lx = 1; loadX(car).then(function () { if (!next()) window.xlImgGone(im); }, function () { window.xlImgGone(im); }); return; }
+    if (next()) return;
+    window.xlImgGone(im);
+  };
+  window.xlImgGone = function (im) {
+    if (!im.parentNode) return;
+    im.replaceWith(document.createRange().createContextualFragment('<div class="xl-exp" role="img" aria-label="Kuva vanhentunut"><div class="xl-expi">' + window.__xlCar + '</div><p>Kuva vanhentunut – katso alkuperäinen ilmoitus</p></div>'));
   };
   var CONFP = { korkea: "Tarkka hinta-arvio", keskitaso: "Kohtalaisen tarkka hinta-arvio", matala: "Epätarkka hinta-arvio" };
   var CONF = { korkea: "Tarkka arvio", keskitaso: "Kohtalainen tarkkuus", matala: "Epävarma arvio" };
@@ -997,7 +1012,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var vir = !R.mod && R.modAdd ? { t: "Viritetty / muutettu auto", s: "Viritetty", add: R.modAdd, note: "Viritetty tai muutettu auto (esim. moottorin viritys, korotussarja, pakoputkisto, päästölaitteiden muutokset) vaatii muutoskatsastuksen ja selvityksen siitä, että auto täyttää käyttöönottovuotensa päästö- ja meluvaatimukset. Poistetut päästölaitteet (katalysaattori, hiukkassuodatin, EGR) on palautettava. Hintaan on lisätty vastaavuus- ja muutoskatsastusvaraus " + rng(R.modAdd[0], R.modAdd[1]) + ", ja lopullinen hinta tarkentuu, kun muutokset on selvitetty." } : null;
     /* Todistuksen ikä- ja merkkijaottelu (Patrik 14.12.2026, arviohinnat): vm <= 1997 0 €, eurooppalaiset merkit 1998+ 250–350 €, USA-merkit 1998+ 550–850 €, N2 250–450 €.
        Vanhat tallennetut arvot (cocWhy "vanha"/"perus") näytetään kuten ennen, kunnes seuraava yöajo päivittää ne. */
-    var W = R.cocWhy, cocT = "EU-vaatimustenmukaisuus ja vastaavuustodistus" + (W === "ennen1998" ? " (ennen 1998)" : W === "eu" ? " (eurooppalainen merkki)" : W === "usa" ? " (USA-merkki, yksittäishyväksyntä)" : W === "N2" ? " (yli 3 500 kg)" : W === "vanha" ? " (ennen 2001)" : "");
+    var W = R.cocWhy, cocT = "Vaatimustenmukaisuus- ja vastaavuustodistus (katsastusta varten)" + (W === "ennen1998" ? ", auto ennen vuotta 1998" : W === "eu" ? ", eurooppalainen merkki" : W === "usa" ? ", USA-merkki (yksittäishyväksyntä)" : W === "N2" ? ", yli 3 500 kg" : W === "vanha" ? ", auto ennen vuotta 2001" : "");
     var cocInfo = "EU:n ulkopuolelta tuotava auto tarvitsee vaatimustenmukaisuus- ja vastaavuustodistuksen ennen rekisteröintiä. Hinnat ovat arvioita: ennen vuotta 1998 käyttöön otettu auto " + eur(0) + " (Traficomin siirtymäsäännöt, pelkkä rekisteröintikatsastus riittää), eurooppalainen merkki (esim. BMW, Mercedes-Benz, Audi, Porsche, Volvo, Volkswagen) vuodesta 1998 " + rng(250, 350) + ", USA-merkki (ei EU-tyyppihyväksyntää) vuodesta 1998 yksittäishyväksynnän vaatimustenmukaisuustodistus " + rng(550, 850) + " ja yli 3 500 kg:n kuorma-auto tai pickup (N2) " + rng(250, 450) + ", sisältäen N2-luokan vastaavuus- ja kuormankiinnitystodistukset. Viritetty tai muutettu auto +" + rng(400, 1200) + " lisäselvityksiin ja testeihin." + (R.mod ? " <b>Ilmoituksen tekstissä on muutokseen viittaava sana (" + esc(R.mod) + "), joten auto voi olla viritetty tai muutettu. Lisäselvitykset on laskettu mukaan.</b>" : "") + MOD_END;
     var cocRow = R.coc[1] === 0 ? line(cocT + " " + QL, '<span class="qht" hidden>' + cocInfo + "</span>", eur(0)) :
       modOpt(cocT, R.coc, cocInfo, R.mod ? "Ilmoituksessa mainitaan " + esc(R.mod) + ": auto voi olla viritetty tai muutettu. Hintaan on lisätty " + rng(400, 1200) + " lisäselvityksiin." : "", vir);
@@ -1008,12 +1023,25 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* USA-vientitullaus (AES-ilmoitus ja Title-käsittely) on ARVIO (Patrik 14.12.2026) kunnes huolintaliikkeiden tarjous vahvistaa summan */
   function aesRow(R) {
     if (!R.aes) return "";
-    return line("USA-vientitullaus (AES-ilmoitus ja Title-käsittely), arvio " + QL, '<span class="qht" hidden>Auton vienti USA:sta vaatii AES-vientiilmoituksen (EEI) ja auton omistusasiakirjan (Title) käsittelyn. <b>Summa on arvio ' + (R.aesUsd ? rng(R.aesUsd[0], R.aesUsd[1]).replace(/ €$/, " $") : "") + ' (keskiarvo 200 $)</b> kunnes huolintaliikkeiden tarjous vahvistaa tarkan summan. Veloitetaan toteutuneen mukaan.</span>', rng(R.aes[0], R.aes[1]));
+    return line("USA-vientiselvitys ja omistuskirjan (Title) käsittely, arvio " + QL, '<span class="qht" hidden>Auton vieminen USA:sta vaatii vientiilmoituksen (AES) ja auton omistuskirjan (Title) käsittelyn. <b>Summa on arvio ' + (R.aesUsd ? rng(R.aesUsd[0], R.aesUsd[1]).replace(/ €$/, " $") : "") + ' (keskiarvo 200 $)</b> kunnes huolintaliikkeiden tarjous vahvistaa tarkan summan. Veloitetaan toteutuneen mukaan.</span>', rng(R.aes[0], R.aes[1]));
   }
-  /* Myyjän ilmoittama käsittelymaksu: vain jos ilmoitustekstissä on selvä dollarisumma (scripts/docfee.mjs), ei koskaan arvausta */
+  /* Tullirivi näkyy AINA, myös kun tulli on 0 € (Patrik 15.12.2026). USA-valmisteisella (tulli 0 %) heti rivin alla alkuperätodistuksen ehto. */
+  var US_ORIGIN_WARN = "Tulli 0 % edellyttää valmistajan EU 2026/1455 -alkuperätodistusta ja suoraa kuljetusta USA:sta Suomeen. Ilman todistusta tulli on 10 / 22 % (+ ALV).";
+  function dutyRow(c) {
+    var R = c.rows || {}, d = R.duty || [0, 0], zero = !!R.usZero || !(d[0] > 0);
+    if (R.usZero) return line("Tulli 0 % " + QL, usZeroNote(c) + '<div class="xus">' + esc(US_ORIGIN_WARN) + "</div>" + '<span class="qht" hidden>' + dutyTxt(c) + "</span>", "0 €");
+    if (!zero) return line("Tulli " + (R.dutyPct || 10) + " % " + QL, dutyNote(c) + '<span class="qht" hidden>' + dutyTxt(c) + "</span>", eur(d[0]));
+    return line("Tulli " + QL, dutyNote(c) + '<span class="qht" hidden>' + dutyTxt(c) + "</span>", "0 €");
+  }
+  /* Myyjän käsittelymaksu (Doc Fee, Patrik 15.12.2026): ilmoituksen täsmällinen summa näytetään sellaisenaan, muuten rivillä on selvästi merkitty arvio
+     (keskimääräinen 500 $, settings.json vienti.docFee.oletusUsd). Molemmat kuuluvat tullausarvoon (hinta + rahti + Doc Fee). Ei riviä Kanadan autoille eikä jos ilmoitus sanoo "no doc fee". */
   function docFeeRow(R) {
     if (!R.docFee) return "";
-    return line("Myyjän ilmoittama käsittelymaksu (Doc Fee) " + QL, '<span class="qht" hidden>Myyjä mainitsee ilmoituksen tekstissä käsittelymaksun (' + (R.docFeeUsd ? fmt(R.docFeeUsd) + " $" : "") + '), joka maksetaan myyjälle auton hinnan lisäksi. Summa on poimittu suoraan ilmoitustekstistä.</span>', eur(R.docFee));
+    var u = R.docFeeUsd ? fmt(R.docFeeUsd) + " $" : "", est = !!R.docFeeEst;
+    return line("Myyjän käsittelymaksu (Doc Fee" + (est ? ", arvio" : "") + ") " + QL, '<span class="qht" hidden>' + (est
+      ? "Yhdysvaltalainen autokauppias veloittaa lähes aina käsittelymaksun (Doc Fee) auton hinnan lisäksi. Ilmoituksessa ei kerrota summaa, joten rivillä on keskimääräinen arvio" + (u ? " (" + u + ")" : "") + ". Tarkka summa selviää ennen kauppaa ja hinta tarkistetaan sen mukaan."
+      : "Myyjä mainitsee ilmoituksen tekstissä käsittelymaksun (" + u + "), joka maksetaan myyjälle auton hinnan lisäksi. Summa on poimittu suoraan ilmoitustekstistä.") +
+      " Käsittelymaksu kuuluu EU:n tullikoodeksin mukaan tullausarvoon (hinta + rahti + käsittelymaksu), joten se vaikuttaa tulliin ja maahantuonnin arvonlisäveroon.</span>", eur(R.docFee));
   }
   var INSP_FULL = 250; /* laaja tarkastus paikan päällä ennen ostoa */
   function insFull(R) { return Math.max(150, Math.round(R.car * 0.015 / 10) * 10); }
@@ -1091,6 +1119,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (!(n > 0) || P <= 0) return 0;
     if (r === 0) return P / n;
     return P * r / (1 - Math.pow(1 + r, -n));
+  }
+  /* "Näin kauppa ja vastuunjako toimivat" (Patrik 15.12.2026): selkokielinen tietolaatikko avatun ilmoituksen alaosaan */
+  function vastuuHtml() {
+    return '<section class="sec sec-vastuu"><h2>Näin kauppa ja vastuunjako toimivat</h2><ol class="vastuu">' +
+      "<li><b>Velo tarkistaa etukäteen.</b> Tarkistamme auton historian, kunnon ja kulut ennen kuin mitään ostetaan.</li>" +
+      "<li><b>Kauppa tehdään suoraan myyjän kanssa.</b> Kauppasopimus tehdään suoraan USA-myyjän ja sinun välillesi. Velo toimii asiantuntijana ja välittäjänä.</li>" +
+      "<li><b>Loput hoidetaan puolestasi.</b> Vakuutettu merikonttikuljetus, tullaus ja rekisteröintikatsastus Suomeen hoidetaan avaimet käteen -periaatteella.</li></ol></section>";
   }
   function rahoHtml(c) {
     var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
@@ -1170,16 +1205,16 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var s1 =
       grpHead("Sitovat kiinteät erät", "Kiinteät erät, jotka sovitaan kanssasi ennen ostoa.", G.bind, "b") +
       line("Auton hinta", "", eur(R.car)) +
-      docFeeRow(R) +
+      (R.docFeeEst ? "" : docFeeRow(R)) +
       line("Kuljetus " + (c.city || c.state ? esc([c.city, c.state].filter(Boolean).join(", ")) : (origin(c).indexOf("KANADA") === 0 ? "Kanada" : "USA")) + " → Vantaa", "", rng(R.ship, R.shipHi)) +
       line("Huolinta ja satamamaksut", "", eur(R.huolinta)) +
       line("Velon palvelumaksu " + QL, 'Auton haku, tarkastus, kaupat, kuljetus ja paperit<span class="qht" hidden><br>Kiinteä palkkiomme koko tuonnista. Siihen sisältyy auton historian ja kunnon tarkistus ennen ostoa, kaupat ja maksu myyjälle, kuljetuksen järjestäminen Suomeen, tullaus, autoveroilmoitus sekä rekisteröinnin paperit. Palkkio on sama auton hinnasta riippumatta.</span>', eur(R.fee)) +
-      opt("Detailing", 0, [["Perus", "Peruspesu", 0], ["Laaja", "Laaja detailing", DET[1]]]) +
+      opt("Auton puhdistus", 0, [["Perus", "Peruspesu", 0], ["Laaja", "Laaja puhdistus ja kiillotus", DET[1]]]) +
       grpHead("Viranomais- ja muutostyöarviot", GRP_NOTE, G.est, "e") +
-      (R.usZero ? line("Tulli 0 % " + QL, usZeroNote(c) + '<span class="qht" hidden>' + dutyTxt(c) + "</span>", "0 €") :
-        R.duty[0] > 0 ? line("Tulli " + (R.dutyPct || 10) + " % " + QL, dutyNote(c) + '<span class="qht" hidden>' + dutyTxt(c) + "</span>", eur(R.duty[0])) : "") +
+      (R.docFeeEst ? docFeeRow(R) : "") +
+      dutyRow(c) +
       line("Arvonlisävero <span class=\"nw\">25,5 % " + QL + "</span>", '<span class="qht" hidden>Arvonlisävero 25,5 % maksetaan Suomen Tullille auton hinnasta, kuljetuksesta' + (R.duty[0] > 0 ? ", tullista" : "") + ' ja huolinnasta.' + fxtTxt(c) + ' Yksityisasiakkaan puolesta maksamme arvonlisäveron Tullille ja veloitamme sen samalla laskulla. Yritysasiakkaalla arvonlisävero hoituu normaalisti verotuksen kautta.' + (R.vat[0] !== R.vat[1] ? " Summa vaihtelee hieman sen mukaan, paljonko kuljetus lopulta maksaa." : "") + "</span>", rng(R.vat[0], R.vat[1])) +
-      (EVC ? "" : line('Arvioitu autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', (A.method && A.p !== 0 ? "Verotusarvo: " + esc(A.method) : "") + carbNote(A), '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
+      (EVC ? "" : line('Arvioitu autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', (A.method && A.p !== 0 ? "Verotusarvo Suomessa: " + esc(A.method) : "") + carbNote(A), '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
       modRows(R) +
       aesRow(R) +
       vclRow(c) +
@@ -1191,7 +1226,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     } else {
       s2 = (A.kmAdj ? line("Kilometrikorjaus (verotusarvo)", kmAdjTxt(A.kmAdj), (A.kmAdj.effPct >= 0 ? "+" : "−") + String(Math.abs(A.kmAdj.effPct)).replace(".", ",") + " %") : "") +
         (A.method ? line("Verotusarvon menetelmä", esc(A.method) + (A.eu ? " · mediaani " + eur(A.eu.med) + " sis. ALV " + Math.round(A.eu.alv * 100) + " % → ilman ALV:ta × 1,255 / (1 − " + pc(A.p) + ")" : ""), "") : "") +
-        line('Auton arvo Suomessa <button type="button" class="qh ql" aria-label="Näytä selitys" aria-expanded="false">?</button>', '<span class="qht" hidden>' + esc(A.level) + ". " + (A.n && !/päätös/.test(A.level) ? A.n + " päätöstä. " : "") + "Tyypillinen heitto ±" + pc((A.s * 100).toFixed(1)) + "</span>", eur(A.V)) +
+        line('Verotusarvo Suomessa (tullin ja verottajan arvio auton arvosta) <button type="button" class="qh ql" aria-label="Näytä selitys" aria-expanded="false">?</button>', '<span class="qht" hidden>' + esc(A.level) + ". " + (A.n && !/päätös/.test(A.level) ? A.n + " päätöstä. " : "") + "Tyypillinen heitto ±" + pc((A.s * 100).toFixed(1)) + "</span>", eur(A.V)) +
         line('a) CO₂-laskenta ' + QL, '<span class="qht" hidden>CO₂ ' + A.co2 + " g/km (" + esc(A.co2src) + ") → " + esc(A.pSrc) + " " + pc(A.p) + "</span>", eur(A.a)) +
         (A.same ? line("b) Valmiit autoveropäätökset", A.same.n + " päätöstä samasta mallista ja teholla (" + A.kw + " kW). Mediaani " + pc(A.same.p) + " (vaihtelu " + pc(A.same.lo) + " – " + pc(A.same.hi) + ")", eur(A.b)) :
           line("b) Valmiit autoveropäätökset", "Samasta autosta ei ole riittävästi päätöksiä vertailuun. Arvio perustuu CO₂-laskentaan.", "–")) +
@@ -1239,6 +1274,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       ('<ul class="warn"><li>Tarkka autovero lasketaan tarjousvaiheessa auton VIN-numeron ja tarkkojen tietojen perusteella. Lopullisen autoveron määrää Verohallinto.</li>' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>") + "</section>") +
       '<section class="sec"><h2><b>2</b>Loppuhinta ja vertailu Suomeen</h2><div class="cmp"><div><small>Tuotuna ja rekisteröitynä</small><b><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></b></div>" + (noCmp(c) ? "" : "<div><small>Arvo Suomessa</small><b>" + fiR(c) + "</b></div>") + (noCmp(c) ? '<div class="rare"><small>Sama malli Suomessa (Traficom 9/2026)</small><b>' + (c.fleet === 0 ? "Ei yhtään" : fmt(c.fleet) + " kpl") + "</b>" : c.saving == null ? "<div><small>Ero</small><b>–</b>" : "<div><small>Säästät</small><b style=\"color:var(--good)\">" + eur(Math.abs(c.saving)) + "</b>") + "</div></div>" +
       (EVC ? '<p class="lead" style="margin-top:12px">Hinta on arvio. Kuljetuksen tarkka hinta selviää tarjouksessa, ennen kuin mitään ostetaan.</p>' + (plainWarn(c.warnings, c.fuel === "Sähkö").length ? '<ul class="warn">' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") : '<p class="lead" style="margin-top:12px">Hinta on arvio. Hinta vaihtelee, koska autoveron, tullin ja kuljetuksen tarkat summat selviävät vasta tarjouksessa. Saat tarkan hinnan ennen kuin mitään ostetaan. Lopullisen autoveron päättää Verohallinto.</p>') + '</section>' +
+      vastuuHtml() +
       rahoHtml(c) +
       '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + (listsHtml(c) ? listsHtml(c) + origEqHtml(c) : extraHtml(c) + equipHtml(c)) + "</section>" + descHtml(c) + vahtiHtml(c) + reportHtml(c);
     bindGallery(c); bindReport(c); bindVahti(c); bindRaho(root, c);
@@ -1326,7 +1362,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     gt.addEventListener("scroll", function () { var i = idx(); if (i !== cur) { cur = i; prio(i); if (nm) nm.textContent = (i + 1) + " / " + n; } }, { passive: true });
     function go(i) { i = ((i % n) + n) % n; gt.scrollTo({ left: i * gt.clientWidth, behavior: Math.abs(i - cur) > 1 ? "auto" : "smooth" }); }
     Array.prototype.forEach.call(gt.querySelectorAll("img"), function (im) {
-      im.addEventListener("error", function () { var o = im.getAttribute("data-o"); if (o && !im.__w) { im.__w = 1; im.src = wsv(o, 1600, 85); return; } im.parentNode.innerHTML = CAR; });
+      im.addEventListener("error", function () { var o = im.getAttribute("data-o"); if (o && !im.__w) { im.__w = 1; im.src = wsv(o, 1600, 85); return; } window.xlImgGone(im); });
       if (im.decode) im.decode().catch(function () {});
       im.addEventListener("click", function () { openLB(U, cur, c.title); });
     });

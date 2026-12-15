@@ -40,8 +40,9 @@
     "maxHautAjo": 30,
     "minHintaSek": 20000,
     "varapalvelu": {
+      "kaytossa": false,
       "maxKutsujaAjo": 8
     },
-    "_huom": "Wayke.se /sok -hakusivut (robots.txt ei kiellä; https://www.wayke.se/llms.txt kuvaa hakuosoitteet: /sok/<merkki>/<malli>/<vuosi>). Suora haku 15 s aikakatkaisulla; 403/429 → varapalvelu vain jos GitHub Secretsissä SCRAPFLY_API_KEY, SCRAPINGBEE_API_KEY tai FIRECRAWL_API_KEY. SEK → EUR EKP:n päiväkurssilla (varalla sekEur). Kvdbil (huutokauppa, ei kiinteitä hintoja) ja AutoScout24 (robots.txt kieltää hakusivut ja listing-search-api:n kaikilta boteilta) EIVÄT ole mukana."
+    "_huom": "Wayke.se /sok -hakusivut (robots.txt sallii /sok, kieltää /api/ ja /listor; https://www.wayke.se/llms.txt kuvaa hakuosoitteet: /sok/<merkki>/<malli>/<vuosi>, palvelinrenderöity schema.org ItemList/Car/Offer). Patrik 15.12.2026: 403-korjaus ilman maksullisia kuluja ja ilman estojen kiertoa: tunnistautuva User-Agent + tavalliset Accept-otsakkeet, robots.txt luetaan ja noudatetaan ajossa, 1,5 s väli, estotyyppi (palvelin, cf-mitigated, vastauksen alku) lokiin; 2 estoa (403) tai 429 lopettaa suoran haun ajolta. Maksulliset varapalvelut (SCRAPFLY/SCRAPINGBEE/FIRECRAWL, asp = estosuojauksen ohitus) ovat POIS (varapalvelu.kaytossa false) eikä niitä kytketä ilman Patrikin lupaa. Jos Wayke estää GitHub Actionsin IP:t (datakeskus), haku ei onnistu luotettavasti ilman kiertämistä: Ruotsin verrokit käsin config/eu-verrokit.json -> ruotsi. SEK -> EUR EKP:n päiväkurssilla (varalla sekEur). Kvdbil (huutokauppa) ja AutoScout24 (robots kieltää) EIVÄT ole mukana."
   }
 }

@@ -1,7 +1,7 @@
 // Hakee Nettiauton henkilöautoilmoitukset Apifyn kautta (automation_craft/nettiauto-scraper)
 // ja tallentaa ne tiiviinä: data/nettiauto.json.gz + data/nettiauto_meta.json.
 // Asetukset: config/nettiauto.json. Avain: env APIFY_TOKEN.
-// Täysi ajo (nettiauto.yml, kuun 1. päivä):          node tools/fetch-nettiauto.mjs
+// Täysi ajo (nettiauto.yml, joka toisen kuun 1. päivä, taysiKuukaudet): node tools/fetch-nettiauto.mjs
 // Jatka kesken jäänyttä ajoa:                          node tools/fetch-nettiauto.mjs <runId>
 // Uusien mallien pikahaku (listings.yml, joka yö):     node tools/fetch-nettiauto.mjs --uudet
 //   Hakee vain mallit, joita on sivulla mutta joille ei ole Nettiauto-dataa. Tiukat rajat:
@@ -66,7 +66,8 @@ const kk = (state.usd[month] ||= { pika: 0, taysi: 0 });
 // Paljonko tämä ajo saa enintään maksaa (USD): pikahaku ensin varauksestaan ja sen jälkeen yhteisestä jäännöksestä, täysi ajo vain varauksen ulkopuolelta
 function budget(kind) {
   const left = B.kkMaxUsd - kk.pika - kk.taysi;
-  if (kind === "pika") return Math.max(0, Math.min(B.pikahakuVarausUsd, left)); // yksi pikahaku enintään varauksen verran
+  // Pikahaulle oma kuukausikatto (pikahakuKkMaxUsd, oletus = varaus), jotta Nettiauton osuus on ennustettava ja FB saa loput tilin 5 $:sta
+  if (kind === "pika") return Math.max(0, Math.min(B.pikahakuVarausUsd, left, (B.pikahakuKkMaxUsd ?? B.pikahakuVarausUsd) - kk.pika)); // yksi pikahaku enintään varauksen verran
   const reserved = Math.max(0, B.pikahakuVarausUsd - kk.pika);
   return Math.max(0, Math.min(B.taysiAjoMaxUsd, left - reserved));
 }
@@ -202,6 +203,10 @@ if (resume) {
   rows = await items(run.defaultDatasetId);
   kk.taysi = r4(kk.taysi + (run.usageTotalUsd || 0));
 } else {
+  // Täysi ajo vain joka toinen kuukausi (Patrik 15.12.2026, config/nettiauto.json → taysiKuukaudet): vapautuva Apify-budjetti siirtyy Facebook-hauille.
+  // Jatkoajo (runId) ja pikahaku eivät kuulu rajaukseen.
+  const kkNro = now.getUTCMonth() + 1;
+  if (Array.isArray(cfg.taysiKuukaudet) && !cfg.taysiKuukaudet.includes(kkNro)) { console.log(`Täysi ajo ohitettu: kuukausi ${kkNro} ei ole täyden ajon kuukausi (taysiKuukaudet ${cfg.taysiKuukaudet.join(",")}). Vanha data säilyy, Apifya ei kutsuta.`); saveState(); process.exit(0); }
   let cap = budget("taysi");
   const lim = await accountLimit();
   if (lim) {

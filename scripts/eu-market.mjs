@@ -89,9 +89,30 @@ export async function ecbSekEur(fallback = 0.087, get = null) {
   return { rate: fallback, src: "asetukset" };
 }
 
+// robots.txt-tarkistus (Patrik 15.12.2026): ennen Wayke-hakua luetaan robots.txt kerran ajossa ja haetaan vain sallittuja polkuja (User-agent: * -ryhmän Disallow/Allow,
+// pisin täsmäävä sääntö voittaa). Jos robots.txt ei lataudu, jatketaan vain /sok-polulla, jonka sivusto itse sallii ja llms.txt kuvaa. Ei estojen kiertoa.
+export function robotsSallii(txt, pathname, agent = "xauto-data") {
+  const groups = []; let cur = null, lastUa = false;
+  for (const raw of String(txt || "").split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, "").trim(); if (!line) continue;
+    const m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/); if (!m) continue;
+    const k = m[1].toLowerCase(), v = m[2].trim();
+    if (k === "user-agent") { if (!lastUa) { cur = { ua: [], rules: [] }; groups.push(cur); } cur.ua.push(v.toLowerCase()); lastUa = true; }
+    else if (cur && (k === "disallow" || k === "allow")) { cur.rules.push({ allow: k === "allow", path: v }); lastUa = false; }
+    else lastUa = false;
+  }
+  const a = agent.toLowerCase(), g = groups.find((x) => x.ua.some((u) => u && a.includes(u))) || groups.find((x) => x.ua.includes("*"));
+  if (!g) return true;
+  let best = null;
+  for (const r of g.rules) { if (!r.path) continue; if (pathname.startsWith(r.path) && (!best || r.path.length >= best.path.length)) best = r; }
+  return !best || best.allow;
+}
+// Asialliset otsakkeet: tunnistautuva User-Agent (ei esiinny selaimena), tavalliset Accept-otsakkeet ja ruotsin kieli
+const WAYKE_HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; xauto-data/1.0; +https://github.com/ayritys11-svg/xauto-data)", Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8", "Accept-Language": "sv-SE,sv;q=0.9,en;q=0.5" };
 // Yksi sivu: suora haku (15 s) → 403/429/virhe → varapalvelu (jos avain GitHub Secretsissä, enintään maxKutsujaAjo / ajo). Palauttaa { status, text, via } tai null.
 function makePageFetcher(W, log) {
-  let direct = true, fb = 0, diag = 0;
+  let direct = true, fb = 0, diag = 0, robots = null, blocked = 0;
+  const varaOk = !!(W.varapalvelu && W.varapalvelu.kaytossa === true); // maksulliset varapalvelut (estojen ohitus) vain jos ne on erikseen sallittu config/eu-verrokit.json:ssa
   const T = (W.aikakatkaisuMs || 15000), maxFb = (W.varapalvelu && W.varapalvelu.maxKutsujaAjo) || 8;
   const viaService = async (url) => {
     const e = process.env; let r = null, via = "";
@@ -105,15 +126,20 @@ function makePageFetcher(W, log) {
     let st = 0;
     if (direct) {
       try {
-        const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; xauto-data/1.0)", "Accept-Language": "sv-SE,sv;q=0.9", Accept: "text/html" }, signal: AbortSignal.timeout(T) });
-        st = r.status; if (r.ok) return { status: 200, text: await r.text(), via: "suora" };
+        if (robots === null) { // robots.txt kerran ajossa
+          try { const rr = await fetch(new URL("/robots.txt", url).href, { headers: WAYKE_HEADERS, signal: AbortSignal.timeout(T) }); robots = rr.ok ? await rr.text() : ""; } catch (e) { robots = ""; }
+        }
+        if (!robotsSallii(robots, new URL(url).pathname)) { log("EU-verrokit: Wayke: robots.txt kieltää " + new URL(url).pathname + ", ei haeta"); return null; }
+        const r = await fetch(url, { headers: WAYKE_HEADERS, signal: AbortSignal.timeout(T) });
+        st = r.status; if (r.ok) { blocked = 0; return { status: 200, text: await r.text(), via: "suora" }; }
         // 404 = ei tuloksia / tuntematon polku (ei esto): tyhjä sivu, jolloin tulos (ei osumia) tallentuu 90 pv välimuistiin eikä lasketa epäonnistumiseksi (13.12.2026)
         if (st === 404) return { status: 200, text: "", via: "suora (404)" };
-        if (diag++ < 5) log("EU-verrokit: Wayke HTTP " + st + " " + url + (st === 403 ? " (esto: varapalvelu-avain puuttuu?)" : ""));
-        if (st === 429) direct = false; // ei jatketa suoraan, kun sivusto pyytää hidastamaan
+        // Diagnoosi (15.12.2026): estotyyppi näkyy lokissa (palvelin, Cloudflare-otsake, vastauksen alku), jotta syy 403:een voidaan tunnistaa oikealla ajolla
+        if (diag++ < 5) { let b = ""; try { b = (await r.text()).replace(/\s+/g, " ").slice(0, 120); } catch (e) {} log("EU-verrokit: Wayke HTTP " + st + " " + url + " | server=" + (r.headers.get("server") || "-") + " cf-mitigated=" + (r.headers.get("cf-mitigated") || "-") + " type=" + (r.headers.get("content-type") || "-") + " | " + b); }
+        if (st === 403 || st === 429) { blocked++; if (st === 429 || blocked >= 2) direct = false; } // sivusto estää / pyytää hidastamaan: ei jatketa suoraan eikä yritetä kiertää
       } catch (e) { log("EU-verrokit: Wayke-haku epäonnistui:", e.name === "TimeoutError" ? "aikakatkaisu " + T / 1000 + " s" : e.message); st = -1; }
     }
-    if ((st === 403 || st === 429 || !direct) && fb < maxFb) { fb++; try { return await viaService(url); } catch (e) { log("EU-verrokit: varapalvelu:", e.message); } }
+    if (varaOk && (st === 403 || st === 429 || !direct) && fb < maxFb) { fb++; try { return await viaService(url); } catch (e) { log("EU-verrokit: varapalvelu:", e.message); } }
     return null;
   };
 }
@@ -286,6 +312,17 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   if (u3.some((u) => /tundra/.test(u)) || !u3.some((u) => /yukon/.test(u))) fail("Wayke-kohdennus: URLit", u3);
   const html2 = parseWayke(F.wayke.linkHtml, { make: "FORD", model: "MUSTANG", year: 2021, tol: 1 });
   if (html2.length !== 1 || html2[0].sek !== 569900) fail("Wayke linkkiteksti-varapolku", html2);
+  // robots.txt (Waykein oikea sisältö 14.12.2026): /sok sallittu, /api/ ja /listor kielletty; pisin sääntö voittaa; Allow ohittaa lyhyemmän Disallow'in
+  const RB = "User-agent: *\nDisallow: /oidc/\nDisallow: /api/\nDisallow: /auth\nDisallow: /listor\nDisallow: /profil\n";
+  if (!robotsSallii(RB, "/sok/ford/bronco/2021") || robotsSallii(RB, "/api/x") || robotsSallii(RB, "/listor") || !robotsSallii("", "/api/x") || !robotsSallii("User-agent: *\nDisallow: /sok\nAllow: /sok/ford", "/sok/ford/bronco") || robotsSallii("User-agent: *\nDisallow: /sok\nAllow: /sok/ford", "/sok/jeep")) fail("robots.txt-tulkinta", 0);
+  // Sivuhaku: 403 ei saa kiertää maksullisella varapalvelulla (varapalvelu.kaytossa false) eikä lähettää selaimeksi tekeytyvää tunnistetta
+  { const calls = []; const realFetch = globalThis.fetch; globalThis.fetch = async (u, o) => { calls.push([String(u), o && o.headers]); return String(u).endsWith("/robots.txt") ? new Response(RB, { status: 200 }) : new Response("blocked", { status: 403, headers: { server: "test" } }); };
+    try { const pf = makePageFetcher({ varapalvelu: { kaytossa: false } }, () => {}); process.env.SCRAPFLY_API_KEY = "x"; const r1 = await pf("https://www.wayke.se/sok/ford/bronco/2021"), r2 = await pf("https://www.wayke.se/sok/ford/bronco/2022"), r3 = await pf("https://www.wayke.se/sok/ford/bronco/2023");
+      delete process.env.SCRAPFLY_API_KEY;
+      if (r1 || r2 || r3 || calls.some((c) => /scrapfly|scrapingbee|firecrawl/.test(c[0]))) fail("Wayke 403: ei varapalvelua / ei kiertoa", calls.map((c) => c[0]));
+      if (calls.filter((c) => /\/sok\//.test(c[0])).length !== 2) fail("Wayke: 2 estoa lopettaa suoran haun", calls.map((c) => c[0]));
+      if (!/^Mozilla\/5\.0 \(compatible; xauto-data/.test(calls[1][1]["User-Agent"]) || /Chrome|Safari\//.test(calls[1][1]["User-Agent"])) fail("Wayke: tunnistautuva User-Agent", calls[1][1]);
+    } finally { globalThis.fetch = realFetch; } }
   console.log("OK: eu-market Wayke (", sew.n, "ilmoitusta, mediaani", sew.med, "€; 403 → ohitus; 2 mallia/ajo)");
   console.log("OK: eu-market (Saksa", de.n, "ilmoitusta, mediaani", de.med, "€; Ruotsi", se.med, "€; NL", nl.med, "€)");
 }
