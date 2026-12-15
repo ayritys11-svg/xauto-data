@@ -2,16 +2,19 @@
    Yöajo (scripts/engine.mjs) käyttää samaa laskentamoottoria rajapinnan XAUTO_ENGINE() kautta, ei tekstikorvauksilla. */
 (function(){
 var G=typeof globalThis!=="undefined"?globalThis:window;
+function XVQ(u){var v=G.XAUTO_V;return v?u+(u.indexOf("?")<0?"?":"&")+"v="+encodeURIComponent(v):u;}G.XVQ=XVQ;
 /* Rajapinta Nodelle: palauttaa laskentamoottorin funktiot ilman lomaketta ja verkkohakuja. */
 G.XAUTO_ENGINE=function(){return XAUTO_MAIN(true);};
 if(G.XAUTO_HEADLESS)return;
 var root=document.querySelector(".xac");if(!root)return;
 var base=root.dataset.base||"";
+/* Välimuistin ohitus (15.12.2026): WordPress-lataaja antaa data-v:n (vaihtuu 10 min välein), joka lisätään laskurin omiin koodi- ja asetustiedostoihin (@main-haaran selainvälimuisti on muuten 7 vrk). Isot data/-tiedostot eivät saa sitä. */
+G.XAUTO_V=root.dataset.v||"";
 function fail(){root.innerHTML='<p style="padding:16px">Laskurin lataus epäonnistui. Lataa sivu uudelleen.</p>';}
-function start(){fetch(base+"calc.html").then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(h){root.innerHTML=h;XAUTO_MAIN();}).catch(fail);}
+function start(){fetch(XVQ(base+"calc.html")).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(h){root.innerHTML=h;XAUTO_MAIN();}).catch(fail);}
 /* Apumoduulit ladataan ennen laskuria, ellei sivu ole jo ladannut niitä. */
 var need=[["XAUTO_DATA","calc-data.js"],["XAUTO_CO2","calc-co2.js"],["XAUTO_VERO","calc-vero.js"]].filter(function(x){return!G[x[0]]});
-function next(){var x=need.shift();if(!x)return start();var sd=document.createElement("script");sd.src=base+x[1];sd.onload=next;sd.onerror=fail;document.head.appendChild(sd);}
+function next(){var x=need.shift();if(!x)return start();var sd=document.createElement("script");sd.src=XVQ(base+x[1]);sd.onload=next;sd.onerror=fail;document.head.appendChild(sd);}
 next();
 function XAUTO_MAIN(headless){var XAB=((document.querySelector(".xac")||{dataset:{}}).dataset.base||"")+"data/";
 var D=null,$=function(i){return document.getElementById(i)};
@@ -182,9 +185,10 @@ function show(r,inp){
    scripts/verotusarvo.mjs (gvwrFor, etwLookup, carbEstimate, kmKorjaus), scripts/mods.mjs (modCosts: valomuutosten osat, ennen 2001 todistus),
    config/settings.json, data/epa_etw.json (EPA-testipainot) ja config/epa-phev.json. Kaikki valinnaisia: virhe ei estä laskuria. */
 var VX=null,MODS=null,SET=null,ETW=null,PHEV=null,KMJ=null,XROOT=XAB.replace(/data\/$/,"");
+function XVQ2(u){var G2=typeof globalThis!=="undefined"?globalThis:window;return G2.XVQ&&!/\/data\//.test(u)?G2.XVQ(u):u}
 function absu(u){try{return new URL(u,document.baseURI).href}catch(e){return u}}
-function jget(u){return fetch(absu(u)).then(function(r){return r.ok?r.json():null}).catch(function(){return null});}
-function imp(u){try{return import(absu(u)).catch(function(){return null});}catch(e){return Promise.resolve(null);}}
+function jget(u){return fetch(absu(XVQ2(u))).then(function(r){return r.ok?r.json():null}).catch(function(){return null});}
+function imp(u){try{return import(absu(XVQ2(u))).catch(function(){return null});}catch(e){return Promise.resolve(null);}}
 var XP=Promise.all([imp(XROOT+"scripts/verotusarvo.mjs").then(function(m){VX=m;}),imp(XROOT+"scripts/mods.mjs").then(function(m){MODS=m;}),
   jget(XROOT+"config/settings.json").then(function(j){SET=j;}),jget(XAB+"epa_etw.json").then(function(j){ETW=j;}),jget(XROOT+"config/epa-phev.json").then(function(j){PHEV=j;})]);
 function phevCo2(make,model,year,ptype){if(ptype!=="PB"||!PHEV||!PHEV.rivit)return 0;var mk=String(make).toUpperCase().trim(),tx=String(model).toUpperCase().trim();
@@ -320,7 +324,7 @@ $("sample").addEventListener("click",function(){
   $("units").value="eu";applyUnits();$("make").value="TOYOTA";updModels();$("model").value="RAV4 HYBRID";$("kw").value=131;$("reg").value="2021-04-13";$("km").value=60000;$("co2").value="";$("basis").value="wltp";$("ev").checked=false;calc();
 });
 /* Kokonaismassan ehdotukset (massHint): taulukko ja CarSpecsAPI-välimuisti. Valinnaisia: virhe ei estä laskuria. */
-fetch(XAB.replace(/data\/$/,"")+"config/kokonaismassa.json").then(function(r){return r.ok?r.json():null}).then(function(j){if(j){KMJ=j;CO2.set({km:j});}}).catch(function(){});
+fetch(XVQ2(XAB.replace(/data\/$/,"")+"config/kokonaismassa.json")).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){KMJ=j;CO2.set({km:j});}}).catch(function(){});
 fetch(XAB+"carspecs_cache.json").then(function(r){return r.ok?r.json():null}).then(function(j){if(j)CO2.set({cs:{malli:j.malli||{}}});}).catch(function(){});
 XD.load(XAB,{same:function(j){VERO.set({same:j});},epa:function(j){CO2.set({epa:j});},an:function(j){VERO.set({an:j});},pt:function(j){CO2.set({pt:j});},cm:function(j){CO2.set({cm:j});},c2:function(j){CO2.set({c2:j});},
   core:init,fail:function(){$("load").className="note b";$("load").textContent="Aineiston lataus epäonnistui. Lataa sivu uudelleen.";}});
