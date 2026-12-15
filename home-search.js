@@ -7,7 +7,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   if (!window.__veloP) {
     window.__veloP = fetch(base + "data/listings.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then(function (t) { try { localStorage.setItem(K, t); } catch (e) {} return JSON.parse(t); });
+      .then(function (t) { if (t.length < 4500000) { try { localStorage.setItem(K, t); } catch (e) {} } return JSON.parse(t); });
   }
   window.__veloP.then(function (j) { if (!old || JSON.stringify(old) !== JSON.stringify(j)) cb(j, false); })
     .catch(function (e) { if (!old) cb(null, false, e); });
