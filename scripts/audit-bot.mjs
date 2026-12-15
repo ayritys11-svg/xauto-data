@@ -217,11 +217,53 @@ async function osaA(cfg, f, ctx) {
         const j = JSON.parse(r.data), c = j.lighthouseResult.categories, a = j.lighthouseResult.audits;
         const sc = (x) => Math.round((c[x]?.score || 0) * 100);
         const perf = sc("performance");
-        f.add("A", `A-psi-${pth}`, perf < 50 ? "varoitus" : "ok", `Mobiili ${pth}: suorituskyky ${perf}/100, SEO ${sc("seo")}, saavutettavuus ${sc("accessibility")}, käytännöt ${sc("best-practices")} · LCP ${a["largest-contentful-paint"]?.displayValue || "-"}, CLS ${a["cumulative-layout-shift"]?.displayValue || "-"}`, psiSyyt(j.lighthouseResult));
+        f.add("A", `A-psi-${pth}`, perf < 50 ? "varoitus" : "ok", `Mobiili ${pth === "/" ? "julkaistu sivu" : "esikatselu (main)"}: suorituskyky ${perf}/100, SEO ${sc("seo")}, saavutettavuus ${sc("accessibility")}, käytännöt ${sc("best-practices")} · LCP ${a["largest-contentful-paint"]?.displayValue || "-"}, CLS ${a["cumulative-layout-shift"]?.displayValue || "-"}`, pth === "/" ? psiSyyt(j.lighthouseResult) : undefined);
         ctx.psi = { perf, seo: sc("seo"), lcp: a["largest-contentful-paint"]?.numericValue };
       } catch { f.add("A", `A-psi-${pth}`, "info", "PageSpeed-vastausta ei voitu lukea"); }
     }
   }
+}
+
+// ---------- R: Mobiilirenderöinti oikealla Chromella (scripts/audit-render.mjs, paikallinen kopio) ----------
+export function osaR(cfg, f, ctx, tulos) {
+  if (!tulos) return;
+  if (tulos.virhe) { f.add("A", "A-render", "info", `Mobiilirenderöinti ei onnistunut tällä ajolla: ${tulos.virhe}`); return; }
+  const R = cfg.rajat;
+  for (const s of tulos.sivut || []) {
+    const ongelmat = [];
+    if (s.virhe) ongelmat.push(`sivu ei latautunut kokonaan (${s.virhe})`);
+    if (s.virheet?.length) ongelmat.push(`JavaScript-virheitä: ${s.virheet.slice(0, 2).join(" | ")}`);
+    if (s.kortteja === 0) ongelmat.push("yhtään autokorttia ei piirtynyt");
+    if (s.tulosOk === false) ongelmat.push("laskurin Esimerkki-tulos ei piirtynyt");
+    const krit = ongelmat.length > 0;
+    const muut = [];
+    if (s.ylivuoto > 1) muut.push(`sivu leviää sivusuunnassa ${s.ylivuoto} px (vaakavieritys puhelimella)`);
+    if (s.kuviaNakyvissa >= 3 && s.kuviaRikki / s.kuviaNakyvissa > 0.2) muut.push(`${s.kuviaRikki}/${s.kuviaNakyvissa} näkyvää kuvaa ei latautunut`);
+    if (s.ensimmainenMs > R.renderMs) muut.push(`ensimmäinen sisältö vasta ${(s.ensimmainenMs / 1000).toFixed(1)} s (hidastettu puhelin 4x, raja ${R.renderMs / 1000} s)`);
+    const tiedot = `${s.nimi} puhelimella: ${s.kortteja != null ? s.kortteja + " korttia, " : ""}${s.ensimmainenMs != null ? "sisältö " + (s.ensimmainenMs / 1000).toFixed(1) + " s (hidastettu puhelin)" : ""}${s.kuviaNakyvissa != null ? `, kuvia ${s.kuviaNakyvissa - s.kuviaRikki}/${s.kuviaNakyvissa} latautui` : ""}`;
+    f.add("A", `A-render-${s.nimi}`, krit ? "kriittinen" : muut.length ? "varoitus" : "ok", krit || muut.length ? `${s.nimi} puhelimella: ${[...ongelmat, ...muut].join("; ")}` : tiedot);
+  }
+}
+
+// ---------- K: Jokaisen auton kuva (kiertävä otos listings.json:sta, N / ajo; kattaa koko kannan muutamassa päivässä) ----------
+export async function osaK(cfg, f, ctx, L, ajo) {
+  if (OFFLINE) return;
+  const cars = (L?.cars || []).filter((c) => c.img && /^https?:/.test(c.img)), n = cfg.rajat.kuviaAjo || 300;
+  if (!cars.length) return;
+  const alku = (((ajo || 1) - 1) * n) % cars.length, otos = Array.from({ length: Math.min(n, cars.length) }, (_, i) => cars[(alku + i) % cars.length]);
+  const rikki = [], isot = [];
+  let i = 0;
+  await Promise.all(Array.from({ length: 12 }, async () => {
+    while (i < otos.length) {
+      const c = otos[i++];
+      const r = await http(c.img, { headers: { range: "bytes=0-0" }, text: false, timeout: 12000 });
+      if (!(r.ok || r.status === 206)) rikki.push(`${(c.title || c.id || "").slice(0, 40)} (${new URL(c.img).host}, ${r.status || r.err})`);
+      else { const len = +(String(r.headers["content-range"] || "").split("/")[1] || 0); if (len > 600000) isot.push(`${new URL(c.img).host} ${Math.round(len / 1024)} kt`); }
+    }
+  }));
+  const kierros = Math.ceil(cars.length / n);
+  f.add("B", "B-kuvat-kaikki", rikki.length > otos.length * 0.05 ? "varoitus" : "ok", rikki.length ? `${rikki.length}/${otos.length} tämän ajon autokuvasta ei lataudu` : `${otos.length} autokuvaa tarkistettu tällä ajolla, kaikki latautuvat (koko kanta ${cars.length} kuvaa kiertää ~${kierros} ajossa)`, rikki.slice(0, cfg.rajat.esimerkkeja));
+  if (isot.length > otos.length * 0.2) f.add("B", "B-kuvat-isot", "info", `${isot.length}/${otos.length} kuvaa on yli 600 kt (hidastaa mobiilia)`, isot.slice(0, 3));
 }
 
 // ---------- B: Autokannan poikkeamavahti ----------
@@ -364,6 +406,22 @@ async function osaD(cfg, f, ctx) {
       ["D-eväste", /eväste|cookie/, "info", "Evästeilmoitus / evästekäytäntö", all + " " + hrefs],
     ];
     for (const [id, re, taso, nm, hay] of tark) f.add("D", id, re.test(hay) ? "ok" : taso, `${nm}: ${re.test(hay) ? "löytyy" : "EI LÖYDY"}`);
+    // Laajempi lakitarkistuslista: selvitetään myös tietosuoja- ja ehtosivut (max 3). EI ole juristin lausunto, vaan lista siitä, mitä sanoja ja asioita ei löydy.
+    let lisa = "";
+    if (!OFFLINE) for (const m of [...new Set(ctx.sivut.flatMap((s) => s.p.links).map((l) => l.href).filter((h) => /tietosuoja|ehdot|kayttoehdot|toimitus|privacy|terms/i.test(h || "")))].slice(0, 3)) { const r = await http(new URL(m, site + "/").href, { timeout: 15000 }).catch(() => null); if (r?.ok) lisa += " " + String(r.data).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, " ").toLowerCase(); }
+    const L2 = (all + " " + lisa).toLowerCase();
+    const lista = [
+      ["yritys- ja Y-tunnustiedot", /y-tunnus|\b\d{7}-\d\b/],
+      ["peruuttamisoikeus tai sen puuttuminen kerrottu (etämyynti)", /peruuttamis|peruutus|14 päivää|etämyynti/],
+      ["virhevastuu ja reklamaatio", /reklamaatio|virhevastuu|virhe|takuu/],
+      ["riidanratkaisu (kuluttajariitalautakunta / kuluttajaneuvonta)", /kuluttajariita|kuluttajaneuvonta|kuluttaja-asiamies/],
+      ["rekisteriseloste: mitä henkilötietoja kerätään ja miksi", /henkilötieto|rekisterinpitäjä|tietosuojaseloste|gdpr/],
+      ["välittäjä vai myyjä: kuka on sopimuspuoli", /välittäjä|myyjä|sopimuspuoli|toimeksianto/],
+      ["hinnan sitovuus ja arvioiden selitys (verot, tulli)", /arvio|sitova|toteutuneen mukaan/],
+      ["evästeet", /eväste|cookie/],
+    ];
+    const puuttuu = lista.filter(([, re]) => !re.test(L2)).map(([t]) => t);
+    f.add("D", "D-laki-lista", puuttuu.length ? "varoitus" : "ok", puuttuu.length ? `Lakitarkistuslista: ${lista.length - puuttuu.length}/${lista.length} asiaa löytyy sivuilta tai ehtosivuilta (sanahaku, ei juristin lausunto)` : "Lakitarkistuslista: kaikki 8 asiaa löytyy sanahaulla (ei juristin lausunto)", puuttuu.map((t) => `Puuttuu: ${t}`));
     const ph = [...new Set(all.match(/[^.]{0,40}\b(lisätään|tulossa pian|lorem ipsum|todo|placeholder)\b[^.]{0,40}/g) || [])].slice(0, 5);
     if (ph.length) f.add("D", "D-placeholder", "kriittinen", `Sivulla on keskeneräisiä tekstejä (${ph.length})`, ph.map((x) => `"…${x.trim()}…"`));
     if (/0\s*%\s*(korko|korolla)|korko\s*0\s*%/.test(all)) f.add("D", "D-korko", "varoitus", "Sivulla mainitaan 0 % korko: luoton markkinoinnissa pitää näyttää todellinen vuosikorko ja esimerkkilaskelma (KSL 7 luku)");
@@ -479,7 +537,7 @@ export function raportti(cfg, f, ctx, ideat, tila, muutos) {
   L.push(`## Tuomioistuin`, "");
   L.push("Haluatko 6 asiantuntijan väittelyn näistä havainnoista? Avaa Claude ja kirjoita: *\"Aja TUOMIOISTUIN.md tämän raportin pohjalta\"* ja liitä tämän Issuen linkki. Päätuomari tiivistää 3–5 toimenpidettä ja kysyy luvan ennen kuin mitään muutetaan.", "");
   L.push(`## Mitä botti ei näe`, "");
-  L.push("- Autokortit piirretään JavaScriptillä: linkki- ja kuvatarkistus kattaa vain sivun staattisen HTML:n ja CDN-tiedostot, ei jokaisen auton kuvaa.", "- Mobiilinäkymä tarkistetaan viewport-metasta ja PageSpeed Insightsista (Googlen mobiiliemulaatio), ei oikealla puhelimella.", "- Lakivahti etsii linkkejä ja sanoja; se ei ole juristin tarkistus.", "");
+  L.push("- Autokorttien kuvat: tarkistetaan kiertävällä otoksella (" + (cfg.rajat.kuviaAjo || 300) + " kuvaa / ajo, koko kanta muutamassa päivässä). Kuvan ulkonäköä (rajaus, laatu) botti ei arvioi.", "- Mobiili: oikea Chrome puhelimen näkymällä ja hidastetulla suorittimella ajaa repon koodin paikallista kopiota vasten, koska WordPress.com estää headless-selaimen itse sivustolta. Tuotantosivun nopeus tulee Googlen PageSpeedistä. Oikeaa puhelinta se ei korvaa.", "- Lakitarkistus on sanahakulista (8 asiaa) etusivulta, Autot-sivulta ja ehtosivuilta. Se ei ole juristin lausunto: Tuomioistuinta ajettaessa juristi-ääni arvioi sisällön, ja varsinainen tarkistus kuuluu ihmisjuristille ennen myyntiä.", "");
   L.push(tilaTxt(tila));
   return L.join("\n");
 }
@@ -513,6 +571,8 @@ async function main() {
   try { osaB(cfg, f, ctx, L); } catch (e) { f.add("B", "B-virhe", "info", `Datatarkistus keskeytyi: ${e.message}`); }
   await osaC(cfg, f, ctx, L).catch((e) => f.add("C", "C-virhe", "info", `Lähdetarkistus keskeytyi: ${e.message}`));
   await osaD(cfg, f, ctx).catch((e) => f.add("D", "D-virhe", "info", `SEO-tarkistus keskeytyi: ${e.message}`));
+  { let rt = null; try { rt = JSON.parse(fs.readFileSync(opt("--render") || "/tmp/audit-render.json", "utf8")); } catch {} osaR(cfg, f, ctx, rt); }
+  await osaK(cfg, f, ctx, L, (edellinen.ajo || 0) + 1).catch((e) => f.add("B", "B-kuvat-virhe", "info", `Kuvatarkistus keskeytyi: ${e.message}`));
   ennenJulkaisua(cfg, f);
 
   // Muutokset edelliseen ajoon (vain kriittiset ja varoitukset)
@@ -607,6 +667,13 @@ async function selftest() {
   // PageSpeedin syyt
   const ps = psiSyyt({ audits: { "largest-contentful-paint": { title: "LCP", displayValue: "13 s" }, "render-blocking-resources": { title: "Estävät resurssit", details: { type: "opportunity", overallSavingsMs: 900, items: [{ url: "https://x.fi/a.css?v=1", wastedBytes: 2048 }] } }, "total-byte-weight": { numericValue: 4096, details: { items: [{ url: "https://x.fi/b.json", totalBytes: 4096 }] } } } });
   assert(ps.length === 3 && /Säästö 900 ms: Estävät resurssit \(x\.fi\/a\.css 2 kt\)/.test(ps[1]), "psiSyyt");
+  // Mobiilirenderöinti ja kuvatarkistus
+  const fr = F(); osaR({ rajat: { renderMs: 5000 } }, fr, {}, { sivut: [{ nimi: "Etusivu", kortteja: 0, ensimmainenMs: 1000, kuviaNakyvissa: 4, kuviaRikki: 0, ylivuoto: 0, virheet: [] }, { nimi: "Autot", kortteja: 48, ensimmainenMs: 9000, kuviaNakyvissa: 10, kuviaRikki: 5, ylivuoto: 12, virheet: ["TypeError x"] }, { nimi: "Autoverolaskuri", tulosOk: true, ensimmainenMs: 800, ylivuoto: 0, virheet: [] }] });
+  const rid = (k) => fr.list.find((x) => x.id === k);
+  assert(rid("A-render-Etusivu")?.taso === "kriittinen" && rid("A-render-Autot")?.taso === "kriittinen" && rid("A-render-Autoverolaskuri")?.taso === "ok", "osaR tasot");
+  assert(/vaakavieritys|sivusuunnassa/.test(rid("A-render-Autot").teksti) && /ei latautunut/.test(rid("A-render-Autot").teksti), "osaR sisältö");
+  const rw = fs.readFileSync(path.join(ROOT, "scripts/audit-render.mjs"), "utf8");
+  assert(!/writeFileSync\((?!out)/.test(rw) && /continue-on-error: true/.test(wf) && /audit-render\.mjs/.test(wf), "renderöinti vain lukee ja on valinnainen");
   // Tila kulkee Issuen rungossa
   const t = { ajo: 3, havainnot: { "B-km": "varoitus" } };
   assert(lueTila("abc\n" + tilaTxt(t)).ajo === 3, "tilan tallennus");
