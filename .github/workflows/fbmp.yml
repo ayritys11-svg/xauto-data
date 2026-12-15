@@ -41,7 +41,8 @@ jobs:
       - name: Tallenna
         run: |
           # Tallennus ja rebase-ristiriitojen ratkaisu: scripts/tallenna.sh (11.12.2026: data/x-tiedostojen rename/delete-ristiriidat kaatoivat vanhan rebase-silmukan)
-          bash scripts/tallenna.sh "Facebook Marketplace -autot $(date -u +%F) [skip ci]" data/fbmp.json data/listings.json data/vin_cache.json data/x $([ -f data/fbmp_probe.json ] && echo data/fbmp_probe.json)
+          node scripts/etusivu.mjs
+          bash scripts/tallenna.sh "Facebook Marketplace -autot $(date -u +%F) [skip ci]" data/fbmp.json data/listings.json data/etusivu.json data/vin_cache.json data/x $([ -f data/fbmp_probe.json ] && echo data/fbmp_probe.json)
       - name: Tyhjennä jsDelivr-välimuisti
         run: |
           for f in data/listings.json listings.js listings.css; do curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" > /dev/null || true; done

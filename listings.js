@@ -1423,6 +1423,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   // Etusivun nosto: samat autokortit kuin Autot-sivulla. Halvemmat ensin (mallit vuorotellen), sitten harvinaiset.
   var FSORT = "";
   function featured() {
+    if (DATA.partial && FSORT) return; /* kevyt data: järjestys valittu ennen koko dataa, piirretään kun koko data on tullut */
     var withImg = DATA.cars.filter(function (c) { return c.img; });
     var good = withImg.filter(function (c) { return c.saving > 0; }).sort(function (a, b) { return b.saving - a.saving; });
     var rest = withImg.filter(function (c) { return !(c.saving > 0); }).sort(function (a, b) { return (a.fleet || 0) - (b.fleet || 0); });
@@ -1435,6 +1436,10 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var pick = rounds(good, LIMIT); if (pick.length < LIMIT) pick = pick.concat(rounds(rest, LIMIT - pick.length));
     // Järjestys: oletuksena suositellut (yllä), muuten sama järjestys kuin Autot-sivulla
     if (FSORT) pick = withImg.slice().sort(S[FSORT] || S.save).slice(0, LIMIT);
+    /* Sama valinta kuin jo näkyvissä (kevyt data -> koko data): ei piirretä uudelleen, ei välkyntää */
+    var fsig = pick.map(function (c) { return c.id; }).join(",") + "|" + FSORT;
+    if (root.__fsig === fsig && root.querySelector(".grid .car")) return;
+    root.__fsig = fsig;
     root.innerHTML = '<div class="sortbox"><label for="xl-fsort">Järjestys</label><select id="xl-fsort" aria-label="Järjestys"><option value="">Suositellut</option>' + SORTOPTS + "</select></div>" +
       '<div class="grid">' + pick.map(card).join("") + '</div><div class="more"><a href="' + esc(LISTURL) + '">Näytä kaikki autot</a></div>';
     var fs = root.querySelector("#xl-fsort"); fs.value = FSORT;
@@ -1498,7 +1503,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     hovT = setTimeout(function () { if (Date.now() - lastWheel > 300) preCar(a); }, 250);
   });
   function route() {
-    if (!DATA) return;
+    if (!DATA || DATA.partial) return;
     var id = decodeURIComponent(location.hash.slice(1));
     var c = id && DATA.cars.filter(function (x) { return x.id === id; })[0];
     if (MODE === "featured") { if (!c) { var fresh = !LP || LDATA !== DATA || !LP.innerHTML; pane("l"); if (fresh) { LDATA = DATA; featured(); homeBar(); list(); } return; } }
@@ -1574,11 +1579,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     window.scrollTo(0, y); requestAnimationFrame(function () { window.scrollTo(0, y); h.classList.remove("vrest"); });
   }
   try { var ne0 = performance.getEntriesByType("navigation")[0]; if (location.hash.length > 1 && ne0 && (ne0.type === "reload" || ne0.type === "back_forward")) RESTD = true; } catch (e) {}
-  root.innerHTML = '<div class="empty">Ladataan autoja…</div>';
-  window.veloLoad(base, function (j) {
-    if (!j) { root.innerHTML = '<div class="empty">Ilmoitusten lataus epäonnistui. Lataa sivu uudelleen.</div>'; return; }
-    var had = !!DATA, y = window.scrollY;
-    /* Polttoaine näkyviin selkeästi: hybridistä aina myös polttomoottorin polttoaine (bensiini/sähkö tai diesel/sähkö), flex-fuel = Bensiini / E85 */
+  /* Autojen yhteinen esikäsittely (polttoaine, kulutus, moottorikoodi): sama sekä koko datalle että etusivun kevyelle datalle */
+  function fixCars(j) {
     (j.cars || []).forEach(function (c) {
       /* Hybridin laji VIN-/ilmoitustiedoista: lataushybridi, kevythybridi tai tavallinen hybridi */
       var el = (c.spec || []).filter(function (r) { return r[0] === "Sähköistys"; })[0], ek = el ? el[1] : "";
@@ -1601,6 +1603,25 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       if (/^\d+(\.\d)?L$/i.test(k) || /^\d+V$/i.test(k)) return false;
       r[1] = k.toUpperCase(); return true;
     }); });
+  }
+  /* Etusivun kevyt data (15.12.2026): kortit piirtyvät heti data/etusivu.json:sta (12 autoa, ~20 kt), koko data tulee rinnalla ja korvaa sen.
+     Puuttuva tai vanha tiedosto ei haittaa: koko data piirtää kortit kuten ennen. Kevyen datan aikana (DATA.partial) hakua ja suodattimia ei piirretä. */
+  if (MODE === "featured") {
+    try {
+      fetch(base + "data/etusivu.json?t=" + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.cars || !j.cars.length || DATA) return;
+        if (window.veloCleanData) window.veloCleanData(j);
+        fixCars(j); j.partial = true; DATA = j; featured();
+        var cnt = document.querySelector(".xh .count"); if (cnt && j.count) cnt.innerHTML = "<small>Valitse</small><b>" + fmt(j.count) + "</b><small>autosta</small>";
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  root.innerHTML = '<div class="empty">Ladataan autoja…</div>';
+  window.veloLoad(base, function (j) {
+    if (!j) { root.innerHTML = '<div class="empty">Ilmoitusten lataus epäonnistui. Lataa sivu uudelleen.</div>'; return; }
+    var had = !!DATA && !DATA.partial, y = window.scrollY;
+    /* Polttoaine näkyviin selkeästi: hybridistä aina myös polttomoottorin polttoaine (bensiini/sähkö tai diesel/sähkö), flex-fuel = Bensiini / E85 */
+    fixCars(j);
     if (had && DETC) {
       var nc = (j.cars || []).filter(function (x) { return x.id === DETC.id; })[0];
       if (nc && DETC._b && DETC._b === baseSig(nc)) j.cars[j.cars.indexOf(nc)] = DETC;
