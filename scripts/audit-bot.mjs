@@ -116,6 +116,22 @@ export function lataaja(html) {
   return { url, haara: /@julkaisu/.test(url) ? "julkaisu" : /@main\//.test(url) ? "main" : "sha" };
 }
 
+// PageSpeedin tarkat syyt (Lighthouse-raportista): mittarit, LCP-elementti, suurimmat säästöt, raskaimmat tiedostot
+export function psiSyyt(lh) {
+  const a = lh?.audits || {}, out = [], kb = (x) => `${Math.round((x || 0) / 1024)} kt`, lyh = (u) => String(u || "").replace(/^https?:\/\//, "").replace(/\?.*$/, "").slice(0, 90);
+  const m = ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "speed-index", "server-response-time"].map((k) => a[k]?.displayValue ? `${a[k].title}: ${a[k].displayValue}` : null).filter(Boolean);
+  if (m.length) out.push(`Mittarit: ${m.join(" · ")}`);
+  const el = a["largest-contentful-paint-element"]?.details?.items?.flatMap((x) => x.items || [x]).find((x) => x.node)?.node;
+  if (el) out.push(`Hitain näkyvä osa (LCP): ${(el.nodeLabel || "").slice(0, 80)} <${(el.snippet || "").replace(/[<>]/g, "").slice(0, 80)}>`);
+  const op = Object.values(a).filter((x) => x?.details?.type === "opportunity" && (x.details.overallSavingsMs || 0) >= 150).sort((x, y) => y.details.overallSavingsMs - x.details.overallSavingsMs).slice(0, 6);
+  for (const x of op) out.push(`Säästö ${Math.round(x.details.overallSavingsMs)} ms: ${x.title} (${(x.details.items || []).slice(0, 3).map((i) => `${lyh(i.url)}${i.wastedBytes ? " " + kb(i.wastedBytes) : ""}`).join(", ")})`);
+  const tw = a["total-byte-weight"]; if (tw?.numericValue) out.push(`Sivun koko yhteensä ${kb(tw.numericValue)}. Raskaimmat: ${(tw.details?.items || []).slice(0, 6).map((i) => `${lyh(i.url)} ${kb(i.totalBytes)}`).join(", ")}`);
+  const bt = a["bootup-time"]?.details?.items; if (bt?.length) out.push(`JavaScriptin suoritus: ${bt.slice(0, 5).map((i) => `${lyh(i.url)} ${Math.round(i.total)} ms`).join(", ")}`);
+  const mt = a["mainthread-work-breakdown"]?.details?.items; if (mt?.length) out.push(`Pääsäie: ${mt.slice(0, 4).map((i) => `${i.groupLabel || i.group} ${Math.round(i.duration)} ms`).join(", ")}`);
+  const nr = a["network-requests"]?.details?.items; if (nr?.length) out.push(`Pyyntöjä ${nr.length}, joista kolmannen osapuolen: ${nr.filter((i) => !/wpcomstaging|jsdelivr|githubusercontent/.test(i.url)).length}`);
+  return out;
+}
+
 // ---------- Havainnot ----------
 // taso: "kriittinen" | "varoitus" | "ok" | "info". id pysyvä, jotta muutokset edelliseen ajoon voidaan laskea.
 function F() {
@@ -201,7 +217,7 @@ async function osaA(cfg, f, ctx) {
         const j = JSON.parse(r.data), c = j.lighthouseResult.categories, a = j.lighthouseResult.audits;
         const sc = (x) => Math.round((c[x]?.score || 0) * 100);
         const perf = sc("performance");
-        f.add("A", `A-psi-${pth}`, perf < 50 ? "varoitus" : "ok", `Mobiili ${pth}: suorituskyky ${perf}/100, SEO ${sc("seo")}, saavutettavuus ${sc("accessibility")}, käytännöt ${sc("best-practices")} · LCP ${a["largest-contentful-paint"]?.displayValue || "-"}, CLS ${a["cumulative-layout-shift"]?.displayValue || "-"}`);
+        f.add("A", `A-psi-${pth}`, perf < 50 ? "varoitus" : "ok", `Mobiili ${pth}: suorituskyky ${perf}/100, SEO ${sc("seo")}, saavutettavuus ${sc("accessibility")}, käytännöt ${sc("best-practices")} · LCP ${a["largest-contentful-paint"]?.displayValue || "-"}, CLS ${a["cumulative-layout-shift"]?.displayValue || "-"}`, psiSyyt(j.lighthouseResult));
         ctx.psi = { perf, seo: sc("seo"), lcp: a["largest-contentful-paint"]?.numericValue };
       } catch { f.add("A", `A-psi-${pth}`, "info", "PageSpeed-vastausta ei voitu lukea"); }
     }
@@ -588,6 +604,9 @@ async function selftest() {
   assert(lataaja('VeloLoad var B="https://cdn.jsdelivr.net/gh/a/xauto-data@main/"').haara === "main" && lataaja('VeloLoad var B="https://cdn.jsdelivr.net/gh/a/xauto-data@e673fee/"').haara === "sha" && !lataaja("x"), "lataaja main/sha");
   const jw = fs.readFileSync(path.join(ROOT, ".github/workflows/julkaise.yml"), "utf8");
   assert(jw.includes("workflow_dispatch") && jw.includes("engine-test.mjs") && jw.includes("refs/heads/julkaisu") && !/refs\/heads\/main/.test(jw), "julkaise.yml: testi ennen julkaisua, ei koske mainiin");
+  // PageSpeedin syyt
+  const ps = psiSyyt({ audits: { "largest-contentful-paint": { title: "LCP", displayValue: "13 s" }, "render-blocking-resources": { title: "Estävät resurssit", details: { type: "opportunity", overallSavingsMs: 900, items: [{ url: "https://x.fi/a.css?v=1", wastedBytes: 2048 }] } }, "total-byte-weight": { numericValue: 4096, details: { items: [{ url: "https://x.fi/b.json", totalBytes: 4096 }] } } } });
+  assert(ps.length === 3 && /Säästö 900 ms: Estävät resurssit \(x\.fi\/a\.css 2 kt\)/.test(ps[1]), "psiSyyt");
   // Tila kulkee Issuen rungossa
   const t = { ajo: 3, havainnot: { "B-km": "varoitus" } };
   assert(lueTila("abc\n" + tilaTxt(t)).ajo === 3, "tilan tallennus");
