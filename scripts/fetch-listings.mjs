@@ -7,6 +7,7 @@
 import { loadNettiauto, fiMarket } from "./nettiauto-match.mjs";
 import { julkaisuSyy } from "./julkaisu.mjs";
 import { eiRekisteroitava } from "./rekisterointi.mjs";
+import { onMopo } from "./mopo.mjs";
 import { mittarilukema } from "./mittarilukema.mjs";
 import { perusMalliKanta, kokoMalliKpl, osuuMalliin, kantaAvain, versioTunnus, samaMalliKpl } from "./traficom-malli.mjs";
 import fs from "node:fs";
@@ -880,6 +881,15 @@ let skipped = 0, common = 0;
 // VIN-dekoodaus ennen laskentaa: valmistajan ilmoittama teho on tarkempi kuin rekisteristä arvattu
 const VC = (!MOCK && !DISCOVER) ? await decodeVins(ROOT, raw.map((L) => (L.vehicle && L.vehicle.vin) || L.vin).filter((v) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(String(v || "")))) : {};
 for (const k of Object.keys(FBH)) if (!VC[k]) VC[k] = { EngineHP: FBH[k] };
+// Mopot, skootterit, moottoripyörät ja mönkijät pois heti hakuvaiheen jälkeen (Patrik 15.12.2026, scripts/mopo.mjs): kaikki lähteet (MarketCheck, auto.dev, eBay, Facebook, edellisen ajon säilytetyt).
+{
+  let n = 0;
+  for (let i = raw.length - 1; i >= 0; i--) {
+    const L = raw[i], v = L.vehicle || {}, d = VC[v.vin || L.vin] || {};
+    if (onMopo({ make: v.make, model: v.model, trim: v.trim, body: d.BodyClass, vehicleType: d.VehicleType })) { raw.splice(i, 1); n++; }
+  }
+  console.log("Mopot, skootterit, moottoripyörät ja mönkijät hylätty hakuvaiheessa:", n);
+}
 // --ebay-mock: testiaineiston vPIC-kentät (teho, vetotapa, GVWR) VIN-dekooderin sijaan, jotta N1/N2-luokittelu testautuu ilman verkkoa
 if (EBAY_MOCK) for (const x of JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/ebay-mock.json"), "utf8")).items) { const vin = (x.localizedAspects.find((a) => /^VIN/.test(a.name)) || {}).value; if (vin && x.vpic) VC[vin] = x.vpic; }
 // CarSpecsAPI-kokonaismassat ennen laskentaa: jonoon mallit, joille välimuistissa ei vielä ole massaa (ei sähköautoja eikä EU/ETA-autoja,
@@ -957,6 +967,7 @@ for (const c of cars) delete c._euKey;
   const J = S.julkaisu || {}, why = {};
   for (let i = cars.length - 1; i >= 0; i--) {
     const c = cars[i];
+    { const d = VC[c.vin] || {}; c.mopo = onMopo({ make: c.make, model: c.model, trim: c.trim, body: d.BodyClass, vehicleType: d.VehicleType }); if (!c.mopo) delete c.mopo; }
     c.julkaisuKpl = fleetGen(c);
     c.julkaisusyy = julkaisuSyy(c, J);
     why[c.julkaisusyy || "ei julkaista"] = (why[c.julkaisusyy || "ei julkaista"] || 0) + 1;

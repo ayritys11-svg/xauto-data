@@ -461,6 +461,27 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   if (kmTxt({ km: 12000, year: 2015 }) !== "12000 km") fail("km-teksti", kmTxt({ km: 12000, year: 2015 }));
   if (/\(c\.km\)\s*\+\s*" km"/.test(LJ.replace(src, "")) || (LJ.match(/kmTxt\(c\)/g) || []).length < 3) fail("listings.js: kortti ja ilmoitus käyttävät kmTxt()", 0);
   if (!/Ei tiedossa/.test(LJ) || !/Math\.min\(c\.fleet, c\.fleetModel\)/.test(LJ)) fail("listings.js: Ei tiedossa / sama <= koko", 0); }
+// 0 mailin uudet / esittelyautot sallitaan, mopot / skootterit / moottoripyörät / mönkijät estetään (Patrik 15.12.2026, scripts/mopo.mjs).
+{ const { onMopo } = await import("./mopo.mjs"), { julkaisuSyy: jS } = await import("./julkaisu.mjs"), { mittarilukema: mL } = await import("./mittarilukema.mjs");
+  const fail = (m, x) => { console.error("VIRHE (0 mailia / mopot):", m, JSON.stringify(x)); process.exit(1); };
+  const ml = mL({ miles: 0, year: 2026, reg: "2026-01-01", today: new Date("2026-12-15") });
+  if (ml.km !== 0 || ml.puuttuu) fail("0 mailin uusi auto pitää säilyä 0 km:nä", ml);
+  const ml2 = mL({ miles: null, year: 2026, reg: "2026-01-01", today: new Date("2026-12-15") });
+  if (ml2.km !== null || !ml2.puuttuu) fail("tuntematon km pitää säilyä tuntemattomana", ml2);
+  const FLs2 = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8"), FBs2 = fs.readFileSync(path.join(ROOT, "tools/fetch-fbmp.mjs"), "utf8"), EBs2 = fs.readFileSync(path.join(ROOT, "scripts/ebay-fetcher.mjs"), "utf8");
+  if (!/"miles_range", "0-"/.test(FLs2) || !/"retailListing\.miles", "0-"/.test(FLs2)) fail("MarketCheck / auto.dev 0..max", 0);
+  for (const [n, t] of [["fetch-listings", FLs2], ["fetch-fbmp", FBs2], ["ebay-fetcher", EBs2]]) if (!/onMopo\(/.test(t)) fail("mopoesto puuttuu hakuvaiheesta: " + n, 0);
+  if (!/c\.mopo = onMopo\(/.test(FLs2)) fail("mopoesto puuttuu julkaisusäännöstä", 0);
+  const hylka = [{ make: "Harley-Davidson", model: "Sportster" }, { make: "Vespa", model: "GTS 300" }, { make: "Honda", model: "Elite", body: "Motorcycle - Scooter" }, { make: "Yamaha", model: "Raptor 700" },
+    { make: "Polaris", model: "RZR" }, { make: "Club Car", model: "Precedent" }, { make: "Honda", model: "CRF450", title: "Honda CRF450 dirt bike" }, { make: "X", model: "Y", vehicleType: "MOTORCYCLE" },
+    { make: "Z", model: "Y", title: "2021 Z moped 50cc" }, { make: "Other Makes", model: "", body: "Low Speed Vehicle [LSV]/Neighborhood Electric Vehicle [NEV]" }, { make: "Z", model: "Y", title: "Utility ATV" }];
+  for (const c of hylka) if (!onMopo(c)) fail("mopo / skootteri / moottoripyörä / mönkijä pitää hylätä", c);
+  const ok = [{ make: "Ford", model: "F-150", trim: "Harley-Davidson", body: "Pickup" }, { make: "Ram", model: "1500", trim: "Quad Cab" }, { make: "Suzuki", model: "Grand Vitara" }, { make: "Honda", model: "Civic", body: "Sedan/Saloon" },
+    { make: "Triumph", model: "TR6" }, { make: "KTM", model: "X-Bow" }, { make: "Tesla", model: "Model Y", body: "Sport Utility Vehicle (SUV)/Multi-Purpose Vehicle (MPV)" }, { make: "Jeep", model: "Wrangler" }];
+  for (const c of ok) if (onMopo(c)) fail("tavallinta autoa ei saa hylätä", [c, onMopo(c)]);
+  const J = { total: { mid: 10000 }, fiPrice: 20000 };
+  if (!jS(J)) fail("perusauto pitää julkaista", jS(J));
+  if (jS({ ...J, mopo: "Moottoripyörä" }) !== null) fail("mopo ei saa läpäistä julkaisusääntöä", 0); }
 const gotP = JSON.stringify(price).replace(/},/g, "},\n"), fileP = path.join(ROOT, "tests/price-golden.json");
 if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", tulliEur: x.duty, valmistus: x.valmistus, usSave: x.usSave, autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–"), carb: x.carb ? x.carb.co2 + " g/km, " + x.carb.p + " % (massa " + x.carb.pMass + " %), säästö " + x.carb.save + " €" : "" })));
 
