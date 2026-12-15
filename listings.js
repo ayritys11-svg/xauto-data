@@ -13,7 +13,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   if (!window.__veloP) {
     window.__veloP = fetch(base + "data/listings.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then(function (t) { try { localStorage.setItem(K, t); } catch (e) {} return window.veloCleanData(JSON.parse(t)); });
+      .then(function (t) { if (t.length < 4500000) { try { localStorage.setItem(K, t); } catch (e) {} } return window.veloCleanData(JSON.parse(t)); });
   }
   window.__veloP.then(function (j) { if (!old || JSON.stringify(old) !== JSON.stringify(j)) cb(window.veloCleanData(j), false); })
     .catch(function (e) { if (!old) cb(null, false, e); });
@@ -135,7 +135,11 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       im.style.objectViewBox = "inset(" + (v[1] / nh * 100).toFixed(2) + "% " + Math.max(0, (nw - v[0] - v[2]) / nw * 100).toFixed(2) + "% " + Math.max(0, (nh - v[1] - v[3]) / nh * 100).toFixed(2) + "% " + (v[0] / nw * 100).toFixed(2) + "%)";
     } catch (e) {}
   };
-  function cardImg(u, cr) { return u; }
+  /* Nopeus (15.12.2026): kortin kuva haetaan pienempänä samalla näytetyllä koolla (eBay s-l1600 -> s-l800, riittää 2x-näytölle). Rajattu kuva pidetään alkuperäisenä, koska rajaus on laskettu sen pikseleistä. Virheessä xlImgErr palaa alkuperäiseen. Avattu ilmoitus ja galleria käyttävät edelleen täyttä kuvaa. */
+  function cardImg(u, cr) {
+    if (typeof u === "string" && u.indexOf("i.ebayimg.com/") > -1 && !Array.isArray(cropOf(u))) return u.replace(/\/s-l1600\.(jpg|jpeg|png|webp)/i, "/s-l800.$1");
+    return u;
+  }
   function cardImgOld(u, cr) {
     /* Korttikuva: jos kuvalle on laskettu oma rajaus (autoliikkeen teksti, logo tai numero reunassa), rajataan se pois */
     var v = cr ? cropOf(u) : undefined;
@@ -185,6 +189,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function thumbImg(u) { return "https://images.weserv.nl/?url=" + encodeURIComponent(u) + "&w=220&h=165&fit=cover&output=jpg&q=70"; }
   window.xlImgErr = function (im) {
     var o = im.getAttribute("data-o");
+    if (o && !im.__w0 && String(im.src).indexOf("/s-l800.") > -1) { im.__w0 = 1; im.src = o; return; }
     if (o && !im.__w) { im.__w = 1; im.style.objectViewBox = ""; im.src = wsv(o, 640, 82); return; }
     im.replaceWith(document.createRange().createContextualFragment(window.__xlCar));
   };
