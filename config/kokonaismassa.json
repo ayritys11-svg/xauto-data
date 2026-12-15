@@ -219,7 +219,7 @@
     ],
     "TOYOTA|SEQUOIA": [
       3200,
-      3450
+      3275
     ],
     "TOYOTA|SIENNA": [
       2700,
@@ -294,7 +294,7 @@
       3310
     ],
     "GMC|ACADIA": [
-      2600,
+      2722,
       2750
     ],
     "JEEP|CHEROKEE": [
@@ -435,5 +435,990 @@
     ]
   },
   "_kantavuusLisa": "Patrik 11.12.2026: kokonaismassa = ajopaino (NHTSA vPIC CurbWeightLB tai EPA:n testipaino - 300 lb, data/epa_etw.json) + tämä korimallikohtainen kantavuuslisä (kg, min-max). Käytetään, kun vPIC ei anna GVWR-luokkaa: kaventaa mallirivin väliä tai korvaa korityypin oletuksen (scripts/verotusarvo.mjs gvwrFor). ARVIO (Claude 11.12.2026), ei valmistajan tieto.",
-  "_laajennus": "11.12.2026: lisätty 75 yleistä USA-henkilöautoa, maasturia, avolavaa ja vanhempaa (< 2016) mallia. Nämä uudet rivit ovat Clauden yleistietoon perustuvia tyypillisiä GVWR-välejä (lb muunnettu kg), EI tarkistettu valmistajan tyyppikilvistä: tarkista ja korjaa tarvittaessa. Vanhat 24 riviä (tarkistettu 10.12.2026) ennallaan."
+  "_laajennus": "11.12.2026: lisätty 75 yleistä USA-henkilöautoa, maasturia, avolavaa ja vanhempaa (< 2016) mallia. Nämä uudet rivit ovat Clauden yleistietoon perustuvia tyypillisiä GVWR-välejä (lb muunnettu kg), EI tarkistettu valmistajan tyyppikilvistä: tarkista ja korjaa tarvittaessa. Vanhat 24 riviä (tarkistettu 10.12.2026) ennallaan.",
+  "lahteet": {
+    "FORD|MUSTANG": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 89,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|MUSTANG|2024-": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 62,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|MUSTANG|-2004": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 1,
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|CAMARO": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)",
+        "1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)"
+      ],
+      "vin": 247,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "DODGE|CHALLENGER": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 317,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "DODGE|CHARGER": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 321,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|CORVETTE": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 293,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|BRONCO": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 44,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "JEEP|WRANGLER": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 220,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "JEEP|GRAND CHEROKEE": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 319,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "DODGE|DURANGO": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)",
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 5,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|EXPLORER": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 296,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|TAHOE": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 8,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "GMC|YUKON": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 9,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CADILLAC|ESCALADE": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)",
+        "3: 10,001 - 14,000 lb (4,536 - 6,350 kg)"
+      ],
+      "vin": 171,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|F150": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 115,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|F-150": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 115,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "RAM|1500": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 99,
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|SILVERADO": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "2H: 9,001 - 10,000 lb (4,082 - 4,536 kg)"
+      ],
+      "vin": 100,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "GMC|SIERRA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 13,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|TUNDRA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2: 6,001 - 10,000 lb (2,722 - 4,536 kg)",
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 84,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|TACOMA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 10,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TESLA|MODEL 3": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 2,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TESLA|MODEL Y": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 2,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|MALIBU": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)",
+        "1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)"
+      ],
+      "vin": 10,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|IMPALA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|CAMARO|-2002": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 8,
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|CORVETTE|-2013": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 28,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|CAMRY": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 2,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|COROLLA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)",
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 3,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|AVALON": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|PRIUS": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "HONDA|ACCORD": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 5,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "HONDA|CIVIC": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "NISSAN|ALTIMA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)",
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 8,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "NISSAN|MAXIMA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)",
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 2,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "HYUNDAI|SONATA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)",
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 8,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "HYUNDAI|ELANTRA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|FUSION": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|TAURUS": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 3,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|CROWN VICTORIA": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 2,
+      "tark": "2026-12-15"
+    },
+    "MERCURY|GRAND MARQUIS": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 2,
+      "tark": "2026-12-15"
+    },
+    "LINCOLN|TOWN CAR": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 7,
+      "tark": "2026-12-15"
+    },
+    "CHRYSLER|300": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 119,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "DODGE|CHARGER|-2010": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 2,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "DODGE|VIPER": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "epa": "ristiriita",
+      "tark": "2026-12-15"
+    },
+    "PONTIAC|FIREBIRD": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 2,
+      "tark": "2026-12-15"
+    },
+    "CADILLAC|CTS": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 2,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CADILLAC|DEVILLE": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1: 6,000 lb or less (2,722 kg or less)"
+      ],
+      "vin": 4,
+      "tark": "2026-12-15"
+    },
+    "TESLA|MODEL S": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TESLA|MODEL X": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|RAV4": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|HIGHLANDER": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 192,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|4RUNNER": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 5,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|SEQUOIA": {
+      "src": "NHTSA/EPA",
+      "tila": "rajattu",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 3,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|SIENNA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 15,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|LAND CRUISER": {
+      "src": "ristiriita (ei muutettu)",
+      "tila": "ristiriita-ei-muutettu",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "HONDA|CR-V": {
+      "src": "ristiriita (ei muutettu)",
+      "tila": "ristiriita-ei-muutettu",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "HONDA|PILOT": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 7,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "HONDA|ODYSSEY": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 8,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "NISSAN|ROGUE": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 20,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "NISSAN|PATHFINDER": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 3,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "NISSAN|ARMADA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 2,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|ESCAPE": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 12,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|EDGE": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 7,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|EXPLORER|-2010": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|EXPEDITION": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 3,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "LINCOLN|NAVIGATOR": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 12,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "LINCOLN|AVIATOR": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 4,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|EQUINOX": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 9,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|TRAVERSE": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 11,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|SUBURBAN": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|TAHOE|-2006": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "tark": "2026-12-15"
+    },
+    "GMC|ACADIA": {
+      "src": "NHTSA/EPA",
+      "tila": "rajattu",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 6,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "JEEP|CHEROKEE": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 217,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "JEEP|COMPASS": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 13,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "JEEP|GRAND CHEROKEE|-1998": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "tark": "2026-12-15"
+    },
+    "JEEP|GRAND CHEROKEE|1999-2010": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "JEEP|WRANGLER|-2006": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 1,
+      "tark": "2026-12-15"
+    },
+    "JEEP|WRANGLER|2007-2017": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+      ],
+      "vin": 8,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHRYSLER|PACIFICA": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 19,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "DODGE|GRAND CARAVAN": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 11,
+      "tark": "2026-12-15"
+    },
+    "JEEP|GLADIATOR": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 23,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|COLORADO": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 5,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "GMC|CANYON": {
+      "src": "ristiriita (ei muutettu)",
+      "tila": "ristiriita-ei-muutettu",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|RANGER|2019-": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 1,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|RANGER|-2012": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "NISSAN|FRONTIER": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)",
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 12,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "NISSAN|TITAN": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "HONDA|RIDGELINE": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 13,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|MAVERICK": {
+      "src": "NHTSA/EPA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 3,
+      "epa": "uskottava",
+      "tark": "2026-12-15"
+    },
+    "FORD|F-150|-2008": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 7,
+      "tark": "2026-12-15"
+    },
+    "FORD|F150|-2008": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
+      ],
+      "vin": 7,
+      "tark": "2026-12-15"
+    },
+    "RAM|1500|-2008": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "tark": "2026-12-15"
+    },
+    "DODGE|RAM 1500|-2008": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+      ],
+      "vin": 1,
+      "tark": "2026-12-15"
+    },
+    "CHEVROLET|SILVERADO|-2006": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "2H: 9,001 - 10,000 lb (4,082 - 4,536 kg)"
+      ],
+      "vin": 6,
+      "tark": "2026-12-15"
+    },
+    "GMC|SIERRA|-2006": {
+      "src": "NHTSA",
+      "tila": "vahvistettu-luokka",
+      "luokka": [
+        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+        "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+      ],
+      "vin": 5,
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|TUNDRA|-2006": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "tark": "2026-12-15"
+    },
+    "TOYOTA|TACOMA|-2004": {
+      "src": "ei vahvistettu",
+      "tila": "ei-vahvistettu",
+      "luokka": [],
+      "vin": 0,
+      "tark": "2026-12-15"
+    }
+  },
+  "_lahteet": "Tarkistus 2026-12-15 (tools/verify-gvwr.mjs): lahteet[avain] kertoo, mihin rivi perustuu. tila vahvistettu-luokka = väli mahtuu NHTSA vPIC:n GVWR-luokkien kaistaan (luokka on painoväli, EI tyyppikilven tarkka luku); rajattu/korvattu = ristiriitainen väli korjattu luokkaan; ei-vahvistettu = ei NHTSA-luokkaa saatavilla, arvo on edelleen Clauden arvio. EPA-testipaino on vain uskottavuustarkistus."
 }
