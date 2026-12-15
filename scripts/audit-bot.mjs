@@ -77,11 +77,15 @@ async function gh(p, { method = "GET", body } = {}) {
 const attr = (tag, n) => { const m = tag.match(new RegExp(`\\b${n}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i")); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
 export function parseHtml(html, base) {
   const tags = (re) => html.match(re) || [];
+  // Linkit ja kuvat vain varsinaisesta HTML:stä: skriptien merkkijonot ('+t[1]+') eivät ole oikeita osoitteita
+  const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ");
+  const btags = (re) => body.match(re) || [];
+  const okUrl = (u) => !!u && !/^(#|javascript:|mailto:|tel:|data:)/i.test(u) && !/['"]\s*\+|\+\s*['"]|^null$|^undefined$/.test(u.trim());
   const metas = tags(/<meta\b[^>]*>/gi);
   const meta = (k) => { for (const t of metas) { const n = (attr(t, "name") || attr(t, "property") || "").toLowerCase(); if (n === k) return attr(t, "content"); } return null; };
   const abs = (u) => { try { return new URL(u.replace(/&amp;/g, "&"), base).href; } catch { return null; } };
-  const links = tags(/<a\b[^>]*>[\s\S]*?<\/a>/gi).map((a) => ({ href: attr(a, "href"), text: a.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() }));
-  const imgs = tags(/<img\b[^>]*>/gi).map((t) => ({ src: abs(attr(t, "src") || ""), alt: attr(t, "alt") }));
+  const links = btags(/<a\b[^>]*>[\s\S]*?<\/a>/gi).map((a) => ({ href: attr(a, "href"), text: a.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() }));
+  const imgs = btags(/<img\b[^>]*>/gi).filter((t) => okUrl(attr(t, "src"))).map((t) => ({ src: abs(attr(t, "src")), alt: attr(t, "alt") }));
   const scripts = tags(/<script\b[^>]*\bsrc\s*=[^>]*>/gi).map((t) => abs(attr(t, "src")));
   const styles = tags(/<link\b[^>]*>/gi).filter((t) => /stylesheet/i.test(attr(t, "rel") || "")).map((t) => abs(attr(t, "href")));
   const bases = tags(/\bdata-base\s*=\s*"[^"]*"/gi).map((t) => t.replace(/^.*?"|"$/g, ""));
@@ -92,7 +96,7 @@ export function parseHtml(html, base) {
     canonical: (tags(/<link\b[^>]*rel=["']?canonical[^>]*>/gi)[0] && attr(tags(/<link\b[^>]*rel=["']?canonical[^>]*>/gi)[0], "href")) || null,
     lang: attr((html.match(/<html\b[^>]*>/i) || [""])[0], "lang"),
     h1: tags(/<h1\b/gi).length, jsonld: tags(/application\/ld\+json/gi).length,
-    links, imgs, scripts, styles, bases, text,
+    links, imgs, scripts, styles, bases, text, okUrl,
   };
 }
 
@@ -146,7 +150,7 @@ async function osaA(cfg, f, ctx) {
   f.add("A", "A-kuvat", rikki.length ? "varoitus" : "ok", rikki.length ? `${rikki.length}/${imgs.length} kuvaa ei lataudu` : `${imgs.length} kuvaa tarkistettu, kaikki latautuvat`, rikki.slice(0, R.esimerkkeja));
   const noAlt = ctx.sivut.flatMap((s) => s.p.imgs).filter((i) => i.alt == null || i.alt === "").length;
   if (noAlt) f.add("A", "A-alt", "info", `${noAlt} kuvalta puuttuu alt-teksti (saavutettavuus + kuvahaku)`);
-  const sis = [...new Set(ctx.sivut.flatMap((s) => s.p.links.map((l) => { try { return new URL(l.href, s.url); } catch { return null; } }))
+  const sis = [...new Set(ctx.sivut.flatMap((s) => s.p.links.filter((l) => s.p.okUrl(l.href)).map((l) => { try { return new URL(l.href, s.url); } catch { return null; } }))
     .filter((u) => u && u.host === host && !/\/wp-(admin|login)/.test(u.pathname)).map((u) => u.origin + u.pathname))].slice(0, R.maxLinkit);
   const rl = [];
   for (const u of sis) { const r = await http(u, { method: "HEAD", timeout: 10000 }); if (r.status >= 400 || r.status === 0) rl.push(`${u} (${r.status || r.err})`); }
@@ -154,8 +158,9 @@ async function osaA(cfg, f, ctx) {
   // jsDelivr @main: vastaako CDN:n tiedosto repon mainia + välimuistiotsakkeet (näyttää todellisen viiveen)
   const vanhat = [], otsakkeet = [];
   for (const fn of cfg.cdnTiedostot) {
-    const r = await http(`https://cdn.jsdelivr.net/gh/${REPO}@main/${fn}`, { text: false, timeout: R.aikakatkaisuMs });
-    if (!r.ok) { vanhat.push(`${fn}: ${r.status || r.err}`); continue; }
+    let r = await http(`https://cdn.jsdelivr.net/gh/${REPO}@main/${fn}`, { text: false, timeout: R.aikakatkaisuMs });
+    if (!r.ok) { await new Promise((ok) => setTimeout(ok, 5000)); r = await http(`https://cdn.jsdelivr.net/gh/${REPO}@main/${fn}`, { text: false, timeout: R.aikakatkaisuMs }); }
+    if (!r.ok) { vanhat.push(`${fn}: HTTP ${r.status || r.err} ${r.data ? Buffer.from(r.data).toString("utf8", 0, 160).replace(/\s+/g, " ") : ""}`); continue; }
     let local; try { local = fs.readFileSync(path.join(ROOT, fn)); } catch { continue; }
     if (sha256(r.data) !== sha256(local)) vanhat.push(`${fn}: CDN:n @main-kopio eri kuin repon main (age ${r.headers.age || "?"} s)`);
     if (otsakkeet.length < 2) otsakkeet.push(`${fn}: cache-control "${r.headers["cache-control"] || "-"}", age ${r.headers.age || "-"} s, x-cache ${r.headers["x-cache"] || "-"}`);
@@ -318,7 +323,7 @@ async function osaD(cfg, f, ctx) {
       ["D-eväste", /eväste|cookie/, "info", "Evästeilmoitus / evästekäytäntö", all + " " + hrefs],
     ];
     for (const [id, re, taso, nm, hay] of tark) f.add("D", id, re.test(hay) ? "ok" : taso, `${nm}: ${re.test(hay) ? "löytyy" : "EI LÖYDY"}`);
-    const ph = (all.match(/[^.]{0,40}\b(lisätään|tulossa pian|lorem ipsum|todo|placeholder)\b[^.]{0,40}/g) || []).slice(0, 5);
+    const ph = [...new Set(all.match(/[^.]{0,40}\b(lisätään|tulossa pian|lorem ipsum|todo|placeholder)\b[^.]{0,40}/g) || [])].slice(0, 5);
     if (ph.length) f.add("D", "D-placeholder", "kriittinen", `Sivulla on keskeneräisiä tekstejä (${ph.length})`, ph.map((x) => `"…${x.trim()}…"`));
     if (/0\s*%\s*(korko|korolla)|korko\s*0\s*%/.test(all)) f.add("D", "D-korko", "varoitus", "Sivulla mainitaan 0 % korko: luoton markkinoinnissa pitää näyttää todellinen vuosikorko ja esimerkkilaskelma (KSL 7 luku)");
   }
@@ -497,8 +502,9 @@ async function selftest() {
   const html = `<html lang="fi"><head><title>Velo</title><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@f1e2f29c354b61273f6bdb469339718c71de017b/listings.css"></head>
     <body><h1>Autot</h1><div class="xac" data-base="https://cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@main/"></div>
-    <img src="/a.jpg"><a href="/tietosuoja/">Tietosuoja</a><p>Yhteystiedot lisätään pian.</p><script src="https://cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@main/calc.js"></script></body></html>`;
+    <img src="/a.jpg"><a href="/tietosuoja/">Tietosuoja</a><a href="null">x</a><script>var h='<a href="'+c.href+'"><img src="'+t[1]+'">';</script><p>Yhteystiedot lisätään pian.</p><script src="https://cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@main/calc.js"></script></body></html>`;
   const p = parseHtml(html, "https://esim.fi/");
+  assert(p.imgs.length === 1 && p.links.filter((l) => p.okUrl(l.href)).length === 1, "skriptien merkkijonot ja null eivät ole linkkejä");
   assert(p.title === "Velo" && p.viewport && /noindex/.test(p.robots) && p.h1 === 1 && p.lang === "fi" && !p.desc, "parseHtml perus");
   const refs = cdnRefs([...p.scripts, ...p.styles, ...p.bases]);
   assert(refs.length === 3 && refs.filter((r) => r.tyyppi === "main").length === 2 && refs.filter((r) => r.tyyppi === "sha").length === 1, "cdnRefs");

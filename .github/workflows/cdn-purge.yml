@@ -31,9 +31,10 @@ jobs:
           for f in $FILES; do
             want=$(sha256sum "$f" | cut -d' ' -f1)
             hdr=$(mktemp)
-            got=$(curl -s -m 20 -D "$hdr" "https://cdn.jsdelivr.net/gh/${{ github.repository }}@main/$f" | sha256sum | cut -d' ' -f1)
-            cc=$(grep -i '^cache-control:' "$hdr" | tr -d '\r'); age=$(grep -i '^age:' "$hdr" | tr -d '\r')
-            if [ "$want" = "$got" ]; then echo "OK    $f  $cc $age"; else echo "VANHA $f  $cc $age"; bad=$((bad+1)); fi
+            curl -s -m 20 -D "$hdr" -o body.tmp "https://cdn.jsdelivr.net/gh/${{ github.repository }}@main/$f"
+            got=$(sha256sum body.tmp | cut -d' ' -f1)
+            st=$(head -1 "$hdr" | tr -d '\r'); cc=$(grep -i '^cache-control:' "$hdr" | tr -d '\r'); age=$(grep -i '^age:' "$hdr" | tr -d '\r')
+            if [ "$want" = "$got" ]; then echo "OK    $f  $cc $age"; else echo "VANHA $f  [$st] $cc $age :: $(head -c 200 body.tmp | tr '\n' ' ')"; bad=$((bad+1)); fi
           done
           echo "Vanhoja: $bad"
           # Ei kaadeta ajoa (purge-palvelu on paras-yritys); audit-botti raportoi jäljessä olevat tiedostot.
