@@ -2,6 +2,9 @@
   "_ohje": "AutoVelo 24/7 -syväskanneri (scripts/audit-bot.mjs, .github/workflows/audit-bot.yml). Botti VAIN lukee, testaa ja raportoi yhteen GitHub Issueen; se ei koskaan muuta koodia, dataa, asetuksia eikä WordPressiä. 0 € kulut: ei maksullisia API-kutsuja (PageSpeed Insights on ilmainen, avain valinnainen). Raja-arvot ovat vain hälytysrajoja, ne eivät vaikuta hintoihin.",
   "issueOtsikko": "AutoVelo 24/7 Tuomioistuin & Tilanneraportti",
   "sivusto": "https://delicious-phantom-amphisbaena.wpcomstaging.com",
+  "sivustoJulkaistu": false,
+  "_sivustoJulkaistu": "Patrik 15.12.2026: ei vielä asiakkaita eikä myyntiä. false = alla olevat havainnot (domain, noindex, robots, tietosuoja, ehdot, yhteystiedot, Y-tunnus, keskeneräiset tekstit) näytetään vain tiedoksi, eivätkä ideat S-01/S-03/S-06 nouse. Vaihda true, kun sivusto julkaistaan asiakkaille.",
+  "ennenJulkaisua": ["D-domain", "D-noindex", "D-robots", "D-tietosuoja", "D-ehdot", "D-yhteys", "D-ytunnus", "D-placeholder"],
   "sivut": [
     { "nimi": "Etusivu", "polku": "/" },
     { "nimi": "Autot", "polku": "/autot/" },
