@@ -1,0 +1,38 @@
+name: Tilannekuva
+# Patrik 15.12.2026: tilannekuva.html on staattinen (kaikki teksti valmiina HTML:ssä). Tämä työnkulku rakentaa sen uudelleen
+# (scripts/build-tilannekuva.mjs), kun .md-tiedostot, asetukset tai skripti muuttuvat mainissa, sekä kerran päivässä (commit-loki).
+# Polkurajaus ei sisällä tilannekuva.html:ää, joten oma commit ei käynnistä työnkulkua uudelleen.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.md"
+      - "config/settings.json"
+      - "config/rates.json"
+      - "data/report-config.json"
+      - "scripts/build-tilannekuva.mjs"
+  schedule:
+    - cron: "10 19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tilannekuva
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.DEPLOY_KEY }}   # deploy key ohittaa mainin rulesetin (tyhjä → tavallinen GITHUB_TOKEN)
+          ref: main
+          fetch-depth: 30
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rakenna tilannekuva.html
+        run: node scripts/build-tilannekuva.mjs
+      - name: Tallenna
+        run: bash scripts/tallenna.sh "Päivitä tilannekuva.html [skip ci]" tilannekuva.html

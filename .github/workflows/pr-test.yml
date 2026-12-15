@@ -26,3 +26,6 @@ jobs:
       # 24/7-syväskannerin itsetesti (ei verkkoa): ajastus kesä-/talviaikana, HTML-jäsennys, datatarkistukset, lupakommentit, ei pushia.
       - name: Audit-botin itsetesti
         run: node scripts/audit-bot.mjs --selftest
+      # tilannekuva.html rakentuu (staattinen koontisivu, ei JavaScriptiä); itse tiedoston päivittää tilannekuva.yml mainissa.
+      - name: Tilannekuvan rakennustesti
+        run: node scripts/build-tilannekuva.mjs --check
