@@ -7,7 +7,7 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 export const LIMIT = 12;
 // Sama järjestys kuin listings.js featured(): ensin säästävät (suurin säästö ensin) vuorotellen eri malleista, sitten harvinaisimmat
 export function valitse(cars, limit = LIMIT) {
-  const withImg = cars.filter((c) => c.img);
+  const withImg = cars.filter((c) => c.img && !c.hintaTarkistus);
   const good = withImg.filter((c) => c.saving > 0).sort((a, b) => b.saving - a.saving);
   const rest = withImg.filter((c) => !(c.saving > 0)).sort((a, b) => (a.fleet || 0) - (b.fleet || 0));
   function rounds(list, max) {
