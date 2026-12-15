@@ -1,0 +1,31 @@
+name: Hintavahti
+# S-08 (Patrik 15.12.2026): lähettää hintavahdin sähköpostit yöajon jälkeen. Vain lukee repoa, ei kirjoita mitään.
+# Ei tee mitään, kunnes data/hintavahti-config.json paalla=true ja salaisuudet VAHTI_API, VAHTI_SECRET, RESEND_API_KEY, MAIL_FROM on asetettu.
+on:
+  workflow_dispatch: {}
+  workflow_run:
+    workflows: ["Autoilmoitukset"]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: hintavahti
+  cancel-in-progress: false
+jobs:
+  vahti:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lähetä hintavahdit
+        env:
+          VAHTI_API: ${{ secrets.VAHTI_API }}
+          VAHTI_SECRET: ${{ secrets.VAHTI_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+        run: node scripts/hintavahti.mjs

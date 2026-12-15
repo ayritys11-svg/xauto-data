@@ -1,0 +1,11 @@
+{"vahdit":[
+ {"id":"aaaaaaaaaaaaaaaaaaaaaaaa","email":"testi@example.com","make":"Ford","model":"F-150","pmax":40000,"sent":["V2"],"peru":"https://example.com/vahti/peru?id=a&t=b"},
+ {"id":"bbbbbbbbbbbbbbbbbbbbbbbb","email":"testi2@example.com","make":"Dodge","model":"","pmax":30000,"sent":[],"peru":"https://example.com/vahti/peru?id=b&t=c"}
+],"cars":[
+ {"id":"V1","make":"Ford","model":"F150 Lariat","year":2019,"title":"2019 Ford F-150 Lariat","total":{"mid":38000}},
+ {"id":"V2","make":"Ford","model":"F-150","year":2018,"total":{"mid":35000}},
+ {"id":"V3","make":"Ford","model":"F-250","year":2019,"total":{"mid":30000}},
+ {"id":"V4","make":"Ford","model":"F-150","year":2021,"total":{"mid":45000}},
+ {"id":"V5","make":"Ford","model":"F-150","year":2020,"total":{"mid":39000},"hintaTarkistus":3},
+ {"id":"V6","make":"Dodge","model":"Challenger","year":2016,"total":{"mid":29000}}
+]}

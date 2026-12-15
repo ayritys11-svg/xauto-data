@@ -14,7 +14,13 @@ jobs:
             STRIPE_SECRET_KEY
             STRIPE_WEBHOOK_SECRET
             LINK_SECRET
+            RESEND_API_KEY
+            MAIL_FROM
+            VAHTI_SECRET
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           LINK_SECRET: ${{ secrets.LINK_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          VAHTI_SECRET: ${{ secrets.VAHTI_SECRET }}

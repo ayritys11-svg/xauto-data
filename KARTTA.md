@@ -65,3 +65,8 @@ Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-
 - **WordPress-sivut** lataavat 15.12.2026 alkaen `@main` VELO-lataajalla (`?v=` 10 min välein, ks. CLAUDE.md kohta 8). `calc.js` `XAUTO_V` / `XVQ` / `XVQ2`: sama parametri laskurin koodi- ja asetustiedostoihin (`data-v`).
 
 - **Julkaisu (15.12.2026):** `julkaise.yml` käynnistyy itse, kun sivun tiedosto muuttuu mainissa (push + paths); testit ennen julkaisua, hätäpaluu käsiajolla ja vanhalla shalla. Ei esikatselupakkoa.
+
+## Ideat S-07, S-08, S-09 (15.12.2026)
+- **S-08 Hintavahti:** `report-worker/hintavahti.js` (reitit `/vahti`, `/vahti/ok`, `/vahti/peru`, `/vahti/lista`, `/vahti/merkitse`; KV `vahti:<id>`, tuplavarmistus, suostumus, IP- ja sähköpostiraja, piilokenttä), `scripts/hintavahti.mjs` (osumasääntö `tasmaa`/`osumat`, viesti, lähetys Resendillä; `--mock`), `.github/workflows/hintavahti.yml` (Autoilmoitukset-ajon jälkeen), `data/hintavahti-config.json` (`paalla` false), `listings.js` `vahtiHtml`/`bindVahti` (lomake ilmoituksessa, näkyy vain kun `paalla` ja `api`). Salaisuudet: `RESEND_API_KEY`, `MAIL_FROM`, `VAHTI_SECRET`, `VAHTI_API`. Ei muuta hintoja eikä laskureita.
+- **S-09 Meta ja jakokuva:** WordPressin sivujen SEO-kuvaukset (`advanced_seo_description`), otsikot ja jakokuva (esiin nostettu kuva 757) asetettu suoraan sivuille ja etusivun kuvaus sivuston SEO-asetuksiin. Ei repokoodia.
+- **S-07 Laskeutumissivut:** WordPress-sivut Auton tuonti USA:sta (856), Autovero USA-autosta (857), Ford F-150 maahantuonti (858), joissa laskuri (sama lataaja kuin sivulla 28). Ei repokoodia.
