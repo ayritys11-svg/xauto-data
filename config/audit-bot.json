@@ -4,7 +4,7 @@
   "sivusto": "https://delicious-phantom-amphisbaena.wpcomstaging.com",
   "sivustoJulkaistu": false,
   "_sivustoJulkaistu": "Patrik 15.12.2026: ei vielä asiakkaita eikä myyntiä. false = alla olevat havainnot (domain, noindex, robots, tietosuoja, ehdot, yhteystiedot, Y-tunnus, keskeneräiset tekstit) näytetään vain tiedoksi, eivätkä ideat S-01/S-03/S-06 nouse. Vaihda true, kun sivusto julkaistaan asiakkaille.",
-  "ennenJulkaisua": ["D-domain", "D-noindex", "D-robots", "D-tietosuoja", "D-ehdot", "D-yhteys", "D-ytunnus", "D-placeholder"],
+  "ennenJulkaisua": ["D-laki-lista", "D-domain", "D-noindex", "D-robots", "D-tietosuoja", "D-ehdot", "D-yhteys", "D-ytunnus", "D-placeholder"],
   "sivut": [
     { "nimi": "Etusivu", "polku": "/" },
     { "nimi": "Autot", "polku": "/autot/" },
@@ -26,7 +26,9 @@
     "maxSaastoPct": 35,
     "kmPuuttuuMaxPct": 5,
     "harvinainenMaxOsuusPct": 80,
-    "esimerkkeja": 5
+    "esimerkkeja": 5,
+    "kuviaAjo": 300,
+    "renderMs": 5000
   },
   "cdnTiedostot": ["listings.js", "listings.css", "home-search.js", "home-search.css", "calc.js", "calc.css", "calc-data.js", "calc-co2.js", "calc-vero.js", "calc.html"],
   "lahteet": [
@@ -38,7 +40,7 @@
     { "nimi": "eBay API", "url": "https://api.ebay.com/" },
     { "nimi": "Wayke.se", "url": "https://www.wayke.se/" }
   ],
-  "pagespeed": { "kaytossa": true, "sivut": ["/"], "strategia": "mobile" },
+  "pagespeed": { "kaytossa": true, "sivut": ["/", "/?esikatselu"], "strategia": "mobile" },
   "ideoitaPerRaportti": 3,
   "ideaToistoPv": 7
 }

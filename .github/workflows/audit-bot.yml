@@ -29,6 +29,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Mobiilirenderöinti (oikea Chrome, paikallinen kopio, vain luku)
+        continue-on-error: true
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1
+          node scripts/audit-render.mjs --out /tmp/audit-render.json
       - name: Syväskannaus ja raportti
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
