@@ -47,6 +47,15 @@ export function parseDe(items, { make, model, year, tol = 1, minEur = 2000 }) {
 
 // Wayke.se-hakusivu (palvelinpuolella renderöity; schema.org JSON-LD jos saatavilla, muuten /objekt/-linkkien tekstit) -> [{ sek, y, name }]
 const slug = (x) => String(x || "").trim().toLowerCase().replace(/[^a-z0-9åäö]+/g, "-").replace(/^-|-$/g, "");
+// Ruotsin markkinan nimet (Patrik 15.12.2026, wayke.se/llms.txt: tuntemattomat slugit pudotetaan ja sivu ohjataan): Ford F-sarja = "f-serien", RAM on oma merkki
+export function waykePolku(make, model) {
+  const mk = slug(make), md = slug(model);
+  if (mk === "ford" && /^f-?\d{3}($|-)/.test(md)) return ["ford", "f-serien"];
+  if (mk === "dodge" && /^ram($|-)/.test(md)) return ["ram", md.replace(/^ram-?/, "") || "ram"];
+  if (mk === "ram") return ["ram", md.replace(/^ram-?/, "") || md];
+  if (mk === "chevrolet" && /^silverado/.test(md)) return ["chevrolet", "silverado"];
+  return [mk, md];
+}
 const txt = (h) => String(h || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 export function parseWayke(html, { make, model, year, tol = 1, minSek = 20000 }) {
   const mk = nz(make), md = nz(model), items = [], seen = new Set();
@@ -108,7 +117,7 @@ export function robotsSallii(txt, pathname, agent = "xauto-data") {
   return !best || best.allow;
 }
 // Asialliset otsakkeet: tunnistautuva User-Agent (ei esiinny selaimena), tavalliset Accept-otsakkeet ja ruotsin kieli
-const WAYKE_HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; xauto-data/1.0; +https://github.com/ayritys11-svg/xauto-data)", Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8", "Accept-Language": "sv-SE,sv;q=0.9,en;q=0.5" };
+const WAYKE_HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; xauto-data/1.0; +https://github.com/ayritys11-svg/xauto-data)", Accept: "text/html,application/xhtml+xml,application/json", "Accept-Language": "sv-SE,sv;q=0.9,en;q=0.8" };
 // Yksi sivu: suora haku (15 s) → 403/429/virhe → varapalvelu (jos avain GitHub Secretsissä, enintään maxKutsujaAjo / ajo). Palauttaa { status, text, via } tai null.
 function makePageFetcher(W, log) {
   let direct = true, fb = 0, diag = 0, robots = null, blocked = 0;
@@ -246,7 +255,7 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
           if (res.wayke >= (W.maxHautAjo || 30)) { seStop = true; ok = false; break; }
           res.wayke++;
           try {
-            const r = await page("https://www.wayke.se/sok/" + slug(make) + "/" + slug(model) + "/" + y);
+            const r = await page("https://www.wayke.se/sok/" + waykePolku(make, model).join("/") + "/" + y);
             if (!r) { ok = false; if (++fails >= 3) { seStop = true; break; } continue; }
             got.push(...parseWayke(r.text, { make, model, year: y, tol: 0, minSek: W.minHintaSek || 20000 }).map((x) => ({ ...x, id: x.name + x.sek })));
           } catch (e) { log("EU-verrokit: Wayke:", e.message); ok = false; }
@@ -300,6 +309,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const sw = W.cache.malli["FORD|BRONCO|2022"];
   if (!sw || !sw.se || sw.se.p.length !== F.expect.wayke.n || sw.se.p.sort((a, b) => a - b)[0] !== F.expect.wayke.min) fail("Wayke-ilmoitukset", sw);
   if (!urls.some((u) => /\/sok\/ford\/bronco\/2021$/.test(u))) fail("Wayke-URL", urls);
+  { const t = [["Ford", "F-150", "ford/f-serien"], ["FORD", "F250", "ford/f-serien"], ["Ford", "F-350 Super Duty", "ford/f-serien"], ["Ford", "Mustang", "ford/mustang"], ["Dodge", "RAM 1500", "ram/1500"], ["Tesla", "Model Y", "tesla/model-y"]];
+    for (const [a, b, c] of t) if (waykePolku(a, b).join("/") !== c) fail("Wayke-mallinimi " + a + " " + b, waykePolku(a, b)); }
+  if (WAYKE_HEADERS.Accept !== "text/html,application/xhtml+xml,application/json" || WAYKE_HEADERS["Accept-Language"] !== "sv-SE,sv;q=0.9,en;q=0.8") fail("Wayke-otsakkeet", WAYKE_HEADERS);
   const sew = W.get("FORD", "BRONCO", 2022);
   if (!sew || sew.country !== "SE" || sew.n !== F.expect.wayke.n || sew.vat !== 0.25) fail("Ruotsi takaisinmaksu-syöte", sew);
   if (W.queue.has("DODGE|DURANGO|2022") === false) fail("raja-ylittävä malli jää jonoon", [...W.queue.keys()]);

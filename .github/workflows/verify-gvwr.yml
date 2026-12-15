@@ -1,0 +1,49 @@
+name: Kokonaismassataulukon tarkistus (kertaluonteinen)
+
+# Käsin käynnistettävä. Vertaa config/kokonaismassa.json:n rivit NHTSA vPIC:n GVWR-luokkiin ja EPA:n testipainoihin (data/epa_etw.json).
+# apply = true kirjoittaa lähteet (lahteet) ja rajaa ristiriitaiset välit sekä tallentaa mainiin; muuten vain raportti (artefakti).
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Tallenna korjaukset mainiin (true) vai vain raportti (false)"
+        type: boolean
+        default: false
+      verkko:
+        description: "Hae puuttuvien autojen GVWR-luokat NHTSA vPIC:stä"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verify-gvwr
+  cancel-in-progress: false
+
+jobs:
+  tarkista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tarkista
+        run: |
+          ARGS=""
+          if [ "${{ inputs.verkko }}" = "true" ]; then ARGS="$ARGS --verkko"; fi
+          if [ "${{ inputs.apply }}" = "true" ]; then ARGS="$ARGS --apply"; fi
+          node tools/verify-gvwr.mjs $ARGS | tee /tmp/gvwr.txt
+          { echo '## Kokonaismassataulukon tarkistus'; echo '```'; cat /tmp/gvwr.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gvwr-tarkistus
+          path: data/gvwr_tarkistus.json
+      - name: Tallenna
+        if: ${{ inputs.apply }}
+        run: bash scripts/tallenna.sh "GVWR-tarkistus $(date -u +%F) [skip ci]" config/kokonaismassa.json data/gvwr_tarkistus.json
