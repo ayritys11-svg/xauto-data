@@ -1136,6 +1136,73 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (r === 0) return P / n;
     return P * r / (1 - Math.pow(1 + r, -n));
   }
+  /* S-11 / S-12 (Patrik 15.12.2026): aikajana ja toteutuneet tuonnit. Sisältö config/settings.json -> tuontiAikajana, tarinat; osiot täytetään asetusten latauduttua. */
+  var SETP = null, SETC = null;
+  function loadSet() {
+    if (!SETP) SETP = fetch(base + "config/settings.json?t=" + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { SETC = j || {}; return SETC; }).catch(function () { SETC = {}; return SETC; });
+    return SETP;
+  }
+  function aikajanaHtml(S) {
+    var A = S && S.tuontiAikajana; if (!A || A.kaytossa === false || !A.vaiheet || !A.vaiheet.length) return "";
+    return '<section class="sec sec-aika"><h2>Näin tuonti etenee</h2>' +
+      (A.yhteensaViikkoa ? '<p class="lead">Kokonaisuudessaan noin <b>' + esc(A.yhteensaViikkoa) + ' viikkoa</b> maksusta luovutukseen (arvio).</p>' : "") +
+      '<ol class="aika">' + A.vaiheet.map(function (v, i) {
+        return '<li><span class="an">' + (i + 1) + '</span><div><b>' + esc(v.otsikko) + '</b>' + (v.viikot ? ' <small>' + esc(v.viikot) + ' vk</small>' : "") + '<p>' + esc(v.teksti || "") + '</p></div></li>';
+      }).join("") + '</ol><p class="lead aika-note">Viikot ovat arvioita. Tarkan aikataulun kerromme tarjouksessa.</p></section>';
+  }
+  function tarinatHtml(S) {
+    var T = S && S.tarinat; if (!T || T.kaytossa === false || !T.lista || !T.lista.length) return "";
+    return '<section class="sec sec-tarina"><h2>Toteutuneet tuonnit</h2><div class="tarinat">' + T.lista.map(function (x) {
+      return '<figure class="tarina"><b>' + esc(x.auto || "") + '</b>' + (x.saastoEur ? '<span class="ts">Säästö ' + eur(+x.saastoEur) + '</span>' : "") +
+        (x.viikkoja ? '<small>Toimitus ' + esc(String(x.viikkoja)) + ' viikossa</small>' : "") +
+        (x.lainaus ? '<blockquote>' + esc(x.lainaus) + '</blockquote>' : "") + (x.nimi ? '<figcaption>' + esc(x.nimi) + '</figcaption>' : "") + '</figure>';
+    }).join("") + '</div></section>';
+  }
+  function bindInfoSecs(root) {
+    var el = root.querySelector(".xl-info-slot"); if (!el) return;
+    loadSet().then(function (S) { if (el.isConnected) el.outerHTML = aikajanaHtml(S) + tarinatHtml(S); });
+  }
+  /* S-10 (Patrik 15.12.2026): autokohtainen jaettava osoite (?auto=VIN) ja schema.org Car -merkintä ilmoituksen avautuessa.
+     Auto piirretään JavaScriptillä, joten merkintä lisätään sivulle ilmoitusta avattaessa (Google suorittaa JavaScriptin) ja poistetaan listaan palatessa. */
+  var SEO0 = null;
+  function carUrl(c) {
+    var u; try { u = new URL(MODE === "featured" && LISTURL ? LISTURL : location.href, location.href); } catch (e) { return location.href; }
+    u.hash = ""; u.search = "?auto=" + encodeURIComponent(c.id); return u.toString();
+  }
+  function seoOff() {
+    var s = document.getElementById("velo-ld"); if (s) s.remove();
+    if (SEO0) { document.title = SEO0.t; SEO0.m.forEach(function (m) { if (m.el) m.el.setAttribute("content", m.v); }); var cn = document.getElementById("velo-canon"); if (cn) cn.remove(); SEO0 = null; }
+  }
+  function seoOn(c) {
+    try {
+      var url = carUrl(c), name = cardName(c), mid = Math.round((c.total.lo + c.total.hi) / 200) * 100;
+      var desc = name + (kmTxt(c) !== "–" ? ", " + kmTxt(c) : "") + (c.fuel ? ", " + c.fuel : "") + ". Hinta Suomessa rekisteröitynä noin " + eur(mid) + ", kaikki kulut mukana.";
+      if (!SEO0) SEO0 = { t: document.title, m: ["meta[property='og:title']", "meta[property='og:description']", "meta[property='og:image']", "meta[property='og:url']", "meta[name='description']"].map(function (q) { var el = document.querySelector(q); return { el: el, v: el ? el.getAttribute("content") : "" }; }) };
+      document.title = name + " | " + eur(mid) + " Suomeen tuotuna";
+      var set = function (q, v) { var el = document.querySelector(q); if (el && v) el.setAttribute("content", v); };
+      set("meta[property='og:title']", document.title); set("meta[property='og:description']", desc); set("meta[property='og:image']", c.img); set("meta[property='og:url']", url); set("meta[name='description']", desc);
+      var cn = document.getElementById("velo-canon"); if (!cn) { cn = document.createElement("link"); cn.id = "velo-canon"; cn.rel = "canonical"; document.head.appendChild(cn); } cn.href = url;
+      var ld = { "@context": "https://schema.org", "@type": "Car", "name": name, "url": url, "description": desc,
+        "brand": { "@type": "Brand", "name": c.make }, "model": c.model, "vehicleModelDate": String(c.year || ""), "image": c.img || undefined,
+        "vehicleIdentificationNumber": /^[A-HJ-NPR-Z0-9]{17}$/i.test(c.vin) ? c.vin : undefined, "fuelType": c.fuel || undefined, "color": c.color || undefined,
+        "vehicleTransmission": c.transmission || undefined,
+        "mileageFromOdometer": typeof c.km === "number" ? { "@type": "QuantitativeValue", "value": c.km, "unitCode": "KMT" } : undefined,
+        "offers": { "@type": "Offer", "url": url, "priceCurrency": "EUR", "price": mid, "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/UsedCondition" } };
+      var s = document.getElementById("velo-ld"); if (!s) { s = document.createElement("script"); s.id = "velo-ld"; s.type = "application/ld+json"; document.head.appendChild(s); }
+      s.textContent = JSON.stringify(ld);
+    } catch (e) {}
+  }
+  function shareHtml() { return '<button type="button" class="shr" aria-label="Jaa tämä auto">Jaa auto</button>'; }
+  function bindShare(root, c) {
+    var b = root.querySelector(".shr"); if (!b) return;
+    b.addEventListener("click", function () {
+      var url = carUrl(c), lbl = b.textContent;
+      var done = function () { b.textContent = "Linkki kopioitu!"; setTimeout(function () { b.textContent = lbl; }, 1800); };
+      if (navigator.share) { navigator.share({ title: cardName(c), url: url }).catch(function () {}); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt("Kopioi linkki", url); });
+      else window.prompt("Kopioi linkki", url);
+    });
+  }
   /* "Näin kauppa ja vastuunjako toimivat" (Patrik 15.12.2026): selkokielinen tietolaatikko avatun ilmoituksen alaosaan */
   function vastuuHtml() {
     return '<section class="sec sec-vastuu"><h2>Näin kauppa ja vastuunjako toimivat</h2><ol class="vastuu">' +
@@ -1283,17 +1350,17 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<a class="back" href="#" aria-label="Takaisin kaikkiin autoihin"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>' +
       '<div class="hd">' + gallery(c) + '<div class="info"><div class="ttl"><h1>' + esc(cardName(c)) + '</h1>' + favBtn(c) + "</div>" + '<p class="spec dsp">' + [kmTxt(c), c.fuel, (cardEng(c) ? cardEng(c).replace(/[()]/g, "").replace(".", ",") + " l" : ""), tehoTxt(c, A, 0)].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" +
       '<div><small style="color:var(--muted)">Hinta Suomessa rekisteröitynä</small><div class="big"><span class="xmid" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</span>' + alkHtml(c, 1) + '</div><div class="bigr"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>" + saveBadge(c, 1) + conf(c) +
-      '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title)) + '">Kysy lisätietoa</a>' + ebayBox(c) + tarkBox(c) +
+      '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title)) + '">Kysy lisätietoa</a>' + shareHtml() + ebayBox(c) + tarkBox(c) +
       "</div></div>" + eiRekHtml(c, 1) + hintaTarkHtml(c, 1) +
       '<section class="sec"><h2><b>1</b>Mistä hinta koostuu</h2>' + s1 + "</section>" +
       (EVC ? "" : '<section class="sec sec2" id="xl-sec2"><h2><span>Mistä autoveroarvio koostuu</span><button type="button" class="qh qr" aria-label="Näytä selitys" aria-expanded="false">?</button></h2><p class="lead qht" hidden>Autovero = auton arvo Suomessa × veroprosentti. Auton arvo Suomessa on arvioitu Verohallinnon omista päätöksistä, veroprosentti CO₂-taulukosta ja valmiista päätöksistä.</p>' + s2 +
       ('<ul class="warn"><li>Tarkka autovero lasketaan tarjousvaiheessa auton VIN-numeron ja tarkkojen tietojen perusteella. Lopullisen autoveron määrää Verohallinto.</li>' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>") + "</section>") +
       '<section class="sec"><h2><b>2</b>Loppuhinta ja vertailu Suomeen</h2><div class="cmp"><div><small>Tuotuna ja rekisteröitynä</small><b><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></b></div>" + (noCmp(c) ? "" : "<div><small>Arvo Suomessa</small><b>" + fiR(c) + "</b></div>") + (noCmp(c) ? '<div class="rare"><small>Sama malli Suomessa (Traficom 9/2026)</small><b>' + (c.fleet === 0 ? "Ei yhtään" : fmt(c.fleet) + " kpl") + "</b>" : c.saving == null ? "<div><small>Ero</small><b>–</b>" : "<div><small>Säästät</small><b style=\"color:var(--good)\">" + eur(Math.abs(c.saving)) + "</b>") + "</div></div>" +
       (EVC ? '<p class="lead" style="margin-top:12px">Hinta on arvio. Kuljetuksen tarkka hinta selviää tarjouksessa, ennen kuin mitään ostetaan.</p>' + (plainWarn(c.warnings, c.fuel === "Sähkö").length ? '<ul class="warn">' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") : '<p class="lead" style="margin-top:12px">Hinta on arvio. Hinta vaihtelee, koska autoveron, tullin ja kuljetuksen tarkat summat selviävät vasta tarjouksessa. Saat tarkan hinnan ennen kuin mitään ostetaan. Lopullisen autoveron päättää Verohallinto.</p>') + '</section>' +
-      vastuuHtml() +
+      vastuuHtml() + '<span class="xl-info-slot" hidden></span>' +
       rahoHtml(c) +
       '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + (listsHtml(c) ? listsHtml(c) + origEqHtml(c) : extraHtml(c) + equipHtml(c)) + "</section>" + descHtml(c) + vahtiHtml(c) + reportHtml(c);
-    bindGallery(c); bindReport(c); bindVahti(c); bindRaho(root, c);
+    bindGallery(c); bindReport(c); bindVahti(c); bindRaho(root, c); bindInfoSecs(root); bindShare(root, c); seoOn(c);
     var single = root.querySelector(".gal .ph:not(.gtr) img");
     if (single) { single.style.cursor = "zoom-in"; single.addEventListener("click", function () { openLB([c.img], 0, c.title); }); }
     Array.prototype.forEach.call(root.querySelectorAll(".copy"), function (b) {
@@ -1604,7 +1671,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var id = decodeURIComponent(location.hash.slice(1));
     var c = id && DATA.cars.filter(function (x) { return x.id === id; })[0];
     if (MODE === "featured") { if (!c) { var fresh = !LP || LDATA !== DATA || !LP.innerHTML; pane("l"); if (fresh) { LDATA = DATA; featured(); homeBar(); list(); } return; } }
-    if (!c) DETC = null;
+    if (!c) { DETC = null; seoOff(); }
     if (c && DETC === c && DP && !DP.hidden) return;
     if (c && !c._b) c._b = baseSig(c);
     if (!c) { if (LP) { if (LDATA === DATA) { if (LSIG === JSON.stringify(F)) { if (LP.innerHTML) { pane("l"); return; } } } } list(); return; }
@@ -1723,6 +1790,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       var nc = (j.cars || []).filter(function (x) { return x.id === DETC.id; })[0];
       if (nc && DETC._b && DETC._b === baseSig(nc)) j.cars[j.cars.indexOf(nc)] = DETC;
     }
+    if (MODE !== "featured" && !location.hash) { try { var qa = new URLSearchParams(location.search).get("auto"); if (qa) { var u2 = new URL(location.href); u2.searchParams.delete("auto"); history.replaceState(null, "", u2.pathname + u2.search + "#" + encodeURIComponent(qa)); } } catch (e) {} }
     DATA = j; route();
     /* Etusivun laskuripilleri: autoilmoitusten määrä sivustolla */
     var cnt = document.querySelector(".xh .count");

@@ -305,6 +305,11 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
     if (!LJ2.includes(W2) || !CJ2.includes(W2) || !/dutyRow\(c\)/.test(LJ2) || !/Doc Fee" \+ \(est \? ", arvio"/.test(LJ2)) fail("listings.js / calc.js: tullirivi, varoitus ja Doc Fee -arvio", 0);
     for (const t of ["USA-vientiselvitys ja omistuskirjan (Title) käsittely, arvio", "Vaatimustenmukaisuus- ja vastaavuustodistus (katsastusta varten)", "Verotusarvo Suomessa (tullin ja verottajan arvio auton arvosta)", "Näin kauppa ja vastuunjako toimivat"]) if (!LJ2.includes(t)) fail("listings.js selkokielinen teksti puuttuu: " + t, 0);
     for (const t of ["USA-vientiselvitys ja omistuskirjan (Title) käsittely, arvio", "Vaatimustenmukaisuus- ja vastaavuustodistus (katsastusta varten)"]) if (!CJ2.includes(t)) fail("calc.js selkokielinen teksti puuttuu: " + t, 0);
+    // S-10/S-11/S-12 (15.12.2026): jaettava osoite + schema.org Car, aikajana, tarinat
+    for (const k of ["seoOn(c)", "seoOff()", '"@type": "Car"', "?auto=", "application/ld+json", "bindShare(root, c)", "aikajanaHtml", "tarinatHtml", "Näin tuonti etenee", "xl-info-slot"]) if (!LJ2.includes(k)) fail("listings.js S-10/11/12 puuttuu: " + k, 0);
+    { const SJ = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8")), ta = SJ.tuontiAikajana;
+      if (!ta || ta.vaiheet?.length !== 5 || !ta.yhteensaViikkoa || ta.vaiheet.some((v) => !v.otsikko || !v.viikot || !v.teksti)) fail("settings.json tuontiAikajana: 5 vaihetta viikkoineen", 0);
+      if (!SJ.tarinat || !Array.isArray(SJ.tarinat.lista)) fail("settings.json tarinat.lista puuttuu", 0); }
     if (/"[^"\n]*(AES-ilmoitus|[Dd]etailing)[^"\n]*"/.test(LJ2)) fail("listings.js: ammattislangia (AES-ilmoitus / detailing) näkyvissä", 0);
   }
   const off = priceBreakdown({ S: { ...S, vienti: { aes: { kaytossa: false } } }, VF: VFd, vin: "1FA6P8CF0J5000002", state: "TX", car: 20000, ship: 1500, year: 2018, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 20, pLo: 20, pHi: 20, V: 40000, VLo: 38000, VHi: 42000, taxLo: 8000, taxHi: 8000, tax: 8000, fxRate: 1.1 });

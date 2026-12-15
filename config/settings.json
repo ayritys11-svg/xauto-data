@@ -387,6 +387,23 @@
   },
   "carb": {"minSaasto": 500, "minVuosi": 2010, "co2Marginaali": 1.1, "_ohje": "Patrik 11.12.2026: CARB-verosäästöhuomautus (scripts/verotusarvo.mjs carbEstimate). Vain huomautus, ei vaikuta hintaan. Säästö näytetään vain, jos >= minSaasto €; CO2 = EPA-lukema x co2Marginaali (varovaisuus)."},
   "verotusarvo": { "yleinenMalliRaja": 2000, "_ohje": "Patrik 9.12.2026 (Verohallinnon ohje): mallit, joita Suomessa on vähintään yleinenMalliRaja kpl (Traficom), tarkennetaan Verohallinnon päätösten lisäksi saman mallin ja vuosimallin Nettiauto-mediaanilla (tools/valuation.mjs tier2 sameYear). Harvinaiset: takaisinmaksumenetelmä config/eu-verrokit.json + scripts/eu-market.mjs." },
+  "tuontiAikajana": {
+    "_info": "S-11 (Patrik 15.12.2026): 'Näin tuonti etenee' -aikajana ilmoituksen alaosassa. Viikot ovat ARVIOITA tyypillisestä USA-tuonnista (konttikuljetus); päivitä kun ensimmäisistä kaupoista on toteutuneet ajat. kaytossa false piilottaa osion.",
+    "kaytossa": true,
+    "yhteensaViikkoa": "8–12",
+    "vaiheet": [
+      { "otsikko": "Tarkistus ja tarjous", "viikot": "1", "teksti": "Tarkistamme auton historian ja kunnon ja annamme tarjouksen kaikista kuluista." },
+      { "otsikko": "Kauppa ja maksu", "viikot": "1", "teksti": "Kauppa tehdään suoraan myyjän kanssa. Velo hoitaa maksun ja omistuskirjan (Title) käsittelyn." },
+      { "otsikko": "Kuljetus USA:ssa ja merirahti", "viikot": "4–6", "teksti": "Auto noudetaan, vientiselvitys tehdään ja auto kuljetetaan vakuutettuna Suomeen." },
+      { "otsikko": "Tullaus ja verot", "viikot": "1–2", "teksti": "Tulli, ALV ja autovero maksetaan, ja auto vapautetaan Suomessa." },
+      { "otsikko": "Katsastus, rekisteröinti ja luovutus", "viikot": "1–2", "teksti": "Muutostyöt, rekisteröintikatsastus ja rekisteröinti tehdään, ja saat avaimet käteen." }
+    ]
+  },
+  "tarinat": {
+    "_info": "S-12 (Patrik 15.12.2026): toteutuneet tuonnit -tarinat. Osio näkyy ilmoituksessa vasta, kun lista on täytetty. Lisää VAIN todellisia kauppoja asiakkaan luvalla. Kentät: auto, saastoEur (toteutunut säästö Suomen hintaan verrattuna), viikkoja, lainaus (valinnainen), nimi (valinnainen, vain jos asiakas sallii).",
+    "kaytossa": true,
+    "lista": []
+  },
   "taso2Mallit": ["POLESTAR|2"],
   "_taso2Mallit": "Mallit, joiden verotusarvoa tarkennetaan Nettiauton hinnoilla (MERKKI|MALLI ilman välilyöntejä). Lisää malli, kun Nettiautossa on siitä riittävästi ilmoituksia."
 }
