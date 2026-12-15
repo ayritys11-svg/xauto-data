@@ -1,0 +1,21 @@
+{
+ "_ohje": "Uuden mallin tiedonhakija (Patrik 15.12.2026, 0 € viranomaislähteet). epaLive: fueleconomy.gov-täydennys malleille, joille ei löydy EPA-testipainoa (data/epa_etw.json) eikä vPIC-painoluokkaa; tulos välimuistiin data/epa_live_cache.json. HUOM: fueleconomy.gov-rajapinnassa EI ole painokenttää, vain kokoluokka (VClass), joten live-täydennys antaa kokonaismassaan vain luokkahaarukan (pickup / SUV). EPA-CO2 EI koskaan Suomen veroprosenttiin: vain kokonaismassa ja CARB-huomautus.",
+ "epaLive": {
+  "kaytossa": true,
+  "kaytossaMockissa": false,
+  "valimuistiPaivaa": 90,
+  "eiOsumaPaivaa": 30,
+  "maxKutsujaAjo": 60,
+  "maxMalliaAjo": 15,
+  "maxSekunnitAjo": 90,
+  "aikakatkaisuMs": 15000,
+  "valiMs": 300,
+  "perusosoite": "https://www.fueleconomy.gov/ws/rest/vehicle"
+ },
+ "uudetMallit": {
+  "_ohje": "Täysin uudet mallit (ei massa-, RoRo- eikä EPA-taulukossa) menevät Nettiauton pikahakuun (--uudet) ja EU-verrokkien jonoon ensimmäisenä. Lista data/uudet_mallit.json (yöajo kirjoittaa, pikahaku lukee).",
+  "paalla": true,
+  "maxListaMallia": 200
+ },
+ "vpicKentat": ["GVWR", "CurbWeightLB", "WheelBaseShort", "WheelBaseLong", "BedLengthIN", "OverallLengthIN", "OverallWidthIN", "OverallHeightIN", "LowerBeamHeadlampLightSource", "PlantCountry", "VehicleType", "BodyClass", "DriveType", "DisplacementCC"]
+}

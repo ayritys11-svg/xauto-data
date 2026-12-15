@@ -217,6 +217,18 @@ const MAP = [
     </ul>
     <span class="warn">ARVIO: RoRo-taulukko (arvio kansainvälisen RoRo High &amp; Heavy -taksan tasosta, USA:n itärannikko – Kotka / Hanko) on arvio, kunnes huolintaliikkeen sopimushinta vahvistetaan. Valmistajan mittataulukko on kirjattu muistinvaraisesti ja pitää tarkistaa.</span>
     <span class="src">Tunnistus <code>scripts/roro.mjs</code>, rahti <code>scripts/price.mjs</code> (<code>kuljetusRahti</code>), näyttö <code>listings.js</code> (<code>shipRow</code>).</span>` },
+  { t: "Uuden mallin tiedonhakija", tag: "uusi-malli.mjs", b: `
+    <p>Kun yöajoon tulee malli, vuosimalli tai versio, jota ei löydy omista taulukoista, järjestelmä hakee tiedot ilmaisista viranomaislähteistä ennen kuin se turvautuu karkeisiin oletuksiin. Mallinimeä ei tarvitse lisätä koodiin.</p>
+    <ul>
+      <li><b>NHTSA vPIC:</b> jokaiselta autolta tallennetaan painoluokka (GVWR), omamassa, akselivälit, lavan pituus, ulkomitat, ajovalojen tekniikka, valmistusmaa, ajoneuvotyyppi, korityyppi, vetotapa ja iskutilavuus (cm³).</li>
+      <li><b>EPA fueleconomy.gov:</b> jos mallille ei löydy EPA:n testipainoa eikä vPIC:n painoluokkaa, haetaan EPA:n kokoluokka (esim. tavallinen avolava 6 000–8 500 lb), joka kaventaa kokonaismassan oletusta. Tulos on välimuistissa 90 päivää. EPA:n painoa ja päästöä käytetään vain kokonaismassan arvioon ja CARB-huomautukseen, ei koskaan Suomen veroprosenttiin.</li>
+      <li><b>Valomuutokset:</b> valotekniikka päätellään ensin auton vPIC-kentästä, sitten ilmoitustekstistä ja vasta viimeisenä vuosimallista.</li>
+      <li><b>Vaatimustenmukaisuustodistus:</b> EU-hyväksynnän mahdollisuus päätellään merkistä ja valmistusmaasta; epävarmassa tapauksessa käytetään turvallista USA-yksittäishyväksynnän hintaa.</li>
+      <li><b>Jonotus:</b> täysin uudet mallit menevät ensimmäisinä Nettiauton pikahakuun ja EU-verrokkien (Saksa / Ruotsi) jonoon.</li>
+      <li><b>Läpinäkyvyys:</b> autolle tallennetaan, mistä massa ja mitat tulivat (vPIC, EPA, valmistajan taulukko tai korityypin oletus). Oletuksen varaan jääneet mallit näkyvät 24/7-botin raportissa.</li>
+    </ul>
+    <span class="warn">Huom: fueleconomy.gov ei anna auton painoa, vain kokoluokan. Oikea haku varmistuu vasta ensimmäisessä yöajossa (kehityskontista rajapinnat on estetty).</span>
+    <span class="src">Koodi <code>scripts/uusi-malli.mjs</code>, <code>scripts/epa-live.mjs</code>, <code>scripts/vin-decode.mjs</code>, <code>scripts/mods.mjs</code>; asetukset <code>config/uusi-malli.json</code>.</span>` },
   { t: "Yrityksen omat kulut ja kate", tag: "settings.json", b: `
     <ul>
       <li><b>Palvelumaksu</b> (yrityksen kate): {{s.palvelumaksu|eur}} / auto, omalla rivillään.</li>

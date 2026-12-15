@@ -19,16 +19,28 @@ function modHit(text) {
 }
 // Eurooppalaiset merkit, joilla on EU-tyyppihyväksyntä (edullisempi CoC-todistus USA:sta tuotaessa)
 const COC_EURO = /^(BMW|MERCEDES-BENZ|MERCEDES|AUDI|PORSCHE|VOLVO|VOLKSWAGEN|VW|MINI|POLESTAR|LAND ROVER|JAGUAR|FIAT|ALFA ROMEO|MASERATI|SAAB|OPEL|SMART|BENTLEY|ROLLS-ROYCE|LAMBORGHINI|FERRARI|MCLAREN|ASTON MARTIN|LOTUS|SKODA|SEAT|CUPRA|RENAULT|PEUGEOT|CITROEN|DS)$/;
+// Europan valmistusmaat (vPIC PlantCountry) ja Detroitin merkit (CoC-päättely, Patrik 15.12.2026): eurooppalaisella tehtaalla valmistettu muu kuin
+// amerikkalainen merkki voi olla EU-tyyppihyväksytty; amerikkalainen merkki tai Pohjois-Amerikassa valmistettu auto ei ole varmasti.
+const PLANT_EU = /(GERMANY|SWEDEN|UNITED KINGDOM|ITALY|AUSTRIA|SLOVAKIA|BELGIUM|FRANCE|SPAIN|HUNGARY|NETHERLANDS|POLAND|CZECH|FINLAND|ROMANIA|PORTUGAL|SLOVENIA|SERBIA|DENMARK|NORWAY)/;
+const US_BRANDS = /^(FORD|CHEVROLET|GMC|DODGE|JEEP|CHRYSLER|RAM|CADILLAC|LINCOLN|BUICK|HUMMER|PONTIAC|SATURN|MERCURY|OLDSMOBILE|PLYMOUTH)$/;
 const PREMIUM_TRIM = /\b(platinum|king ranch|limited|raptor|high country|denali|zr2)\b/i;
 
-export function modCosts({ year, make, model, trim, text, n2, M, VL, headlamp }) {
+export function modCosts({ year, make, model, trim, text, n2, M, VL, headlamp, plant }) {
   M = M || {};
   const mk = String(make || "").toUpperCase(), md = String(model || "").toUpperCase(), tr = String(trim || "");
   const y = +year || 0;
 
   // 1) Vaatimustenmukaisuus- ja vastaavuustodistus (Patrik 14.12.2026, hinnat ovat arvioita): käyttöönotto <= 1997 → 0 € (Traficomin siirtymäsäännöt),
   //    eurooppalaiset merkit vm 1998+ → cocEU, muut (USA-merkit, ei EU-tyyppihyväksyntää) vm 1998+ → cocUSA, N2 > 3 500 kg vm 1998+ → cocN2.
-  const euCoc = COC_EURO.test(mk);
+  // Päättely ensisijaisesti merkin ja vPIC:n valmistusmaan mukaan (ei mallinimilistoja): 1) eurooppalainen merkki + Euroopassa valmistettu = EU-hyväksyntä todennäköinen,
+  // 2) eurooppalainen merkki + valmistusmaa tuntematon = merkin mukaan (kuten ennen), 3) eurooppalainen merkki mutta valmistettu Pohjois-Amerikassa / muualla
+  // (esim. BMW X5 Spartanburg, Mercedes GLE Tuscaloosa) = USA-malli, ei EU-tyyppihyväksyntää, 4) muu kuin amerikkalainen merkki Euroopassa valmistettuna (esim. uusi tuntematon
+  // eurooppalainen merkki) = EU, 5) kaikki muu = turvallinen USA-yksittäishyväksyntähinta (cocSrc "oletus").
+  const plantU = String(plant || "").trim().toUpperCase(), plantEu = plantU ? PLANT_EU.test(plantU) : null;
+  const brandEu = COC_EURO.test(mk);
+  const euCoc = brandEu ? plantEu !== false : (plantEu === true && !US_BRANDS.test(mk));
+  const cocSrc = brandEu ? (plantEu === null ? "merkki" : plantEu ? "merkki+valmistusmaa" : "valmistusmaa (Euroopan ulkopuolella, ei EU-hyväksyntää)")
+    : euCoc ? "valmistusmaa" : (plantEu === null ? "oletus" : "merkki+valmistusmaa");
   const cocWhy = y && y <= (M.cocEnnenVuosi || 1997) ? "ennen1998" : n2 ? "N2" : euCoc ? "eu" : "usa";
   let coc = (cocWhy === "ennen1998" ? (M.cocEnnen || [0, 0]) : cocWhy === "N2" ? (M.cocN2 || [250, 450]) : cocWhy === "eu" ? (M.cocEU || [250, 350]) : (M.cocUSA || [550, 850])).slice();
   // Muutoksiin viittaavat sanat ilmoitustekstissä. Tehtaan varustetaso (esim. Range Rover "Supercharged") ei ole muutos.
@@ -104,13 +116,19 @@ export function modCosts({ year, make, model, trim, text, n2, M, VL, headlamp })
   //     eurooppalaisille merkeille. vm ≤ 1994 kevyt perusmuutos, 1995–1997 keltaiset takavilkut + etuparkit + sivuvilkut (ei takasumuvaloa),
   //     1998+ kaikki EU-muutokset: halogeeni / Xenon-HID / moderni LED (vm 2016+ tai LED-valot) / urheiluautot (Corvette, Camaro, Mustang GT vm 2018+).
   //     Luokkahinnat ovat Patrikin antamia arvioita (ei korjaamojen hinnastoista tarkistettuja).
-  let lightClass = null, lightsTitle = null;
+  let lightClass = null, lightsTitle = null, lightSrc = null;
   if (VL && VL.kaytossa !== false && VL.luokat && !EURO && y) {
     const T = String(tr + " " + (text || "")), hl = String(headlamp || "");
     const ledTxt = /\bled\b.{0,20}(headl|head ?lamp|taill|tail ?lamp|lights?)|\b(headl|taill)\w*\s+led\b/i.test(T) || /LED/i.test(hl) || /\b(matrix|pixel|digital light|adaptive (driving|led) beam)\b/i.test(T);
     const hid = !ledTxt && (/\b(xenon|hid)\b/i.test(T) || /Xenon|HID/i.test(hl));
     const sport = y >= 2018 && ((mk === "CHEVROLET" && /^(CORVETTE|CAMARO)/.test(md)) || (mk === "FORD" && /^MUSTANG/.test(md) && /\b(gt|gt350|gt500|shelby|mach ?1|bullitt)\b/i.test(T)));
-    const k = y <= 1994 ? "vm1994" : y <= 1997 ? "vm1995" : sport ? "urheilu" : (ledTxt || y >= 2016) ? "led" : hid ? "xenon" : "halogeeni";
+    // Valotekniikka (Patrik 15.12.2026): 1) auton oma vPIC-kenttä LowerBeamHeadlampLightSource (LED / HID-Xenon / Halogen), 2) ilmoitusteksti, 3) vasta niiden puuttuessa vuosimalli.
+    // Uusi automalli saa oikean hinnan ilman mallinimeä koodissa.
+    const hlK = /LED/i.test(hl) ? "led" : /Xenon|HID/i.test(hl) ? "xenon" : /Halogen/i.test(hl) ? "halogeeni" : null;
+    const txK = ledTxt ? "led" : hid ? "xenon" : /\bhalogen\b/i.test(T) && !/\b(no|not)\s+halogen/i.test(T) ? "halogeeni" : null;
+    lightSrc = y <= 1997 ? "vuosimalli" : hlK ? "vPIC" : txK ? "ilmoitusteksti" : "vuosimalli";
+    const tech = hlK || txK || (y >= 2016 ? "led" : "halogeeni");
+    const k = y <= 1994 ? "vm1994" : y <= 1997 ? "vm1995" : sport ? "urheilu" : tech;
     const C = VL.luokat[k];
     if (C) {
       lightClass = k; lightsTitle = C.otsikko.replace("{vm}", y);
@@ -125,5 +143,5 @@ export function modCosts({ year, make, model, trim, text, n2, M, VL, headlamp })
 
   const parts = [coc, lights.slice()].concat(lim ? [lim] : []);
   const lo = parts.reduce((s, p) => s + p[0], 0), hi = parts.reduce((s, p) => s + p[1], 0);
-  return { coc, cocWhy, modAdd: (M.muutosLisa || [400, 1200]).slice(), mod: hit ? hit.toLowerCase() : null, lights: lights.slice(), lightsWhy: why, ...(lightParts ? { lightParts } : {}), ...(lightClass ? { lightClass, lightsTitle } : {}), lim, lo, hi, mid: (lo + hi) / 2 };
+  return { coc, cocWhy, cocSrc, ...(lightSrc ? { lightSrc } : {}), modAdd: (M.muutosLisa || [400, 1200]).slice(), mod: hit ? hit.toLowerCase() : null, lights: lights.slice(), lightsWhy: why, ...(lightParts ? { lightParts } : {}), ...(lightClass ? { lightClass, lightsTitle } : {}), lim, lo, hi, mid: (lo + hi) / 2 };
 }

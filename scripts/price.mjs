@@ -97,7 +97,7 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
   // USA-auton muutoskulut (EU:n ulkopuolelta tuotava auto), arvio per auto: vastaavuustodistus, EU-valomuutokset, N2-nopeudenrajoitin
   let eu = null;
   if (!EU_COUNTRY.test(cntry)) {
-    eu = modCosts({ year, make, model, trim, text, n2, M: S.muutoskulut, VL: S.valomuutokset, headlamp });
+    eu = modCosts({ year, make, model, trim, text, n2, M: S.muutoskulut, VL: S.valomuutokset, headlamp, plant });
     if (eu.mod) warn.push("Ilmoituksen tekstissä on muutokseen viittaava sana (" + eu.mod + "). Viritetty tai muutettu auto vaatii lisäselvityksiä, mikä on huomioitu vastaavuustodistuksen hinnassa.");
   }
   // Patrik 14.12.2026: USA-vientitullaus (AES + Title) omana ARVIO-rivinään ja myyjän ilmoituksessa mainitsema Doc Fee (vain tekstistä, ei arvausta).

@@ -21,11 +21,16 @@ const FIELDS = ["BodyClass", "Doors", "Seats", "SeatRows", "EngineCylinders", "D
   // 15.12.2026: ajoneuvoluokka mopojen / moottoripyörien / mönkijöiden estoon (scripts/mopo.mjs)
   "VehicleType",
   // 15.12.2026: valmistajan ulkomitat RoRo-tilavuuteen (scripts/roro.mjs), jos vPIC antaa (muuten mitat config/roro-mitat.json -taulukosta)
-  "OverallLengthIN", "OverallWidthIN", "OverallHeightIN"];
+  "OverallLengthIN", "OverallWidthIN", "OverallHeightIN",
+  // 15.12.2026 (Uuden mallin tiedonhakija): iskutilavuus kuutiosenttimetreinä (config/uusi-malli.json vpicKentat listaa kaikki vaaditut kentät)
+  "DisplacementCC"];
 const CACHE_V = 3; // nosta, kun FIELDS muuttuu: vanhat välimuistirivit haetaan uudelleen
 // Model lisättiin 14.12.2026 ilman versionnostoa: vanhoista riveistä haetaan uudelleen enintään MODEL_REFRESH / ajo (vPIC-kuorma pysyy pienenä),
 // siihen asti perusmalli puhdistetaan ilmoituksen tekstistä.
 const MODEL_REFRESH = 500;
+// Mitta- ja tarkennuskentät (Overall*, DisplacementCC) lisättiin 15.12.2026 ilman versionnostoa: vanhoista riveistä haetaan uudelleen enintään DIM_REFRESH / ajo
+// (merkintä _d = rivi on haettu uusilla kentillä), uudet VIN:t haetaan joka tapauksessa täysillä kentillä.
+const DIM_REFRESH = 1000;
 
 export async function decodeVins(root, vins) {
   const p = path.join(root, "data/vin_cache.json");
@@ -33,9 +38,11 @@ export async function decodeVins(root, vins) {
   try { cache = JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) {}
   const uniq = [...new Set(vins)].filter(Boolean);
   const todo = uniq.filter((v) => !(cache[v] && cache[v]._v >= CACHE_V))
-    .concat(uniq.filter((v) => cache[v] && cache[v]._v >= CACHE_V && ((!cache[v].Model && !cache[v]._noModel) || (!cache[v].VehicleType && !cache[v]._noVT))).slice(0, MODEL_REFRESH));
-  for (let i = 0; i < todo.length; i += 50) {
-    const batch = todo.slice(i, i + 50);
+    .concat(uniq.filter((v) => cache[v] && cache[v]._v >= CACHE_V && ((!cache[v].Model && !cache[v]._noModel) || (!cache[v].VehicleType && !cache[v]._noVT))).slice(0, MODEL_REFRESH))
+    .concat(uniq.filter((v) => cache[v] && cache[v]._v >= CACHE_V && !cache[v]._d).slice(0, DIM_REFRESH));
+  const todoSet = [...new Set(todo)];
+  for (let i = 0; i < todoSet.length; i += 50) {
+    const batch = todoSet.slice(i, i + 50);
     try {
       const res = await fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVINValuesBatch/", {
         method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -45,7 +52,7 @@ export async function decodeVins(root, vins) {
       if (!res.ok) { console.error("vPIC HTTP", res.status); continue; }
       const j = await res.json();
       for (const r of j.Results || []) {
-        const o = { _v: CACHE_V };
+        const o = { _v: CACHE_V, _d: 1 };
         for (const f of FIELDS) { const v = String(r[f] ?? "").trim(); if (v && v !== "Not Applicable" && v !== "0") o[f] = v; }
         if (!o.VehicleType) o._noVT = 1;
         if (!o.Model) o._noModel = 1; // vPIC ei tunne mallia: ei haeta uudelleen

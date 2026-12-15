@@ -22,7 +22,7 @@ export const EU_EEA = /^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|M
 //   c) EPA:n testipaino (etw = { lo, hi } paunaa, data/epa_etw.json, Equivalent Test Weight = ajopaino + 300 lb) tai vPIC:n omamassa
 //      (CurbWeightLB) + korimallikohtainen kantavuuslisä (table.kantavuusLisa) → kaventaa taulukon väliä, jos osuu siihen; ilman
 //      taulukkoriviä käytetään sellaisenaan ennen korityypin oletusta.
-export function gvwrFor({ VF, make, model, models, year, body, table, allowDefault = true, cs = null, tol = 100, sub = null, drive = null, etw = null }) {
+export function gvwrFor({ VF, make, model, models, year, body, table, allowDefault = true, cs = null, tol = 100, sub = null, drive = null, etw = null, epaKl = null }) {
   const csOk = cs && cs.lo > 0 && cs.hi >= cs.lo;
   if (VF && VF.gvwr_kg_lo > 0 && VF.gvwr_kg_hi > 0) {
     const hi = Math.min(VF.gvwr_kg_hi, VF.gvwr_kg_lo + 1500);
@@ -67,12 +67,18 @@ export function gvwrFor({ VF, make, model, models, year, body, table, allowDefau
   if (!allowDefault && !(VF && VF.pickup) && !/sedan|coupe|convertible|hatchback|wagon|sport utility|crossover|minivan|pickup/i.test(b)) return null;
   const k = (VF && VF.pickup) || /pickup/i.test(b) ? "pickup" : /van|cargo/i.test(b) ? "pakettiauto" : /sport utility|suv|multipurpose|mpv/i.test(b) ? "maasturi" : "henkiloauto";
   const d = D[k] || [1900, 2300];
+  // Uuden mallin tiedonhakija (Patrik 15.12.2026): EPA:n kokoluokka (fueleconomy.gov, haettu yöajossa) kaventaa vain korityypin oletusta
+  // (pickup / maasturi). Leikkaus oletuksen kanssa, jos leikkausta ei ole, luokan haarukka. Lähde näkyy src-tekstissä (EPA-kokoluokka).
+  if (epaKl && epaKl.hi > epaKl.lo && (k === "pickup" || k === "maasturi")) {
+    const lo = Math.max(d[0], epaKl.lo), hi = Math.min(d[1], epaKl.hi), cut = hi > lo;
+    return { lo: cut ? lo : epaKl.lo, hi: cut ? hi : epaKl.hi, src: "EPA-kokoluokka " + epaKl.vclass + " (" + epaKl.luokka + ", fueleconomy.gov), " + (cut ? "leikattu korityypin oletuksesta" : "korityypin oletus ei osunut luokkaan") + " (arvio)" };
+  }
   return { lo: d[0], hi: d[1], src: "korityypin oletusmassa (" + k + ")" };
 }
 
 // CO2 ja veroprosentti. X = loadEngine(), M = X.M(). ptype: B, D, HB, HD, PB, PD. origin = lähtömaa (US, CA, DE, SE ...).
 // Palauttaa { co2, co2lo, co2hi, wltp, p, pA: [min, max], method: "eu" | "massa", src, mass?, warn: [] } tai null (ei prosenttia).
-export function taxCo2({ X, M, make, models, kw, reg, ptype, cc, VF, year, body, origin, table, allowDefault = true, cs = null, csTol = 100, sub = null, drive = null, etw = null }) {
+export function taxCo2({ X, M, make, models, kw, reg, ptype, cc, VF, year, body, origin, table, allowDefault = true, cs = null, csTol = 100, sub = null, drive = null, etw = null, epaKl = null }) {
   const warn = [], mk = up(make), diesel = ptype === "D" || ptype === "HD";
   if (EU_EEA.test(String(origin || "").toUpperCase())) {
     for (const md of models) {
@@ -87,7 +93,7 @@ export function taxCo2({ X, M, make, models, kw, reg, ptype, cc, VF, year, body,
   }
   // Ei henkilöauto (keskeneräinen alusta, matkailuauto, linja-auto tai muu kuin pickup yli 3 500 kg): ei M1-autoveroa tällä taulukolla → null (kuten ennen)
   if (!(VF && VF.pickup) && ((VF && VF.gvwr_kg_lo > 3500) || /incomplete|motorhome|bus\b|trailer/i.test(String(body || "")))) return null;
-  const g = gvwrFor({ VF, make, models, year, body, table, allowDefault, cs, tol: csTol, sub, drive, etw });
+  const g = gvwrFor({ VF, make, models, year, body, table, allowDefault, cs, tol: csTol, sub, drive, etw, epaKl });
   if (!g) return null;
   const mLo = X.massCo2(g.lo, kw, diesel), mHi = X.massCo2(g.hi, kw, diesel), mMid = X.massCo2((g.lo + g.hi) / 2, kw, diesel);
   const r = M.rate(reg, mMid.v, false, false);

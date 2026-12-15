@@ -176,7 +176,10 @@ if (UUDET) {
   // Järjestys: eniten verotusarvoa sivulla (autojen määrä × hinta) ensin, jotta kalleimmat harvinaiset mallit (esim. Lamborghini Urus,
   // 16 autoa × ~250 000 €) saavat Nettiauto-verrokit ennen halpoja (aiemmin aakkosjärjestys: Urus olisi ollut ~100 yön päässä).
   const wt = siteWeight();
-  const missing = siteModels().filter(m => !known(m) && !state.refused[m] && fresh(m)).sort((a, b) => (wt[b] || 0) - (wt[a] || 0) || a.localeCompare(b));
+  // Täysin uudet mallit (data/uudet_mallit.json, Uuden mallin tiedonhakija 15.12.2026: ei massa-, RoRo- eikä EPA-taulukossa) ensimmäisenä, sen jälkeen sivun arvon mukaan
+  const uusiSet = (() => { try { return new Set(JSON.parse(fs.readFileSync("data/uudet_mallit.json", "utf8")).mallit.map(m => norm(m.make) + norm(m.model))); } catch (e) { return new Set(); } })();
+  const isNew = (m) => { for (const k of uusiSet) { if (norm(m) === k) return true; } return false; };
+  const missing = siteModels().filter(m => !known(m) && !state.refused[m] && fresh(m)).sort((a, b) => (isNew(b) ? 1 : 0) - (isNew(a) ? 1 : 0) || (wt[b] || 0) - (wt[a] || 0) || a.localeCompare(b));
   if (!missing.length) stop("ei uusia malleja ilman Nettiauto-dataa");
   const pick = missing.slice(0, U.maxMalliaYo || 3);
   for (const m of pick) state.tried[m] = now.toISOString().slice(0, 10);

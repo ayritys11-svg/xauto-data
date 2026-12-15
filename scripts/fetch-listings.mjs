@@ -24,6 +24,8 @@ import { loadEpaPhev, epaPhevCo2 } from "./epa-phev.mjs";
 import { taxCo2, carbEstimate, optionsAllowed, kmKorjaus, euValue, rareValue, tuontiArvo, EU_EEA, etwLookup } from "./verotusarvo.mjs";
 import { loadCarSpecs, mockApi as carSpecsMockApi } from "./carspecs.mjs";
 import { loadEuMarket } from "./eu-market.mjs";
+import { loadEpaLive } from "./epa-live.mjs";
+import { uusiMalli, epaKokoluokka, tietolahde } from "./uusi-malli.mjs";
 import { extract as carFeatures } from "../tools/features.mjs";
 import { customsRate } from "./customs-rate.mjs";
 import { fetchEbay } from "./ebay-fetcher.mjs";
@@ -34,6 +36,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8"));
 let RORO_MITAT = null; // valmistajan ulkomitat RoRo-tilavuuteen (config/roro-mitat.json); puuttuessa luokan arvio
 try { RORO_MITAT = JSON.parse(fs.readFileSync(path.join(ROOT, "config/roro-mitat.json"), "utf8")); } catch (e) {}
+// Uuden mallin tiedonhakija (Patrik 15.12.2026, config/uusi-malli.json): fueleconomy.gov-täydennys (EPA-kokoluokka, välimuisti data/epa_live_cache.json) ja
+// täysin uusien mallien lista (data/uudet_mallit.json) Nettiauton pikahakua ja EU-verrokkeja varten. Virhe ei koskaan kaada yöajoa.
+let UM_CFG = {}; try { UM_CFG = JSON.parse(fs.readFileSync(path.join(ROOT, "config/uusi-malli.json"), "utf8")); } catch (e) {}
+let EPL = { get: () => null, want: () => {}, refresh: async () => ({}), queue: new Map() };
+try { EPL = loadEpaLive(ROOT); } catch (e) { console.error("EPA live ei käytössä:", e.message); }
+const NEWM = new Map(); // täysin uudet mallit: MERKKI|MALLI|VUOSI -> { make, model, year, puuttuu, n }
 let EIREK = null; try { EIREK = JSON.parse(fs.readFileSync(path.join(ROOT, "config/ei-rekisteroitavat.json"), "utf8")); } catch (e) { EIREK = null; } // vain varoitus, ei vaikuta hintaan
 // Taso 2: verotusarvon tarkennus Nettiauton hinnoilla (tools/valuation.mjs), vain asetuksen taso2Mallit-malleille
 const T2 = (() => { try {
@@ -49,6 +57,7 @@ const MOCK = process.argv.includes("--mock");
 const DBG = process.argv.includes("--debug");
 const EBAY_MOCK = MOCK && process.argv.includes("--ebay-mock");
 const CARSPECS_MOCK = MOCK && process.argv.includes("--carspecs-mock");
+const EPA_LIVE_MOCK = MOCK && process.argv.includes("--epa-live-mock");
 const EBAY_SAMPLE = (() => { const i = process.argv.indexOf("--ebay-sample"); return i > 0 ? +process.argv[i + 1] || 20 : 0; })();
 const today = new Date();
 // Ilmoituskohtaiset lisätiedot (kuvalista ja myyjän ilmoittamat varusteet) omiin tiedostoihinsa data/x/VIN.json,
@@ -538,11 +547,13 @@ function calc(L, fx) {
     // EPA:n arvo vain kulutustiedoksi (l/100 km), EI veroprosenttiin (Verohallinnon ohje, Patrik 9.12.2026)
     const e = epaMatch(mk, v, F, cc, year);
     if (e) { cons = e.cons; epaV = e.v; }
-    else { try { const fb = epaPhevCo2(EPAPHEV, { make: v.make, model: v.model, trim: v.trim, year, ptype: F.t }); if (fb) epaV = fb; } catch (_) { /* varataulukko ei saa kaataa laskentaa */ } } // vain CARB-huomautukseen, ei allowDefault eikä kulutus
+    else { try { const fb = epaPhevCo2(EPAPHEV, { make: v.make, model: v.model, trim: v.trim, year, ptype: F.t }); if (fb) epaV = fb; } catch (_) { /* varataulukko ei saa kaataa laskentaa */ }
+      if (epaV == null) { const x = EPL.get(v.make, v.model, year); if (x && x.co2gkm > 0) epaV = x.co2gkm; } } // fueleconomy.gov live: vain CARB-huomautukseen, ei veroprosenttiin; ei allowDefault eikä kulutus
     // CO2 ja veroprosentti: EU-CO2 vain EY-tyyppihyväksytylle (EU/ETA-lähtömaa), muuten kokonaismassan ja käyttövoiman taulukko (scripts/verotusarvo.mjs)
     const cs = CSP.get(v.make, v.model, year, v.trim);
     TC = taxCo2({ X, M, make: mk, models, kw, reg, ptype: F.t, cc, VF, year, body: vd.BodyClass, origin: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(String(rl.state || "").toUpperCase()) ? "CA" : "US"), table: MASS, allowDefault: !!e, cs, csTol: CSP.cfg.vpicToleranssiKg ?? 100,
-      sub: [vd.Series, vd.Trim].filter((x) => x && x.length > 1 && !/^(base|standard)$/i.test(x)), drive: vd.DriveType || v.drivetrain || "", etw: (() => { try { return etwLookup(ETW, mk, [String(v.model), ...models], year); } catch (_) { return null; } })() });
+      sub: [vd.Series, vd.Trim].filter((x) => x && x.length > 1 && !/^(base|standard)$/i.test(x)), drive: vd.DriveType || v.drivetrain || "", etw: (() => { try { return etwLookup(ETW, mk, [String(v.model), ...models], year); } catch (_) { return null; } })(),
+      epaKl: (() => { try { const x = EPL.get(v.make, v.model, year), kl = x && epaKokoluokka(x.vclass); return kl ? { ...kl, vclass: x.vclass } : null; } catch (_) { return null; } })() });
     if (!TC && reg < "2008-01-01" && !(VF && VF.gvwr_kg_lo > 3500 && !VF.pickup)) {
       // Ennen 2008 käyttöön otettu (vuosimalliraja poistettu 11.12.2026): CO2-taulukkoa ei ole, vero lasketaan moottorin vanhalla
       // vertailuverosäännöllä (calc-vero.js oldRate, sama kuin laskurissa ja regressiotestissä: p = M.estimate().p)
@@ -604,7 +615,7 @@ function calc(L, fx) {
   // Wayke (Ruotsi) vain, jos Veron päätöksiä < 10 JA Nettiaudosta ei löydy Suomen markkinahintaa (scripts/nettiauto-match.mjs fiMarket, sama malli/käyttövoima/vuosi/km/teho)
   const fiNa = () => [String(v.model), ...models].some((md) => fiMarket(NAW, { make: v.make, model: md, fuel: F.fi, year, km, p, autovero: { kw } }, NA_ALV));
   const yleinenMalli = () => fleetCount(mk, models) >= ((S.verotusarvo && S.verotusarvo.yleinenMalliRaja) || 2000);
-  const euFor = () => { euR = EU.get(mk, String(v.model), year, { models, noSe: (!!best && (best.n || 0) >= 10) || fiNa() }); EV = euValue(euR, p, S.alv); if (!euR) euKey = EU.key(mk, models[0], year); };
+  const euFor = () => { euR = EU.get(mk, String(v.model), year, { models, noSe: (!!best && (best.n || 0) >= 10) || fiNa(), prio: NEWM.has(mk + "|" + up(v.model) + "|" + year) }); EV = euValue(euR, p, S.alv); if (!euR) euKey = EU.key(mk, models[0], year); };
   if (!best) {
     euFor();
     const R = rareValue({ best: null, EV, eu: euR, VI, SI });
@@ -747,13 +758,14 @@ function calc(L, fx) {
     manufactured_in_us: PB.made.us, // EU:n USA-alkuperäetuus (asetus EU 2026/1455) mahdollinen vain USA:ssa valmistetuille
     origin_country: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US"), // lähtömaa (CLAUDE.md 5: maakohtaiset tulli-/verosäännöt)
     priceUsd, fx: fx.rate, fxDate: fx.date, fxT: { rate: fxT.rate, kk: fxT.kk, src: fxT.src }, // fxT = Tullin kuukausikurssi (tulli + ALV)
+    tietolahde: tietolahde({ massaSrc: TC && TC.mass && TC.mass.src, dimSrc: SH.roro && SH.roro.dimSrc, vd, valot: PB.eu && PB.eu.lightSrc, coc: PB.eu && PB.eu.cocSrc && (PB.eu.cocSrc === "oletus" ? "oletus" : PB.eu.cocSrc), uusi: NEWM.has(mk + "|" + up(v.model) + "|" + year) }), // lähteiden läpinäkyvyys (siirtyy data/x:ään, listaan vain od/um)
     ...(SH.roro ? { roroMitat: { pituusM: SH.roro.dims.l, leveysM: SH.roro.dims.w, korkeusM: SH.roro.dims.h, cbm: SH.roro.cbm, lahde: SH.roro.dimSrc, ...(SH.roro.rivi ? { rivi: SH.roro.rivi } : {}) } } : {}), // RoRo: käytetyt mitat ja kuutiot
     rows: {
       car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin), kuljetusMuoto: SH.muoto,
       ...(SH.roro ? { roro: { syyt: SH.roro.syyt, luokitus: SH.roro.luokitus, dims: SH.roro.dims, dimSrc: SH.roro.dimSrc, cbm: SH.roro.cbm, usd: SH.roro.usd, perusUsd: SH.roro.perusUsd, baf: SH.roro.baf, kontti: r0(SH.roro.kontti), ...(SH.roro.rivi ? { rivi: SH.roro.rivi } : {}) } } : {}),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, dutyPct: Math.round(DU.rate * 100), made: PB.made.fi, madeSrc: PB.made.src, usSave: PB.usSave, ...(PB.usZero ? { usZero: true, dutyStd: r0(PB.dutyStd), dutyStdPct: Math.round(DU.rate * 100) } : {}), huolinta: S.huolinta,
       ...(PB.aes ? { aes: PB.aes.map(r0), aesUsd: PB.aesUsd, aesEst: true } : {}), ...(PB.docFee ? { docFee: r0(PB.docFee), docFeeUsd: PB.docFeeUsd, ...(PB.docFeeEst ? { docFeeEst: true } : {}) } : {}),
-      vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, cocWhy: eu.cocWhy, modAdd: eu.modAdd, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lightClass ? { lightClass: eu.lightClass, lightsTitle: eu.lightsTitle } : {}), ...(eu.lightParts ? { lightParts: eu.lightParts } : {}), ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),
+      vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, cocWhy: eu.cocWhy, cocSrc: eu.cocSrc, ...(eu.lightSrc ? { lightSrc: eu.lightSrc } : {}), modAdd: eu.modAdd, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lightClass ? { lightClass: eu.lightClass, lightsTitle: eu.lightsTitle } : {}), ...(eu.lightParts ? { lightParts: eu.lightParts } : {}), ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),
       tax: [r0(tLo), r0(tHi)], grp: PB.grp, ...(VF.pickup ? { dutyPct: Math.round(DU.rate * 100), cn: DU.cn } : {})
     },
     ...(VF.pickup ? { vc: { def: EC.def, opts: vcl, regBase: REG, facts: VF, duty: DU, uncertain: EC.uncertain } } : {}),
@@ -946,6 +958,27 @@ try {
   if (CARSPECS_MOCK) await CSP.refresh({ api: await carSpecsMockApi(JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/carspecs-mock.json"), "utf8"))) });
   else if (!MOCK && !DISCOVER && !EBAY_SAMPLE) await CSP.refresh();
 } catch (e) { console.error("CarSpecsAPI:", e.message); }
+// Uuden mallin tiedonhakija (Patrik 15.12.2026): merkitään täysin uudet mallit (ei kokonaismassa-, RoRo- eikä EPA-testipainotaulukossa) ja jonotetaan
+// fueleconomy.gov-täydennys malleille, joilla ei ole EPA-testipainoa eikä vPIC-painoluokkaa. Kaikki virheet ohitetaan (taulukot + korityypin oletus).
+try {
+  for (const L of raw) {
+    const v = L.vehicle || {}, vin = v.vin || L.vin, vd = VC[vin] || {}, yr = +v.year;
+    if (!v.make || !v.model || !yr) continue;
+    const mk0 = up(v.make), models0 = veroModels(v.model);
+    let etw0 = null; try { etw0 = etwLookup(ETW, mk0, [String(v.model), ...models0], yr); } catch (_) { etw0 = null; }
+    const um = uusiMalli({ table: MASS, roro: RORO_MITAT, etw: etw0, make: mk0, models: [String(v.model), ...models0], year: yr });
+    const k0 = mk0 + "|" + up(v.model) + "|" + yr;
+    if (um.uusi && !NEWM.has(k0)) NEWM.set(k0, { make: v.make, model: String(v.model), year: yr, puuttuu: um.puuttuu, n: 0 });
+    if (NEWM.has(k0)) NEWM.get(k0).n++;
+    if (!etw0 && !vd.GVWR && !fuelOf(v).ev && !EU_EEA.test(String(L.origin_country || "").toUpperCase())) EPL.want(v.make, v.model, yr);
+  }
+  const live = !MOCK || EPA_LIVE_MOCK || !!(UM_CFG.epaLive && UM_CFG.epaLive.kaytossaMockissa);
+  if (live && !DISCOVER && !EBAY_SAMPLE) {
+    if (EPA_LIVE_MOCK) { const F0 = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/epa-live-mock.json"), "utf8")); await EPL.refresh({ api: async (u) => F0[u.replace(/^https:\/\/www\.fueleconomy\.gov\/ws\/rest\/vehicle/, "")] || { status: 404, json: null } }); }
+    else await EPL.refresh();
+  }
+  console.log(`Uudet mallit (ei taulukoissa): ${NEWM.size} mallia/vuosimallia`);
+} catch (e) { console.error("Uuden mallin tiedonhakija:", e.message); }
 const FBX = {}; // Facebook-ilmoituksen kuvaus ja varusteet ilmoitussivulle (data/x)
 const EURAW = new Map(); // harvinaiset autot, joille EU-verrokkia ei vielä ollut (lasketaan uudelleen eBay.de-haun jälkeen)
 for (const L of raw) {
@@ -1153,6 +1186,7 @@ if (!DISCOVER) {
   for (const c of cars) {
     // ilmoitussivun raskaat tiedot omaan tiedostoon; listaan jää vain kortteihin ja suodattimiin tarvittava
     const x = { a: c.autovero, r: c.rows, w: c.warnings || [], q: c.equip || [] };
+    if (c.tietolahde) { x.tl = c.tietolahde; if (c.tietolahde.oletuksella) c.od = c.tietolahde.oletuksella; if (c.tietolahde.uusiMalli) c.um = 1; delete c.tietolahde; } // listaan vain od (oletuksella) ja um (uusi malli)
     // Myyjän kuvaus sekä turvallisuus- ja lisävarustelista suomeksi (Patrik 15.12.2026). Lähteet: vPIC (vakiovarusteet), eBay Item Specifics, MarketCheck extra,
     // Facebookin varustelista, ilmoitusteksti ja otsikko. Kaikki emojittomia.
     const ex0 = EX[c.vin] || {}, kuv = c._kuv || ex0.s || "";
@@ -1174,5 +1208,16 @@ if (!DISCOVER) {
 }
 out.rikastus = { ...RIK, paiva: today.toISOString().slice(0, 10) };
 console.log(`Rikastus: ${RIK.n} autoa, mittarilukema ${RIK.km} (tekstistä poimittu ${RIK.kmTeksti}), myyjän kuvaus ${RIK.kuvaus}, turvallisuusvarusteet ${RIK.turva}, lisävarusteet ${RIK.varuste}, jokin näistä ${RIK.jokin}`);
+// Täysin uudet mallit (Patrik 15.12.2026): lista Nettiauton pikahakua (tools/fetch-nettiauto.mjs --uudet, ensimmäisenä) ja audit-bottia varten. Pieni tiedosto, ei kirjoiteta mock-ajoissa.
+if (!MOCK && !DISCOVER && !EBAY_SAMPLE && (UM_CFG.uudetMallit || {}).paalla !== false) try {
+  const up0 = path.join(ROOT, "data/uudet_mallit.json"); let prev = {}; try { prev = JSON.parse(fs.readFileSync(up0, "utf8")); } catch (e) {}
+  const ed = new Map((prev.mallit || []).map((m) => [up(m.make) + "|" + up(m.model) + "|" + m.year, m.first]));
+  const day = today.toISOString().slice(0, 10);
+  const shown = new Set(cars.map((c) => up(c.make) + "|" + up(c.model) + "|" + c.year));
+  const lst = [...NEWM.entries()].filter(([k]) => shown.has(k)).map(([k, m]) => ({ make: m.make, model: m.model, year: m.year, n: m.n, puuttuu: m.puuttuu, first: ed.get(k) || day }))
+    .sort((a, b) => b.n - a.n).slice(0, (UM_CFG.uudetMallit || {}).maxListaMallia || 200);
+  fs.writeFileSync(up0, JSON.stringify({ updated: day, mallit: lst }));
+  console.log("Uudet mallit tallennettu (data/uudet_mallit.json):", lst.length);
+} catch (e) { console.error("data/uudet_mallit.json:", e.message); }
 fs.writeFileSync(path.join(ROOT, "data/listings.json"), JSON.stringify(out));
 console.log("Valmis:", cars.length, "autoa,", skipped, "ohitettu,", common, "pois julkaisusäännön takia (yli +15 % eikä harvinainen)");

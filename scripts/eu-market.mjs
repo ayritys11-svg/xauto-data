@@ -171,7 +171,7 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
   const need = (e, noSe) => !!((cfg.ebayDe && cfg.ebayDe.kaytossa && !deFresh(e)) || (W.kaytossa && !noSe && !seFresh(e)));
 
   // Paras EU-verrokki: Saksa (eBay.de + DE-havainnot) → Ruotsi → muut maat (eniten havaintoja). Palauttaa { country, med, lo, hi, n, vat, src } tai null.
-  function get(make, model, year, { models, noSe = false } = {}) {
+  function get(make, model, year, { models, noSe = false, prio = false } = {}) {
     if (!cfg.kaytossa) return null;
     const names = [...new Set([model, ...(models || [])].filter(Boolean))];
     // a) Saksa
@@ -182,7 +182,7 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
     let s = stats(de);
     if (s && s.n >= minN) return { country: "DE", ...s, vat: VAT.DE ?? 0.19, src: [...deSrc].join(" + ") };
     // Ei riittävästi Saksan havaintoja: jonotetaan haku (eBay.de ja/tai Wayke), jos jokin lähde on vanhentunut (> jaahyPaivaa, 90 pv)
-    if (!names.some((m) => !need(cache.malli[key(make, m, year)], noSe))) { const k = key(make, names[0], year), q = queue.get(k); queue.set(k, { make, model: names[0], year, noSe: !!noSe && (!q || q.noSe) }); }
+    if (!names.some((m) => !need(cache.malli[key(make, m, year)], noSe))) { const k = key(make, names[0], year), q = queue.get(k); queue.set(k, { make, model: names[0], year, noSe: !!noSe && (!q || q.noSe), prio: !!prio || !!(q && q.prio) }); }
     // b) Ruotsi (Wayke-välimuisti EUR + käsin ylläpidetty SEK-taulukko)
     const se = [], seSrc = new Set();
     const cs = names.map((m) => cache.malli[key(make, m, year)]).find((e) => e && e.se);
@@ -205,7 +205,7 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
     const doDe = !!(cfg.kaytossa && E.kaytossa), doSe = !!(cfg.kaytossa && W.kaytossa);
     if (!queue.size || !(doDe || doSe)) return res;
     const maxM = cfg.maxUudetMallitAjo || 10, byModel = new Map();
-    for (const q of queue.values()) { const k = up(q.make) + "|" + up(q.model), b = byModel.get(k) || byModel.set(k, { make: q.make, model: q.model, years: [], seYears: [] }).get(k); b.years.push(q.year); if (!q.noSe) b.seYears.push(q.year); }
+    for (const q of queue.values()) { const k = up(q.make) + "|" + up(q.model), b = byModel.get(k) || byModel.set(k, { make: q.make, model: q.model, years: [], seYears: [], prio: false }).get(k); b.prio = b.prio || !!q.prio; b.years.push(q.year); if (!q.noSe) b.seYears.push(q.year); }
     const id = (process.env.EBAY_CLIENT_ID || "").trim(), sec = (process.env.EBAY_CLIENT_SECRET || "").trim();
     const deOk = doDe && (api || (id && sec));
     if (doDe && !deOk) log("EU-verrokit: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET puuttuu, eBay.de ohitetaan");
@@ -217,7 +217,8 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
     let tok = null, deStop = false, seStop = false;
     // Kokonaisaikaraja (11.12.2026): EU-haut eivät saa venyttää yöajoa, vaikka yksittäiset haut hidastuisivat (oletus 6 min, config maxSekuntiaAjo)
     const deadline = Date.now() + (cfg.maxSekuntiaAjo || 360) * 1000;
-    for (const { make, model, years, seYears } of byModel.values()) {
+    // Täysin uudet mallit (Uuden mallin tiedonhakija, 15.12.2026) ensimmäisenä: maxUudetMallitAjo-raja ei saa jättää niitä jonon hännille (järjestys muuten ennallaan)
+    for (const { make, model, years, seYears } of [...byModel.values()].sort((a, b) => (b.prio ? 1 : 0) - (a.prio ? 1 : 0))) {
       if (res.models >= maxM) { res.stop = "maxUudetMallitAjo"; break; }
       if (Date.now() > deadline) { res.stop = "aikaraja"; log("EU-verrokit: aikaraja täynnä, loput mallit seuraavassa ajossa"); break; }
       res.models++;
@@ -322,6 +323,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   if ((W3.queue.get("TOYOTA|TUNDRA|2022") || { noSe: true }).noSe !== true || !W3.queue.has("GMC|YUKON|2022") || W3.queue.get("GMC|YUKON|2022").noSe) fail("Wayke-kohdennus: noSe-lippu", [...W3.queue.values()]);
   const u3 = []; await W3.refresh({ apiSe: async (u) => { u3.push(u); return { status: 200, text: "<html></html>" }; }, sekEur: 0.09, log: () => {} });
   if (u3.some((u) => /tundra/.test(u)) || !u3.some((u) => /yukon/.test(u))) fail("Wayke-kohdennus: URLit", u3);
+  // Täysin uudet mallit (Uuden mallin tiedonhakija, 15.12.2026): prio-lippu vie mallin jonon kärkeen, vaikka se tulisi jonoon viimeisenä (raja 1 malli / ajo)
+  { const W4 = loadEuMarket(tmp2, { now: new Date("2026-12-09T12:00:00Z") }); W4.cache.malli = {}; W4.cfg.maxUudetMallitAjo = 1;
+    W4.get("TOYOTA", "TUNDRA", 2022, { noSe: true }); W4.get("GMC", "YUKON", 2022); W4.get("RIVIAN", "R2T", 2027, { noSe: true, prio: true });
+    if (!W4.queue.get("RIVIAN|R2T|2027").prio || W4.queue.get("GMC|YUKON|2022").prio) fail("prio-lippu jonossa", [...W4.queue.values()]);
+    const u4 = []; await W4.refresh({ api: async (u) => { u4.push(new URL(u).searchParams.get("q")); return { status: 200, json: { itemSummaries: [] } }; }, log: () => {} });
+    if (u4.length !== 1 || !/R2T/i.test(u4[0])) fail("uusi malli haetaan ensimmäisenä (raja 1 malli / ajo)", u4); }
   const html2 = parseWayke(F.wayke.linkHtml, { make: "FORD", model: "MUSTANG", year: 2021, tol: 1 });
   if (html2.length !== 1 || html2[0].sek !== 569900) fail("Wayke linkkiteksti-varapolku", html2);
   // robots.txt (Waykein oikea sisältö 14.12.2026): /sok sallittu, /api/ ja /listor kielletty; pisin sääntö voittaa; Allow ohittaa lyhyemmän Disallow'in
