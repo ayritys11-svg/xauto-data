@@ -27,6 +27,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { onMopo } from "./mopo.mjs";
+import { poistaEmojit, poistaEmojitKaikki, onEmoji, siivoaKuvaus, htmlTeksti, lueMailit, milesFromValue, luokitteleVarusteet } from "./teksti.mjs";
 
 const DEF = {
   kaytossa: true,
@@ -42,7 +43,9 @@ const DEF = {
   hintaRajat: [0, 5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000],
   muistiPaivaa: 30,
   yksittaisetMaxAjo: 1500,
+  taydennysMaxAjo: 300, // 15.12.2026: muistissa olevien ilmoitusten kuvaus / varusteet / mittarilukema täydennetään getItem-kutsulla (kiintiö yhteinen yksittaisetMaxAjo)
 };
+export const MUISTI_VERSIO = 2; // d.k: 2 = sisältää kuvauksen (desc), varusteet (ft/fv) ja otsikon (ot)
 const CAP = 9800; // Browse API palauttaa enintään 10 000 tulosta yhdelle haulle (offset 0–9 999)
 const PAGE = 200;
 
@@ -61,9 +64,31 @@ export function zipState(z) {
 
 const asp = (it, ...names) => {
   const L = it.localizedAspects || [];
-  for (const n of names) { const a = L.find((x) => x && String(x.name || "").toLowerCase() === n.toLowerCase()); if (a && String(a.value || "").trim()) return String(a.value).trim(); }
+  for (const n of names) { const a = L.find((x) => x && String(x.name || "").toLowerCase() === n.toLowerCase()); if (a && String(a.value || "").trim()) return poistaEmojit(String(a.value).trim()); }
   return "";
 };
+// Varustelistat: eBay Item Specifics -kentät (Options, Safety Features, Power Options, Features …), arvot pilkuilla / puolipisteillä eroteltuina
+const FEAT_NAMES = /^(options|safety features|power options|features|convenience|comfort|interior options|exterior options|entertainment|technology|driver assistance|packages?|vehicle options|extras?)$/i;
+export function ebayVarusteet(it) {
+  const out = [];
+  for (const a of (it.localizedAspects || [])) {
+    if (!a || !FEAT_NAMES.test(String(a.name || "").trim())) continue;
+    for (const p of String(a.value || "").split(/[,;|\n]/)) { const t = poistaEmojit(p.trim()); if (t.length > 1 && t.length <= 80) out.push(t); }
+  }
+  return out.slice(0, 60);
+}
+// Mittarilukema kaikista kentistä: Item Specifics (Mileage, Odometer …), conditionDescriptors, sitten otsikko ja myyjän kuvaus. Palauttaa { miles, text } (text = poimittu tekstistä)
+export function ebayMailit(it, kuvausTeksti) {
+  let m = milesFromValue(asp(it, "Mileage", "Odometer", "Odometer Reading", "Miles", "Vehicle Mileage", "Mileage (miles)"));
+  if (m !== null) return { miles: m, text: false };
+  for (const c of [].concat(it.conditionDescriptors || [], it.itemSpecifics || [])) {
+    if (!c || !/mileage|odometer|^miles$/i.test(String(c.name || ""))) continue;
+    const vals = [].concat(c.values || c.value || []).map((v) => (v && typeof v === "object" ? v.content ?? v.value : v));
+    for (const v of vals) { m = milesFromValue(v); if (m !== null) return { miles: m, text: false }; }
+  }
+  m = lueMailit(it.title) ?? lueMailit(kuvausTeksti);
+  return m !== null ? { miles: m, text: true } : { miles: null, text: false };
+}
 const num = (s) => { const m = String(s || "").replace(/[, ]/g, "").match(/\d+(\.\d+)?/); return m ? +m[0] : 0; };
 // eBayn polttoaine auto.devin muotoon (fuelOf() fetch-listings.mjs:ssä tulkitsee tämän)
 function fuelEb(f, title) {
@@ -84,7 +109,9 @@ export function mapDetail(it, cfg, S) {
   if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return { x: "ei VIN" };
   const year = num(asp(it, "Year")) || num((String(it.title || "").match(/\b(19|20)\d{2}\b/) || [])[0]);
   if (!year || year < (S.minVuosi || 0)) return { x: "vuosi" };
-  const mRaw = asp(it, "Mileage"), miles = /\d/.test(String(mRaw || "")) ? num(mRaw) : null; // puuttuva = null (ei 0), vahvistettu 0 = 0 (Patrik 14.12.2026)
+  // Myyjän kuvaus (HTML siivottuna, emojit pois, enintään 1 500 merkkiä) ja mittarilukema kaikista kentistä (Patrik 15.12.2026)
+  const descRaw = htmlTeksti(it.description || it.shortDescription || ""), desc = siivoaKuvaus(it.description || it.shortDescription || "");
+  const ML = ebayMailit(it, descRaw), miles = ML.miles; // puuttuva = null (ei 0), vahvistettu 0 = 0 (Patrik 14.12.2026); tekstistä ei koskaan 0
   if (S.maxMailit && miles > S.maxMailit) return { x: "mailit" };
   const titleSt = asp(it, "Vehicle Title", "Title Status");
   if (cfg.vainPuhdasTitle && BAD_TITLE.test(titleSt)) return { x: "title" };
@@ -96,7 +123,8 @@ export function mapDetail(it, cfg, S) {
   let engine = asp(it, "Engine", "Engine Size");
   if (cyl && engine && !/V\d|I\d|cyl/i.test(engine)) engine += " " + cyl + " cyl";
   return {
-    vin, year, miles, mOk: miles !== null,
+    k: MUISTI_VERSIO, vin, year, miles, mOk: miles !== null, ...(ML.text ? { ms: 1 } : {}), ot: poistaEmojit(String(it.title || "")).slice(0, 120),
+    ...(desc ? { desc } : {}), ft: luokitteleVarusteet(ebayVarusteet(it), "").t, fv: luokitteleVarusteet(ebayVarusteet(it), "").v,
     make: asp(it, "Make"), model: asp(it, "Model"), trim: asp(it, "Trim", "Sub Model"),
     engine, fuel: fuelEb(asp(it, "Fuel Type"), it.title || ""), drivetrain: asp(it, "Drive Type"), transmission: asp(it, "Transmission"),
     body: asp(it, "Body Type"), color: asp(it, "Exterior Color"), interior: asp(it, "Interior Color"), title: titleSt,
@@ -113,6 +141,7 @@ export function toRow(id, d, sum, es) {
   const st = String(loc.stateOrProvince || "").toUpperCase().slice(0, 2) || zipState(loc.postalCode) || d.state;
   return {
     vin: d.vin, src: "ebay", ebayId: id, es, origin_country: "US", createdAt: d.created || null, ...(d.title ? { titleStatus: d.title } : {}), // title-tila näkyviin (Clean / Rebuilt / Salvage)
+    ...(d.ot ? { otsikko: d.ot } : {}), ...(d.desc ? { kuvaus: d.desc } : {}), ...((d.ft && d.ft.length) || (d.fv && d.fv.length) ? { varusteet: { t: d.ft || [], v: d.fv || [] } } : {}), ...(d.ms ? { kmTeksti: true } : {}),
     ebayUrl: ebayUrl(id), priceAt: new Date().toISOString(), // eBayn käyttöehdot: alkuperäinen kohdelinkki ja hinnan päivitysaika näkyviin
     vehicle: { vin: d.vin, year: d.year, make: d.make, model: d.model, trim: d.trim, engine: d.engine, fuel: d.fuel,
       drivetrain: d.drivetrain, transmission: d.transmission, exteriorColor: d.color, interiorColor: d.interior },
@@ -214,6 +243,8 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
   const memP = path.join(root, "data/ebay_items.json");
   let MEM = {};
   if (!mock && !sample) try { MEM = JSON.parse(fs.readFileSync(memP, "utf8")); } catch (e) {}
+  // Vanhat muistirivit: emojit pois myös tallennetusta tekstistä (Patrik 15.12.2026)
+  for (const k of Object.keys(MEM)) if (MEM[k] && MEM[k].d && onEmoji(JSON.stringify(MEM[k].d))) MEM[k].d = poistaEmojitKaikki(MEM[k].d);
 
   const allowSt = (S.osavaltiot && S.osavaltiot.length) ? new Set([...S.osavaltiot, ...(S.marketcheckOsavaltiot || []), ...(cfg.osavaltiot || [])]) : null;
   const buyOk = new Set(cfg.ostotavat);
@@ -289,7 +320,7 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
     }
 
     // Esisuodatus hakutuloksesta (ei kuluta tietokutsuja): ostotapa, hinta, osavaltio, vuosi otsikosta, päättyneet
-    const todo = [];
+    const todo = [], taydenna = [];
     for (const [iid, { sum, es }] of seen) {
       const m = MEM[iid];
       if (!(sum.buyingOptions || []).some((b) => buyOk.has(b))) { drop("vain huutokauppa"); continue; }
@@ -301,8 +332,25 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
       if (ty && ty < (S.minVuosi || 0)) { drop("vuosi"); continue; }
       // Muistissa hylätyt "vuosi" / "title" haetaan uudelleen, jos raja on poistettu asetuksista (Patrik 11.12.2026: minVuosi 0, vainPuhdasTitle false)
       if (m && ((m.x === "vuosi" && !(S.minVuosi > 0)) || (m.x === "title" && !cfg.vainPuhdasTitle))) { delete MEM[iid]; todo.push(iid); continue; }
-      if (m) { m.t = day; if (m.x) { drop(m.x); continue; } res.stats.cached++; res.rows.push(toRow(iid, m.d, sum, es)); continue; }
+      if (m) {
+        m.t = day; if (m.x) { drop(m.x); continue; } res.stats.cached++; res.rows.push(toRow(iid, m.d, sum, es));
+        // Vanha muistirivi ilman kuvausta / varusteita: täydennetään getItem-kutsulla (enintään taydennysMaxAjo / ajo), rivi pysyy mukana jo nyt
+        if (!(m.d && m.d.k >= MUISTI_VERSIO) && taydenna.length < (cfg.taydennysMaxAjo || 0)) taydenna.push({ iid, idx: res.rows.length - 1 });
+        continue;
+      }
       todo.push(iid);
+    }
+    // Muistirivien täydennys (kuvaus, varusteet, mittarilukema tekstistä): getItem yksi kerrallaan, kiintiö yhteinen yksittaisetMaxAjo
+    if (!sample) {
+      for (const { iid, idx } of taydenna) {
+        const it = await call("item", BASE + "item/" + encodeURIComponent(iid));
+        if (!it) { if (stop) break; continue; }
+        const d = mapDetail(it, cfg, S);
+        if (d.x) { MEM[iid] = { t: day, x: d.x }; drop(d.x); res.rows[idx] = null; res.stats.taydennetty = (res.stats.taydennetty || 0) + 1; continue; }
+        if (allowSt && d.state && !allowSt.has(d.state)) { MEM[iid] = { t: day, x: "osavaltio" }; drop("osavaltio"); res.rows[idx] = null; continue; }
+        MEM[iid] = { t: day, d }; res.rows[idx] = toRow(iid, d, seen.get(iid).sum, seen.get(iid).es); res.stats.taydennetty = (res.stats.taydennetty || 0) + 1;
+      }
+      res.rows = res.rows.filter(Boolean);
     }
     // Uusien ilmoitusten tiedot: getItems (20 / kutsu). eBay rajaa getItemsin erikseen haettavaksi oikeudeksi (403 Access denied,
     // todettu 7.12.2026 tuotantoavaimilla) → silloin getItem yksi kerrallaan (sama 5 000 / vrk -kiintiö kuin haulla).
@@ -350,7 +398,7 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
   }
   res.stop = stop;
   log(`eBay: ${res.rows.length} autoa (${res.stats.cached} muistista), hakutuloksia ${res.stats.found}, duplikaatteja ${res.stats.dup}, ` +
-    `odottaa tietoja ${res.pending.size}, valmiita osia ${res.done.size}/${res.stats.slices}, kutsut haku ${res.calls.search}/${maxS} + tiedot ${res.calls.items}/${maxI} + yksittäiset ${res.calls.item}/${cfg.yksittaisetMaxAjo}` +
+    `odottaa tietoja ${res.pending.size}, taydennetty kuvauksella ${res.stats.taydennetty || 0}, valmiita osia ${res.done.size}/${res.stats.slices}, kutsut haku ${res.calls.search}/${maxS} + tiedot ${res.calls.items}/${maxI} + yksittäiset ${res.calls.item}/${cfg.yksittaisetMaxAjo}` +
     (stop ? ` · KESKEN: ${stop}` : "") + ` · pois: ${JSON.stringify(res.stats.filtered)}`);
   return res;
 }

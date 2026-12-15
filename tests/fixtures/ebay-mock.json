@@ -108,6 +108,16 @@
      "type": "STRING",
      "name": "Exterior Color",
      "value": "White"
+    },
+    {
+     "type": "STRING",
+     "name": "Options",
+     "value": "Leather Seats, Navigation System, Sunroof, Heated Seats"
+    },
+    {
+     "type": "STRING",
+     "name": "Safety Features",
+     "value": "Backup Camera, Blind Spot Monitor, ABS"
     }
    ],
    "vpic": {
@@ -118,7 +128,8 @@
     "DisplacementL": "5.0",
     "FuelTypePrimary": "Gasoline",
     "PlantCountry": "UNITED STATES (USA)"
-   }
+   },
+   "description": "<div><style>.x{color:red}</style><p>🔥 Clean one owner F-150 🚗✅ with leather seats, sunroof &amp; tow package.</p><p>Call us today 555-123-4567 or visit www.dealer.example.com</p><p>Free 100,000 mile warranty offered.</p></div>"
   },
   {
    "itemId": "v1|110000000002|0",
@@ -176,11 +187,6 @@
     },
     {
      "type": "STRING",
-     "name": "Mileage",
-     "value": "61000"
-    },
-    {
-     "type": "STRING",
      "name": "Engine",
      "value": "6.7L I6 Diesel"
     },
@@ -218,7 +224,8 @@
     "DisplacementL": "6.7",
     "FuelTypePrimary": "Diesel",
     "PlantCountry": "MEXICO"
-   }
+   },
+   "description": "Well kept Ram 3500 diesel. Odometer reads 61,000 miles. 5 year/100,000 mile powertrain warranty available."
   },
   {
    "itemId": "v1|110000000003|0",

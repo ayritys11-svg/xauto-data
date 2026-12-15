@@ -56,7 +56,7 @@ details.leaf .bd{padding:0 16px 14px 34px;color:#d5dbea}
 .v{color:#fff;background:rgba(91,157,255,.18);border-radius:6px;padding:0 5px;font-weight:700;white-space:nowrap}
 .v.miss{background:rgba(255,107,107,.2);color:var(--bad)}
 .warn{display:block;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(255,179,71,.12);border:1px solid rgba(255,179,71,.4);color:#ffd7a0;font-size:.92rem}
-.warn::before{content:"⚠ Huom: ";font-weight:700}
+.warn::before{content:"Huom: ";font-weight:700}
 .src{display:block;margin-top:8px;font-size:.8rem;color:var(--mut)}
 .src code,.bd code{background:#0b1020;padding:1px 5px;border-radius:5px;font-size:.82rem}
 .tag{font-size:.72rem;padding:1px 7px;border-radius:20px;background:#0b1020;color:var(--mut);font-weight:500;margin-left:auto;white-space:nowrap}
@@ -86,19 +86,19 @@ footer{max-width:1200px;margin:0 auto 30px;padding:0 20px;color:var(--mut);font-
 </head>
 <body>
 <header>
-  <h1>🗺️ Velo – järjestelmäkartta</h1>
+  <h1>Velo – järjestelmäkartta</h1>
   <p class="sub">Miten koko järjestelmä toimii ja miten auton loppuhinta Suomeen lasketaan. Klikkaa haaraa, avaa kortti tai hae sanalla. Korostetut luvut <span class="v">näin</span> haetaan suoraan koodin asetustiedostoista, joten ne ovat aina ajan tasalla.</p>
 </header>
 <div class="bar">
   <input id="q" type="search" placeholder="Hae: esim. tulli, 450, Wayke, palvelumaksu, Stripe…" aria-label="Hae kartasta">
   <button id="all" type="button">Avaa kaikki haarat</button>
-  <button id="reload" type="button">↻ Päivitä luvut</button>
+  <button id="reload" type="button">Päivitä luvut</button>
   <div id="status">Haetaan lukuja asetustiedostoista…</div>
 </div>
 <div id="map" role="navigation" aria-label="Järjestelmän päähaarat"><svg aria-hidden="true"></svg></div>
 <section id="panel" aria-live="polite"></section>
 <footer>
-  Lähteet: <code>config/settings.json</code>, <code>config/rates.json</code>, <code>data/report-config.json</code>, <code>config/nettiauto.json</code>, <code>config/carspecs.json</code>, <code>config/eu-verrokit.json</code>, <code>config/epa-phev.json</code>, <code>config/kokonaismassa.json</code>, <code>config/fbmp.json</code> (repo ayritys11-svg/xauto-data, haara main). Sääntöteksti: CLAUDE.md ja KARTTA.md. ⚠-merkityt kohdat ovat asioita, joita ei löytynyt koodista tai jotka ovat ristiriidassa keskenään.
+  Lähteet: <code>config/settings.json</code>, <code>config/rates.json</code>, <code>data/report-config.json</code>, <code>config/nettiauto.json</code>, <code>config/carspecs.json</code>, <code>config/eu-verrokit.json</code>, <code>config/epa-phev.json</code>, <code>config/kokonaismassa.json</code>, <code>config/fbmp.json</code> (repo ayritys11-svg/xauto-data, haara main). Sääntöteksti: CLAUDE.md ja KARTTA.md. Huom-merkityt kohdat ovat asioita, joita ei löytynyt koodista tai jotka ovat ristiriidassa keskenään.
 </footer>
 <script>
 "use strict";
@@ -110,7 +110,7 @@ const PAIVITYS_MS = 5 * 60 * 1000;
 
 // ---------- Kartan sisältö (selkokieli). {{polku|muoto}} = luku asetuksista ----------
 const MAP = [
-{ id: "hinta", hub: true, icon: "💶", t: "Auton loppuhinta", s: "Mistä hinta koostuu", col: "#ffffff", d: "Kaikki erät, joista asiakkaan näkemä loppuhinta Suomeen koostuu. Hintaerittelyssä jokainen erä on omalla rivillään.", k: [
+{ id: "hinta", hub: true, icon: "€", t: "Auton loppuhinta", s: "Mistä hinta koostuu", col: "#ffffff", d: "Kaikki erät, joista asiakkaan näkemä loppuhinta Suomeen koostuu. Hintaerittelyssä jokainen erä on omalla rivillään.", k: [
   { t: "Loppuhinnan kaava yhdellä silmäyksellä", tag: "price.mjs", b: `
     <div class="formula"><span>Auton hinta</span><b class="op">+</b><span>Kuljetus</span><b class="op">+</b><span>Tulli</span><b class="op">+</b><span>ALV</span><b class="op">+</b><span>Huolinta</span><b class="op">+</b><span>Palvelumaksu</span><b class="op">+</b><span>Autovero</span><b class="op">+</b><span>EU-muutostyöt</span><b class="op">+</b><span>Katsastus ja rekisteröinti</span><b class="op">+</b><span>Luokan lisäkulu</span></div>
     <p>Hinta näytetään aina <b>haarukkana (min–max)</b>, koska autovero, muutostyöt ja kuljetuksen yläraja ovat arvioita.</p>
@@ -126,7 +126,7 @@ const MAP = [
       <li>Kuljetuksen yläraja = kuljetus × {{s.kuljetusYlarajaKerroin|num}}.</li>
     </ul>` },
 ]},
-{ id: "tyokalut", icon: "🧰", t: "Sovellukset, työkalut & automaatiot", s: "Mitä palveluja käytetään", col: "var(--c1)", d: "Ohjelmat ja palvelut, jotka hakevat autot, laskevat hinnat ja pyörittävät sivua automaattisesti.", k: [
+{ id: "tyokalut", icon: "1", t: "Sovellukset, työkalut & automaatiot", s: "Mitä palveluja käytetään", col: "var(--c1)", d: "Ohjelmat ja palvelut, jotka hakevat autot, laskevat hinnat ja pyörittävät sivua automaattisesti.", k: [
   { t: "GitHub Actions – automaattiset ajot", tag: ".github/workflows", b: `
     <ul>
       <li><b>Autoilmoitukset</b> (yöajo): joka yö klo 4.17 – hakee autot, laskee hinnat ja julkaisee <code>data/listings.json</code>.</li>
@@ -155,7 +155,7 @@ const MAP = [
   { t: "CarSpecsAPI – kokonaismassat", tag: "config/carspecs.json", b: `<p>Tila: {{c.kaytossa|onoff}}.</p><span class="warn">Pois käytöstä 11.12.2026: ilmaistaso ei anna versiokohtaisia massoja (vaatisi Starter-tilauksen 19,99 $/kk). Massat tulevat NHTSA:lta ja omasta taulukosta.</span>` },
   { t: "VINData – historiaraportin tietolähde", tag: "tarkista", b: `<span class="warn">VINData-nimeä ei löydy koodista. Palvelin käyttää yleistä historia-API:a (<code>PROVIDER_URL</code>), jonka tarjoajaa ei ole vielä valittu. CLAUDE.md mainitsee One Auto API:n.</span>` },
 ]},
-{ id: "lahteet", icon: "📥", t: "Mistä autot tulevat & mitkä julkaistaan", s: "Lähteet ja julkaisusääntö", col: "var(--c2)", d: "Mistä autoilmoitukset haetaan ja millä säännöllä auto pääsee sivulle.", k: [
+{ id: "lahteet", icon: "2", t: "Mistä autot tulevat & mitkä julkaistaan", s: "Lähteet ja julkaisusääntö", col: "var(--c2)", d: "Mistä autoilmoitukset haetaan ja millä säännöllä auto pääsee sivulle.", k: [
   { t: "Ilmoituslähteet ja osavaltiot", tag: "settings.json", b: `
     <ul>
       <li><b>auto.dev</b>: osavaltiot {{s.osavaltiot|list}}.</li>
@@ -173,6 +173,15 @@ const MAP = [
       <li><b>Ei verrokkia:</b> Suomesta ei löydy vertailuhintaa.</li>
     </ul>
     <p>Syy tallentuu autolle (esim. "max +15 %"). Kaikkien näyttö vianetsintään: {{s.naytaKaikki|onoff}}.</p>` },
+  { t: "Ilmoitusten rikastus: kuvaus, varusteet, mittarilukema, ei emojeja", tag: "teksti.mjs", b: `
+    <p>Kaikki lähteet (eBay, MarketCheck, auto.dev, Facebook) käyttävät samaa tekstimoduulia <code>scripts/teksti.mjs</code>. Ei lisäkuluja: tiedot tulevat samoista hakuvastauksista.</p>
+    <ul>
+      <li><b>Mittarilukema:</b> luetaan kaikista kentistä (miles, mileage, odometer, VehicleMileage, eBayn Item Specifics "Mileage" ja conditionDescriptors). Jos kenttä puuttuu, luku poimitaan otsikosta ja myyjän kuvauksesta ("45,000 miles", "45k miles", "82,500 mi"). Takuutekstit ("100,000 mile warranty"), matkat ja toimintamatka suodatetaan pois. Tekstistä ei koskaan päätellä 0 mailia: "0 km" näytetään vain, kun lähde ilmoittaa selvästi 0, muuten "–".</li>
+      <li><b>Myyjän kuvaus:</b> HTML, linkit, puhelinnumerot ja mainosrivit siivotaan, enintään 1 500 merkkiä / auto. Näkyy ilmoituksessa otsikon "Myyjän kuvaus" alla.</li>
+      <li><b>Turvallisuusvarusteet ja Varusteet:</b> NHTSA vPIC:n vakiovarusteet sekä myyjän ilmoituksesta, eBayn Item Specifics -tiedoista, MarketCheckin lisätiedoista ja Facebookin varustelistasta tunnistetut varusteet suomeksi kahtena listana.</li>
+      <li><b>Emojisuodatin:</b> kaikki emojit ja koristesymbolit poistetaan tallennusvaiheessa (yöajo, Facebook-haku) ja vielä näkymässä (<code>listings.js</code>).</li>
+      <li>eBayn vanhat muistirivit täydennetään kuvauksella enintään {{s.ebay.taydennysMaxAjo|num}} autoa / ajo (getItem-kiintiö yhteinen muiden kutsujen kanssa).</li>
+    </ul>` },
   { t: "Varoitus: ei rekisteröitävissä Suomessa", tag: "rekisterointi.mjs", b: `
     <p>Autoa <b>ei poisteta sivulta</b> eikä sen hintaa, veroja tai hakuehtoja muuteta. Tunnistetuille näytetään vain punainen/oranssi varoitus sekä listakortissa että avatussa ilmoituksessa (kytkin: {{er.kaytossa|onoff}}).</p>
     <ul>
@@ -184,7 +193,7 @@ const MAP = [
     </ul>
     <span class="src">Säännöt: config/ei-rekisteroitavat.json, tunnistus yöajossa (autolle kenttä eiRek). eBayn haussa romutettavat title-autot (Junk, Parts Only ym.) suodatetaan edelleen pois jo haussa, joten varoitus koskee niistä vain muista lähteistä tulevia.</span>` },
 ]},
-{ id: "osto", icon: "💱", t: "Ostohinta, valuutat, rahti & marginaalit", s: "Dollareista euroiksi", col: "var(--c3)", d: "Miten USA-hinta muutetaan euroiksi, mitä kuljetus maksaa ja mitkä ovat yrityksen omat kulut.", k: [
+{ id: "osto", icon: "3", t: "Ostohinta, valuutat, rahti & marginaalit", s: "Dollareista euroiksi", col: "var(--c3)", d: "Miten USA-hinta muutetaan euroiksi, mitä kuljetus maksaa ja mitkä ovat yrityksen omat kulut.", k: [
   { t: "Kaksi eri valuuttakurssia", tag: "rates.json", b: `
     <ul>
       <li><b>Auton ostohinta</b>: pankin päiväkurssi (EKP) × (1 + pankin marginaali {{s.valuuttaMarginaali|pct}}). Varakurssi {{s.usdEurFallback|raw}} $ / €.</li>
@@ -204,7 +213,7 @@ const MAP = [
       <li><b>Valuuttamarginaali</b>: {{s.valuuttaMarginaali|pct}} (0 = ei käytössä).</li>
     </ul>` },
 ]},
-{ id: "tulli", icon: "🛃", t: "Tulli & EU-muutostyöt", s: "10 % / 22 % ja muutokset", col: "var(--c4)", d: "Tullimaksu, ALV ja muutostyöt, joilla USA-auto saadaan EU-kuntoon.", k: [
+{ id: "tulli", icon: "4", t: "Tulli & EU-muutostyöt", s: "10 % / 22 % ja muutokset", col: "var(--c4)", d: "Tullimaksu, ALV ja muutostyöt, joilla USA-auto saadaan EU-kuntoon.", k: [
   { t: "Tulli: 10 % vai 22 %?", tag: "vehicle-class.mjs", b: `
     <ul>
       <li><b>{{s.tulli|pct}}</b>: henkilöautot ja lyhytlavaiset pickupit.</li>
@@ -236,7 +245,7 @@ const MAP = [
   { t: "Myyjän käsittelymaksu (Doc Fee)", tag: "docfee.mjs", b: `<p>Poimitaan <b>vain ilmoitustekstistä</b> (nyt FB-ilmoituksen kuvaus), kun siinä on selvä dollarisumma sanojen doc fee / documentation fee / dealer fee / processing fee yhteydessä ja summa on {{s.vienti.docFee.minUsd|usd}} – {{s.vienti.docFee.maxUsd|usd}}. Näytetään omalla rivinään "Myyjän ilmoittama käsittelymaksu (Doc Fee)" ryhmässä Sitovat kiinteät erät ja lisätään hintaan. Ei mainintaa tekstissä = ei riviä eikä summaa, ei koskaan arvausta. "No doc fee" / waived ohitetaan.</p>` },
   { t: "Katsastus ja rekisteröinti", tag: "oma rivi", b: `<p>{{s.katsastusJaRekisterointi|eur}} omalla rivillään loppuhinnassa. Pickupin N1-luokka (takapenkkien poisto + muutoskatsastus): lisäksi {{s.rekisterointiluokkaLisakulu.N1_REDUCED|eur}}.</p><p>Ei mukana: sähköautojen latausmuutokset.</p>` },
 ]},
-{ id: "vero", icon: "🧾", t: "Verotusarvo & autovero", s: "5-tasoinen ketju", col: "var(--c5)", d: "Miten Suomen verotusarvo arvioidaan ja miten siitä tulee autovero.", k: [
+{ id: "vero", icon: "5", t: "Verotusarvo & autovero", s: "5-tasoinen ketju", col: "var(--c5)", d: "Miten Suomen verotusarvo arvioidaan ja miten siitä tulee autovero.", k: [
   { t: "Verotusarvon 5-tasoinen ketju", tag: "verotusarvo.mjs", b: `
     <ol>
       <li><b>Verohallinnon päätökset</b> (viimeiset 12 kk, mallinimet normalisoitu, esim. F-150 / F150).</li>
@@ -263,7 +272,7 @@ const MAP = [
   { t: "Autovero", tag: "calc-vero.js", b: `<ul><li>Autovero = verotusarvo × veroprosentti (CO₂-taulukko 1, ensirekisteröintipäivän mukaan). M1 ja 5-paikkainen N1.</li><li>N1-pickup: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt.</li><li>N2 yli 3 500 kg: autovero 0 €.</li><li><b>Ennen 1.1.2008 käyttöön otetut autot (14.12.2026):</b> ei CO₂- eikä massakaavaa, vaan Verohallinnon ikäluokkataulukon keskimääräinen veroprosentti käyttöönottovuoden mukaan: 2003–2007 <b>29 %</b>, 1998–2002 <b>32 %</b>, 1993–1997 <b>35 %</b>, 1992 ja aiemmin <b>38 %</b> (USA-autoilla käyttöönottovuosi = mallivuosi). Prosentit ovat Patrikin antamia ja ne ovat korkeampia kuin aiempi mallikohtainen vertailuveroaineisto (n. 21–25 %).</li><li><b>Yläraja 50 %:</b> mikään polku ei palauta yli 50 % veroprosenttia (<code>calc-vero.js</code> <code>MAX_P</code>).</li><li><b>Räjähdyssuoja:</b> verotusarvon ikäpolynomi ei saa nostaa arvoa aineiston vanhinta autoa vanhemmalle (<code>V = min(V(ikä), V(a98))</code>); aiemmin 1979 Defender sai verotusarvoksi jopa 10<sup>31</sup> €.</li></ul>` },
   { t: "CARB-verosäästöhuomautus", tag: "vain huomautus", b: `<p>Kalifornian CARB-hyväksytylle autolle katsastaja voi määrittää pienemmän CO₂-arvon. Arvio: EPA-lukema × {{s.carb.co2Marginaali|num}}, vuosimalli vähintään {{s.carb.minVuosi|raw}}. Näytetään vain, jos säästö on vähintään {{s.carb.minSaasto|eur}}. Lataushybridien varataulukossa {{x.phevN|num}} mallia.</p><p><b>Säästöä ei vähennetä hinnasta.</b></p>` },
 ]},
-{ id: "raportti", icon: "📄", t: "Historiaraportti & lisäpalvelut", s: "Maksullinen VIN-raportti", col: "var(--c6)", d: "Asiakkaan ostama USA-auton historiaraportti.", k: [
+{ id: "raportti", icon: "6", t: "Historiaraportti & lisäpalvelut", s: "Maksullinen VIN-raportti", col: "var(--c6)", d: "Asiakkaan ostama USA-auton historiaraportti.", k: [
   { t: "Hinta ja tila", tag: "report-config.json", b: `<ul><li>Asiakashinta koodissa: {{rc.hinta|eur2}}</li><li>Palvelu: {{rc.paalla|onoff}}</li></ul>
 ` },
   { t: "Näin raportti toimii", tag: "worker.js", b: `<ol><li>Asiakas painaa autosivulla "Osta historiaraportti" → Stripe-maksu.</li><li>Raportti haetaan <b>vasta maksun jälkeen</b> (ei etukäteishakuja).</li><li>Tulos tallennetaan KV-välimuistiin VIN-numeron mukaan → seuraava ostaja samasta autosta ei aiheuta API-kulua.</li><li>Asiakas saa oman raporttisivun pysyvällä linkillä.</li></ol>` },
@@ -286,7 +295,7 @@ const F = {
   range: (v) => nf(0).format(v[0]) + " – " + nf(0).format(v[1]) + " €",
   list: (v) => v.join(", "),
   count: (v) => String(v.length),
-  onoff: (v) => v ? "päällä ✅" : "pois päältä ⛔",
+  onoff: (v) => v ? "päällä" : "pois päältä",
 };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const tpl = (h) => h.replace(/\{\{([\w.]+)\|(\w+)\}\}/g, (_, p, f) => `<b class="v" data-p="${p}" data-f="${f}">…</b>`);
