@@ -19,7 +19,9 @@ const FIELDS = ["BodyClass", "Doors", "Seats", "SeatRows", "EngineCylinders", "D
   // 14.12.2026: puhdas perusmalli Traficomin "Koko malli Suomessa" -lukuun (scripts/traficom-malli.mjs)
   "Model",
   // 15.12.2026: ajoneuvoluokka mopojen / moottoripyörien / mönkijöiden estoon (scripts/mopo.mjs)
-  "VehicleType"];
+  "VehicleType",
+  // 15.12.2026: valmistajan ulkomitat RoRo-tilavuuteen (scripts/roro.mjs), jos vPIC antaa (muuten mitat config/roro-mitat.json -taulukosta)
+  "OverallLengthIN", "OverallWidthIN", "OverallHeightIN"];
 const CACHE_V = 3; // nosta, kun FIELDS muuttuu: vanhat välimuistirivit haetaan uudelleen
 // Model lisättiin 14.12.2026 ilman versionnostoa: vanhoista riveistä haetaan uudelleen enintään MODEL_REFRESH / ajo (vPIC-kuorma pysyy pienenä),
 // siihen asti perusmalli puhdistetaan ilmoituksen tekstistä.

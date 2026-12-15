@@ -8,8 +8,8 @@
     "lansi": 2700,
     "kanada": 2300,
     "konttiMax": { "pituusM": 6.10, "leveysM": 2.25, "korkeusM": 2.20 },
-    "roro": { "usdPerCbm": 95, "minUsd": 2600, "satamaLisamaksuUsd": 350 },
-    "_roro": "Patrik 15.12.2026: auto, joka ei mahdu standardikonttiin (konttiMax), kuljetetaan RoRo-laivalla (rows.kuljetusMuoto roro). Tunnistus scripts/roro.mjs: mitatut mitat (MarketCheck, harvinaisia), paripyörät / 3500-sarja, raskas alusta (F-450+, RAM 4500/5500), korotussarja, pituus (akseliväli + ylitykset), high roof -pakettiauto. RoRo-rahti (scripts/price.mjs kuljetusRahti) = max(minUsd, tilavuus m3 x usdPerCbm) + satamaLisamaksuUsd, euroiksi ajon pankin kurssilla; haarukan yläpää x kuljetusYlarajaKerroin kuten kontissa. ARVIOTAULUKKO kunnes huolintaliikkeen sopimushinta vahvistetaan. Poista roro-avain -> kaikki kontilla kuten ennen. RoRo vaatii ajokuntoisen auton ilman irtotavaraa."
+    "roro": { "usdPerCbm": 95, "bafKerroin": 1.15, "minUsd": 2600, "satamaLisamaksuUsd": 350, "lahde": "Arvio kansainvälisen RoRo High & Heavy -taksan tasosta (USA:n itärannikko - Kotka / Hanko): kuutiotaksa, polttoainelisä (BAF), vähimmäisrahti ja lähtö- ja purkusataman käsittelymaksu. EI vahvistettu tarjous: korvataan huolintaliikkeen B2B-sopimushinnalla, kun tarjous saapuu." },
+    "_roro": "Patrik 15.12.2026: auto, joka ei mahdu standardikonttiin (konttiMax), kuljetetaan RoRo-laivalla (rows.kuljetusMuoto roro). Tunnistus scripts/roro.mjs: mitatut mitat (MarketCheck, harvinaisia), paripyörät / 3500-sarja, raskas alusta (F-450+, RAM 4500/5500), korotussarja, pituus (akseliväli + ylitykset), high roof -pakettiauto. RoRo-rahti (scripts/price.mjs kuljetusRahti) = max(minUsd, tilavuus m3 x usdPerCbm x bafKerroin) + satamaLisamaksuUsd, tilavuus = pituus x leveys x korkeus valmistajan mitoista (config/roro-mitat.json) tai vPIC-mitoista, euroiksi ajon pankin kurssilla; haarukan yläpää x kuljetusYlarajaKerroin kuten kontissa. ARVIOTAULUKKO kunnes huolintaliikkeen sopimushinta vahvistetaan. Poista roro-avain -> kaikki kontilla kuten ennen. RoRo vaatii ajokuntoisen auton ilman irtotavaraa."
   },
   "lansiosavaltiot": [
     "CA",

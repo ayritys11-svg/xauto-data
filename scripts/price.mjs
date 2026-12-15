@@ -30,17 +30,17 @@ export function madeIn(vin, plant) {
 }
 
 // Rahti satamaan (Patrik 15.12.2026): tavallinen konttirahti alueittain (settings.json kuljetus.ita / lansi), tai RoRo, kun auto ei mahdu
-// standardikonttiin (scripts/roro.mjs: mitat / paripyörät / korotussarja / pituus). RoRo = max(minUsd, tilavuus m3 x usdPerCbm) + satamaLisamaksuUsd
+// standardikonttiin (scripts/roro.mjs: mitat / paripyörät / korotussarja / pituus). RoRo = max(minUsd, tilavuus m3 x usdPerCbm x bafKerroin) + satamaLisamaksuUsd
 // (settings.json kuljetus.roro, ARVIO kunnes huolintaliikkeen sopimushinta vahvistuu), muunnettuna euroiksi ajon pankin kurssilla (usdPerEur).
 // Palauttaa { ship (EUR), muoto: "kontti" | "roro", roro: tunnistus | null, roroUsd }. Ilman asetuksia (kuljetus.roro) aina kontti.
-export function kuljetusRahti({ S, state, usdPerEur, make, model, trim, year, text, mx, VF }) {
+export function kuljetusRahti({ S, state, usdPerEur, make, model, trim, year, text, mx, VF, TBL, vp, bc }) {
   const K = S.kuljetus || {}, st = String(state || "").toUpperCase();
   const base = (S.lansiosavaltiot || []).includes(st) ? K.lansi : K.ita;
   if (!K.roro || !K.konttiMax) return { ship: base, muoto: "kontti", roro: null, roroUsd: 0 };
-  const T = roroTarkista({ make, model, trim, year, text, mx, VF, K: K.konttiMax });
+  const T = roroTarkista({ make, model, trim, year, text, mx, VF, K: K.konttiMax, TBL, vp, bc });
   if (!T) return { ship: base, muoto: "kontti", roro: null, roroUsd: 0 };
   const R = roroRahti(K.roro, T.cbm, usdPerEur);
-  return { ship: R.eur, muoto: "roro", roro: { ...T, usd: R.usd, kontti: base }, roroUsd: R.usd };
+  return { ship: R.eur, muoto: "roro", roro: { ...T, usd: R.usd, perusUsd: R.perusUsd, baf: R.baf, kontti: base }, roroUsd: R.usd };
 }
 
 // S = config/settings.json, VF = vehicleFacts(), p/pLo/pHi = veroprosentti ja vaihteluväli, V/VLo/VHi = verotusarvo,

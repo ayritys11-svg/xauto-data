@@ -1032,9 +1032,14 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function shipRow(c, R) {
     var where = c.city || c.state ? esc([c.city, c.state].filter(Boolean).join(", ")) : (origin(c).indexOf("KANADA") === 0 ? "Kanada" : "USA");
     if (R.kuljetusMuoto !== "roro") return line("Kuljetus " + where + " → Vantaa", "", rng(R.ship, R.shipHi));
-    var Z = R.roro || {}, why = (Z.syyt || []).map(esc).join("; ");
+    var Z = R.roro || {}, why = (Z.syyt || []).map(esc).join("; "), M = c.roroMitat, dim = "";
+    /* Käytetyt mitat ja kuutiot (Patrik 15.12.2026): lähde valmistaja / vPIC / mitattu / arvio. Pilkku desimaalierottimena. */
+    if (M && M.pituusM > 0) {
+      var f1 = function (n) { return String(n).replace(".", ","); }, SRC = { valmistaja: "valmistajan mitat", "valmistaja+vPIC": "valmistajan ja NHTSA:n mitat", vPIC: "NHTSA:n mitat", mitattu: "ilmoituksen mitat", "korityypin oletus": "korityypin turvallinen oletus, tarkkoja mittoja ei löytynyt" };
+      dim = " Mitat: " + f1(M.pituusM) + " × " + f1(M.leveysM) + " × " + f1(M.korkeusM) + " m = " + f1(M.cbm) + " m³ (" + esc(SRC[M.lahde] || M.lahde) + ").";
+    }
     return line("Merirahti Suomeen (RoRo-kuljetus – ei mahdu standardikonttiin, arvio)",
-      "Lähtö: " + where + " → Vantaa." + (why ? " Syy: " + why + "." : "") +
+      "Lähtö: " + where + " → Vantaa." + (why ? " Syy: " + why + "." : "") + dim +
       '<span class="xroro-n">RoRo-kuljetus edellyttää ajokuntoista autoa ilman irtotavaraa.</span>', rng(R.ship, R.shipHi));
   }
 
