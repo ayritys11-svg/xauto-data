@@ -207,6 +207,15 @@ const MAP = [
       <li>Haarukan yläraja: kuljetus × {{s.kuljetusYlarajaKerroin|num}}.</li>
     </ul>
     <span class="warn">Koodi ei laske sisämaan rahtia ja merirahtia erikseen: kuljetus on yksi kiinteä summa alueen mukaan. Asetuksissa on myös Kanada {{s.kuljetus.kanada|eur}}, mutta koodi ei käytä sitä.</span>` },
+  { t: "RoRo-kuljetus ylisuurille autoille", tag: "roro.mjs", b: `
+    <p>Jos auto ei mahdu standardikonttiin (enintään {{s.kuljetus.konttiMax.pituusM|num}} m pitkä, {{s.kuljetus.konttiMax.leveysM|num}} m leveä, {{s.kuljetus.konttiMax.korkeusM|num}} m korkea) tai siinä on paripyörät tai korotussarja, se kuljetetaan RoRo-laivalla (ajaa laivaan itse). Rivi hintaerittelyssä: "Merirahti Suomeen (RoRo-kuljetus – ei mahdu standardikonttiin, arvio)".</p>
+    <ul>
+      <li><b>Kaava:</b> suurempi kuin {{s.kuljetus.roro.minUsd|usd}} tai tilavuus (m³) × {{s.kuljetus.roro.usdPerCbm|usd}} / m³, plus satamalisämaksu {{s.kuljetus.roro.satamaLisamaksuUsd|usd}}. Dollarit euroiksi ajon pankin kurssilla; haarukan yläpää kuljetus × {{s.kuljetusYlarajaKerroin|num}} kuten kontissa.</li>
+      <li><b>Tunnistus (säännöt, ei arvausta muille):</b> mitatut mitat (jos lähde antaa), paripyörät / 3500-sarja, raskas alusta (F-450+, RAM 4500/5500), korotussarja, pitkä avolava (akseliväli + ylitykset) ja high roof -pakettiauto.</li>
+      <li>RoRo edellyttää ajokuntoista autoa ilman irtotavaraa (huomautus rahtirivillä).</li>
+    </ul>
+    <span class="warn">ARVIO: RoRo-taulukko on arvio, kunnes huolintaliikkeen sopimushinta vahvistetaan. Mittoja ei yleensä ole datassa, joten tunnistus perustuu mallikohtaisiin sääntöihin ja tilavuus on luokan arvio.</span>
+    <span class="src">Tunnistus <code>scripts/roro.mjs</code>, rahti <code>scripts/price.mjs</code> (<code>kuljetusRahti</code>), näyttö <code>listings.js</code> (<code>shipRow</code>).</span>` },
   { t: "Yrityksen omat kulut ja kate", tag: "settings.json", b: `
     <ul>
       <li><b>Palvelumaksu</b> (yrityksen kate): {{s.palvelumaksu|eur}} / auto, omalla rivillään.</li>

@@ -18,7 +18,7 @@ import zlib from "node:zlib";
 import { makeNormalizer, buildMarket, tier2, choose, fuelClass, driveClass } from "../tools/valuation.mjs";
 import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
-import { priceBreakdown } from "./price.mjs";
+import { priceBreakdown, kuljetusRahti } from "./price.mjs";
 import { docFee, docFeeNo } from "./docfee.mjs";
 import { loadEpaPhev, epaPhevCo2 } from "./epa-phev.mjs";
 import { taxCo2, carbEstimate, optionsAllowed, kmKorjaus, euValue, rareValue, tuontiArvo, EU_EEA, etwLookup } from "./verotusarvo.mjs";
@@ -570,7 +570,10 @@ function calc(L, fx) {
   }
   // Tuontihintaan perustuva verotusarvo: (tuonti + rekisteröinti + 10 % kate) / (1 - veroprosentti)
   const stEarly = String(rl.state || "").toUpperCase();
-  const carE = priceUsd / fx.rate, shipE = S.lansiosavaltiot.includes(stEarly) ? S.kuljetus.lansi : S.kuljetus.ita;
+  // Rahti: kontti tai RoRo (ylisuuret, scripts/roro.mjs + price.mjs kuljetusRahti, Patrik 15.12.2026)
+  const ROTX = [v.make, v.model, v.trim, L.title, L.heading, rl.heading, L.mx && L.mx.otsikko, L.fbx && L.fbx.d, L.kuvaus, rl.description].filter(Boolean).join(" ");
+  const SH = kuljetusRahti({ S, state: stEarly, usdPerEur: fx.rate, make: v.make, model: v.model, trim: v.trim, year, text: ROTX, mx: L.mx, VF });
+  const carE = priceUsd / fx.rate, shipE = SH.ship;
   const { Vfb, VI, SI } = tuontiArvo({ S, carE, shipE, p }); // scripts/verotusarvo.mjs (kaava ennallaan)
   let noCompare = false, euKey = null;
   // Jos tehoryhmässä on vähän päätöksiä, käytetään lähintä saman mallin tehoryhmää (±12 %), jossa niitä on riittävästi
@@ -706,7 +709,7 @@ function calc(L, fx) {
 
   // 4) Hintaerittely
   const st = String(rl.state || "").toUpperCase();
-  const ship = S.lansiosavaltiot.includes(st) ? S.kuljetus.lansi : S.kuljetus.ita;
+  const ship = SH.ship; // kontti- tai RoRo-rahti (ylempänä)
   const car = priceUsd / fx.rate * (1 + (+S.valuuttaMarginaali || 0)); // pankin päiväkurssi (+ vaihtomarginaali): auton hinta myyjälle
   const carC = priceUsd / fxT.rate; // Tullin kuukausikurssi: tullausarvo (tulli + ALV), scripts/customs-rate.mjs
   // Tulli, ALV, rekisteröintiluokka, EU-muutostyöt ja kokonaishinta: scripts/price.mjs (sama kaava kuin regressiotestissä)
@@ -743,7 +746,8 @@ function calc(L, fx) {
     origin_country: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US"), // lähtömaa (CLAUDE.md 5: maakohtaiset tulli-/verosäännöt)
     priceUsd, fx: fx.rate, fxDate: fx.date, fxT: { rate: fxT.rate, kk: fxT.kk, src: fxT.src }, // fxT = Tullin kuukausikurssi (tulli + ALV)
     rows: {
-      car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin),
+      car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin), kuljetusMuoto: SH.muoto,
+      ...(SH.roro ? { roro: { syyt: SH.roro.syyt, luokitus: SH.roro.luokitus, dims: SH.roro.dims, dimSrc: SH.roro.dimSrc, cbm: SH.roro.cbm, usd: SH.roro.usd, kontti: r0(SH.roro.kontti) } } : {}),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, dutyPct: Math.round(DU.rate * 100), made: PB.made.fi, madeSrc: PB.made.src, usSave: PB.usSave, ...(PB.usZero ? { usZero: true, dutyStd: r0(PB.dutyStd), dutyStdPct: Math.round(DU.rate * 100) } : {}), huolinta: S.huolinta,
       ...(PB.aes ? { aes: PB.aes.map(r0), aesUsd: PB.aesUsd, aesEst: true } : {}), ...(PB.docFee ? { docFee: r0(PB.docFee), docFeeUsd: PB.docFeeUsd, ...(PB.docFeeEst ? { docFeeEst: true } : {}) } : {}),
       vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, cocWhy: eu.cocWhy, modAdd: eu.modAdd, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lightClass ? { lightClass: eu.lightClass, lightsTitle: eu.lightsTitle } : {}), ...(eu.lightParts ? { lightParts: eu.lightParts } : {}), ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),

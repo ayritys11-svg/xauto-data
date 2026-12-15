@@ -7,6 +7,7 @@
 //   arviot   = tulli, ALV, autovero, EU-muutostyöt, rekisteröinti(luokka): veloitetaan toteutuneen mukaan
 import { modCosts } from "./mods.mjs";
 import { getEligibleVehicleClasses, dutyFor, n1Deduction } from "./vehicle-class.mjs";
+import { roroTarkista, roroRahti } from "./roro.mjs";
 
 const r0 = (n) => Math.round(n);
 const EU_COUNTRY = /^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE)$/;
@@ -26,6 +27,20 @@ export function madeIn(vin, plant) {
   // WMI-alue: 1, 4, 5 ja 7F–79 = Yhdysvallat (esim. Tesla 7SA, Honda 7FA); 7A–7E = Uusi-Seelanti
   const us = /^[145]/.test(v) || /^7[F-Z0-9]/.test(v);
   return { us, fi: us ? "Yhdysvallat" : c === "7" ? "Uusi-Seelanti" : VIN_FI[c] || "", src: "VIN" };
+}
+
+// Rahti satamaan (Patrik 15.12.2026): tavallinen konttirahti alueittain (settings.json kuljetus.ita / lansi), tai RoRo, kun auto ei mahdu
+// standardikonttiin (scripts/roro.mjs: mitat / paripyörät / korotussarja / pituus). RoRo = max(minUsd, tilavuus m3 x usdPerCbm) + satamaLisamaksuUsd
+// (settings.json kuljetus.roro, ARVIO kunnes huolintaliikkeen sopimushinta vahvistuu), muunnettuna euroiksi ajon pankin kurssilla (usdPerEur).
+// Palauttaa { ship (EUR), muoto: "kontti" | "roro", roro: tunnistus | null, roroUsd }. Ilman asetuksia (kuljetus.roro) aina kontti.
+export function kuljetusRahti({ S, state, usdPerEur, make, model, trim, year, text, mx, VF }) {
+  const K = S.kuljetus || {}, st = String(state || "").toUpperCase();
+  const base = (S.lansiosavaltiot || []).includes(st) ? K.lansi : K.ita;
+  if (!K.roro || !K.konttiMax) return { ship: base, muoto: "kontti", roro: null, roroUsd: 0 };
+  const T = roroTarkista({ make, model, trim, year, text, mx, VF, K: K.konttiMax });
+  if (!T) return { ship: base, muoto: "kontti", roro: null, roroUsd: 0 };
+  const R = roroRahti(K.roro, T.cbm, usdPerEur);
+  return { ship: R.eur, muoto: "roro", roro: { ...T, usd: R.usd, kontti: base }, roroUsd: R.usd };
 }
 
 // S = config/settings.json, VF = vehicleFacts(), p/pLo/pHi = veroprosentti ja vaihteluväli, V/VLo/VHi = verotusarvo,
