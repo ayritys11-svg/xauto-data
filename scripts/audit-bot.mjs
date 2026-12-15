@@ -132,7 +132,10 @@ async function osaA(cfg, f, ctx) {
     f.add("A", `A-ms-${s.polku}`, r.ms > R.hidasSivuMs ? "varoitus" : "ok", `${s.nimi}: HTML ${r.ms} ms, ${Math.round(r.data.length / 1024)} kt${r.ms > R.hidasSivuMs ? ` (yli ${R.hidasSivuMs} ms)` : ""}`);
     if (!p.viewport) f.add("A", `A-viewport-${s.polku}`, "kriittinen", `${s.nimi}: mobiilin viewport-meta puuttuu`);
     // jsDelivr: @main vai lukittu sha
-    const refs = cdnRefs([...p.scripts, ...p.styles, ...p.bases]);
+    // Myös VELO @main -lataajan inline-skriptin osoitteet (B = @main, F = varaversio ei ole käytössä normaalisti)
+    const inl = /VeloLoad/.test(r.data) ? (r.data.match(/var B="([^"]+)"/) || [])[1] : null;
+    const refs = cdnRefs([...p.scripts, ...p.styles, ...p.bases, inl]);
+    if (/VeloLoad/.test(r.data)) f.add("A", `A-lataaja-${s.polku}`, inl && /@main\//.test(inl) ? "ok" : "varoitus", `${s.nimi}: VELO-lataaja ${inl && /@main\//.test(inl) ? "käyttää @main-haaraa (?v vaihtuu 10 min välein)" : `osoittaa lukittuun versioon (${inl || "?"}): hätäpaluu päällä?`}`);
     const shat = [...new Set(refs.filter((x) => x.tyyppi === "sha").map((x) => x.ref))];
     const main = refs.filter((x) => x.tyyppi === "main").length;
     if (shat.length) {
@@ -465,10 +468,10 @@ async function main() {
   const ennen = edellinen.havainnot || {};
   const muutos = {
     uudet: f.list.filter((x) => nyt[x.id] && ennen[x.id] !== x.taso),
-    korjatut: Object.keys(ennen).filter((k) => !nyt[k]).map((k) => k),
+    korjatut: Object.keys(ennen).filter((k) => !nyt[k]).map((k) => (edellinen.tekstit || {})[k] || k),
   };
   const paatokset = { ...(edellinen.paatokset || {}), ...lueLuvat(comments, REPO.split("/")[0]) };
-  const tila = { v: 1, ajo: (edellinen.ajo || 0) + 1, at: ctx.now.toISOString(), autot: ctx.autot, havainnot: nyt, ideat: { ...(edellinen.ideat || {}) }, paatokset };
+  const tila = { v: 1, ajo: (edellinen.ajo || 0) + 1, at: ctx.now.toISOString(), autot: ctx.autot, havainnot: nyt, tekstit: Object.fromEntries(f.list.filter((x) => nyt[x.id]).map((x) => [x.id, x.teksti.slice(0, 160)])), ideat: { ...(edellinen.ideat || {}) }, paatokset };
   const ideat = valitseIdeat(f, tila, cfg.ideoitaPerRaportti, cfg.ideaToistoPv, ctx.now);
   for (const i of ideat) tila.ideat[i.id] = ctx.now.toISOString();
   const body = raportti(cfg, f, ctx, ideat, tila, muutos);
