@@ -482,6 +482,75 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const J = { total: { mid: 10000 }, fiPrice: 20000 };
   if (!jS(J)) fail("perusauto pitää julkaista", jS(J));
   if (jS({ ...J, mopo: "Moottoripyörä" }) !== null) fail("mopo ei saa läpäistä julkaisusääntöä", 0); }
+// Ilmoitusten rikastus ja emojisuodatin (Patrik 15.12.2026, scripts/teksti.mjs): emojit pois 100 %, myyjän kuvaus, mittarilukema tekstistä, turvallisuus- ja lisävarustelistat.
+{ const TX = await import("./teksti.mjs"), EBm = await import("./ebay-fetcher.mjs");
+  const fail = (m, x) => { console.error("VIRHE (rikastus / emojit):", m, JSON.stringify(x)); process.exit(1); };
+  // 1) Emojit ja koristesymbolit poistuvat kaikista teksteistä, tavallinen typografia säilyy
+  const EM = ["🔥", "🚗", "✅", "⭐", "💯", "📞", "❤️", "1️⃣", "🇫🇮", "👍🏽", "➡️", "✔", "★", "☆", "●", "■", "✨", "‼️", "☎", "⚡", "🏎️", "🅿", "⛔", "⚠", "◆", "►", "❌", "✓", "🔑", "💰", "👨‍👩‍👧"];
+  for (const e of EM) { const t = TX.poistaEmojit("Hieno auto " + e + " myydään " + e + e); if (TX.onEmoji(t)) fail("emoji ei poistunut", [e, t]); if (t !== "Hieno auto myydään") fail("emojin poiston jälki", [e, t]); }
+  const KEEP = "Ford F-150 · 5,0 l – Lariat … 10 000 € 20° 2×4 ™ © → ≤ CO₂ ä ö é";
+  if (TX.poistaEmojit(KEEP) !== KEEP) fail("tavallinen typografia hävisi", TX.poistaEmojit(KEEP));
+  const NEST = TX.poistaEmojitKaikki({ a: "🔥x", b: ["🚗y", { c: "✅z" }], n: 5 });
+  if (NEST.a !== "x" || NEST.b[0] !== "y" || NEST.b[1].c !== "z" || NEST.n !== 5) fail("syvä emojisuodatus", NEST);
+  // 2) Selain: listings.js käyttää samaa suodatinta ja puhdistaa datan, HTML-tulosteen ja käännöksen
+  const LJ2 = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8");
+  if (!LJ2.includes(JSON.stringify(TX.EMOJI_SRC))) fail("listings.js: emojisuodattimen lähde poikkeaa scripts/teksti.mjs:stä", 0);
+  { const blk = (LJ2.match(/if \(!window\.veloNoEmoji\) \{[\s\S]*?\n\}\n/) || [])[0]; if (!blk) fail("listings.js: veloNoEmoji puuttuu", 0);
+    const w = {}; new Function("window", blk)(w);
+    for (const e of EM) if (w.veloNoEmoji("A " + e + " B") !== "A B") fail("selaimen suodatin ei poista emojia", e);
+    const j = w.veloCleanData({ cars: [{ title: "🔥 2019 Ford 🚗", city: "Miami ✅", year: 2019 }] });
+    if (j.cars[0].title !== "2019 Ford" || j.cars[0].city !== "Miami" || j.cars[0].year !== 2019) fail("veloCleanData", j); }
+  if (!/function esc\(s\) \{ return window\.veloNoEmoji\(/.test(LJ2) || !/veloCleanData\(old\)/.test(LJ2) || !/veloNoEmoji\(t\); b\._fi/.test(LJ2)) fail("listings.js: esc / datalataus / käännös eivät suodata emojeja", 0);
+  // 3) Käyttöliittymän tiedostoissa ei ole emojeja eikä koristesymboleja
+  for (const f of ["listings.js", "listings.css", "home-search.js", "home-search.css", "calc.js", "calc.html", "jarjestelmakartta.html", "scripts/vin-decode.mjs", "scripts/mods.mjs", "scripts/price.mjs"]) {
+    const t = fs.readFileSync(path.join(ROOT, f), "utf8"); if (TX.onEmoji(t)) { const m = t.match(new RegExp(TX.EMOJI_SRC, "u")); fail("emoji tai koristesymboli tiedostossa " + f, m && m[0]); } }
+  // 4) Myyjän kuvaus: HTML, mainosroska, linkit ja puhelinnumerot pois, emojit pois, enintään 1 500 merkkiä
+  const D = TX.siivoaKuvaus("<div><style>.x{color:red}</style><p>🔥 Clean one owner <b>F-150</b> 🚗✅ with leather seats &amp; sunroof.</p><p>Call us today! 555-123-4567</p><p>Visit www.dealer.example.com or email sales@dealer.com</p><ul><li>Tow package</li><li>New tires</li></ul></div>");
+  if (/<|>|&amp;|style|555|www|@|Call us|Visit/.test(D) || TX.onEmoji(D) || !/Clean one owner F-150 with leather seats & sunroof\./.test(D) || !/Tow package/.test(D)) fail("kuvauksen siivous", D);
+  const LONG = TX.siivoaKuvaus(Array.from({ length: 400 }, (_, i) => "Rivi " + i + " kertoo auton kunnosta ja huollosta.").join(" "));
+  if (LONG.length > 1500 || LONG.length < 1000) fail("kuvaus pitää rajata 1 500 merkkiin", LONG.length);
+  if (TX.siivoaKuvaus("🔥🔥🔥") !== "" || TX.siivoaKuvaus("") !== "" || TX.siivoaKuvaus(null) !== "") fail("tyhjä kuvaus", 0);
+  // 5) Mittarilukema: kentät, otsikko ja kuvaus; takuutekstit ja matkat pois; tekstistä ei koskaan 0
+  const LM = [["45,000 miles", 45000], ["45k miles", 45000], ["45K mi", 45000], ["82,500 mi", 82500], ["Mileage: 45,000", 45000], ["Odometer reads 33,210", 33210], ["only 12K original miles", 12000], ["72,000 km", 44739],
+    ["100,000 mile warranty", null], ["5 year/60,000 mile powertrain warranty", null], ["within 50 miles of NYC", null], ["300 miles of range", null], ["oil change every 5,000 miles", null],
+    ["up to 100,000 miles", null], ["2019 Ford 15,000 miles and 100,000 mile warranty", 15000], ["45,000 miles and 46,000 miles", null], ["0 miles", null], ["new car", null], ["", null]];
+  for (const [t, want] of LM) if (TX.lueMailit(t) !== want) fail("lueMailit", [t, TX.lueMailit(t), want]);
+  const MV = [[45000, 45000], ["45,000", 45000], ["45K", 45000], ["72000 km", 44739], [{ value: 100000, unitCode: "KMT" }, 62137], [0, 0], ["0", 0], ["n/a", null], ["", null], [null, null], [undefined, null]];
+  for (const [v, want] of MV) if (TX.milesFromValue(v) !== want) fail("milesFromValue", [v, TX.milesFromValue(v), want]);
+  // eBay: Item Specifics, conditionDescriptors, otsikko ja kuvaus; 0 vain rakenteisesta kentästä; kuvaus ja varusteet emojittomina
+  const EA = (extra = {}, aspects = []) => ({ itemId: "v1|1|0", title: "2019 Ford F-150 Lariat 🔥", localizedAspects: [{ name: "VIN (Vehicle Identification Number)", value: "1FTEW1E4XKFA00001" }, { name: "Year", value: "2019" }, { name: "Make", value: "Ford" }, { name: "Model", value: "F-150" }, ...aspects], itemLocation: { stateOrProvince: "NJ" }, ...extra });
+  const SS = { minVuosi: 0, maxMailit: 150000 }, CF = { vainPuhdasTitle: false };
+  const md = (it) => EBm.mapDetail(it, CF, SS);
+  if (md(EA({}, [{ name: "Mileage", value: "45,120" }])).miles !== 45120) fail("eBay Mileage-kenttä", 0);
+  if (md(EA({}, [{ name: "Odometer", value: "72000 km" }])).miles !== 44739) fail("eBay Odometer km -> mailit", 0);
+  if (md(EA({ conditionDescriptors: [{ name: "Mileage", values: [{ content: "30,500" }] }] })).miles !== 30500) fail("eBay conditionDescriptors", 0);
+  { const d = md(EA({ description: "<p>Nice truck. Odometer reads 61,000 miles. 5 year/100,000 mile warranty.</p>" })); if (d.miles !== 61000 || d.mOk !== true || d.ms !== 1) fail("eBay mailit kuvauksesta", d); }
+  { const d = md(EA({ title: "2019 Ford F-150 45k miles" })); if (d.miles !== 45000) fail("eBay mailit otsikosta", d.miles); }
+  { const d = md(EA({ description: "Free 100,000 mile warranty included" })); if (d.miles !== null || d.mOk) fail("takuuteksti ei saa olla mittarilukema", d); }
+  { const d = md(EA({}, [{ name: "Mileage", value: "0" }])); if (d.miles !== 0 || d.mOk !== true || d.ms) fail("vahvistettu 0 mailia rakenteisesta kentästä", d); }
+  { const d = md(EA({ description: "<p>🔥🔥 Brand new 0 miles!</p>" })); if (d.miles !== null) fail("tekstistä ei saa päätellä 0 mailia", d); }
+  { const d = md(EA({ description: "<div>🔥 Clean title ✅ <b>one owner</b>. Call 555-123-4567 now!</div>" }, [{ name: "Options", value: "Leather Seats, Navigation System, Sunroof" }, { name: "Safety Features", value: "Backup Camera, Blind Spot Monitor, ABS" }, { name: "Trim", value: "Lariat 🔥" }]));
+    if (TX.onEmoji(JSON.stringify(d)) || /555/.test(d.desc) || !/one owner/.test(d.desc) || d.ot !== "2019 Ford F-150 Lariat" || d.trim !== "Lariat") fail("eBay kuvaus / otsikko / trim emojittomina", d);
+    if (!d.fv.includes("Nahkaverhoilu") || !d.fv.includes("Navigointijärjestelmä") || !d.fv.includes("Kattoluukku / panoraamakatto") || !d.ft.includes("Peruutuskamera") || !d.ft.includes("Kuolleen kulman varoitin") || !d.ft.includes("ABS-jarrut") || d.k !== EBm.MUISTI_VERSIO) fail("eBay varusteet suomeksi", d);
+    const row = EBm.toRow("v1|1|0", d, { itemLocation: { stateOrProvince: "NJ" }, price: { value: "20000" } }, "x");
+    if (!row.kuvaus || !row.varusteet || !row.otsikko || row.retailListing.miles !== null) fail("eBay toRow kuvaus / varusteet", row); }
+  // 6) Turvallisuus- ja lisävarustelistat suomeksi
+  { const V = TX.luokitteleVarusteet(["Leather Seats, Navigation System", "No sunroof"], "Adaptive cruise control, blind spot monitor, Apple CarPlay, Android Auto, 4WD, backup camera, heated and ventilated seats, LED headlights, tow package, lane departure warning, tire pressure monitoring, ABS brakes, stability control");
+    for (const w of ["Nahkaverhoilu", "Navigointijärjestelmä", "Neliveto", "Istuinlämmitys", "Tuuletetut istuimet", "LED-ajovalot", "Apple CarPlay", "Android Auto", "Vetokoukku / hinauspaketti"]) if (!V.v.includes(w)) fail("varuste puuttuu", [w, V.v]);
+    for (const w of ["Mukautuva vakionopeudensäädin", "Kuolleen kulman varoitin", "Peruutuskamera", "Kaistavahti", "Rengaspaineiden valvonta", "ABS-jarrut", "Ajonvakautusjärjestelmä (ESC)"]) if (!V.t.includes(w)) fail("turvavaruste puuttuu", [w, V.t]);
+    if (V.v.includes("Kattoluukku / panoraamakatto")) fail("kielletty varuste (No sunroof) ei saa näkyä", V.v);
+    const all = V.t.concat(V.v); if (all.some((x) => /[a-z]{4,} (seats|camera|monitor)/i.test(x))) fail("varusteet pitää olla suomeksi", all); }
+  { const VP = [["Turvallisuus", ["ABS-jarrut", "Turvatyynyt: edessä, sivuilla"]], ["Ajoavustimet", ["Peruutuskamera"]], ["Valot ja mukavuus", ["LED-ajovalot", "Avaimeton käynnistys"]]];
+    const L = TX.varusteListat({ vpic: VP, valmis: { t: ["ABS-jarrut"], v: [] }, items: ["Air bags, ABS, Leather seats"], text: "backup camera" });
+    if (L.t.filter((x) => /^ABS/.test(x)).length !== 1 || L.t.filter((x) => /^Turvatyynyt/.test(x)).length !== 1 || L.t.filter((x) => /^Peruutuskamera/.test(x)).length !== 1) fail("turvalistan kaksoiskappaleet", L.t);
+    if (!L.v.includes("LED-ajovalot") || !L.v.includes("Nahkaverhoilu") || L.v.filter((x) => x === "LED-ajovalot").length !== 1) fail("varustelistan yhdistäminen", L.v); }
+  // 7) Johdotus: lähteet käyttävät moduulia, näkymä näyttää kuvauksen ja kaksi listaa
+  const FL3 = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8"), FB3 = fs.readFileSync(path.join(ROOT, "tools/fetch-fbmp.mjs"), "utf8"), EB3 = fs.readFileSync(path.join(ROOT, "scripts/ebay-fetcher.mjs"), "utf8");
+  for (const [n, t] of [["fetch-listings", FL3], ["fetch-fbmp", FB3], ["ebay-fetcher", EB3]]) if (!/from "(\.\.\/scripts|\.)\/teksti\.mjs"/.test(t)) fail("teksti.mjs ei ole käytössä: " + n, 0);
+  if (!/poistaEmojitKaikki\(L\.vehicle/.test(FL3) || !/lueMailit\(L\.otsikko\) \?\? lueMailit\(kuvaus\)/.test(FL3) || !/varusteListat\(/.test(FL3) || !/x\.d = kuv/.test(FL3)) fail("fetch-listings: rikastus puuttuu", 0);
+  if (!/Myyjän kuvaus/.test(LJ2) || !/"Turvallisuusvarusteet"/.test(LJ2) || !/"Varusteet"/.test(LJ2) || !/c\.safety = x\.t/.test(LJ2) || !/c\.equipV = x\.v/.test(LJ2)) fail("listings.js: kuvaus tai varustelistat puuttuvat", 0);
+  // FB: puuttuva mittarilukema poimitaan tekstistä, 0 ei koskaan tekstistä
+  if (!/lueMailit\(sub\) \?\? lueMailit\(t\)/.test(FB3) || !/m2 > 0/.test(FB3)) fail("fetch-fbmp: mailit tekstistä", 0); }
 const gotP = JSON.stringify(price).replace(/},/g, "},\n"), fileP = path.join(ROOT, "tests/price-golden.json");
 if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ auto: x.name, luokka: x.luokka, tulli: x.tulli + " %", tulliEur: x.duty, valmistus: x.valmistus, usSave: x.usSave, autovero: x.autovero.join("–"), todistus: x.coc.join("–"), valot: x.lights.join("–"), rajoitin: x.lim ? x.lim.join("–") : "-", muutos: x.mod || "", sitovat: x.grp.bind.join("–"), arviot: x.grp.est.join("–"), yhteensa: x.total.slice(0, 2).join("–"), carb: x.carb ? x.carb.co2 + " g/km, " + x.carb.p + " % (massa " + x.carb.pMass + " %), säästö " + x.carb.save + " €" : "" })));
 

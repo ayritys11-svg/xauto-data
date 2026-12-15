@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 import { onMopo } from "../scripts/mopo.mjs";
+import { poistaEmojit, htmlTeksti, lueMailit, milesFromValue } from "../scripts/teksti.mjs";
 
 const TOKEN = process.env.APIFY_TOKEN;
 if (!TOKEN) { console.error("APIFY_TOKEN puuttuu"); process.exit(1); }
@@ -117,7 +118,7 @@ function std(x) {
 }
 function norm(x) {
   x = std(x);
-  const v = x.vehicle || {}, t = x.marketplace_listing_title || x.listingTitle || x.title || "";
+  const v = x.vehicle || {}, t = poistaEmojit(String(x.marketplace_listing_title || x.listingTitle || x.title || ""));
   const md = x.moreDetails || {};
   const year = num(v.year) || num((t.match(/\b(19|20)\d{2}\b/) || [])[0]);
   let miles = v.odometer ? num(v.odometer.value) : null;
@@ -131,18 +132,27 @@ function norm(x) {
   const M = cleanModel(MK, v.model, t);
   if (!M.trim && !v.trim) { const T = cleanModel(MK, "", t); if (T.model === M.model) M.trim = T.trim; }
   const sp = v.specifications || {};
-  const feats = Array.isArray(v.features) ? v.features.map((f) => (typeof f === "string" ? f : f && (f.name || f.label || f.text))).filter(Boolean) : [];
-  const attrs = (x.listingAttributes || md.attribute_data || []).map((a) => a && a.label && a.attribute_name ? a.attribute_name + ": " + a.label : null).filter(Boolean);
+  const feats = Array.isArray(v.features) ? v.features.map((f) => poistaEmojit(String(typeof f === "string" ? f : f && (f.name || f.label || f.text) || ""))).filter(Boolean) : [];
+  const attrs = (x.listingAttributes || md.attribute_data || []).map((a) => a && a.label && a.attribute_name ? poistaEmojit(a.attribute_name + ": " + a.label) : null).filter(Boolean);
+  // Kuvaus: HTML ja emojit pois (siivous ja 1 500 merkin raja tehdään yöajossa; docFee lukee tämän tekstin, joten mainosrivejä ei poisteta tässä)
+  const desc = htmlTeksti(txt(md.description) || txt(md.redacted_description) || txt(x.description), 4000).slice(0, 4000);
+  // Puuttuva mittarilukema: muut kentät (Facebookin alaotsikko "Driven 45K miles", odometer-kentät), otsikko ja kuvaus. Tekstistä ei koskaan 0.
+  let milesText = false;
+  if (miles === null) {
+    const sub = JSON.stringify(x.custom_sub_titles_with_rendering || x.custom_sub_titles || x.subtitle || x.customSubTitles || "");
+    const m2 = milesFromValue(x.mileage ?? x.odometer ?? v.mileage ?? null) ?? lueMailit(sub) ?? lueMailit(t) ?? lueMailit(attrs.join("\n")) ?? lueMailit(desc);
+    if (m2 !== null && m2 > 0) { miles = m2; milesText = true; }
+  }
   const vin = v.vin && /^[A-HJ-NPR-Z0-9]{17}$/i.test(String(v.vin).trim()) ? String(v.vin).trim().toUpperCase() : null;
   return {
     fbId: String(x.id), id: vin || "FB" + x.id, vin, src: "fb",
-    year, make: MK ? tc(MK).replace(/^Bmw$/, "BMW").replace(/^Gmc$/, "GMC").replace(/^Mini$/, "MINI") : null, model: M.model || null, trim: M.trim || v.trim || "", modelKnown: M.known,
-    titleRaw: t, miles, priceUsd: num(x.listing_price && x.listing_price.amount) ?? num(x.price),
+    year, make: MK ? tc(MK).replace(/^Bmw$/, "BMW").replace(/^Gmc$/, "GMC").replace(/^Mini$/, "MINI") : null, model: M.model || null, trim: poistaEmojit(M.trim || v.trim || ""), modelKnown: M.known,
+    titleRaw: t, miles, ...(milesText ? { milesText: true } : {}), priceUsd: num(x.listing_price && x.listing_price.amount) ?? num(x.price),
     titleStatus: v.titleStatus || null, sellerType: v.sellerType || null, owners: num(v.numberOfOwners), paidOff: v.isPaidOff ?? null,
     fuel: FUEL[String(v.fuelType || "").toUpperCase()] || (v.fuelType ? tc(v.fuelType) : ""), transmission: v.transmission ? tc(v.transmission) : "",
     engine: txt(sp.engine_size), hp: num(txt(sp.horse_power)) || null, mpg: txt(sp.gas_mileage_combined) || null,
-    color: v.exteriorColor ? tc(v.exteriorColor) : "", interior: v.interiorColor ? tc(v.interiorColor) : "", condition: v.condition || x.condition || null,
-    features: feats, attrs, description: (txt(md.description) || txt(md.redacted_description) || txt(x.description)).slice(0, 4000),
+    color: v.exteriorColor ? poistaEmojit(tc(v.exteriorColor)) : "", interior: v.interiorColor ? poistaEmojit(tc(v.interiorColor)) : "", condition: v.condition || x.condition || null,
+    features: feats, attrs, description: desc,
     city: g.city || null, state: g.state || null, lat, lon, dist: lat != null && lon != null ? Math.round(miDist(C.center[0], C.center[1], +lat, +lon)) : null, sold: !!(x.is_sold || x.isSold || x.is_pending || x.isPending || md.is_sold),
     listedAt: x.timestamp || null, img, photoList: photos.slice(0, 40),
   };
