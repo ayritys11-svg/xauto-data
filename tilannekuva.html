@@ -5,135 +5,803 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Xauto-data tilannekuva</title>
+<!-- TÄMÄ TIEDOSTO ON GENEROITU: scripts/build-tilannekuva.mjs. Älä muokkaa käsin, aja skripti (CLAUDE.md kohta 7). -->
 <style>
-  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; padding: 16px; max-width: 1000px; margin-inline: auto; color: #1a1a1a; background: #fff; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  h2 { font-size: 18px; margin: 28px 0 6px; padding-top: 10px; border-top: 2px solid #1a1a1a; }
-  .meta { color: #555; font-size: 13px; margin-bottom: 12px; }
-  .toc a { margin-right: 10px; white-space: nowrap; }
-  pre { white-space: pre-wrap; word-wrap: break-word; background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; margin: 0; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  td, th { border-bottom: 1px solid #ddd; padding: 4px 6px; text-align: left; vertical-align: top; }
-  td.sha { font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
-  .err { color: #b00020; font-weight: 600; }
-  .ok { color: #1b6e20; }
-  .src { font-size: 12px; color: #666; margin-bottom: 4px; }
+body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;padding:16px;max-width:1000px;color:#1a1a1a;background:#fff}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 6px;padding-top:10px;border-top:2px solid #1a1a1a}
+.meta{color:#555;font-size:13px;margin-bottom:12px}.toc a{margin-right:10px;white-space:nowrap}
+pre{white-space:pre-wrap;word-wrap:break-word;background:#f5f5f5;border:1px solid #ddd;border-radius:6px;padding:10px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}
+td.sha{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}.src{font-size:12px;color:#666;margin-bottom:4px}
 </style>
 </head>
 <body>
 <h1>Xauto-data tilannekuva</h1>
-<div class="meta" id="meta">Ladataan...</div>
-<div class="toc" id="toc"></div>
+<div class="meta">Tilanne: viimeisin commit 15.12.2026 klo 19.07 (Suomen aika). Sivu on rakennettu valmiiksi, ja päivittyy automaattisesti kun .md-tiedostot, asetukset tai tämä skripti muuttuvat mainissa. Repo: <a href="https://github.com/ayritys11-svg/xauto-data">github.com/ayritys11-svg/xauto-data</a></div>
+<div class="toc">
+<a href="#commits">Commitit</a>
+<a href="#f-CLAUDE-md">CLAUDE.md</a>
+<a href="#f-KARTTA-md">KARTTA.md</a>
+<a href="#f-TUOMIOISTUIN-md">TUOMIOISTUIN.md</a>
+<a href="#f-README-md">README.md</a>
+<a href="#f-config-settings-json">config/settings.json</a>
+<a href="#f-config-rates-json">config/rates.json</a>
+<a href="#f-data-report-config-json">data/report-config.json</a>
+</div>
+<section id="commits">
+<h2>Viimeiset 25 committia</h2>
+<table>
+<tr><th>Aika</th><th>Sha</th><th>Tekijä</th><th>Viesti</th></tr>
+<tr><td>15.12.2026 klo 19.07</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/b8c88403b4ca482906a2397fe8c02c5643d6997b">b8c8840</a></td><td>ayritys11-svg</td><td>Merge pull request #58 from ayritys11-svg/tilannekuva-html</td></tr>
+<tr><td>15.12.2026 klo 19.07</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/6fdbc191b8f3eeddae6e5b5ca55e41dca58b2bc4">6fdbc19</a></td><td>Claude</td><td>Lisää tilannekuva.html koontisivu neuvonantajalle</td></tr>
+<tr><td>15.12.2026 klo 16.51</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/06ce15d34f7add236e05f96f775058cf26648581">06ce15d</a></td><td>xauto-bot</td><td>Kuvien rajaukset päivitetty 2026-12-15 [skip ci]</td></tr>
+<tr><td>15.12.2026 klo 16.23</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/2760274be5d211081c4ba20f3d286ccc2a5c0279">2760274</a></td><td>xauto-bot</td><td>Ilmoitukset päivitetty 2026-12-15</td></tr>
+<tr><td>15.12.2026 klo 16.20</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/89b583e50734d7e0d30b6f6b9b17f491c0d73213">89b583e</a></td><td>ayritys11-svg</td><td>Merge pull request #57 from ayritys11-svg/nettiauto-urus-ulkomaat</td></tr>
+<tr><td>15.12.2026 klo 16.19</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/50256d25fb10cd4318a31c94ebe5e44d91b976a8">50256d2</a></td><td>Claude</td><td>Nettiauto: ulkomaiset ja verottamattomat ilmoitukset mukaan (takaisinmaksukaava), harvinaisille malleille Nettiauto-verrokit, pikahaku kalleimmat ensin</td></tr>
+<tr><td>15.12.2026 klo 14.01</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/a57cacf47c02179480d55533dbe8003f4e32bd64">a57cacf</a></td><td>xauto-bot</td><td>Kuvien rajaukset päivitetty 2026-12-15 [skip ci]</td></tr>
+<tr><td>15.12.2026 klo 13.35</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/74dacaae2c1c216c01210f0b6ce283f71f52692c">74dacaa</a></td><td>xauto-bot</td><td>Kuvien rajaukset päivitetty 2026-12-15 [skip ci]</td></tr>
+<tr><td>15.12.2026 klo 13.34</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/ab4f8520110b639c123ff7d15938abef9cb5561a">ab4f852</a></td><td>ayritys11-svg</td><td>Merge pull request #56 from ayritys11-svg/julkaisu-suoraan</td></tr>
+<tr><td>15.12.2026 klo 13.33</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/f6556d2a90aab0b4b150061378ce47202ade90ac">f6556d2</a></td><td>Claude</td><td>Julkaisu suoraan oikealle sivustolle: julkaise.yml käynnistyy mainin sivumuutoksista</td></tr>
+<tr><td>15.12.2026 klo 13.30</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/6efaa6c3871a1da2c9e02cf8f85ad8d70f92c2fd">6efaa6c</a></td><td>xauto-bot</td><td>Ilmoitukset päivitetty 2026-12-15</td></tr>
+<tr><td>15.12.2026 klo 13.29</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/fd02ecab2efeebfc81f5f38979b0bded0fbe60c8">fd02eca</a></td><td>ayritys11-svg</td><td>Merge pull request #55 from ayritys11-svg/s15-s18</td></tr>
+<tr><td>15.12.2026 klo 13.28</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/50aa85c6ea898bac73673eff3608a262a6f0e4a8">50aa85c</a></td><td>Claude</td><td>S-15 kuvat heti, S-18 hinta tarkistettu -leima</td></tr>
+<tr><td>15.12.2026 klo 13.26</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/8dee2a78f7ff2193c0176dfc8685b89997f65ffe">8dee2a7</a></td><td>ayritys11-svg</td><td>Merge pull request #54 from ayritys11-svg/s04-karanteeni</td></tr>
+<tr><td>15.12.2026 klo 13.26</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/a4f7ed82fe89953042fb2ba5333b84b38f9d40ff">a4f7ed8</a></td><td>Claude</td><td>S-04: hintakaranteeni (hintaTarkistus-merkintä, huomautus, ei etusivulle)</td></tr>
+<tr><td>15.12.2026 klo 13.16</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/49466058ca9610c254d191b6a3f57c51c6dd372f">4946605</a></td><td>xauto-bot</td><td>Ilmoitukset päivitetty 2026-12-15</td></tr>
+<tr><td>15.12.2026 klo 13.12</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/de27cc641cccbd990fda308f797fa9152984540f">de27cc6</a></td><td>ayritys11-svg</td><td>Merge pull request #53 from ayritys11-svg/etusivu-kevyt</td></tr>
+<tr><td>15.12.2026 klo 13.11</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/689df879da1225eb3eff8db90dde67a0f8989751">689df87</a></td><td>Claude</td><td>Etusivu: kevyt data (data/etusivu.json), kortit piirtyvät ennen koko dataa</td></tr>
+<tr><td>15.12.2026 klo 13.07</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/28f17cef246c38c681d580737cf545e9c3b0c6ee">28f17ce</a></td><td>xauto-bot</td><td>Kuvien rajaukset päivitetty 2026-12-15 [skip ci]</td></tr>
+<tr><td>15.12.2026 klo 12.59</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/ec2081b89c61dc944e1c81ee898ca70f737da163">ec2081b</a></td><td>xauto-bot</td><td>Ilmoitukset päivitetty 2026-12-15</td></tr>
+<tr><td>15.12.2026 klo 12.56</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/e836d9bd8330cfdaf453e79202aa9957e1d62456">e836d9b</a></td><td>ayritys11-svg</td><td>Merge pull request #52 from ayritys11-svg/psi-diag</td></tr>
+<tr><td>15.12.2026 klo 12.55</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/93bee761fc9dc730e9e8cb77cbae28f752c7b981">93bee76</a></td><td>Claude</td><td>Botti: LCP-elementti ja hitaimmat pyynnöt PageSpeed-erittelyyn</td></tr>
+<tr><td>15.12.2026 klo 12.55</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/d7e75532ac01bc74681fc35f1d3a8f3c915c14e9">d7e7553</a></td><td>xauto-bot</td><td>Ilmoitukset päivitetty 2026-12-15</td></tr>
+<tr><td>15.12.2026 klo 12.51</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/d39f3e7ed7c75806c213f8aeafc8c0db3bac1ab7">d39f3e7</a></td><td>ayritys11-svg</td><td>Merge pull request #51 from ayritys11-svg/botti-silmat</td></tr>
+<tr><td>15.12.2026 klo 12.51</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/65f646022f16364cecfa18b5c0f417d67bde2cf8">65f6460</a></td><td>Claude</td><td>Botti: puhelinrenderöinti, jokaisen auton kuvan tarkistus, lakitarkistuslista, PSI esikatselulle ja syyt</td></tr>
+</table>
+</section>
+<section id="f-CLAUDE-md">
+<h2>CLAUDE.md</h2>
+<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/CLAUDE.md">CLAUDE.md</a>, 64829 merkkiä</div>
+<pre># XAUTO-DATA – PROJEKTIN PYSYVÄT SÄÄNNÖT (CLAUDE.md)
 
-<h2 id="commits">Viimeiset 25 committia</h2>
-<div id="commitsBox">Ladataan...</div>
+## 1. EHDOTTOMAT KIELLOT JA KIINTIÖN SÄÄSTÖ
+- **ÄLÄ KOSKAAN** poista, yksinkertaista tai ylikirjoita olemassa olevia laskureita, kaavoja, suodattimia tai näkymiä ilman nimenomaista lupaa.
+- **ÄLÄ LUE `data/`-kansion isoja JSON-tiedostoja** (säästää käyttörajaa). Jos tarvitset rakenteen, lue vain tiedoston ensimmäiset 20 riviä.
+- **LASKENTAMOOTTORI (`calc.js` + `calc-data.js` + `calc-co2.js` + `calc-vero.js` ↔ `scripts/engine.mjs`):** Yöajo (`scripts/fetch-listings.mjs` → `scripts/engine.mjs`) ajaa selainkoodin ilman selainta rajapinnan `XAUTO_ENGINE()` kautta (`calc-data.js` julkaisee `XAUTO_DATA`:n, `calc-co2.js` `XAUTO_CO2`:n, `calc-vero.js` `XAUTO_VERO`:n). Verotusarvokaavat ovat `calc-vero.js`:ssä, eivät enää `calc.js`:ssä. Älä nimeä näitä uudelleen äläkä poista `set()`-avaimia. `calc-co2.js` ja `calc-vero.js` eivät saa lukea lomaketta eikä DOM:ia: arvot (esim. teho) tulevat parametreina. Uusi moduulitiedosto lisätään sekä `scripts/engine.mjs`:n tiedostolistaan, `calc.js`:n latauslistaan että `.github/workflows/listings.yml`-polkuihin. Aja jokaisen `calc.js`/`calc-data.js`/`calc-co2.js`/`calc-vero.js`-muutoksen jälkeen:
+  1. `node scripts/engine-test.mjs` (pitää tulostaa `OK`; vertaa `tests/engine-golden.json`- ja `tests/price-golden.json`-tiedostoihin). Aja sama testi myös `scripts/price.mjs`-, `scripts/mods.mjs`-, `scripts/vehicle-class.mjs`- ja `config/settings.json`-muutosten jälkeen.
+  2. `node scripts/fetch-listings.mjs --mock` (yöajon savutesti; aja repon kopiossa, koska kirjoittaa `data/`-kansioon)
+  3. Laskurisivu (`calc.html`) selaimessa: Esimerkki-nappi + USA-auto (versionvalinta) ilman konsolivirheitä.
+  `--update` golden-tiedostoon vain, kun kaavaa on muutettu käyttäjän luvalla. Huom: tulos riippuu myös `data/`-aineistosta. Jos aineisto on päivittynyt (esim. kuukausittainen Vero-ajo), luo golden ensin uudelleen muuttamattomalla koodilla ja tee vasta sitten koodimuutos.
+- Lue aina `KARTTA.md` ennen isoja muutoksia nähdäksesi missä tiedostossa mikäkin toiminto sijaitsee.
 
-<div id="osiot"></div>
+## 2. VEROTUSARVO- JA KOKONAISHINTALASKURI
+- **Verotusarvo:** Perustuu Suomen yleiseen vähittäismyyntiarvoon: 1) Verohallinnon viimeisen 12 kk päätökset (mallinimet normalisoitu, esim. F-150 / F150), 2) Nettiauto-verrokkien mediaani miinus Verohallinnon pyyntihintavähennys (~5–8 %), 3) suhdeluku harvinaisille USA-malleille. Näytä aina **hintahaarukka (min–max)**, älä yhtä lukua.
+- **Merkkialiakset (RAM → DODGE):** Verohallinnon aineistossa RAM-autot ovat merkillä `DODGE` ja mallilla `RAM 1500`/`RAM 2500`. `calc-vero.js`:n `veroNames()` hakee RAM-autolle järjestyksessä RAM &quot;1500&quot; → DODGE &quot;RAM 1500&quot; → DODGE &quot;1500&quot; (`estimate`, `anP`, `sameCar`). Tulos kertoo käytetyn nimen (`vMake`, `vModel`). Uudet merkkialiakset lisätään samaan funktioon.
+- **Lisävarusteet (Verohallinnon ohje, Patrik 9.12.2026):** Huomioi ilmoituksesta poimitut kalliit varusteet (esim. neliveto, kattoluukku, nahat, vetopaketti) ja varustelutaso verotusarvon laskennassa **vain, kun auto on enintään 24 kk vanha** (`scripts/verotusarvo.mjs` `optionsAllowed`, `tools/valuation.mjs` `tier2` → `optionsOk`). Yli 2 vuotta vanhoilla varusteiden ja varustelutason vaikutus on 0 €. **Takaisinmaksumenetelmä (Saksa / Ruotsi / tuontikustannus) käyttää aina puhdasta mediaania ilman varustelisiä (Patrik 11.12.2026):** `scripts/eu-market.mjs` (mediaani) → `scripts/verotusarvo.mjs` `euValue`/`takaisinmaksu`/`tuontiArvo` eivät ota varusteita parametrina; 24 kk varustesääntö koskee vain Suomen Nettiauto-vertailua (`tier2`). Älä lisää varustekorjausta takaisinmaksuun.
+- **Verohallinnon ohje 9.12.2026 – verotusarvon menetelmä ja lähde:** 1) Yleiset mallit (Suomessa ≥ `settings.json` → `verotusarvo.yleinenMalliRaja` 2 000 kpl): Verohallinnon toteutuneet päätökset + saman mallin ja vuosimallin Nettiauto-mediaani (`tier2(..., { sameYear: true })`, ensin sama vuosimalli, sitten ±1 v). 2) Harvinaiset (ei päätöksiä tai vähän päätöksiä): **takaisinmaksumenetelmä** EU-verrokeista `scripts/eu-market.mjs` (järjestys Saksa eBay.de `EBAY_DE` + DE-havainnot → Ruotsi (Wayke.se automaattisesti + `ruotsi`-taulukko SEK) → muut EU-maat `havainnot`, asetukset ja käsihavainnot `config/eu-verrokit.json`, välimuisti `data/eu_market.json`, 90 pv jäähy / malli ja lähde, enintään 10 uutta mallia / yöajo, yhteinen eBayn vuorokausikiintiö; hintaerittelyssä &quot;Takaisinmaksumenetelmä: Saksa/Ruotsi (lähde, N ilmoitusta)&quot;). Kaava: `mediaani / (1 + maan ALV) × 1,255 / (1 − Suomen veroprosentti)` (Saksa 19 %, Ruotsi 25 %), `scripts/verotusarvo.mjs` `takaisinmaksu`/`rareValue`. 3) Varalla vanha tuontikustannuspohjainen arvio (`tuontiArvo`, kaava ennallaan). Käytetty menetelmä tallennetaan autolle (`autovero.method`, `mKey`, `eu`) ja näytetään ilmoitussivun hintaerittelyssä (`listings.js`: &quot;Verotusarvo: …&quot; ja &quot;Verotusarvon menetelmä&quot;).
+- **Tulli (USA):** 10 % (henkilöautot ja 5-paikkaiset lyhytlavapickupit) tai 22 % (tavara-autot / pickupit, joiden lava &gt; 50 % akselivälistä, ja **aina** N2-pickupit, GVWR-luokan alaraja &gt; 3 500 kg, esim. RAM 2500/3500, F-250/F-350). ALV 25,5 % lasketaan (hinta + rahti + tulli) -summasta.
+- **Valuuttakurssit (Patrik 8.12.2026):** Auton ostohinta lasketaan pankin päiväkurssilla (EKP, `usdEur()`, + `settings.json` → `valuuttaMarginaali`, oletus 0). **Tulli ja maahantuonnin ALV** lasketaan Tullin vahvistamalla kuukausikurssilla (tullausarvo, `carC` → `scripts/price.mjs`). Kurssi: `scripts/customs-rate.mjs` → `config/rates.json` (`kuukaudet`, käsin vahvistettu `kasin` voittaa aina). Varajärjestys: tulli.fi:n kuukausisivu (±3 % tarkistus) → EKP:n kurssi edellisen kuun toiseksi viimeiseltä keskiviikolta (Tullin oma sääntö, EU 2015/2447 146 art.) → viimeisin tallennettu kuukausi → pankin kurssi → `usdEurFallback`. Autolle tallennetaan `fxT` (`rate`, `kk`, `src`), ja `listings.js` näyttää sen tullirivillä ja ALV-rivin lisätiedoissa. `--mock` käyttää aina `usdEurFallback`ia eikä kirjoita tiedostoa.
+- **Pickupin lava → 22 % (Patrik 8.12.2026):** `vehicle-class.mjs` → `dutyFor()`: lava &gt; 50 % akselivälistä = tavara-auto 8704. Lähteet: NHTSA vPIC `BedLengthIN` + `WheelBaseShort/Long` (mitattu) → lava vPIC:stä tai ilmoituksesta ja akseliväli arvioituna ohjaamosta (`CAB_OFF`, täysikokoinen / keskikokoinen `MIDSIZE`) → pelkkä ohjaamo (Regular = pitkä, Extended = tyypillisesti 6,5–8 ft = pitkä, Crew ilman lavatietoa = lyhyt 10 %). Arvioiduista ja rajalla (0,48–0,52) olevista näytetään varoitus. N2 (GVWR &gt; 3 500 kg) on aina 22 % (`price.mjs`). Olemassa oleva moottorisääntö pysyy: 8704 ja ≤ 2 800 cm³ = 10 %. USA-valmisteisille tulli 0 % (ks. alla).
+- **USA-alkuperätulli 0 % vähennetään suoraan hinnasta (Patrik 11.12.2026, KUMOAA 7.12.2026 linjauksen &quot;tulli aina ilman alkuperäetuutta&quot;).** Kun auto on valmistettu USA:ssa (`manufactured_in_us`), `scripts/price.mjs` laskee tulliksi 0 € (`dutyLo`/`dutyHi` = 0, `usZero`), ja ALV lasketaan ilman tullia. **OLETUS: autolle saadaan EU 2026/1455 -alkuperätodistus ja se kuljetetaan suoraan USA:sta Suomeen.** Jos todistus puuttuu, tulli (10/22 %) + sen ALV tulee maksettavaksi ja asiakkaalle näytetty hinta on ollut `usSave`:n verran liian matala – tarkista todistus aina ennen ostoa. Normaali tulli tallennetaan `rows.dutyStd` / `dutyStdPct`, ja `listings.js` `usZeroNote()` näyttää tullirivillä &quot;Tulli 0 % (alkuperätodistuksella ja suoralla kuljetuksella – säästö X €, ilman todistusta tulli Y %)&quot;. Kytkin `config/settings.json` → `usAlkuperaEtuus` (`false` palauttaa vanhan mallin: tulli hinnassa, säästö vain huomautuksena). Muissa maissa (Kanada, Meksiko …) valmistetuille normaali tulli. `tuontiArvo` (verotusarvon varamenetelmä) laskee edelleen normaalilla tullilla (kaava ennallaan). Historia: **7.12.2026** tulli laskettiin aina ilman alkuperäetuutta (katteen suojaus). Valmistusmaa: NHTSA vPIC `PlantCountry`, muuten VIN-koodi (1, 4, 5 ja 7F–79 = USA; 2 Kanada, 3 Meksiko, W Saksa …), `scripts/price.mjs` → `madeIn()`. Autolle tallennetaan `manufactured_in_us` ja hintaerittelyyn `rows.made`, `rows.madeSrc`, `rows.usSave`. `usSave` = normaali tulli + sen ALV (säästö). Muille näytetään valmistusmaa ja normaali 10/22 %.
+- **Kilometrikorjaus (Patrik 13.12.2026):** Verohallinnon päätösten regressio (`calc-vero.js` estimate) sisältää jo km-vaikutuksen. `scripts/verotusarvo.mjs` `kmKorjaus` vertaa mittarilukemaa tyypilliseen ajoon (`settings.json` → `kilometrikorjaus.kmVuosi` 18 000 km/v × ikä) ja leikkaa vain ääripäät: km arvioidaan vähintään `matalaOsuus` (0,4) × tyypillinen ja enintään `korkeaKm` (200 000), ja kokonaisvaikutus tyypilliseen verrattuna rajataan välille −`maxMinus` (30 %) … +`maxPlus` (15 %). Yöajo (`fetch-listings.mjs`) soveltaa vain Verohallinnon päätöksiin perustuviin ei-sähköautoihin (ei takaisinmaksu-/tuontihintamenetelmiin) ja tallentaa erittelyn `autovero.kmAdj` ({`km`, `typ`, `kmEff`, `effPct`, `factor`, `cut`, `why`}); `listings.js` näyttää rivin &quot;Kilometrikorjaus (verotusarvo)&quot;, `calc.js` rivin &quot;Kilometrikorjaus&quot; (sama funktio, ladataan selaimeen `import()`illa). Leikkaus laskee arvoa vain ääripäissä (varovainen suunta). `kaytossa: false` poistaa suojarajat. Testi: `engine-test.mjs` (kmKorjaus-lohko).
+- **Autovero:** CO₂-taulukon mukaan (M1 ja 5-paikkainen N1). Yli 3 500 kg N2-kuorma-autoilla autovero on **0 €**.
+- **Ennen 1.1.2008 käyttöön otetut autot: Verohallinnon ikäluokkataulukko (Patrik 14.12.2026, KORVAA aiemman mallikohtaisen vertailuveron `oldRate`):** CO₂- ja massakaavaa ei käytetä (ne ovat laissa vasta 1.1.2008 alkaen). Veroprosentti käyttöönottovuoden mukaan (`calc-vero.js` `oldRate`; USA-autoilla vuosi = mallivuosi, `estimate`-syöte `my`; muuten `reg`-vuosi): **2003–2007 29 %, 1998–2002 32 %, 1993–1997 35 %, 1992 ja aiemmin 38 %**. Prosentit ovat Patrikin arvioita: repon aiempi vertailuveroaineisto (`autovero_core.json` `old`, korjauskertoimet 0,85 / 0,95) antoi keskimäärin vain 21–25 % (&lt;= 1992 mediaani 22 %, 1993–97 21 %, 1998–02 22 %, 2003–07 25 %), joten uudet luvut nostavat vanhojen autojen veroa. Ennen 1958 rekisteröidyt: 0 %. **Ehdoton yläraja 50 %:** `rate()`, `oldRate` ja `pOv` rajataan `MAX_P`-vakioon (`calc-vero.js`); `tuontiArvo` rajaa jo `Math.min(p, 50)`, `takaisinmaksu` hylkää p ≥ 100. **Juurisyy 14.12.2026:** vanhojen autojen &quot;miljardien eurojen&quot; loppuhinnat eivät johtuneet jakolaskusta `1/(1−vero)` (prosentti oli 19 %), vaan verotusarvon ikäpolynomista `exp(g1 + g2·ikä + g3·ikä² + …)`, jonka harvoilla päätöksillä sovitettu g3 oli positiivinen: 30–48 v vanhalla autolla arvo kasvoi iän mukana (1979 Defender 10³¹ €). **Räjähdyssuoja:** jos auto on vanhempi kuin aineiston p98-ikä (a98), V = min(V(ikä), V(a98)) (`res.ageCap`); vanhempi auto ei voi olla arvokkaampi kuin vanhin vertailuauto. `engine-test.mjs` (vanhat autot -lohko): ikäluokkarajat, yläraja 50 %, räjähdyssuoja kaikilla tehoilla ja km-arvoilla sekä neljä autoa kultaisessa testissä (1979 / 1994 / 1997 Land Rover Defender, 1993 Ford Mustang LX).
+- **EU-CO₂ tai kokonaismassa – EI EPA:ta (Verohallinnon ohje, Patrik 9.12.2026):** USA:n EPA-arvoa (eikä EPA-kulutusta/mpg) **ei koskaan** käytetä veroprosenttiin, jos virallinen EU-WLTP/NEDC-arvo puuttuu. EU-CO₂ hyväksytään vain EY-tyyppihyväksytylle autolle eli EU/ETA-lähtömaasta (`origin_country`) tuodulle; Traficomin rekisterin USA-mallien arvot ovat muiden autojen CARB-/massalaskelmia, eikä niitä käytetä. Muuten CO₂ = kokonaismassasta ja käyttövoimasta (`calc-co2.js` `massCo2`: bensiini 0,1109 × kg − 5,1164, diesel 0,1109 × kg − 49,8028, teho/massa ≥ 0,15 → pyöristetty arvo × 1,5; vero.fi-esimerkki 1 570 kg / 257 kW → 254 g/km → 42,9 %) ja prosentti ensirekisteröintipäivän taulukosta 1 (`rate(reg, co2, false)`). Kokonaismassa (`gvwrFor`): **CarSpecsAPI** (valmistajan versiokohtainen `fullWeightKg`, `scripts/carspecs.mjs`, Patrik 10.12.2026; vPIC-luokan kanssa hyväksytään vain, jos osuu luokkaan ± `vpicToleranssiKg` 100 kg, jolloin haarukka kapenee luokan sisällä) → NHTSA vPIC GVWR-luokka → `config/kokonaismassa.json` (malli, vuosiraja; valmistajien GVWR-välit, tarkistettu 10.12.2026; **11.12.2026 laajennettu 99 malliin**: lisätyt 75 riviä ovat Clauden yleistietoon perustuvia arvioita, ei tarkistettu tyyppikilvistä) → korityypin oletus (vain jos malli on EPA:n henkilöautoluettelossa). **Tarkennukset 11.12.2026 (Patrik):** taulukosta haetaan ensin vPIC-alimalli (`Series`/`Trim`, `sub`), vetotapa (`drive`: 4WD/AWD → välin yläpuolisko, 2WD → alapuolisko) ja pickupin akseliväli (≥ 3 700 mm / ≤ 3 400 mm) kaventavat väliä (arvio); ajopaino + korimallikohtainen kantavuuslisä (`kokonaismassa.json` → `kantavuusLisa`, arvio) kaventaa taulukon väliä tai korvaa korityypin oletuksen. Ajopaino: vPIC `CurbWeightLB` (vain NHTSA:n oma) tai **EPA:n Test Car List -testipaino** (Equivalent Test Weight − 300 lb, `data/epa_etw.json`, `tools/fetch-epa-etw.py`, `.github/workflows/epa-etw.yml` kerran kuussa, `etwLookup`). EPA:n painoa käytetään VAIN kokonaismassaan, ei CO₂:een. `engine-test.mjs` ei lue `data/epa_etw.json`:ia (golden ei muutu EPA-päivityksistä). Testi ilman verkkoa: `ETW_MIN_ROWS=1 python3 tools/fetch-epa-etw.py --local tests/fixtures/epa-etw-mock.csv`. **Tiedoston puuttuminen on turvallista (13.12.2026):** jos `data/epa_etw.json` puuttuu tai on tyhjä, `fetch-listings.mjs` käyttää vain vPIC:iä ja `kokonaismassa.json`-taulukkoa (testattu `--recompute`). Lataus yrittää 4 kertaa (`get`). **Huom. 13.12.2026:** työnkulku latasi 13 045 riviä oikein, mutta Tallenna-vaihe kaatui mainin ruleset-sääntöön (`engine-test` pakollinen, GitHub Actions ei ohituslistalla) → tiedosto ei päätynyt repoon; sama kaataa Autoilmoitukset- ja Facebook-ajot (Tallenna). EPA:n sivua ei voitu hakea kehityskontista (proxy 403): sarakkeet etsitään nimellä (&quot;Equivalent Test Weight&quot;, &quot;Represented Test Veh Make/Model&quot;, &quot;Model Year&quot;), ja jos niitä tai tiedostoja ei löydy, mitään ei kirjoiteta – ensimmäinen Actions-ajo vahvistaa. Muu kuin pickup yli 3 500 kg tai keskeneräinen alusta/matkailuauto → ei lasketa (kuten ennen). Massataulukolla saman auton päätösten prosenttia ei keskiarvoteta mukaan. Koodi `scripts/verotusarvo.mjs` `taxCo2` (yöajo + testi), laskuri `calc.js` (USA-yksiköt → kokonaismassa pakollinen; puuttuessa laskuri ehdottaa massaa `calc-co2.js` `massHint`: CarSpecsAPI-välimuisti → `config/kokonaismassa.json`, nappi laskee suurimmalla arvolla; käsin syötetystä CO₂:sta USA-yksiköillä varoitus &quot;ei EPA-arvoa&quot;; 24 kk varusteraja näytetään tuloksessa, `calc-vero.js` `optionsOk` = sama sääntö kuin `optionsAllowed`). EPA-arvo näytetään enää vain kulutustietona.
+- **CarSpecsAPI-kokonaismassat (Patrik 10.12.2026):** **POIS KÄYTÖSTÄ 11.12.2026** (`config/carspecs.json` `kaytossa: false`): ilmaistaso antaa vain merkit, mallit ja sukupolvet, versiotiedot (`fullWeightKg`) → `403 PLAN_LIMIT`, vaatii Starter-tilauksen (19,99 $/kk). Patrik päätti pysyä ilmaisessa, joten massat tulevat vPIC:stä ja taulukosta. Älä kytke päälle ilman Patrikin lupaa ja maksullista tilausta. `scripts/carspecs.mjs` (`loadCarSpecs`: `want` jonottaa, `refresh` hakee ennen laskentaa, `get` lukee synkronisesti). Rajapinta `https://carspecsapi.com/api/v2` (dokumentaatio https://carspecsapi.com/docs; `carspecsapi.pages.dev` on vanha kopio, jonka `api.carspecsapi.com` ei toimi, 11.12.2026) (otsikko `X-API-Key`, avain vain GitHub Secretsistä `CARSPECS_API_KEY`, älä koskaan kirjoita sitä koodiin tai lokeihin): makes → models → generations (vuosimallin sukupolvi) → trims → `/cars/trims/{id}` `fullWeightKg`. VIN-dekooderia ei käytetä (antaa vain saman GVWR-luokan). Pysyvä välimuisti `data/carspecs_cache.json` (kaikki listat ja versioiden massat, `malli` = MERKKI|MALLI|VUOSI): samaa mallia ei haeta kahdesti, ei-osuma uudelleen vasta `uusintaPaivaa` (180) päästä. Rajat `config/carspecs.json`: `maxKutsujaAjo` 60, `maxKutsujaVrk` 90 (Free-taso 100/vrk), `varaus` 3 (`X-RateLimit-Remaining`), `maxSekunnitAjo` 180, `minVaeliMs` 400 (Free 3 kutsua/s; 429 `BURST_LIMIT_EXCEEDED` → Retry-After ja yksi uusi yritys, `RATE_LIMIT_EXCEEDED` → lopetus), aikakatkaisu 15 s / kutsu, `maxVirheita` 5. Virheet (ei avainta, aikakatkaisu, 401/403/429/5xx) eivät koskaan kaada yöajoa eivätkä tallennu välimuistiin → taulukko `config/kokonaismassa.json`. Nosta rajoja vain, jos tilaus on Starter/Pro. Testit ilman verkkoa: `node scripts/carspecs.mjs --mock` ja `node scripts/fetch-listings.mjs --mock --carspecs-mock` (repon kopiossa). Pelkkä `--mock` ei kutsu rajapintaa.
+- **Itsepalvelulaskuri `calc.html` (13.12.2026):** `calc.js` lataa selaimeen yöajon omat funktiot dynaamisella `import()`illa (`scripts/verotusarvo.mjs`: `gvwrFor`, `etwLookup`, `carbEstimate`, `kmKorjaus`; `scripts/mods.mjs`: `modCosts`) sekä `config/settings.json`, `data/epa_etw.json` ja `config/epa-phev.json`, jotta kaavoja ei kopioida. USA-yksiköillä tulos näyttää &quot;Muutostyöt ja todistukset&quot; -osion (vastaavuustodistus, ennen 2001 omana otsikkonaan, valomuutoksen osat, N2-rajoitin) ja CARB-verosäästöhuomautuksen (vain huomautus). Massaehdotus käyttää EPA-testipainoa (`gvwrFor`, vain kun EPA-rivi löytyy). Moduulit ovat valinnaisia: lataus epäonnistuu hiljaa ilman laskurin kaatumista. Tiedostojen (`scripts/*.mjs`) pitää pysyä ilman `import`-lauseita ja Node-kirjastoja (`fs`), jotta selain voi ladata ne.
+- **CARB-verosäästöhuomautus (Patrik 11.12.2026, vain huomautus):** vero.fi: EU-tyyppihyväksymättömän USA-auton veroprosentti määräytyy oletuksena kokonaismassasta ja käyttövoimasta, mutta Kalifornian CARB-päästöhyväksynnän (50-state) omaavalle autolle katsastaja voi määrittää EU-asetuksen mukaisen laskennallisen CO₂-arvon. **Oletusautovero ja loppuhinta pysyvät 100 % massakaavan mukaisina** (katteen suojaus); CARB-säästöä EI vähennetä mistään summasta. `scripts/verotusarvo.mjs` `carbEstimate`: EPA-lukema (`epaMatch`, vain bensiini/lataushybridi B/HB/PB, vm. ≥ 2010, massapolku, M1) × `settings.json` → `carb.co2Marginaali` (1,10, varovaisuus) → veroprosentti taulukosta 1 (kuten massapolulla); säästö = verotusarvon alaraja (`VLo`) × (massaprosentti − CARB-prosentti), pyöristetty 10 €. Tallennetaan `autovero.carb` ({`co2`, `co2epa`, `p`, `pMass`, `save`}) vain, jos säästö ≥ `carb.minSaasto` (500 €). `listings.js` `carbNote()` näyttää huomautuksen autoverorivillä. Älä käytä CARB-arvoa `p`/`tax`/`total`-laskennassa ilman Patrikin lupaa. **Varataulukko `config/epa-phev.json` (Patrik 11.12.2026):** EPA-aineistosta (`data/epa_co2.json`) puuttuvien lataushybridien tailpipe CO₂ (g/km) on tallennettu käsin: Grand Cherokee 4xe 61 (2022–26), Wrangler 4xe 73 (2021–26), Pacifica Hybrid 55 (2017–26), RAV4 Prime / Plug-in Hybrid 38 (2021–26), Escape PHEV 38 (2020–26), Aviator Grand Touring 75 (2020–25). Lähde: Patrikin antama, ei Clauden tarkistama. Käytetään vain, kun `epaMatch` ei löydä riviä, ja vain `carbEstimate`en (`scripts/epa-phev.mjs`); autovero ja loppuhinta pysyvät 100 % massakaavan mukaisina. Älä muuta arvoja ilman Patrikin lupaa.
 
-<script>
-// LUKULISTA: kaikki tiedostot, jotka sivu hakee ja näyttää kokonaisina.
-// Uusi projektin .md-tiedosto (tai julkinen, salaisuuksista vapaa asetustiedosto) lisätään tähän (CLAUDE.md kohta 7).
-// Ei salaisuuksia eikä isoja data/-tiedostoja. valinnainen: true = osio piilotetaan, jos tiedostoa ei ole.
-var REPO = "ayritys11-svg/xauto-data";
-var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
-var LUKULISTA = [
-  { p: "CLAUDE.md" },
-  { p: "KARTTA.md" },
-  { p: "TUOMIOISTUIN.md", valinnainen: true },
-  { p: "README.md" },
-  { p: "config/settings.json" },
-  { p: "config/rates.json" },
-  { p: "data/report-config.json" }
-];
+## 3. EU-MUUTOSTYÖT JA HINTA-ERITTELY (TARKAT SÄÄNNÖT)
+- **Pois laskuista:** ÄLÄ laske mukaan rekisteröinti-/yksittäishyväksyntäkatsastuksen hintaa äläkä sähköautojen (BEV) latausmuutoksia. Poikkeus: &quot;Katsastus ja rekisteröinti&quot; (450 €, `katsastusJaRekisterointi`) näkyy hintaerittelyssä omana rivinään ja kuuluu loppuhintaan (Patrik 7.12.2026).
+- **Vaatimustenmukaisuus- ja vastaavuustodistus (CoC), ikä- ja merkkijaottelu (Patrik 14.12.2026, KORVAA aiemman 180–300 € / ennen 2001 100–200 € -hinnoittelun; KAIKKI HINNAT OVAT ARVIOITA):** vm ≤ **1997** → **0 €** (Traficomin siirtymäsäännöt, pelkkä rekisteröintikatsastus riittää; rivi &quot;(ennen 1998)&quot;); **eurooppalaiset merkit vm 1998+** (BMW, Mercedes-Benz, Audi, Porsche, Volvo, Volkswagen, Mini, Land Rover, Jaguar ym., lista `scripts/mods.mjs` `COC_EURO`) → **250–350 €** (keskiarvo 300 €); **USA-merkit ja muut ilman EU-tyyppihyväksyntää vm 1998+** → yksittäishyväksynnän vaatimustenmukaisuustodistus **550–850 €** (keskiarvo 700 €); N2 &gt; 3 500 kg vm 1998+ ennallaan **250–450 €**; viritetty/muutettu (*tuned/lift kit/modified*) lisäksi **+400–1 200 €** kuten ennen. Hinnat `config/settings.json` → `muutoskulut` (`cocEnnenVuosi`, `cocEnnen`, `cocEU`, `cocUSA`, `cocN2`, `muutosLisa`; vanhat `coc`/`cocVanha` jäävät varalle, eivät käytössä). `rows.cocWhy` = `ennen1998` / `eu` / `usa` / `N2` (vanha tallennettu `vanha`/`perus` näytetään kuten ennen kunnes yöajo päivittää). Näkyy omalla rivillään sekä ilmoituksessa (`listings.js` `modRows`) että `calc.html`-laskurissa (`calc.js` `extras`).
+- **Myyjän käsittelymaksu / Dealer Doc Fee (Patrik 14.12.2026):** `scripts/docfee.mjs` `docFee()` poimii **vain ilmoitustekstistä** (nyt FB-kuvaus `L.fbx.d`) selvän dollarisumman sanojen doc fee / documentation fee / dealer fee / processing fee yhteydessä, kun summa on `settings.json` → `vienti.docFee` `minUsd`–`maxUsd` (50–1 500 $). Tulos `rows.docFee` (€, ajon pankin kurssi) + `rows.docFeeUsd`, oma rivi &quot;Myyjän ilmoittama käsittelymaksu (Doc Fee)&quot; ryhmässä Sitovat kiinteät erät, lisätään hintaan (`price.mjs`). **EI KOSKAAN ARVAUSTA:** ei mainintaa / &quot;no doc fee&quot; / waived / summa rajojen ulkopuolella = ei riviä eikä summaa. Doc Fee ei muuta tullia, ALV:tä eikä muita kaavoja (yksinkertaistus: ei lisätä tullausarvoon).
+- **USA-vientitullaus (AES-ilmoitus ja Title-käsittely) – ARVIO (Patrik 14.12.2026):** `settings.json` → `vienti.aes` (`usd` 150–250 $, keskiarvo 200 $, `kaytossa`), muutetaan euroiksi ajon pankin kurssilla (`price.mjs`, `fxRate`; varalla `usdEurFallback`). Oma rivi &quot;USA-vientitullaus (AES-ilmoitus ja Title-käsittely), arvio&quot; ryhmässä Viranomais- ja muutostyöarviot (`rows.aes`, `rows.aesUsd`, `aesEst`), kuuluu loppuhintaan, vain USA-autot (ei Kanada), myös `calc.html`:n muutostyöosiossa. **Arvio kunnes huolintaliikkeiden tarjous vahvistaa tarkan summan**; `kaytossa: false` poistaa rivin ja summan. Aiemmin AES ei ollut erikseen hinnassa (huolinta 150 € on satamamaksuja). Hinnat `config/settings.json` → `muutoskulut` (`coc`, `cocVanha`, `cocN2`, `muutosLisa`). **Ennen 2001 (Patrik 11.12.2026):** rivi näkyy asiakkaalle otsikolla &quot;EU-vaatimustenmukaisuus ja vastaavuustodistus (ennen 2001)&quot; (`rows.cocWhy` = `vanha`). **&quot;Viritetty / muutettu auto&quot; -valinta (Patrik 11.12.2026):** `listings.js` `modOpt` – todistusrivin valikossa (Perus / Asiakas hoitaa itse / Viritetty / muutettu auto) lisävalinta lisää hintaan `muutosLisa`-haarukan (`rows.modAdd`) ja näyttää huomautuksen päästö- ja muutosvaatimuksista (`.xvir`). Valinta piilotetaan, jos ilmoitustekstistä on jo löytynyt muutossana (lisä on silloin jo hinnassa).
+- **EU-valomuutokset: Traficomin ikärajat ja valotekniikka (Patrik 13.12.2026, TÄSMENTÄÄ ja korvaa alla olevan 11.12. osahinnoittelun muille kuin eurooppalaisille merkeille):** `config/settings.json` → `valomuutokset.luokat`, laskenta `scripts/mods.mjs` (`lightClass`, `lightsTitle`, `lightParts`). Luokka vuosimallin mukaan: **vm ≤ 1994** kevyt perusmuutos (valkoiset etuparkit + sivuvilkut, n. **250 €**, haarukka 200–300); **1995–1997** keltaiset takavilkut + valkoiset etuparkit + sivuvilkut, ei takasumuvaloa (pakollinen 1.1.1998 alkaen), n. **490 €** (420–560); **1998+** kaikki EU-muutokset: **halogeeni / perusumpio** n. **690 €** (600–780; takavilkut, takasumuvalo + merkkivalo, sivuvilkut, etuparkit + suuntaus), **Xenon/HID** n. **1 140 €** (1 000–1 280; + ajovalojen pesurit ja korkeudensäätö +450 €), **moderni LED** (vm. 2016+ tai LED-valot) n. **1 390 €** (1 200–1 580), **urheiluautot** (Corvette, Camaro, Mustang GT/Shelby/Mach 1/Bullitt, vm. 2018+) n. **1 650 €** (1 450–1 850). Tekniikka: ilmoitusteksti/varustetaso (&quot;LED headlights&quot;, &quot;Xenon&quot;, &quot;HID&quot;, &quot;Matrix&quot;) ja NHTSA vPIC `LowerBeamHeadlampLightSource` (`priceBreakdown({ headlamp })`); selvä LED-maininta voittaa Xenonin; vm 2016+ ilman tietoa = LED; Xenon vain kun vm &lt; 2016 tai ei LED-mainintaa. Matrix/pikseli-LED = LED-luokka. **Keskihinnat ovat Patrikin antamia arvioita; haarukka (±~12 %) ja osajako ovat Clauden lisäämiä; ei tarkistettu korjaamojen hinnastoista (esim. Autonvalomuutos.fi, USA-Autohuolto) eikä Traficomin ohjeista.** Eurooppalaiset merkit (BMW, Audi, Volvo …) käyttävät edelleen alla olevaa osahinnoittelua; poista `luokat`-avain → kaikille vanha osahinnoittelu. Erittely: `rows.lightsTitle` (esim. &quot;Valomuutokset (LED-tekniikka, vm. 2021): keltaiset LED-takavilkut, takasumuvalo, …&quot;) + `rows.lightParts` työvaiheittain `listings.js` ja `calc.html` (calc.js ei tiedä trimmiä/ilmoitustekstiä → tekniikka vuosimallista). **Ristiriita kirjattu:** aiempi kohta (luokat 400–900 / 900–1 500 / 1 200–2 500 €, ei ikärajoja) on kumottu tältä osin; vanhat haarukat ovat enää eurooppalaisille merkeille ja varalla. Golden päivitetty 13.12.2026 (15 autoa, valot-kenttä). Testi `engine-test.mjs` (valoluokat-lohko, kaikki kuusi luokkaa).
+- **EU-valomuutokset: ajoneuvokohtainen laskuri (Patrik 11.12.2026, korvaa kiinteän luokkahinnan; nyt vain eurooppalaisille merkeille ja varalla, ks. yllä):** `scripts/mods.mjs` `lightParts`, hinnat `config/settings.json` → `valomuutokset` (`kaytossa`, `vanhaVuosi` 2001, `takavilkut`, `takasumuvalo`, `sivuvilkut`, `ajovalot`). Valomuutos = takavilkut punaisista keltaisiksi (euro / ohjelmointi / polttimo / ledModuuli / led) + takasumuvalo (ohjelmointi / asennus) + sivuvilkut lokasuojaan / peiliin (ohjelmointi / asennus) + ajovalot (koodaus / halogeeni / Xenon / LED / Matrix, Xenon ja Matrix ilmoitustekstistä). Tekniikka päätellään samoista ryhmistä kuin alla (merkki, malli, vuosimalli, varustelu); ennen `vanhaVuosi` ja ≤ 2007 polttimotekniikka + halogeeni. Osahinnat ovat **arvioita**, jotka on johdettu alla olevista luokkahaarukoista (summat osuvat niihin; ainoa ero Charger/Challenger ≤ 2014: 400–900 € aiemman 500–900 €:n sijaan); ei korjaamon hinnastoa, Traficomin ikäkohtaiset valopoikkeukset mallinnettiin 13.12.2026 (ks. yllä). `rows.lightParts` tallennetaan autolle ja `listings.js` `lightList()` näyttää koostumuksen valomuutosrivin alla. `kaytossa: false` palauttaa alla olevan luokkahinnan (koodi säilytetty). Vanhat luokat (varalla):
+  - Edullinen luokka (**400–900 €**): RAM 1500/2500/3500, Ford F-sarja (perus/Lariat), Mustang (2015–2023), Charger/Challenger (2014 ja vanhemmat: 500–900 €), perus-Silverado/Sierra, kaikki pre-2008 USA-autot.
+  - Keskiluokka (**900–1 500 €**): Dodge Charger &amp; Challenger (2015–2023 LED-takavalot).
+  - Kallis luokka (**1 200–2 500 €**): Full-LED/Matrix-huipputrimmit (*Platinum, King Ranch, Raptor, High Country, Denali*), Corvette, Bronco, Wrangler JL, Mustang 2024+ ja muut tuntemattomat uudet mallit.
+- **Nopeudenrajoitin (89 km/h) + kalibrointitodistus:** **550–750 €** (keskiarvo 650 €, ARVIO, Patrik 14.12.2026; aiemmin 450–800 €) vain N2-kuorma-autoille / pickupeille (`GVWR &gt; 3 500 kg`), omalla rivillään muutostöissä. Muille 0 € (piilota rivi).
+- **UI-vaatimus:** Jokainen kuluerä (palvelumaksu, autovero, vastaavuustodistus, valomuutokset, nopeudenrajoitin, USA-vientitullaus AES, Doc Fee kun tekstissä) on näytettävä hintaerittelyssä **omalla erillisellä rivillään**.
+- **Katteen suojaus (ryhmät):** Hintaerittely jaetaan kahteen ryhmään: **Sitovat kiinteät erät** (auton hinta, rahti satamaan, huolinta, palvelumaksu) ja **Viranomais- ja muutostyöarviot** (tulli 10/22 %, ALV 25,5 %, autovero-haarukka, EU-muutostyöt-haarukka, katsastus ja rekisteröinti 450 €, rekisteröintiluokan lisäkulu). Arvioryhmän alla aina huomautus: viranomais- ja korjaamokulut veloitetaan toteutuneen mukaan. Laskenta `scripts/price.mjs` (`grp`), näyttö `listings.js`.
+- **Kultainen testipaketti:** `tests/price-golden.json` (15 USA-autoa). Uusia golden-arvoja saa tallentaa vain, kun luvut on tarkistettu käsin näitä sääntöjä vasten. Päivitetty 9.12.2026 Verohallinnon ohjeeseen (massataulukko, takaisinmaksu Saksa/tuontihinta, menetelmä `menetelma`). Päivitetty 11.12.2026 (Patrikin luvalla): USA-valmisteisten tulli 0 € (`duty` 0, `usZero`, `dutyStd`) → ALV, ryhmäsummat ja loppuhinta laskivat 12 autolla; uusi kenttä `valot` (valomuutoksen osat); Charger 2012 valot 500–900 → 400–900 €. Testaa EU-verrokit ilman verkkoa: `node scripts/eu-market.mjs --mock`.
 
-function el(tag, attrs, text) {
-  var e = document.createElement(tag);
-  if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
-  if (text != null) e.textContent = text;
-  return e;
-}
-function id(p) { return "f-" + p.replace(/[^a-z0-9]+/gi, "-"); }
+## 3a. TRAFICOM-KAPPALEMÄÄRÄT JA PUUTTUVA MITTARILUKEMA (Patrik 14.12.2026)
+- **Kaksi tasoa (`scripts/traficom-malli.mjs`, käyttö `fetch-listings.mjs`):** **&quot;Koko malli Suomessa&quot;** (`fleetModel`) = koko mallisarja: NHTSA vPIC:n `Model` (`vin-decode.mjs`), muuten ilmoituksen teksti puhdistettuna perusmalliksi ilman varustetasoa, korimallia, ovia, vetoa ja myyntitekstiä (&quot;Defender Base 3dr 4WD SUV&quot; → DEFENDER, &quot;F-150 Lariat SuperCrew&quot; → F-150 / F150). Päämallit eivät summaudu (Ford GT ≠ Mustang GT: avain `GT` ei osu `MUSTANGGT`:hen, `RANGE ROVER` ei sisällä Range Rover Sportia, `MUSTANG` ei Mach-E:tä). **&quot;Sama malli Suomessa&quot;** (`fleet`) = sama perusmalli rajattuna versioon (versiotunnus Traficomin nimessä kuten 110 / GT, korimalli, käyttövoima, teho, sukupolvi). **EHDOTON: Sama malli &lt;= Koko malli** (`samaMalliKpl`, `listings.js` näyttää `min`). Ei löydy Traficomista = &quot;0 kpl&quot;; täysin tunnistamaton teksti (esim. &quot;Other&quot;, tyhjä malli) = `perusMalli: null` → &quot;Ei tiedossa&quot;. Laskurit, hinnat ja julkaisusääntö (`fleetGen`, `fleetCount`, `car.fleet` calc()-vaiheessa) eivät muutu: kaksi lukua korvataan vasta lopussa (kuten ennen).
+- **Mittarilukema: tuntematon vs. vahvistettu 0 (`scripts/mittarilukema.mjs`, tarkennus 14.12.2026):** **tuntematon** = null / undefined / tyhjä / ei-numero: sivulla ja ilmoituksessa &quot;–&quot; (`listings.js` `kmTxt()`), autolle `km: null`, `kmPuuttuu`, `kmOletus`. **Vahvistettu 0** = lähde ilmoitti numeron 0 (esim. uusi auto, &quot;0 mi&quot;): näytetään &quot;0 km&quot;, autolle `km: 0`, `kmVahvistettu: true`, laskenta 0 km normaalisti. Lähteen on välitettävä puuttuva lukema nullina, ei nollana: `ebay-fetcher.mjs` (`mOk` → `milesOk`; eBayn vanhat välimuistirivit ilman lippua, 0 = tuntematon) ja `tools/fetch-fbmp.mjs` tekevät niin; MarketCheck (`miles_range`) ja auto.dev (`retailListing.miles`) hakevat **0–max** (Patrik 14.12.2026): ajamattomat uudet / esittelyautot tulevat mukaan, ja lähteen ilmoittama 0 → `kmVahvistettu: true` (&quot;0 km&quot;); puuttuva `miles` pysyy nullina (&quot;–&quot;). Facebook (`tools/fetch-fbmp.mjs` `reason()`) ei enää hylkää puuttuvaa (null → &quot;–&quot;) eikä 0:aa (→ &quot;0 km&quot;), vain yli `maxMiles`. Älä koskaan muuta puuttuvaa nollaksi lähteessä. Laskennassa (Verohallinnon km-malli, kilometrikorjaus, Nettiauto) käytetään tyypillistä ajoa (`kilometrikorjaus.kmVuosi` × ikä), EI 0 km (ei km-hyvitystä). Erittely `autovero.kmAdj.puuttuu`.
+- Mittarilukeman poiminta kentistä ja tekstistä: ks. kohta 3a1.
+- Testi `engine-test.mjs` (Traficom-mallit / mittarilukema -lohko): Defender (sama &lt;= koko), Ford GT ≠ Mustang GT, F-150/F150, sama &lt;= koko, tuntematon km → &quot;–&quot;, vahvistettu 0 → &quot;0 km&quot; (kumpikin erikseen).
 
-// Haku: ensin sivun omasta osoitteesta, varalla repon main (esim. jos sivu avataan tiedostona).
-async function hae(p) {
-  var urls = ["./" + p + "?t=" + Date.now(), RAW + p + "?t=" + Date.now()];
-  var viimeinen = "";
-  for (var i = 0; i < urls.length; i++) {
-    try {
-      var r = await fetch(urls[i], { cache: "no-store" });
-      if (r.ok) return { teksti: await r.text(), lahde: urls[i].split("?")[0] };
-      viimeinen = "HTTP " + r.status;
-      if (r.status === 404 && i === 0) { /* kokeile varaosoite */ }
-    } catch (e) { viimeinen = String(e.message || e); }
+## 3a1. ILMOITUSTEN RIKASTUS JA EMOJISUODATIN (Patrik 15.12.2026)
+- **Yhteinen moduuli `scripts/teksti.mjs`** (puhdas, ei import-lauseita; 0 € API-lisäkulua, kaikki tieto tulee jo haettavista vastauksista). Käyttävät `scripts/ebay-fetcher.mjs`, `tools/fetch-fbmp.mjs` ja `scripts/fetch-listings.mjs`. Älä tee kuvauksen, mailien tai varusteiden poimintaa muualle.
+- **Emojisuodatin (ehdoton):** kaikki Unicode-emojit ja koristeelliset symbolit (kuvamerkit, liput, tähdet, ruksit, geometriset muodot, ⚠-tyyppiset merkit) poistetaan kaikista teksteistä: tallennusvaiheessa (eBay `mapDetail`, Facebook `norm`, yöajon `calc()` kaikille ajoneuvon kentille, kuvaukset ja varustelistat) sekä näkymässä (`listings.js`: `veloCleanData` datan latauksessa, `esc()` kaikessa HTML-tulosteessa, käännös). Lähde `EMOJI_SRC` on kirjaimellisesti sama `scripts/teksti.mjs`:ssä ja `listings.js`:ssä (testi vertaa). Käyttöliittymän omiin teksteihin ei lisätä emojeja eikä koristesymboleja (testi tarkistaa `listings.js/css`, `home-search.*`, `calc.*`, `jarjestelmakartta.html`). Tavallinen typografia (· – … € ° × ™ © → ≤ ₂) säilyy.
+- **Mittarilukema (lisäys kohtaan 3a):** rakenteiset kentät ensin (`miles`, `mileage`, `odometer`, `VehicleMileage`, eBayn Item Specifics `Mileage`/`Odometer`, `conditionDescriptors`; km muunnetaan mailiksi), sitten otsikko ja myyjän kuvaus (`lueMailit`: &quot;45,000 miles&quot;, &quot;45k miles&quot;, &quot;82,500 mi&quot;). Takuut (&quot;100,000 mile warranty&quot;, &quot;5 year/60,000 mile&quot;), huolto- ja matkaluvut (&quot;within 50 miles&quot;, &quot;300 miles of range&quot;) ja useat ristiriitaiset luvut hylätään. **Tekstistä ei koskaan päätellä 0 mailia:** &quot;0 km&quot; vain, kun lähde ilmoittaa selvästi 0, muuten &quot;–&quot;. Tekstistä poimitulle autolle `kmTeksti: true` ja ilmoituksessa huomautus &quot;poimittu myyjän ilmoituksesta&quot;. `maxMailit`-raja koskee myös tekstistä poimittua lukua eBayssä ja Facebookissa (kuten ennen).
+- **Myyjän kuvaus:** eBay (getItem `description`), MarketCheck (`seller_comments` hakuvastauksessa tai lisätietokutsussa, `EX[vin].s`; kenttänimet tarkistettava ensimmäisestä oikeasta ajosta) ja Facebook (`redacted_description`). `siivoaKuvaus`: HTML, skriptit, linkit, sähköpostit, puhelinnumerot, mainos- ja kauppiaspohjalauseet pois, enintään **1 500 merkkiä** / auto, jotta `data/listings.json` pysyy nopeana. Teksti tallennetaan ilmoituskohtaiseen `data/x/VIN.json`-tiedostoon (`d`), ei listaan. Facebookin `fbx.d` (raakateksti) pysyy ennallaan Doc Fee -poimintaa varten. Näkymä: avatun ilmoituksen &quot;Myyjän kuvaus&quot; (`listings.js` `descHtml`).
+- **Turvallisuusvarusteet ja Varusteet:** `data/x/VIN.json` kentät `t` (turvallisuus: NHTSA vPIC vakiovarusteet + tunnistettu ilmoituksesta) ja `v` (varusteet suomeksi: neliveto, nahkaverhoilu, kattoluukku, vetokoukku, navigointi, istuinlämmitys / tuuletus, LED-ajovalot, Apple CarPlay / Android Auto jne.); lähteet vPIC (`equipFi`), eBay Item Specifics (Options, Safety Features …), MarketCheck extra, Facebookin varustelista, ilmoitusteksti, otsikko ja vetotapa. Tunnistus avainsanoilla (`TURVA`- ja `VARUSTE`-taulukot `teksti.mjs`:ssä, kielto &quot;no sunroof&quot; ym. huomioidaan); uusi varuste lisätään taulukkoon ja testiin. Näkymä: kaksi listaa `listings.js` `listsHtml` (vanha myyjän alkuperäinen varustelista säilyy taitettuna). Vanha data ilman `t`/`v` näyttää entisen näkymän.
+- **eBay-muistin täydennys:** `data/ebay_items.json` rivit ilman versiota 2 (`d.k`) täydennetään kuvauksella ja varusteilla getItem-kutsulla enintään `settings.json` → `ebay.taydennysMaxAjo` (300) / ajo; kutsut kuluttavat samaa `yksittaisetMaxAjo`-kiintiötä. MarketCheckin lisätietoja haetaan edelleen enintään `marketcheckExtraPerRun` (20) / ajo, nyt myös aiemmin haetuille ilman kommenttia (ei lisäkuluja).
+- Testi `engine-test.mjs` (rikastus / emojit -lohko): emojit 100 % pois, kuvauksen siivous ja raja, mailit (takuut pois, 0 ei tekstistä), eBay `mapDetail`, varusteet suomeksi, johdotus.
+
+## 3a2. MOPOT, SKOOTTERIT, MOOTTORIPYÖRÄT JA MÖNKIJÄT POIS (Patrik 15.12.2026)
+- Näitä ei koskaan näytetä eikä hinnoitella. `scripts/mopo.mjs` `onMopo()` (puhdas, ei importteja) hylkää, kun vPIC `VehicleType`/`BodyClass` (motorcycle, moped, scooter, off-road/ATV/UTV, low speed vehicle, golf cart), merkki (Harley-Davidson, Vespa, Polaris, Can-Am, Yamaha, Kawasaki, Club Car ym.) tai otsikko/malli (moped, scooter, motorcycle, dirt bike, ATV, UTV, golf cart ym.) viittaa niihin. Tavallista autoa ei hylätä pelkästä sanasta (Ford F-150 Harley-Davidson, RAM Quad Cab, Suzuki/Honda/Triumph-autot OK). Uusi merkki/sana lisätään `mopo.mjs`:ään ja testiin.
+- Paikat: eBay `mapDetail` (`x: &quot;mopo&quot;`), Facebook `reason()` (`&quot;mopo&quot;`), yöajon raw-suodatus VIN-dekoodauksen jälkeen (MarketCheck, auto.dev, edellisen ajon säilytetyt), julkaisusääntö (`c.mopo` → `julkaisuSyy` palauttaa null). `vin-decode.mjs` hakee nyt myös `VehicleType` (vanhoista välimuistiriveistä enintään 500 / ajo).
+- 0 mailin uudet / esittelyautot sallitaan kaikissa lähteissä (ks. 3a). Testi `engine-test.mjs` (0 mailia / mopot -lohko).
+
+## 3b. JULKAISUSÄÄNTÖ (MITKÄ AUTOT NÄKYVÄT SIVULLA) – LUKITTU 7.12.2026
+- Auto näytetään, jos **vähintään toinen** ehto täyttyy:
+  1. **Hinta:** loppuhinta Suomeen tuotuna (`total.mid`, kaikki kulut) **&lt;= Suomen vertailuhinta (`fiPrice`) × 1,15**.
+  2. **Harvinaisuus:** mallia / sukupolvea on Suomessa **alle 2 000 kpl** (Traficom M1+N1+N2; sukupolvi `GEN`-taulukosta, muuten koko malli) **tai** Suomen vertailuhintaa ei ole (`noCompare`).
+- Syy tallennetaan autolle kenttään `julkaisusyy` (`&quot;halvempi&quot;`, `&quot;max +15 %&quot;`, `&quot;harvinainen &lt; 2 000 kpl&quot;`, `&quot;ei Suomen vertailuhintaa&quot;`) ja käytetty kappalemäärä kenttään `julkaisuKpl`.
+- Koodi: `scripts/julkaisu.mjs` (`julkaisuSyy`), kappalemäärä `fetch-listings.mjs` `fleetGen()`, raja-arvot `config/settings.json` → `julkaisu` (`hintaKerroin` 1.15, `harvinainenRaja` 2000). `naytaKaikki` pidetään `false` (true ohittaa säännön, vain vianetsintään). `engine-test.mjs` tarkistaa rajatapaukset ja asetukset.
+- Älä muuta raja-arvoja ilman Patrikin lupaa. Facebook-autojen lisärajaus (`fbMax`, `fbMaxSavingPct`, hinnan järkevyys) ja eBayn esisuodatus (huutokauppa, osavaltio, vuosi) pysyvät ennallaan tämän säännön lisäksi (vuosiraja on 11.12.2026 alkaen 0 = ei rajaa).
+
+## 3c. EU-HINTALÄHTEET (DE/SE, 0 € – Patrik 11.12.2026)
+- **Kohdennus:** vain USA-mallit + vuosimalli (±1 v), joille ei ole Suomen vertailuhintaa (ei Verohallinnon päätöksiä tai &lt; 10 päätöstä, `fetch-listings.mjs` `euFor`). `EU.get()` jonottaa, `EU.refresh()` hakee ajon lopussa: **enintään `maxUudetMallitAjo` (10) mallia / yöajo**, 90 pv välimuisti (`data/eu_market.json`, lähteittäin `at` = eBay.de, `seAt` = Wayke).
+- **Wayke-kohdennus (Patrik 11.12.2026):** Wayke.se-haku tehdään vain malleille, joilla on **&lt; 10 Verohallinnon päätöstä JA joille Nettiauto-aineistosta (`data/nettiauto.json.gz`) ei löydy Suomen markkinahintaa** (`scripts/nettiauto-match.mjs` `fiMarket`: sama malli + käyttövoima, vuosi ±1/±2, km, teho ±20 %, ≥ 3 verrokkia). `fetch-listings.mjs` `euFor` → `EU.get(..., { noSe })`; `noSe`-vuosia ei haeta Waykesta (`refresh` `seYears`). eBay.de-kohdennus ja muut Wayke-asetukset (EKP-kurssi, 90 pv välimuisti, ≤ 10 mallia / yö, 15 s aikakatkaisu, virheensieto) ennallaan.
+- **Saksa:** eBay.de (Browse API, `EBAY_DE`, 0 € lisäkulu, yhteinen kiintiö). **AutoScout24.de EI ole käytössä:** sen robots.txt kieltää kaikilta boteilta hakusivut (`/lst?`, `/ergebnisse?`) ja `/listing-search-api/graphql`:n (tarkistettu 11.12.2026). Älä lisää AutoScout24-/mobile.de-haravointia eikä varapalvelun kautta kiertämistä; DE-lisähavainnot vain käsin `config/eu-verrokit.json` → `havainnot`.
+- **Ruotsi:** Wayke.se `/sok/&lt;merkki&gt;/&lt;malli&gt;/&lt;vuosi&gt;` (robots.txt ei kiellä, llms.txt kuvaa osoitteet; 1,5 s väli, ≤ 30 sivua / ajo). Kvdbil (kvd.se) on huutokauppa (tarjoukset, ei kiinteitä hintoja) → ei käytössä. SEK → EUR EKP:n päiväkurssilla (varalla `sekEur`).
+- **Wayke-tulokset 13.12.2026:** yöajo haki 3 Wayke-sivua ja sai 0 osumaa: suora haku palautti ei-200-vastauksen (todennäköisesti 403, ei varapalvelun avainta) ja 3 epäonnistumista lopettaa haun. Tilakoodia ei lokitettu. Nyt `makePageFetcher` lokittaa enintään 5 ei-200-vastausta (`EU-verrokit: Wayke HTTP …`) ja käsittelee 404:n tyhjänä tuloksena (tallentuu 90 pv välimuistiin, ei lasketa epäonnistumiseksi). Parseria ei ole muutettu: oikeaa HTML:ää ei voitu hakea. Katso seuraavan yöajon loki ennen parserin muutosta.
+- **Varapalvelu:** vain jos suora Wayke-haku saa 403/429 ja GitHub Secretsissä on `SCRAPFLY_API_KEY`, `SCRAPINGBEE_API_KEY` tai `FIRECRAWL_API_KEY` (≤ 8 kutsua / ajo). Avaimia ei kirjoiteta koodiin eikä lokeihin.
+- **Virheensieto:** jokainen haku try/catch + 15 s aikakatkaisu; 3 peräkkäistä epäonnistumista lopettaa Wayke-haun ajolta; virhe ei koskaan kaada yöajoa eikä tallennusta (`scripts/tallenna.sh` ennallaan).
+- Testi: `node scripts/eu-market.mjs --mock` (Wayke-fixtuurit, 403, 10 mallin raja), `node scripts/engine-test.mjs`. Wayke-sivun oikeaa rakennetta ei voitu testata kontista (proxy 403): `parseWayke` lukee JSON-LD:n tai varalla `/objekt/`-linkkien tekstin, ensimmäinen oikea yöajo vahvistaa.
+
+## 3d. EI-REKISTERÖITÄVÄT AUTOT: VAROITUS (Patrik 13.12.2026)
+- Autoille, joita ei voi rekisteröidä tieliikennekäyttöön Suomessa, näytetään punainen/oranssi varoitus **listakortissa ja avatussa ilmoituksessa** (&quot;Huomio: Ei ole rekisteröitävissä tieliikennekäyttöön Suomessa (soveltuu vain suljetulle alueelle, kilpakäyttöön tai vientiin EU:n ulkopuolelle).&quot;). **Vain varoitus:** autoa ei poisteta sivulta eikä laskureita, hintoja, veroja, julkaisusääntöä tai hakuehtoja muuteta (`scripts/price.mjs` ei saa käyttää tunnistusta; testi tarkistaa).
+- Säännöt `config/ei-rekisteroitavat.json` (`kaytossa`, `mallit`, `raskaatAlustat`, `ilmoitusFraasit`, `titleTilat`, `maxLeveysM` 2,55): Tesla Cybertruck, Ford Mustang Cobra Jet, Chevrolet COPO, Ford F-450/550/650, RAM (Dodge) 4500/5500, ilmoituksessa &quot;Off-Road Use Only&quot; / &quot;Track Only&quot; / &quot;Not Street Legal&quot;, title Junk / Certificate of Destruction / Parts Only / Non-Repairable, leveys yli 2,55 m (vain jos tieto on, MarketCheck `mx.wid` tuumina). Tunnistus `scripts/rekisterointi.mjs` `eiRekisteroitava()` (puhdas funktio, ei importteja); `fetch-listings.mjs` kirjoittaa syyn autolle kenttään `eiRek` ennen julkaisusääntöä; `listings.js` `eiRekHtml()` + `listings.css` `.eirek`.
+- eBay: `ebay-fetcher.mjs` `SCRAP_TITLE` suodattaa romutettavat title-autot jo haussa pois (suodatusta ei muutettu), joten title-sääntö koskee käytännössä vain muita lähteitä (esim. Facebook); varoitus ja suodatus eivät ole ristiriidassa.
+- Testi `engine-test.mjs` (ei-rekisteröitävät-lohko): Cybertruck + muut tunnistetaan, tavalliset mallit (Model Y, Mustang GT, F-150/250/350, RAM 1500–3500) eivät, kytkin, listings.js/css ja `price.mjs`-eristys.
+
+## 4. HISTORIARAPORTTI (2,00 € SUPER-RAPORTTI)
+- **Asiakashinta:** **2,00 €** (kertamaksu, ei tilausansaa). Tukkukulu alle 0,60 € (One Auto API *US Vehicle History Report Lite* + ilmaiset NHTSA vPIC, Recalls, Safety Ratings ja EPA).
+- **Ei etukäteishakuja:** Maksullinen API kutsutaan vasta onnistuneen maksun jälkeen (*on-demand*), ja tulos tallennetaan tietokantaan VIN-numerolla (uudelleenostot 0 € API-kululla).
+
+## 4 b. EBAY MOTORS US -LÄHDE
+- Haku `scripts/ebay-fetcher.mjs` (`fetchEbay()`), kytkentä `scripts/fetch-listings.mjs`, asetukset `config/settings.json` → `ebay`. Avaimet vain GitHub Secretsistä (`EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`): älä koskaan kirjoita niitä koodiin, lokeihin tai committeihin.
+- eBay-autot kulkevat saman `calc()`- ja `price.mjs`-putken läpi; eBay-lähdettä varten ei saa tehdä omia hinta- tai verokaavoja.
+- Browse API:n rajat: 10 000 tulosta / haku (siksi pilkonta), `limit` ≤ 200, yksi kategoria / haku, oletuskiintiö 5 000 hakua (+ `getItem`) + 5 000 `getItems`-kutsua / vrk. `getItems` palauttaa näillä avaimilla 403 (vaatii eBayltä erillisen oikeuden), joten tiedot haetaan `getItem`-kutsulla yksi ilmoitus kerrallaan. Älä nosta `ebay.*Max*`-rajoja yli eBayn kiintiön.
+- **eBayn käyttöehdot:** eBay-auton ilmoitussivulla näkyy aina alkuperäinen kohdelinkki (&quot;Näytä ilmoitus eBayssa&quot;, `ebayUrl`, muodostetaan vain numerosta) ja hinnan päivitysaika (`priceAt`), `listings.js` → `ebayBox()`.
+- **Osavaltiorajaus pidetään ennallaan (Patrik 7.12.2026):** eBay-autot noudattavat samaa rajausta kuin muut (`osavaltiot` + `marketcheckOsavaltiot`); `ebay.osavaltiot` jätetään tyhjäksi.
+- **Ei vuosimallirajaa eikä Clean Title -rajausta (Patrik 11.12.2026):** `settings.json` `minVuosi` 0 (aiemmin 2016) ja `fbMinVuosi` 0, `config/fbmp.json` `minYear` 0 → myös alle 2001 autot haetaan ja hinnoitellaan; ennen 2008 käyttöön otetun veroprosentti tulee moottorin vertailuverosta (`calc-vero.js` `oldRate`, `fetch-listings.mjs` `calc()` kun `taxCo2` = null). `ebay.vainPuhdasTitle` false: Rebuilt/Salvage/Flood-autot haetaan, title-tila tallennetaan autolle (`titleStatus`) ja näytetään ilmoitussivulla (&quot;Title (USA)&quot;); niitä ei verrata Suomen hintaan (`noCompare` + varoitus, kuten vaurioepäily). Romutettavat (junk, parts only, not repairable, dismantled, `SCRAP_TITLE`) jätetään aina pois. Muistissa (`data/ebay_items.json`) vuoden tai titlen takia hylätyt haetaan uudelleen. Mailiraja (`maxMailit`) ja `config/searches.json`:n mallikohtaiset vuosivälit (auto.dev/MarketCheck-kiintiöt) ennallaan.
+- Testaa muutokset ilman avaimia: `node scripts/ebay-fetcher.mjs --mock` ja `node scripts/fetch-listings.mjs --mock --ebay-mock` (repon kopiossa). Pelkkä `--mock` ei saa muuttua eBayn takia.
+
+## 4 b2. FACEBOOK MARKETPLACE (Patrik 11.12.2026)
+- `tools/fetch-fbmp.mjs` + `config/fbmp.json` + `.github/workflows/fbmp.yml` (joka 3. päivä). Tavoite **300–400 autoa sivulla**: `settings.json` `fbMax` 350, `fbmp.json` `queriesPerRun` 8, `maxPages` 2, `keepDays` 7, `maxAutotAjo` 400 (jaettu tasan hauille, Apify `maxItems` + `maxTotalChargeUsd`), `maxUsdAjo` 0,6 $ / ajo.
+- **Eräajo ja aikaraja:** hakujen aloitusten väliin satunnainen 2–4 s tauko (`viiveMs`), enintään `maxMinuutit` 25 min (uusia hakuja ei aloiteta viimeisten 3 min aikana, kesken oleva Apify-ajo pysäytetään `abort`-kutsulla ja sen keräämät ilmoitukset tallennetaan), workflow-vaiheen `timeout-minutes` 30.
+- **Ei esto- tai tunnistuksen kiertoa:** ei User-Agent-/proxy-kierrätystä tai muuta Facebookin estojen ohittamista. Jos haku epäonnistuu, se ohitetaan ja ajo tallentaa sen, mitä saatiin. Älä lisää kiertokeinoja.
+- **Budjetti:** curious_coder ≈ 0,0015 $ / ilmoitus → 400 ilmoitusta ≈ 0,6 $ / ajo ≈ 6 $ / kk. Apifyn ilmainen kiintiö 5 $ / kk jaetaan Nettiaudon kanssa (Nettiauto 4,30 $), ja tili oli täynnä 10.12.2026 (5,07 / 5 $) → FB palautti 0 autoa. `stopAtUsagePct` 90 pysäyttää haut. 300–400 autoa vaatii käytännössä maksullisen Apify-tason tai pienemmän Nettiauto-budjetin (Patrikin päätös).
+
+## 4 c. NETTIAUTO- JA VERO-AJOT (AUTOMAATTISET, 7.12.2026)
+- **Budjetti (Patrik 8.12.2026): enintään 4 € (4,30 $) / kalenterikuukausi Apifyyn yhteensä.** Laskuri `data/nettiauto_state.json` → `usd.&lt;kk&gt;` (`pika`, `taysi`), asetukset `config/nettiauto.json` → `budjetti`. Uusien mallien pikahaulle varattu 2 € (2,15 $) etusijalla; täysi ajo saa käyttää vain varauksen ulkopuolisen osan, enintään 2 € (2,15 $) / ajo. Jokainen Apify-ajo käynnistetään kulukatolla (`maxTotalChargeUsd`), joten katto ei ylity kesken ajon. Kun raha on käytetty, Apifya ei kutsuta ennen seuraavaa kuuta. Älä nosta rajoja ilman Patrikin lupaa.
+- **Nettiauto täysi ajo:** `.github/workflows/nettiauto.yml`, cron `15 1 1 * *` = **kerran kuussa**, kuun 1. päivä klo 3.15 Suomen talviaikaa (kesällä 4.15). Hakee kaikki sivun mallit (`tools/fetch-nettiauto.mjs`, Apify `automation_craft/nettiauto-scraper`, `maxItems` 1400 ≈ 2,1 $). Käynnistyy myös, kun `config/nettiauto.json` muuttuu mainissa (sama budjetti).
+- **Uusien mallien pikahaku:** joka yö `listings.yml`:ssä ennen ilmoitusten laskentaa (`fetch-nettiauto.mjs --uudet`, ei push-ajoissa, ei kuun 1. päivänä). Vain mallit, joilla ei ole Nettiauto-dataa. Rajat `config/nettiauto.json` → `uudetMallit`: 3 mallia ja 150 autoa / yö, sama malli uudelleen vasta 30 pv päästä.
+- **Ulkomaiset ja verottamattomat Nettiauto-ilmoitukset + harvinaiset mallit (Patrik 15.12.2026, Lamborghini Urus):** Nettiautossa on myös ulkomailla myytäviä autoja (alue &quot;Suomen ulkopuolella&quot;, esim. Lamborghini Tallinn) ja Suomessa verottamattomia. Niiden hinnasta puuttuu Suomen autovero, joten ne **otetaan mukaan kaikkeen Nettiauto-tiedon käyttöön muunnettuina**: `scripts/nettiauto-match.mjs` `ulkomainen()` (tunnistus: `country` ≠ FI, alue, sanat verottamaton/veroton/verot maksamatta …; `tools/fetch-nettiauto.mjs` tallentaa `country`, `abroad`, `taxFree`) ja `naHinta()` = takaisinmaksukaava `hinta / (1 + maan ALV) × 1,255 / (1 − kohdeauton veroprosentti)` (ALV `config/eu-verrokit.json` → `alv`, tuntematon maa 21 %, Suomessa verottamaton 25,5 %). Ilman veroprosenttia ulkomainen ilmoitus jätetään pois (ei koskaan raakahintaa). Käyttö: `tools/valuation.mjs` `tier2(..., { adjust })` (ilman `adjust`ia pois; ikä/km-kulmakertoimet vain Suomen verollisista), `fiMarket(by, car, alv)` (`nUlk`). **Harvinaiset mallit:** kun verotusarvo tulee vähistä päätöksistä / takaisinmaksusta / tuontihinnasta (`method` asetettu, ei yleinen malli eikä `taso2Mallit`), `fetch-listings.mjs` yhdistää saman mallin, käyttövoiman ja tehon Nettiauto-arvion (≥ 3 ilmoitusta, suhde 0,5–2) käänteisvarianssilla (`mKey` + `+nettiauto`, `method.na`). `noCompare` ja julkaisusääntö ennallaan. **Pikahaku** järjestää puuttuvat mallit sivun autojen ostohintojen summan mukaan (kalleimmat ensin, `siteWeight`); monisanaiset merkit (Land Rover …) tunnistetaan oikein (`have.has(norm(m))`). **Täysi ajo** säilyttää aiempien mallien rivit, joita uusi ajo ei palauttanut (Apify lukee yli 1 500 auton haun halvimmasta alkaen, `maxItems` katkaisee kalliit). Testi `engine-test.mjs` (Nettiauto ulkomaiset -lohko).
+- **Tuntematon mallinimi** (Nettiauto hylkää koko haun): skripti lyhentää nimen (Ford F-250 Super Duty → Ford F-250) tai poistaa sen ja käynnistää haun uudelleen (enintään `maxHylkays` 15, 0,01 $ / kerta). Hylätyt nimet, kokeillut mallit ja kulutus / kk: `data/nettiauto_state.json`.
+- **Apify-tilin oma kuukausiraja (Free-taso 5 $ / laskutuskausi, 8.12.2026):** skripti lukee ennen jokaista ajoa `GET /users/me/limits` ja rajaa kulukaton tilin jäljellä olevaan rahaan. Jos tili on täynnä (403 `platform-feature-disabled` tai ajo ABORTED &quot;maximum usage&quot;), Apifya ei kutsuta eikä uudelleenyritetä; pikahaku ohitetaan (exit 0), täysi ajo päättyy virheeseen ilman datan korvaamista. 4xx-virheitä ei yritetä uudelleen (paitsi 408/429). `nettiauto.yml`:n Tallenna-vaihe ajetaan aina (`if: always()`), jotta kulutus ja hylätyt mallinimet jäävät talteen myös epäonnistuneesta ajosta.
+- **Vanha data säilyy aina:** täysi ajo ei korvaa dataa, jos autoja &lt; 50 tai &lt; 50 % edellisestä; pikahaku vain lisää (merge); Apify-virhe → skripti päättyy ennen kirjoitusta; pikahaun virhe ei estä yöajoa (`continue-on-error`).
+- **Vero:** `.github/workflows/vero.yml`, cron `40 3 20 * *` = kuun 20. päivä klo 5.40 (talviaika). `tools/fetch-vero.py` hakee kuluvan ja edellisen vuoden taulukot vero.fi:stä, korvaa tiedoston vain jos sha256 muuttui ja lataus + jäsennys onnistuivat. Virhe → mitään ei kirjoiteta, vanhat `data/vero/*.json.gz` säilyvät.
+
+## 5. SKAALAUTUVUUS JA KANSAINVÄLISYYS (500 000+ AUTON VALMIUS)
+- Pidä korttilista kevyenä (CDN + 48 auton sivutus) ja hae autot aina yhden selkeän hakufunktion kautta (valmius siirtää tausta myöhemmin Cloudflare D1 -tietokantaan).
+- Tallenna jokaiselle autolle lähtömaa (`origin_country`, esim. `US`, `JP`, `DE`, `SE`) tulevia kansainvälisiä lähteitä ja maakohtaisia tulli-/verosääntöjä varten.
+
+## 6. PULL REQUESTIT JA AUTOMAATTINEN MERGE (Patrik 11.12.2026)
+- Aina kun avaat uuden Pull Requestin ja `node scripts/engine-test.mjs` on tulostanut `OK` (sekä muut kohdan 1 testit, jos muutos niitä vaatii), ota PR:lle heti käyttöön GitHubin automaattinen merge, jotta se yhdistyy `main`-haaraan heti kun GitHubin tarkistukset ovat vihreitä:
+  - Komento: `gh pr merge &lt;numero&gt; --auto --merge`. Jos `gh pr` ei toimi (esim. Claude-pilvisessio sallii vain REST-kutsut): `gh api -X PUT repos/ayritys11-svg/xauto-data/pulls/&lt;numero&gt;/ccr/auto_merge -f merge_method=merge`.
+  - Jos testi ei mene läpi, älä ota automaattista mergeä käyttöön: korjaa ensin tai kerro Patrikille.
+- **PR-testityönkulku (11.12.2026):** `.github/workflows/pr-test.yml` ajaa jokaisesta Pull Requestista työn **`engine-test`** (`node scripts/engine-test.mjs`). Älä lisää sille `paths`-rajausta äläkä poista sitä: se on pakollisen tarkistuksen pohja. Kun Patrik on asettanut `engine-test`:n `main`-haaran Branch protection -sääntöön pakolliseksi, automaattinen merge odottaa sen vihreää tulosta. Ennen sitä (ilman pakollista tarkistusta) auto-merge yhdistää PR:n heti, ja paikallinen `engine-test.mjs` on ainoa portti.
+- **Yöajojen tallennus ja deploy key (13.12.2026):** mainin ruleset (id 29320001) vaatii `engine-test`-tarkistuksen, joten botin push `GITHUB_TOKEN`illa hylätään (GH013). Datan tallentavien työnkulkujen `actions/checkout` käyttää `ssh-key: ${{ secrets.DEPLOY_KEY }}`: deploy key (kirjoitusoikeus, Settings → Deploy keys) on rulesetin ohituslistalla (Always allow). Salaisuus `DEPLOY_KEY` = deploy keyn yksityinen avain; jos se puuttuu, checkout käyttää tavallista tokenia (ja push hylätään kuten ennen). Älä lisää avainta koodiin tai lokeihin.
+- **Golden ja aineisto CI:ssä:** testi vertaa repon omaan `data/`-aineistoon. Jos PR päivittää moottorin aineistoa (`data/same.json`, `analog.json`, `p_table.json`, `co2_*.json`, `epa_co2.json`, `autovero_core.json`), luo golden uudelleen samassa PR:ssä muuttamattomalla koodilla (kohta 1), muuten `engine-test` punainen ja merge pysähtyy.
+
+## 7. JÄRJESTELMÄKARTTA (`jarjestelmakartta.html`) – PAKOLLINEN PÄIVITYSSÄÄNTÖ (Patrik 11.12.2026)
+- `jarjestelmakartta.html` on Patrikin selkokielinen Mind Map siitä, miten järjestelmä toimii ja miten auton loppuhinta lasketaan (6 päähaaraa: työkalut, lähteet ja julkaisusääntö, ostohinta ja marginaalit, tulli ja EU-muutostyöt, verotusarvo ja autovero, historiaraportti).
+- **Aina kun mikä tahansa laskukaava, prosentti, marginaali, lähde, työkalu tai työnkulku muuttuu missä tahansa PR:ssä, päivitä myös `jarjestelmakartta.html` vastaamaan uutta tilaa ennen PR:n avaamista.** Sama koskee uutta tai poistuvaa Actions-työnkulkua, API-palvelua ja `config/`-tiedostoa.
+- Luvut (prosentit, euromäärät, rajat, kurssit, päällä/pois-tilat) haetaan sivulle `fetch`-kutsulla asetustiedostoista (`LAHTEET`-lista sivun skriptissä: `config/settings.json`, `config/rates.json`, `data/report-config.json`, `config/nettiauto.json`, `config/carspecs.json`, `config/eu-verrokit.json`, `config/epa-phev.json`, `config/kokonaismassa.json`). **Älä kovakoodaa lukuja tekstiin**: käytä merkintää `{{tiedosto.polku|muoto}}` (esim. `{{s.palvelumaksu|eur}}`). Kovakoodattua tekstiä on vain selitys. Uusi asetustiedosto lisätään `LAHTEET`-listaan, ja vain julkisesti haettavia, salaisuuksista vapaita tiedostoja saa lisätä (repo on julkinen).
+- Älä kirjoita sivulle salaisuuksia, avaimia tai sisäisiä osoitteita. Kerro sivulla &quot;Huom:&quot;-huomautuksella, jos jokin asia on ristiriidassa koodin kanssa tai sitä ei löydy koodista.
+- Tarkista muutoksen jälkeen, että kaikki `{{...}}`-polut löytyvät asetustiedostoista (sivu näyttää puuttuvan luvun punaisena &quot;ei saatu&quot;) ja päivitä tämän tiedoston ja `KARTTA.md`:n maininnat tarvittaessa.
+- **Tilannekuva (`tilannekuva.html`, Patrik 15.12.2026, STAATTINEN 15.12.2026 iltapäivä):** yksi koontisivu neuvonantajalle (https://ayritys11-svg.github.io/xauto-data/tilannekuva.html). **Sivu on generoitu, älä muokkaa käsin:** `node scripts/build-tilannekuva.mjs` upottaa valmiiksi HTML:ään (ei JavaScriptiä, ei &quot;Ladataan...&quot;-tekstiä) kaikki juuren `.md`-tiedostot (CLAUDE.md, KARTTA.md, TUOMIOISTUIN.md, README.md ensin, uudet `.md`-tiedostot löytyvät itsestään), `config/settings.json`, `config/rates.json`, `data/report-config.json` ja 25 uusinta committia (`git log`). **Pakollinen:** aina kun muutat jotain näistä tiedostoista, aja skripti ja commitoi `tilannekuva.html` samassa PR:ssä. Varmistus: `.github/workflows/tilannekuva.yml` rakentaa sivun uudelleen mainissa, kun `*.md`, nämä asetukset tai skripti muuttuvat, sekä kerran päivässä (commit-loki; push deploy keyllä, `[skip ci]`), ja `pr-test.yml` ajaa `build-tilannekuva.mjs --check` (rakenne, ei JS). Uusi julkinen asetustiedosto lisätään skriptin `ASETUKSET`-listaan. Älä lisää sinne salaisuuksia äläkä isoja `data/`-tiedostoja.
+
+## 8. 24/7-SYVÄSKANNERI, TUOMIOISTUIN JA @MAIN-JULKAISU (Patrik 15.12.2026)
+- **Botti ei koskaan muuta mitään:** `scripts/audit-bot.mjs` + `.github/workflows/audit-bot.yml` (oikeudet `contents: read`, `issues: write`, `actions: read`; ei deploy keytä, ei pushia). Ainoa kirjoitus: Issue **&quot;AutoVelo 24/7 Tuomioistuin &amp; Tilanneraportti&quot;** (runko korvataan joka ajolla; kommentti vain, kun ilmestyy **uusi kriittinen** havainto). Älä koskaan lisää botille koodin, datan, asetusten, WordPressin tai GitHubin asetusten muutoksia, automaattista korjausta tai PR:ien avaamista. Itsetesti tarkistaa tämän.
+- **Ajot:** Suomen aikaa 07:30, 14:30, 21:30 + `workflow_dispatch`. GitHubin cron on UTC:ssä: talviaika `30 5,12,19 * * *`, kesäaika `30 4,11,18 * * *`; skripti (`--ajastus`, `ajastusOK`) ohittaa väärän vuodenajan cronin. Ajastetut ajot voivat viivästyä 5–30 min.
+- **Tarkistukset (A–E):** sivusto (latausaika, viewport, PageSpeed mobiili, kuvat, sisäiset linkit, @main vs. lukittu sha, jsDelivr = repon main), autokanta (`data/listings.json` + `data/x`: nollahinnat, hintakerroin, verotusarvo / ostohinta, veroprosentti &gt; 50 %, säästö, km, kuvat, origin_country, tuplat, julkaisusäännön rajat), lähteet (EKP, Tullin kuukausikurssi, Vero/Nettiauto/EPA/Traficom/eBay/EU-verrokkien ikä GitHub API:sta, viranomaissivujen saatavuus, epäonnistuneet Actions-ajot 48 h), SEO/luottamus/laki (domain, noindex, title, meta, canonical, OG, h1, tietosuoja, ehdot, yhteystiedot, Y-tunnus, CTA, keskeneräiset tekstit, robots.txt, sitemap), sokeat pisteet (`IDEAT`, S-01…, enintään `ideoitaPerRaportti` 3 / ajo, sama idea aikaisintaan `ideaToistoPv` 7 pv päästä). Raja-arvot `config/audit-bot.json` ovat vain hälytysrajoja, ne eivät muuta hintoja.
+- **Luvat (helppo tapa 15.12.2026):** jokaisen idean alla on Issuessa kaksi rastiruutua &quot;Kyllä, tee tämä (S-xx)&quot; / &quot;Ei kiitos (S-xx)&quot;: Patrik rastii, botti lukee rastit rungosta (`lueRastit`, runko luetaan uudelleen juuri ennen kirjoitusta, ettei rasti häviä) seuraavalla ajolla. Patrik voi myös sanoa Claudelle &quot;kyllä S-05&quot;. Vanha tapa (kommentti `LUPA S-xx` / `EI S-xx`, vain omistaja) toimii edelleen. Botti merkitsee päätöksen raporttiin, mutta toteutus tehdään vain, kun Patrik pyytää Claudea. Botin tila (ajo nro, edelliset havainnot, näytetyt ideat, päätökset) on Issuen rungossa piilokommenttina `audit-tila`, ei repossa.
+- **Ennen julkaisua (Patrik 15.12.2026):** sivustolla ei vielä ole asiakkaita eikä myyntiä; domain, yhteystiedot ja ehdot tehdään myöhemmin. `config/audit-bot.json` `sivustoJulkaistu: false` → `ennenJulkaisua`-listan havainnot (domain, noindex, robots, tietosuoja, ehdot, yhteystiedot, Y-tunnus, keskeneräiset tekstit) näytetään vain tiedoksi &quot;(ennen julkaisua)&quot;, ja ideat S-01/S-03/S-06 (`julk: true`) eivät nouse. Vaihda `true` julkaisupäivänä.
+- **Tuomioistuin Clauden harkinnalla (Patrik 15.12.2026):** Claude saa ajaa `TUOMIOISTUIN.md`:n itsenäisesti, kun näkee sen tarpeelliseksi (iso muutos, ristiriita, uusi kriittinen löydös), mutta säästää tokeneita: lyhyt muoto, ei rutiinina. Ei lupaa = ei muutoksia pätee edelleen.
+- **Botin silmät (Patrik 15.12.2026):** (1) `osaK`: jokaisen auton kuva tarkistetaan kiertävällä otoksella (`rajat.kuviaAjo` 300 / ajo, GET `Range: bytes=0-0`; koko kanta noin 18 ajossa, ~6 pv). (2) `scripts/audit-render.mjs` (Playwright, GitHub-ajon Chrome, `audit-bot.yml`-vaihe `continue-on-error`): ajaa repon etusivun, Autot-sivun ja laskurin puhelimen näkymällä (390 px, 2x, suoritin hidastettu 4x) paikallista kopiota vasten, koska WP.com estää headless-selaimen itse sivustolta; mittaa korttimäärän, JS-virheet, vaakaylivuodon, kuvien latautumisen ja ensimmäisen sisällön ajan (`rajat.renderMs`). Tulos `/tmp/audit-render.json` → `osaR`. Ei kirjoita repoon. (3) Lakitarkistuslista `D-laki-lista`: 8 asiaa sanahaulla sivuilta ja ehtosivuilta; EI ole juristin lausunto. (4) PageSpeed mitataan sekä julkaistulle sivulle että `/?esikatselu`-osoitteelle (mainin koodi) ennen julkaisua.
+- **Kulut 0 €:** vain ilmaiset julkiset osoitteet; PageSpeed Insights ilman avainta tai valinnaisella ilmaisella `PSI_API_KEY`-salaisuudella. Älä lisää maksullisia API-kutsuja (Apify, eBay-kiintiö, MarketCheck, auto.dev) botille.
+- **Testit:** `node scripts/audit-bot.mjs --selftest` (myös `pr-test.yml`), `node scripts/audit-bot.mjs --offline --dry` (raportti repon tiedostoista ilman verkkoa ja Issueta). Uusi tarkistus tai idea lisätään itsetestiin.
+- **Tuomioistuin (`TUOMIOISTUIN.md`):** 6-ääninen tarkastusprotokolla (ensiostaja, vero/tulli/katsastus, konversio, SEO, juristi, päätuomari). **Ei lupaa = ei muutoksia:** päätuomari kysyy luvan ennen toteutusta. Ajetaan pyynnöstä Claudessa (&quot;Aja TUOMIOISTUIN.md …&quot;).
+- **JULKAISUHAARA (Patrik 15.12.2026, KORVAA alla olevan &quot;jokainen PR suoraan tuotantoon&quot;):** WordPress-sivut lataavat koodin `@julkaisu`-haarasta. **main = esikatselu:** lisää sivun osoitteeseen `?esikatselu`, niin lataaja käyttää `@main`ia. Julkaisu: `.github/workflows/julkaise.yml` (Actions → &quot;Julkaise sivustolle&quot;, workflow_dispatch) ajaa `engine-test.mjs` + audit-botin itsetestin ja siirtää vasta sitten `julkaisu`-haaran mainiin (tai annettuun sha:han = **paluu vanhaan versioon**), sitten `scripts/cdn-purge.sh julkaisu` tyhjentää ja tarkistaa jsDelivrin. Claude ajaa julkaisun PR:n viimeisenä vaiheena, kun esikatselu on tarkistettu: `gh api -X POST repos/ayritys11-svg/xauto-data/actions/workflows/julkaise.yml/dispatches -f ref=main`. `julkaisu`-haara ei ole rulesetissä (vain main), älä commitoi siihen käsin. Isot `data/`-tiedostot tulevat laskurille aina mainista (`.xac data-data`, `calc.js` `XAB`; koodi ja config `data-base`-haarasta, `XBASE`), autolista raw.githubusercontent mainista kuten ennen, joten yöajojen data näkyy heti. Audit-botti raportoi `A-julkaisu` (montako sivun tiedostoa odottaa julkaisua, varoitus &gt; 3 pv) ja vertaa jsDelivr @julkaisu = GitHubin julkaisu. `cdn-purge.yml` purgettaa edelleen @mainin (esikatselu).
+- **WordPress @main (15.12.2026):** Etusivu (page 33, block 1), Autot (page 4) ja Autoverolaskuri (page 28, myös `data-base`) lataavat tiedostot `cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@main/`. **Jokainen mainiin mergetty PR menee siis suoraan tuotantoon** ilman käsin tehtävää sha-päivitystä. jsDelivr pitää haaran tiedostoja CDN:ssä jopa 12 h; `.github/workflows/cdn-purge.yml` tyhjentää CDN:n (purge.jsdelivr.net) heti, kun sivun tiedosto muuttuu mainissa, ja tarkistaa sisällön. Kävijän selaimen välimuisti ei tyhjene purgella: jsDelivr lähettää @main-tiedostoille `cache-control: max-age=604800, s-maxage=43200` (selain 7 vrk, CDN 12 h; mitattu cdn-purge-ajossa 15.12.2026). Siksi sivuilla on **VELO @main -lataaja** (pieni inline-skripti): se lisää CSS- ja JS-tiedostot `?v=&lt;10 min jakso&gt;`-parametrilla (`Math.floor(Date.now()/6e5)`), joten selain hakee uuden version viimeistään 10 min välein; jsDelivr palvelee `?v=`-osoitteet normaalisti. Laskurisivulla lataaja asettaa `.xac`:lle `data-v`, ja `calc.js` (`XAUTO_V`, `XVQ`, `XVQ2`) lisää saman parametrin laskurin omiin koodi- ja asetustiedostoihin (calc-*.js, calc.html, scripts/*.mjs, config/*.json), ei isoihin `data/`-tiedostoihin. Ilman `data-v`:tä (yöajo, vanha sivu) osoitteet pysyvät ennallaan. Lataajassa ei saa olla kahta peräkkäistä et-merkkiä (WordPress rikkoo ne). Lataajassa on varaversio `F` (`@&lt;sha&gt;`, 15.12.2026 = e673fee): jos @main-tiedosto ei lataudu (jsDelivr palautti heti pushin jälkeen hetkellisesti 403, `max-age=60`), ladataan F. Hätäpaluu: vaihda lataajan `B` samaksi kuin `F` kaikilla kolmella sivulla. Audit-botti lukee lataajan `B`:n (`A-lataaja-*`).
+
+- **Kevyt etusivudata (Patrik 15.12.2026):** `scripts/etusivu.mjs` kirjoittaa `data/etusivu.json` (12 autoa + `count`, `partial`-lippu ladattaessa) yöajojen lopussa; `listings.js` piirtää etusivun kortit siitä heti ja koko data (`data/listings.json`) täydentää haun ja suodattimet. Ulkoasu ei muutu. `etusivu.mjs` `valitse()` pitää olla sama valinta kuin `listings.js` `featured()`: muuta molempia yhdessä. Syy: koko datan jäsennys (9,4 Mt) jumitti pääsäiettä (LCP ~13 s).
+- **Hintakaranteeni S-04 (Patrik 15.12.2026):** `fetch-listings.mjs` merkitsee autolle `hintaTarkistus` (kerroin), kun `autovero.VLo` &gt; `settings.json` → `karanteeni.kerroin` (2,5) × ostohinta. Vain merkintä: hintoja, veroja ja julkaisusääntöä ei muuteta. `listings.js` näyttää kortilla ja ilmoituksessa huomautuksen &quot;Hinta tarkistetaan&quot; eikä nosta autoa etusivulle (`featured()` ja `scripts/etusivu.mjs` sama suodatus). `karanteeni.kaytossa: false` poistaa.
+- **S-15 / S-18 (Patrik 15.12.2026):** etusivun kaksi ensimmäistä korttikuvaa ladataan heti (`loading=eager`, `fetchpriority=high`, `featured()`), muut lazy. Ilmoituksessa `tarkBox()` näyttää &quot;Hinta tarkistettu &lt;aika&gt;&quot; (eBay `priceAt`, muuten datan päivitysaika) ja ilmoituksen iän (`listedAt`). S-17: UKK-sivu on WordPressissä luonnoksena (page 841, slug ukk-2, FAQ-skeema), julkaistaan kun sivusto avataan.
+- **Julkaisu suoraan oikealle sivustolle (Patrik 15.12.2026, KORVAA esikatselusäännön):** ei esikatselua eikä erillistä valmistelusivua. Kun sivun tiedosto (listings.*, home-search.*, calc*, scripts/verotusarvo|mods|teksti.mjs, config/settings|epa-phev|kokonaismassa.json, img/) yhdistyy mainiin, `julkaise.yml` käynnistyy itse (push + paths), ajaa engine-testin ja audit-botin itsetestin ja siirtää `julkaisu`-haaran mainiin. Claude ei enää odota esikatselumittausta eikä aja julkaisua käsin PR:n jälkeen (käsiajo on vain hätäpaluuseen: `julkaise.yml` + vanha sha). `?esikatselu` toimii yhä, mutta sitä ei vaadita. Testit (engine-test, selftest) ennen mergeä ovat ainoa portti.
+</pre>
+</section>
+<section id="f-KARTTA-md">
+<h2>KARTTA.md</h2>
+<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/KARTTA.md">KARTTA.md</a>, 30216 merkkiä</div>
+<pre># KARTTA.md – Xauto-data-projektin arkkitehtuuri ja tiedostokartta
+
+## 1. Yleiskuva ja laskentamoottori
+- **`calc.js` (~260 riviä) + `calc.html` + `calc.css`:** Autoverolaskurin lomakenäkymä: lomakkeen luku (`KW`, `KM`, `CC`, yksiköt), CO₂-lähteen valinta ja versionvalinta (`forced`-muisti), tarkkuusraportti (`buildReport`, `reportHtml`) ja tulosten näyttö. Ei enää omia verotusarvokaavoja. Lataa apumoduulit `calc-data.js`, `calc-co2.js` ja `calc-vero.js` itse samasta osoitteesta (`data-base`), joten WordPress-sivuun ei tarvita muutoksia.
+- **`calc.js` – lisäosat (13.12.2026):** `extras()` (muutostyöt, valomuutoksen osat, ennen 2001 todistus, CARB-huomautus; `scripts/mods.mjs` + `verotusarvo.mjs` `import()`illa), massaehdotuksen EPA-testipaino (`gvwrFor`/`etwLookup`) ja kilometrikorjaus (`kmKorjaus`) kutsun `calc()` lopussa. Latauslista `XP`.
+- **`scripts/verotusarvo.mjs` `kmKorjaus` (13.12.2026):** mittarilukema vs. 18 000 km/v × ikä, suojarajat ääripäille, erittely `autovero.kmAdj` (yöajo `fetch-listings.mjs`, `listings.js`, `calc.js`). Asetukset `config/settings.json` → `kilometrikorjaus`.
+- **`scripts/traficom-malli.mjs` (14.12.2026):** Traficom-kappalemäärät kahdella tasolla. `perusMalliKanta()` (vPIC Model tai puhdistettu teksti → perusmalli), `kokoMalliKpl()` = &quot;Koko malli Suomessa&quot; (`fleetModel`), `versioTunnus()` + `samaMalliKpl()` = &quot;Sama malli Suomessa&quot; (`fleet`, aina &lt;= koko). Käyttö `fetch-listings.mjs` `perusOf`/`fleetKoko`/`fleetDetail`; autolle tallentuu `perusMalli` (null = täysin tunnistamaton → &quot;Ei tiedossa&quot;). Ei importteja. `scripts/vin-decode.mjs` hakee nyt myös vPIC `Model` (vanhat rivit päivittyvät ≤ 500 / ajo).
+- **`scripts/mittarilukema.mjs` (14.12.2026):** tuntematon (null / undefined / tyhjä) mittarilukema: autolle `km: null`, `kmPuuttuu`, `kmOletus`, laskenta käyttää tyypillistä ajoa (kmVuosi × ikä), `listings.js` `kmTxt()` näyttää &quot;–&quot;. **Vahvistettu 0** (lähde ilmoitti numeron 0): `km: 0`, `kmVahvistettu: true`, laskenta 0 km, näyttö &quot;0 km&quot;. Lähteen pitää välittää puuttuva lukema nullina (ebay-fetcher `mOk`/`milesOk`, fetch-fbmp null). Haut sallivat 0 mailia (14.12.2026): MarketCheck `miles_range` ja auto.dev `retailListing.miles` 0–max, FB `reason()` hylkää vain yli `maxMiles`.
+- **`calc-data.js` (vaihe 1, 2026-12):** Puhtaat apufunktiot ilman kaavoja: muotoilu (`fmt`, `fmtp`), HTML-suojaus (`esc`), aineistotiedostojen nimet (`FILES`) ja aineiston haku (`load`). Julkaisee globaalin `XAUTO_DATA`. `calc.js` lataa sen itse samasta osoitteesta kuin `calc.html` (`data-base`), joten WordPress-sivuun ei tarvita muutoksia.
+- **`calc-co2.js` (vaihe 2, 2026-12):** CO₂-haut puhtaina funktioina ilman lomaketta: `lookupCo2` (Verohallinnon CO₂-taulukko), `epaLookup` (USA:n EPA-arvot, teho kW:na 5. parametrina), `empP` (aiempien päätösten verotusarvoprosentti) ja `estCo2` (CO₂-arvio moottorin tiedoista). `massCo2` (9.12.2026): laskennallinen CO₂ kokonaismassasta ja käyttövoimasta (Verohallinnon taulukko, × 1,5 kun teho/massa ≥ 0,15), myös `XAUTO_ENGINE()`:ssä. `massHint` (10.12.2026): laskurin kokonaismassaehdotus (CarSpecsAPI-välimuisti `data/carspecs_cache.json` → `config/kokonaismassa.json`, aineisto `set({km,cs})`, `calc.js` lataa molemmat itse, virhe ei estä laskuria). Laskuri (`calc.js`) ei enää käytä EPA-arvoa tai EPA-kulutusta veroprosenttiin: USA-yksiköillä kokonaismassa on pakollinen, EU-yksiköillä massaa käytetään, jos rekisteristä ei löydy CO₂:ta ja massa on annettu. Julkaisee globaalin `XAUTO_CO2()`, joka palauttaa nämä + `set({epa,pt,c2,cm})` aineistolle. `calc.js` antaa lomakkeen arvot (teho `KW()`, `CC()` jne.) parametreina.
+- **`calc-vero.js` (vaihe 3, 2026-12):** Verotusarvolaskenta siirrettynä sanasta sanaan: `makeAutovero` (`rate` = veroprosentti CO₂-taulukoista, `estimate` = verotusarvo ja vaihteluväli (14.12.2026: ikäpolynomin räjähdyssuoja `ageCap`, `my` = mallivuosi ikäluokkaan), `oldRate` = ennen 2008 Verohallinnon ikäluokkataulukko 29/32/35/38 %, `MAX_P` = 50 % yläraja kaikille poluille, 14.12.2026), `anResolve` (mallinimen tulkinta), `anP` (lähimmän päätöksen prosentti), `sameCar` (saman auton aiemmat päätökset), `anEst` + `anReg` (harvinaisten mallien arvio ja ridge-regressio), `optionsOk` (10.12.2026: lisävarusteet vain ≤ 24 kk vanhoille, sama sääntö kuin `scripts/verotusarvo.mjs` `optionsAllowed`; laskuri näyttää sen tuloksessa), `veroNames` (merkkialiakset: RAM-auto haetaan myös Verohallinnon nimellä DODGE &quot;RAM 1500&quot;, 7.12.2026; käytössä `estimate`-, `anP`- ja `sameCar`-hauissa, tulos kertoo nimen `vMake`/`vModel`). Julkaisee globaalin `XAUTO_VERO()`, joka palauttaa nämä + `set({an,same})` aineistolle. Ei lomaketta eikä DOM:ia.
+- **Moottorirajapinta (ei enää riviriippuvuuksia):** `calc.js` julkaisee `XAUTO_ENGINE()`-funktion, joka palauttaa laskentamoottorin (`set`, `M().rate/estimate`, `epaLookup`, `anP`, `lookupCo2`, `sameCar`, `empP`, `anResolve`) ilman lomaketta. `scripts/engine.mjs` ajaa Nodessa `calc-data.js` + `calc-co2.js` + `calc-vero.js` + `calc.js` ja kutsuu tätä. Ainoat sopimukset: nimet `XAUTO_ENGINE`, `XAUTO_DATA`, `XAUTO_CO2`, `XAUTO_VERO` ja `XAUTO_HEADLESS` (Node-tila) sekä `set()`-avaimet. Yöajo (`scripts/fetch-listings.mjs`) ja `tools/valuate.mjs` käyttävät `loadEngine()`-funktiota.
+- **Regressiotesti:** `node scripts/engine-test.mjs` ajaa moottorin 12 autolla (156 tulosta, päivä kiinnitetty) ja vertaa `tests/engine-golden.json`-tiedostoon. Lisäksi **kultainen testipaketti**: 15 USA-autoa (F-150 V8 ja King Ranch, RAM 2500 N2, viritetty RAM 1500, Challenger 2018, Charger 2012, Mustang 2019/2024/1999, Grand Cherokee 4xe, Corvette, Bronco, Wrangler JL, Tahoe 2006, Tesla) koko hintaerittelyllä `scripts/price.mjs`:n kautta → `tests/price-golden.json`. RAM-autot ajetaan ilmoituksen nimellä (RAM 1500), ja golden näyttää Verohallinnon nimen (`vero`). Golden sisältää myös tullin, valmistusmaan ja `usSave`-säästön (päivitetty 7.12.2026 uusiin tullisääntöihin), ja testi tarkistaa `madeIn()`:n (vPIC voittaa VIN:n). Testi tarkistaa myös Tullin kurssin sääntöpäivän, jäsennyksen, varajärjestyksen ja sen, että tulli + ALV lasketaan Tullin kurssilla (`carC`), sekä 10 pickupin lavatapausta ja N2 = 22 % (8.12.2026). `--price-table` tulostaa taulukon, `--update-price` tallentaa vain hintaerittelyn. Pienikin kaavamuutos näkyy virheenä. `--update` vain kun kaavaa muutetaan tarkoituksella, tai kun `data/`-aineisto on päivittynyt (aja silloin ensin muuttamattomalla koodilla).
+  - **Sisäiset solmukohdat (jäljellä):** jaettu `forced`-muisti käynnistää versionvalinnan laskennan uudelleen (lomakelogiikkaa, vaihe 4). `epaLookup`-funktion `KW()`-riippuvuus purettu vaiheessa 2.
+
+## 2. Muut ominaisuudet (jo omissa tiedostoissaan)
+- **`scripts/mods.mjs` + `config/settings.json`:** EU-muutostyöt ja hinnat (vastaavuustodistus, valomuutokset mallikohtaisesti, N2-nopeudenrajoitin, muutossanat tuned/lift kit/...). Tuntematon malli = kallis valoluokka (7.12.2026). **11.12.2026:** ajoneuvokohtainen valomuutoslaskuri `lightParts` (takavilkut, takasumuvalo, sivuvilkut, ajovalot; hinnat `settings.json` → `valomuutokset`, `kaytossa: false` = vanha luokkahinta), `cocWhy` (vanha = ennen 2001) ja `modAdd` (Viritetty / muutettu auto -valinnan lisä). Ilmoitussivu vain näyttää valmiiksi lasketut rivit. **13.12.2026:** Traficomin ikärajat + valotekniikka (`settings.json` → `valomuutokset.luokat`, `mods.mjs` `lightClass`/`lightsTitle`; vPIC `LowerBeamHeadlampLightSource` → `priceBreakdown({ headlamp })`); eurooppalaiset merkit käyttävät vanhaa osahinnoittelua.
+- **Todistus, Doc Fee, AES, N2-rajoitin (14.12.2026):** `scripts/mods.mjs` (`COC_EURO`, todistus ikä/merkki: ≤1997 0 €, EU-merkit 250–350 €, muut 550–850 €; N2-rajoitin 550–750 €), `scripts/docfee.mjs` (Doc Fee vain ilmoitustekstistä, 50–1 500 $), `scripts/price.mjs` (`aes` = USA-vientitullaus ARVIO 150–250 $, `docFee`; parametrit `fxRate`, `docFeeUsd`), `fetch-listings.mjs` (`DF`, `rows.aes`/`rows.docFee`), `listings.js` (`aesRow`, `docFeeRow`, `modRows`), `calc.js` `extras()`; asetukset `settings.json` → `muutoskulut`, `vienti`. AES ja todistushinnat ovat arvioita (merkitty CLAUDE.md:ssä ja `jarjestelmakartta.html`:ssä).
+- **`scripts/price.mjs` (7.12.2026):** Hintaerittely puhtaana funktiona `priceBreakdown()` (+ `madeIn()` = valmistusmaa vPIC PlantCountry / VIN): tulli N2 22 %, muut `dutyFor()`; **USA-valmisteisille tulli 0 € vähennettynä hinnasta (11.12.2026, `usZero`, normaali tulli `dutyStd`, kytkin `settings.json` → `usAlkuperaEtuus`)** ja `usSave` = säästö EU 2026/1455 -alkuperätodistuksella, ALV, rekisteröintiluokka (M1/N1/N2) ja autovero, EU-muutostyöt, kokonaishinta (sis. 450 € katsastus ja rekisteröinti omana rivinään, `REG`) sekä ryhmäsummat `grp` (`bind` = sitovat kiinteät erät: auto, kuljetus, huolinta, palvelumaksu; `est` = viranomais- ja muutostyöarviot). Siirretty sanasta sanaan `fetch-listings.mjs`:n `calc()`-funktiosta; yöajo ja regressiotesti käyttävät samaa koodia.
+- **`scripts/verotusarvo.mjs` (9.12.2026, Verohallinnon ohje):** Puhtaat funktiot, joita yöajo ja `engine-test.mjs` käyttävät: `taxCo2` (EU-CO₂ vain EU/ETA-lähtömaalle, muuten kokonaismassa + käyttövoima → `calc-co2.js` `massCo2` → taulukko 1; ei koskaan EPA:ta), `gvwrFor` (CarSpecsAPI `cs` → vPIC GVWR → `config/kokonaismassa.json` (vPIC-alimalli `sub` ensin, vetotapa `drive` / pickupin akseliväli kaventaa, ajopaino + `kantavuusLisa` kaventaa) → ajopaino (vPIC `CurbWeightLB` tai EPA-testipaino `etw`) + kantavuuslisä → korityypin oletus, 11.12.2026), `etwLookup` (EPA-testipaino `data/epa_etw.json`:sta mallille ja vuosimallille), `optionsAllowed` (varusteet vain ≤ 24 kk), `takaisinmaksu` + `euValue` + `rareValue` (takaisinmaksumenetelmä: mediaani / (1 + ALV) × 1,255 / (1 − p), yhdistys päätöksiin käänteisvarianssilla), `tuontiArvo` (vanha tuontikustannusarvio sanasta sanaan).
+- **`scripts/carspecs.mjs` + `config/carspecs.json` + `data/carspecs_cache.json` (10.12.2026):** CarSpecsAPI (`https://carspecsapi.com/api/v2`, docs carspecsapi.com/docs, `X-API-Key` = `CARSPECS_API_KEY`) valmistajan versiokohtaiselle kokonaismassalle (`fullWeightKg`). `loadCarSpecs()`: `want()` jonottaa (vPIC ilman GVWR:ää ensin, sitten yleisimmät), `refresh()` hakee ketjun makes → models (`modelMatch`, RAM → DODGE &quot;RAM 1500&quot;) → generations (`genFor` vuosimallille) → trims (`pickTrims`: ilmoituksen varustelutaso ensin, muuten 3 versiota) → trim-tiedot (`validKg` 900–6 000 kg ja &gt; omamassa), `get(make, model, year, trim)` palauttaa versiota vastaavan massan tai versioiden välin. Kaikki vastaukset tallennetaan pysyvästi; kiintiöt, aikaraja ja virheiden ohitus `config/carspecs.json`. `fetch-listings.mjs` hakee jonon VIN-dekoodauksen jälkeen ennen `calc()`-silmukkaa ja antaa tuloksen `taxCo2({ cs })` → `gvwrFor` (CarSpecs vPIC-luokan sisällä kaventaa haarukkaa, ristiriidassa käytetään luokkaa, ilman vPIC:iä CarSpecs sellaisenaan). Testi `--mock` (`tests/fixtures/carspecs-mock.json`), yöajossa `--mock --carspecs-mock`. `listings.yml` tallentaa välimuistin.
+- **CARB-verosäästöhuomautus (11.12.2026):** `scripts/verotusarvo.mjs` `carbEstimate` (puhdas funktio) laskee EPA-lukemasta (`epaMatch` yöajossa) varovaisen CARB-veroprosentin (× `settings.json` → `carb.co2Marginaali`) ja säästön verotusarvon alarajalla; tallennus `autovero.carb` vain, kun säästö ≥ `carb.minSaasto` (500 €), vm. ≥ `carb.minVuosi`, bensiini/lataushybridi, massapolku. Kutsu `fetch-listings.mjs` `calc()` PB:n jälkeen (hinta, vero ja kokonaishinta eivät muutu), näyttö `listings.js` `carbNote()` autoverorivillä, testi `engine-test.mjs` (CARB-lohko + `carb` price-goldenissa).
+- **EPA-varataulukko lataushybrideille (11.12.2026):** `config/epa-phev.json` (+ `scripts/epa-phev.mjs` `epaPhevCo2`) sisältää Patrikin antamat EPA tailpipe CO₂ -lukemat (g/km): Grand Cherokee 4xe 61, Wrangler 4xe 73, Pacifica Hybrid 55, RAV4 Prime 38, Escape PHEV 38, Aviator Grand Touring 75 (vuosirajat taulukossa). `fetch-listings.mjs` käyttää sitä vain, jos `epaMatch` ei löydä riviä, ja vain PB-autoille; arvo menee ainoastaan `carbEstimate`en (`epaV`), ei kulutukseen, `allowDefault`iin, veroon eikä hintaan. Testi `engine-test.mjs` (CARB-lohko).
+- **`scripts/eu-market.mjs` + `config/eu-verrokit.json` + `data/eu_market.json` (9.12.2026):** EU-verrokkihinnat harvinaisille: Saksa (eBay.de Browse API `EBAY_DE`, kategoria 9801, samat avaimet, `token()` viedään `ebay-fetcher.mjs`:stä) + DE-käsihavainnot → Ruotsi (`ruotsi`, SEK × `sekEur`) → muut EU-maat (`havainnot`, esim. mobile.de / AutoScout24). `get()` lukee synkronisesti välimuistin, puuttuvat jonotetaan; `fetch-listings.mjs` hakee jonon ajon lopussa (`refresh`, `maxHautAjo` 40, 90 pv jäähy, enintään `maxUudetMallitAjo` 10 mallia / yöajo, yhteinen kiintiö `data/ebay_usage.json` → `de`) ja laskee kyseiset autot uudelleen. **11.12.2026:** Ruotsi haetaan automaattisesti Wayke.se:n /sok-hakusivuilta (`parseWayke`, `config/eu-verrokit.json` → `wayke`; SEK → EUR EKP:n kurssilla `ecbSekEur`; varapalvelu SCRAPFLY/SCRAPINGBEE/FIRECRAWL vain 403/429; 15 s aikakatkaisu, kaikki try/catch). Välimuistissa eBay.de-aikaleima `at` ja Wayke-aikaleima `seAt` erikseen. **Wayke-kohdennus (11.12.2026):** `fetch-listings.mjs` `euFor` antaa `get()`:lle `noSe`-lipun, jos mallilla on ≥ 10 Veron päätöstä tai Nettiaudosta löytyy Suomen markkinahinta (`NAW` = `loadNettiauto`, `fiMarket` mallilla ja `veroModels`-nimillä); jonon `noSe`-vuodet ohitetaan Wayke-haussa (`seYears`), eBay.de ennallaan. AutoScout24 ja Kvdbil eivät ole mukana (ks. CLAUDE.md). Testi `--mock` (`tests/fixtures/eu-market-mock.json`, sis. Wayke-fixtuurit).
+- **Verotusarvon menetelmä yöajossa (`fetch-listings.mjs` `calc()`, 9.12.2026):** yleiset mallit (≥ `verotusarvo.yleinenMalliRaja` 2 000 kpl) tarkennetaan saman mallin ja vuosimallin Nettiauto-mediaanilla (`tools/valuation.mjs` `tier2` `sameYear`, varustekorjaus vain `optionsOk`); harvinaiset `rareValue` (EU → tuontihinta). Autolle `autovero.method` (selkokielinen lähde), `mKey`, `co2m` (`eu`/`massa`), `mass`, `eu`; `listings.js` näyttää ne autoverorivillä ja erittelyssä.
+- **`scripts/customs-rate.mjs` + `config/rates.json` (8.12.2026):** Tullin vahvistama kuukausikurssi USD → EUR tullausarvoon (tulli + ALV). `customsRate()` (yöajo) hakee kuluvan kuun kurssin tulli.fi:n sivulta (`parseTulli`), muuten EKP:n 90 pv:n historiasta Tullin säännöllä (`ruleDate` = edellisen kuun toiseksi viimeinen keskiviikko, `ecbRule`), muuten viimeisin tallennettu kuukausi tai pankin kurssi (`pickCustomsRate`). Tallentaa `config/rates.json` → `kuukaudet` (24 kk), käsin vahvistettu kurssi `kasin`. `fetch-listings.mjs`: `car` = pankin kurssi (+ `valuuttaMarginaali`), `carC` = Tullin kurssi → `priceBreakdown({ car, carC })`; autolle `fxT`, `listings.json`:iin `fxT`. `listings.yml` tallentaa `config/rates.json`:n.
+- **Pickupin lavasääntö (`vehicle-class.mjs` `dutyFor`, 8.12.2026):** lava/akseliväli NHTSA:n mitoista, lavan pituudesta + ohjaamon osuudesta (`CAB_OFF`, `MIDSIZE`) tai ohjaamotyypistä; palauttaa `why` (`mitattu`, `mitat`, `arvio`, `ohjaamo`, `ohjaamo-arvio`, N2) ja `ratio`. `vehicleFacts` palauttaa nyt myös `wb_src` ja `size`.
+- **`listings.js` tullirivi ja eBay:** `dutyNote()`/`dutyTxt()` näyttävät valmistusmaan ja USA-alkuperäetuuden säästön (`rows.made`, `rows.usSave`); USA-valmisteisille `usZeroNote()` &quot;Tulli 0 % (… säästö X €, ilman todistusta tulli Y %)&quot; (`rows.usZero`, `dutyStd`, `dutyStdPct`, 11.12.2026). `ebayBox()` eBay-auton kohdelinkin ja hinnan päivitysajan (`ebayUrl`, `priceAt`); &quot;Title (USA)&quot; -rivi `titleStatus`ista (Clean / Rebuilt / Salvage). `modOpt()` lisävalinta &quot;Viritetty / muutettu auto&quot; (`rows.modAdd`, huomautus `.xvir`), `lightList()` valomuutoksen osat (`rows.lightParts`).
+- **Facebook Marketplace (`tools/fetch-fbmp.mjs`, `config/fbmp.json`, `fbmp.yml`, 11.12.2026):** 300–400 autoa (`fbMax` 350, `queriesPerRun` 8, `maxAutotAjo` 400, `maxUsdAjo`), satunnainen 2–4 s tauko hakujen välillä, 25 min aikaraja (kesken oleva Apify-ajo pysäytetään ja tallennetaan), ei estojen kiertoa. Apify-budjetti on pullonkaula (ks. CLAUDE.md 4 b2).
+- **EPA-testipainot (`tools/fetch-epa-etw.py`, `.github/workflows/epa-etw.yml`, `data/epa_etw.json`, 11.12.2026):** EPA Test Car List (Equivalent Test Weight) kokonaismassan arvioon, kerran kuussa, virhe ei kirjoita mitään; lataus yrittää 4 kertaa; puuttuva `epa_etw.json` ei kaada yöajoa (13.12.2026). Testi `--local tests/fixtures/epa-etw-mock.csv`.
+- **`scripts/rekisterointi.mjs` + `config/ei-rekisteroitavat.json` (13.12.2026):** ei-rekisteröitävien ajoneuvojen tunnistus (`eiRekisteroitava`: Cybertruck, Cobra Jet, COPO, F-450/550/650, RAM 4500/5500, ilmoitusfraasit, romu-title, leveys &gt; 2,55 m). `fetch-listings.mjs` tallentaa syyn kenttään `eiRek` (ennen julkaisusääntöä), `listings.js` `eiRekHtml()` näyttää varoituksen kortilla ja ilmoituksessa (`.eirek` CSS). Vain varoitus: autoa ei poisteta eikä hintaa muuteta. Testi `engine-test.mjs`.
+- **`scripts/teksti.mjs` (15.12.2026, ilmoitusten rikastus):** puhdas moduuli (ei importteja, 0 € API-lisäkulua). `poistaEmojit` / `poistaEmojitKaikki` / `onEmoji` (`EMOJI_SRC`: kaikki emojit ja koristesymbolit, tavallinen typografia säilyy; sama lähde kirjaimellisesti `listings.js`:n alussa `veloNoEmoji`, testi vertaa), `htmlTeksti` + `siivoaKuvaus` (HTML, linkit, puhelinnumerot ja mainosrivit pois, enintään 1 500 merkkiä), `milesFromValue` (rakenteiset kentät, km → mailit) ja `lueMailit` (otsikko / kuvaus: &quot;45,000 miles&quot;, &quot;45k miles&quot;, &quot;82,500 mi&quot;; takuut, matkat ja toimintamatka suodatetaan, ei koskaan 0), `luokitteleVarusteet` / `varusteListat` / `yhdista` (turvallisuus- ja lisävarusteet suomeksi). Käyttö: `ebay-fetcher.mjs` (`mapDetail`: Item Specifics, `conditionDescriptors`, otsikko, `description`; muistirivin versio `d.k` = 2; vanhat rivit täydennetään getItem-kutsulla `ebay.taydennysMaxAjo` 300 / ajo), `tools/fetch-fbmp.mjs` (`norm`: emojit, mailit tekstistä), `fetch-listings.mjs` (`calc()`: kentät → otsikko / kuvaus, `kmTeksti`; MarketCheck `EX[vin].s` = myyjän kommentti; `data/x/VIN.json`: `d` kuvaus, `t` turvallisuus, `v` varusteet; loki &quot;Rikastus:&quot; + `listings.json` → `rikastus`), `listings.js` (&quot;Myyjän kuvaus&quot;, &quot;Turvallisuusvarusteet&quot;, &quot;Varusteet&quot;, `veloCleanData` / `esc` poistavat emojit näkymässä).
+- **`scripts/mopo.mjs` (15.12.2026):** `onMopo()` tunnistaa mopot, skootterit, moottoripyörät, mönkijät ja golfautot (merkki, malli, otsikko, vPIC `BodyClass`/`VehicleType`). Käyttö: `fetch-listings.mjs` (raw-suodatus VIN-dekoodauksen jälkeen, kaikki lähteet), `ebay-fetcher.mjs` `mapDetail`, `tools/fetch-fbmp.mjs` `reason()` (&quot;mopo&quot;), julkaisusääntö (`c.mopo` → `julkaisuSyy` null). Testi `engine-test.mjs`.
+- **`scripts/julkaisu.mjs` (7.12.2026):** Julkaisusääntö puhtaana funktiona `julkaisuSyy()`: auto näytetään, jos loppuhinta (`total.mid`) &lt;= `fiPrice` × 1,15 TAI malli/sukupolvi &lt; 2 000 kpl Suomessa tai vertailuhintaa ei ole. Palauttaa syyn (`julkaisusyy`) tai null (ei julkaista). Yöajo kutsuu sitä `fetch-listings.mjs`:ssä vaurioepäilyn jälkeen (`fleetGen()` laskee kappalemäärän `fleet_detail.json`:sta, kenttä `julkaisuKpl`). Raja-arvot `config/settings.json` → `julkaisu`. Sama sääntö koskee kaikkia lähteitä (auto.dev, MarketCheck, eBay, Facebook). Huom: `yleinenRaja` (3 000) ohjaa enää vain hakujärjestystä, ja `listings.js`:n `RARE` (1 500) vain sivun Harvinaiset-suodatinta.
+- **`listings.js` hintaerittely (`detail()`):** kaksi ryhmää otsikkoriveineen (`grpHead`, ryhmäsumma päivittyy valintojen mukaan) ja huomautus, että viranomais- ja korjaamokulut veloitetaan toteutuneen mukaan. Jokainen kulu omalla rivillään; muutossanasta näkyvä varoitus vastaavuustodistuksen rivillä.
+- **`listings.js`:** Rahoituslaskuri (hinta, 12–84 kk, esimerkkikorko 0–15 %; kortilla näkyvä €/kk on sama kaava 84 kk / 0 % korolla) sekä hakusuodattimet (`pass`-funktio, jota myös etusivu käyttää VeloAPI:n kautta).
+- **`data/report-config.json` + `report-worker/wrangler.toml`:** Historiaraporttipalvelin (koodissa nyt 4,90 € ja `paalla: false` → päivitettävä 2,00 € Super-raporttimalliin).
+- **`scripts/ebay-fetcher.mjs` (7.12.2026):** eBay Motors US -lähde (Buy Browse API, `X-EBAY-C-MARKETPLACE-ID: EBAY_MOTORS_US`, avaimet `EBAY_CLIENT_ID` + `EBAY_CLIENT_SECRET`). `fetchEbay()` hakee kategoriat 6001/6737/6727 (`itemLocationCountry:US`, `fieldgroups=EXTENDED`), pilkkoo merkeittäin (Make-aspektin jakauma) ja yli 10 000 tuloksen merkit hintaluokkiin (`hintaRajat`, tarvittaessa puolitus), poistaa duplikaatit `ebay_item_id`:llä ja hakee uusien ilmoitusten VIN:n, mittarilukeman ym. `getItems`-kutsulla (20/kutsu); jos eBay vastaa 403 (getItems vaatii erillisen oikeuden, todettu 7.12.2026), yksitellen `getItem`-kutsulla (`yksittaisetMaxAjo`, sama vuorokausikiintiö kuin haulla). Esisuodatus ennen tietokutsua: ostotapa (pelkkä huutokauppa pois), osavaltio (postinumeron alusta), vuosi (`minVuosi` 0 = ei rajaa, 11.12.2026); tietojen jälkeen VIN, `minVuosi`, `maxMailit`, salvage/rebuilt-title vain jos `vainPuhdasTitle` (11.12.2026: false), romutettavat (`SCRAP_TITLE`) aina pois; title-tila riville `titleStatus`. Palauttaa rivit samassa muodossa kuin auto.dev (`src: &quot;ebay&quot;`, `ebayId`, `es` = kategoria|merkki, `origin_country: &quot;US&quot;`), `done` (loppuun haetut osat poistuneiden tunnistukseen) ja `pending` (tiedot hakematta kiintiön takia → säilytetään). Muisti `data/ebay_items.json` (ilmoituksen kiinteät tiedot, 30 pv), käyttö `data/ebay_usage.json` (kutsut / UTC-vrk). Asetukset `config/settings.json` → `ebay`. Testi ilman avaimia: `tests/fixtures/ebay-mock.json`.
+- **eBay yöajossa (`scripts/fetch-listings.mjs`):** eBay-rivit lisätään auto.devin ja MarketCheckin jälkeen (sama VIN näytetään kerran), VIN-dekoodaus (NHTSA vPIC: teho, vetotapa, GVWR → N1/N2) ja `calc()` + `scripts/price.mjs` ovat samat kuin muilla. Poistuneet: jos auton osa (`es`) on `done`-joukossa eikä ilmoitusta löytynyt, auto poistuu heti; muuten säilyy `maxIkaPaivaa`. Kaikilla autoilla on nyt `origin_country`. Liputukset: `--mock --ebay-mock` (testiaineisto mukaan), `--ebay-sample 20` (pieni oikea erä → vain `data/ebay-test.json`). `listings.json` → `ebay`-kenttä kertoo ajon kutsut ja keskeneräisyyden.
+- **`jarjestelmakartta.html` (11.12.2026):** Patrikin interaktiivinen Mind Map (6 päähaaraa + hakukenttä + avattavat kortit, toimii tietokoneella ja puhelimella). Ei oman palvelimen riippuvuuksia: sivu hakee luvut `fetch`-kutsulla asetustiedostoista (`LAHTEET`: settings, rates, report-config, nettiauto, carspecs, eu-verrokit, epa-phev, kokonaismassa), päivittää ne 5 min välein, ja teksti viittaa lukuihin merkinnällä `{{tiedosto.polku|muoto}}`. Sisältö on `MAP`-taulukossa sivun skriptissä. **Päivityssääntö: CLAUDE.md kohta 7.** Ei kosketa laskentamoottoria.
+- **`tilannekuva.html` (15.12.2026, staattinen):** koontisivu neuvonantajalle (GitHub Pages: ayritys11-svg.github.io/xauto-data/tilannekuva.html). **Generoitu** `scripts/build-tilannekuva.mjs`:llä: kaikki juuren `.md`-tiedostot, `config/settings.json`, `config/rates.json`, `data/report-config.json` ja 25 uusinta committia ovat valmiina HTML:ssä (ei JavaScriptiä). Päivitys: `.github/workflows/tilannekuva.yml` (push mainiin kun `*.md` / asetukset / skripti muuttuvat + päivittäin) ja PR:ssä aja skripti käsin (CLAUDE.md kohta 7); `pr-test.yml` tarkistaa rakenteen (`--check`). Ei kosketa laskentamoottoria.
+- **`.github/workflows/pr-test.yml` (11.12.2026):** PR-turvaverkko. Ajetaan jokaisesta Pull Requestista (`on: pull_request`, ei polkurajausta), työ `engine-test` = `node scripts/engine-test.mjs` (Node 22, &lt; 1 s, ei salaisuuksia eikä verkkoa, `contents: read`). Tarkistuksen nimi `engine-test` asetetaan `main`-haaran Branch protection -sääntöön pakolliseksi, jolloin auto-merge odottaa sitä. Moottorin aineisto (`data/same.json`, `analog.json`, `p_table.json`, `co2_*.json`, `epa_co2.json`, `autovero_core.json`) päivitetään vain käsin, ei yöajoissa, joten golden ei hajoa CI:ssä itsestään.
+- **`.github/workflows/ebay-test.yml`:** käsin ajettava eBay-testierä (`--ebay-sample 20`). **`scripts/ebay-test.mjs`:** vanha token-testi, ei enää workflow'ssa.
+- **Kuvien rajaus (`.github/workflows/crops.yml`, `tools/covers.py`, `tools/crops.py`, 10.12.2026):** Ajetaan Autoilmoitusten jälkeen (workflow_run). Erärajat: `COVER_LIMIT`/`CROP_LIMIT` 250 kuvaa per ajo, aikaraja `COVER_MAX_SECONDS` 1200 / `CROP_MAX_SECONDS` 1500, tallennus 25 kuvan välein; skriptien `watchdog()` tallentaa ja poistuu (exit 0) aikarajan + 5 min jälkeen, vaikka kuvanlataus tai tesseract jumittuisi (lataus max 60 s, tesseract max 30 s / kutsu). Loput kuvat jatkuvat seuraavilla ajoilla (`data/crops.json`, `data/covers.json` ovat tila). `concurrency` jonottaa (`cancel-in-progress: false`), Tallenna-vaihe yrittää rebase `-X theirs` 5 kertaa. Taustaa: 10.12.2026 ajo jumittui yli 2,5 h (runner lost communication) eikä Tallenna ehtinyt.
+- **Nettiauto-hinnat (`tools/fetch-nettiauto.mjs`, 8.12.2026):** Apify `automation_craft/nettiauto-scraper` → `data/nettiauto.json.gz` (+ `nettiauto_meta.json`, `nettiauto_state.json`), käyttö `scripts/nettiauto-match.mjs` (`fiMarket`). Täysi ajo `nettiauto.yml` kerran kuussa (1. päivä); uusien mallien pikahaku `--uudet` joka yö `listings.yml`:ssä ennen `fetch-listings.mjs`:ää (`uudetMallit`). Yhteinen kuukausibudjetti 4,30 $ (`budjetti`, `budget()`): pikahaulle varattu 2,15 $ etusijalla, täysi ajo enintään 2,15 $; Apify-ajot kulukatolla `maxTotalChargeUsd`. Hylätty mallinimi lyhennetään tai poistetaan ja haku käynnistetään uudelleen (`search()`). Vajaa täysi ajo ei korvaa dataa. Apify-tilin oma kuukausiraja tarkistetaan ennen ajoa (`accountLimit()`, 8.12.2026); täysi tili → ei Apify-kutsuja. **15.12.2026:** ulkomaiset ja verottamattomat ilmoitukset (`country`, `abroad`, `taxFree`) muunnetaan Suomen verollisiksi `scripts/nettiauto-match.mjs` `naHinta` (takaisinmaksukaava) ja ovat mukana `tier2`:ssa (`adjust`) ja `fiMarket`issa; harvinaisten mallien verotusarvo yhdistää Nettiauto-arvion (`fetch-listings.mjs`, ennen Taso 1b:tä); pikahaku kalleimmat mallit ensin (`siteWeight`), täysi ajo säilyttää palauttamatta jääneiden mallien rivit (ks. CLAUDE.md 4 c).
+- **Veron verotusarvot (`tools/fetch-vero.py`):** `vero.yml` kuun 20. päivä, kuluva + edellinen vuosi → `data/vero/&lt;vuosi&gt;_&lt;ha|pa&gt;.json.gz` + `meta.json` (`checked` = viimeisin tarkistus). Muuttumaton tiedosto (sha256) ohitetaan.
+- **`scripts/etusivu.mjs` + `data/etusivu.json` (15.12.2026):** kevyt etusivudata (12 näytettävää autoa + kokonaismäärä, ~20 kt). Samat valintasäännöt kuin `listings.js` `featured()`. Luodaan yöajojen lopussa (listings.yml, fbmp.yml, vin-refresh.yml) ennen tallennusta. `listings.js` hakee sen rinnakkain koko datan kanssa ja piirtää etusivun kortit heti; koko data tuo haun ja suodattimet kuten ennen, eikä kortteja piirretä uudelleen jos valinta on sama. Puuttuva tiedosto ei haittaa.
+- **Hintakaranteeni (S-04, 15.12.2026):** `fetch-listings.mjs` kirjoittaa `hintaTarkistus`-merkinnän (asetus `settings.json` → `karanteeni`), `listings.js` `hintaTarkHtml()` näyttää huomautuksen ja jättää auton pois etusivun valinnasta.
+- **`home-search.js` + `img/body/`:** Etusivun korimallikuvat (sukupolvien vuodet rajaavat Suomen kappalemäärää `scripts/fetch-listings.mjs`-tiedostossa).
+
+## 3. Turvallinen purkujärjestys (`calc.js`)
+1. ✅ Muotoiluapufunktiot ja aineiston haku → `calc-data.js`, ja engine.mjs:n tekstikorvaukset → `XAUTO_ENGINE()`-rajapinta (tehty 2026-12-07).
+2. ✅ CO₂-haut (`lookupCo2`, `epaLookup`, `estCo2`, `empP`) → `calc-co2.js`, teho parametrina (tehty 2026-12-07).
+3. ✅ Verotusarvolaskenta yhtenä ehjänä kappaleena: `makeAutovero` (`rate`, `estimate`, `oldRate`), `anResolve`, `anP`, `anReg`, `anEst`, `sameCar` → `calc-vero.js` sanasta sanaan (tehty 2026-12-07).
+4. Lomakkeen näyttölogiikka: lomakkeen luku, CO₂-lähteen valinta, `forced`-muistin versionvalinta, `buildReport`/`reportHtml` ja tulosten näyttö (jäljellä `calc.js`:ssä).
+
+Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-listings.mjs --mock` + laskurisivun kokeilu selaimessa.
+
+## 24/7-syväskanneri, Tuomioistuin ja @main-julkaisu (15.12.2026)
+- **`scripts/audit-bot.mjs` + `.github/workflows/audit-bot.yml` + `config/audit-bot.json`:** lukeva valvontabotti 3 × vrk (07:30 / 14:30 / 21:30 Suomen aikaa, kaksi UTC-cronia + `ajastusOK`). Osat: `osaA` (sivusto, PageSpeed, kuvat, linkit, `cdnRefs` @main/@sha, jsDelivr-sisältö vs. repo), `osaB` (autokannan poikkeamat `data/listings.json` + `data/x`), `osaC` (kurssit, aineistojen ikä GitHub API:sta, viranomaissivut, Actions-ajojen tila), `osaD` (SEO, luottamus, laki), `IDEAT` + `valitseIdeat` (sokeat pisteet S-xx), `lueLuvat` (LUPA / EI -kommentit), `raportti` (Issuen markdown), tila Issuen piilokommentissa (`lueTila` / `tilaTxt`). Kirjoittaa vain Issueen &quot;AutoVelo 24/7 Tuomioistuin &amp; Tilanneraportti&quot;. Itsetesti `--selftest` (ajetaan `pr-test.yml`:ssä), paikallinen `--offline --dry`.
+- **`scripts/audit-render.mjs`:** puhelinrenderöinti Playwrightilla paikallista kopiota vasten (audit-bot.yml), tulos `osaR`. Botin muut uudet osat: `osaK` (kuvaotos), `D-laki-lista`, `psiSyyt`.
+- **`TUOMIOISTUIN.md`:** 6-ääninen tarkastusprotokolla Claudelle; päätuomari kysyy luvan ennen muutoksia.
+- **Julkaisuhaara:** `.github/workflows/julkaise.yml` (testit → `julkaisu`-haara mainiin tai annettuun sha:han → `scripts/cdn-purge.sh julkaisu`). Sivut: `@julkaisu`, `?esikatselu` → `@main`. `calc.js` `XBASE` (koodi/config, `data-base`) ja `XAB` (data, `data-data`). Audit-botti: `lataaja()`, `A-julkaisu`, `lueRastit` (rastit), `ennenJulkaisua` (`sivustoJulkaistu`).
+- **`.github/workflows/cdn-purge.yml`** (skripti `scripts/cdn-purge.sh main`): push mainiin (sivun js/css/html, `scripts/verotusarvo.mjs`, `scripts/mods.mjs`, laskurin config-tiedostot, `img/**`) → jsDelivr @main purge + sisällön tarkistus lokiin (välimuistiotsakkeet).
+- **WordPress-sivut** lataavat 15.12.2026 alkaen `@main` VELO-lataajalla (`?v=` 10 min välein, ks. CLAUDE.md kohta 8). `calc.js` `XAUTO_V` / `XVQ` / `XVQ2`: sama parametri laskurin koodi- ja asetustiedostoihin (`data-v`).
+
+- **Julkaisu (15.12.2026):** `julkaise.yml` käynnistyy itse, kun sivun tiedosto muuttuu mainissa (push + paths); testit ennen julkaisua, hätäpaluu käsiajolla ja vanhalla shalla. Ei esikatselupakkoa.
+</pre>
+</section>
+<section id="f-TUOMIOISTUIN-md">
+<h2>TUOMIOISTUIN.md</h2>
+<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/TUOMIOISTUIN.md">TUOMIOISTUIN.md</a>, 5582 merkkiä</div>
+<pre># TUOMIOISTUIN – 6-ääninen tarkastusprotokolla (Patrik 15.12.2026)
+
+Tämä on valmis ohje Claudelle. Patrik voi ajaa sen milloin tahansa kirjoittamalla Claudelle esimerkiksi:
+
+&gt; Aja TUOMIOISTUIN.md. Aihe: etusivu (tai: koko sivusto / Autot-sivu / laskuri / uusi idea X). Pohjana uusin 24/7-raportti: &lt;Issuen linkki&gt;.
+
+**PERUSSÄÄNTÖ: EI LUPAA = EI MUUTOKSIA.** Tuomioistuin vain tutkii, väittelee ja suosittelee. Mitään tiedostoa, asetusta, hintaa, kaavaa, WordPress-sivua tai GitHubin asetusta ei muuteta ennen kuin Patrik on vastannut &quot;lupa&quot; (kokonaan tai kohdittain, esim. &quot;lupa 1 ja 3&quot;). CLAUDE.md:n kiellot pätevät myös luvan jälkeen (laskureita, kaavoja, suodattimia ja näkymiä ei poisteta ilman nimenomaista lupaa).
+
+---
+
+## Vaihe 0: Aineisto (Claude kerää ennen väittelyä)
+
+Lue vain sen verran kuin aihe vaatii, CLAUDE.md:n kiintiösäännöt voimassa (ei isoja `data/*.json`-tiedostoja):
+
+1. Uusin raportti: GitHub Issue &quot;AutoVelo 24/7 Tuomioistuin &amp; Tilanneraportti&quot; (kriittiset, varoitukset, sokeat pisteet, Patrikin LUPA/EI-päätökset).
+2. Sivuston nykytila: WordPress-sivut (Etusivu, Autot, Autoverolaskuri) WordPress-konnektorilla tai julkisesta osoitteesta.
+3. Tarvittaessa `KARTTA.md`, `jarjestelmakartta.html`, `CLAUDE.md` (säännöt) ja aiheen tiedostot.
+4. Ulkoiset faktat (laki, verot, tulli, hakusanat) haetaan verkosta **joka kerta**, ei muistista. Lähde mainitaan.
+
+## Vaihe 1: Viisi tuomaria lausuvat (kukin enintään 6 kohtaa)
+
+Jokainen tuomari puhuu omalla äänellään, suoraan ja kaunistelematta. Jokainen kohta: **havainto → miksi se on ongelma tai mahdollisuus → konkreettinen korjaus**. Ei yleisiä neuvoja (&quot;paranna SEO:ta&quot;), vaan esim. &quot;Etusivun otsikko on 'Velo'. Vaihda: 'Auto USA:sta Suomeen – kokonaishinta heti'&quot;.
+
+1. **Skeptinen 60-vuotias ensiostaja** – ymmärrettävyys ja pelkojen poisto.
+   Kysyy kuin ihminen, joka ei ole koskaan tuonut autoa: Mitä tämä maksaa oikeasti? Kenelle maksan? Mitä jos auto on romu? Kuka vastaa? Missä on puhelinnumero? Mitä tarkoittaa &quot;verotusarvo&quot;, &quot;CoC&quot;, &quot;AES&quot;? Osoittaa jokaisen kohdan, jossa hän lopettaisi lukemisen tai lähtisi pois.
+2. **Vero-, tulli- ja katsastustuomari** – Suomen lait, porsaanreiät ja säästöt.
+   Tarkistaa autoveron, tullin (10 / 22 %, USA-alkuperä 0 %), ALV:n, verotusarvon menetelmän, katsastus- ja rekisteröintivaatimukset sekä valomuutokset. Etsii laillisia säästöjä (esim. CARB-arvo, muuttotavara, ikäluokat) ja kohdat, joissa sivun lupaus voi olla väärä. Ei koskaan ehdota keinoa, joka kiertää lakia.
+3. **Autokaupan ja konversion huippuosaaja** – mikä saa kävijän pyytämään tarjouksen.
+   Katsoo polun etusivulta tarjouspyyntöön: kuinka monta klikkausta, missä on CTA, mikä kitka, mikä puuttuu (luottamus, kiireellisyys, sosiaalinen todiste, varausmaksu, hintavahti). Arvioi, mitkä autot kannattaa nostaa esiin.
+4. **Hakukone- ja sisältöstrategi** – mitä suomalaiset hakevat Googlesta.
+   Listaa todelliset hakulausekkeet (esim. &quot;auton tuonti USA:sta&quot;, &quot;autoveron laskuri&quot;, &quot;F-150 Suomeen&quot;) ja kertoo, mikä sivu vastaa niihin ja mikä laskeutumissivu puuttuu. Tarkistaa title, meta-kuvaus, otsikot, sisäiset linkit, rakenteinen data, domain ja indeksoitavuus.
+5. **Juristi ja tietoturva-asiantuntija** – kuluttajansuoja, välitys vs. kauppa, GDPR, Stripe.
+   Onko Velo myyjä vai välittäjä, ja kertooko sivu sen? Virhevastuu, peruutusoikeus (etämyynti), hinnan sitovuus (&quot;arvio&quot; vs. &quot;hinta&quot;), luoton markkinointi (rahoituslaskuri), tietosuojaseloste, evästeet, Stripen ehdot (toimitus-, palautus- ja yhteystiedot pakollisia), avainten ja salaisuuksien käsittely koodissa. Merkitsee: &quot;tarkistettava juristilla&quot;, kun asia on tulkinnanvarainen.
+
+## Vaihe 2: Ristikuulustelu (sokea vertaisarvio)
+
+Jokainen tuomari arvioi muiden ehdotukset **nimettöminä** (ideoita, ei ihmisiä): mikä ehdotus kaatuu käytännössä, mikä on ristiriidassa toisen kanssa (esim. konversio haluaa &quot;kiinteän hinnan&quot;, juristi kieltää), mikä on aliarvioitu. Enintään 2 lausetta per kommentti. Ristiriidat nostetaan erikseen päätuomarille.
+
+## Vaihe 3: Päätuomarin tuomio
+
+6. **Päätuomari** tiivistää väittelyn:
+
+- **Tuomio yhdellä lauseella:** mikä on tärkein asia juuri nyt.
+- **3–5 toimenpidettä tärkeysjärjestyksessä**, jokaisesta:
+  - mitä tehdään (konkreettisesti, mihin tiedostoon / sivulle),
+  - miksi (kenen tuomarin havainto, mikä hyöty euroissa / asiakkaina, jos arvioitavissa),
+  - työmäärä (pieni / keskikokoinen / iso) ja riski (mikä voi mennä rikki),
+  - kuka tekee (Claude / Patrik / ulkopuolinen, esim. juristi).
+- **Ratkaistut ristiriidat:** miten tuomarien erimielisyydet ratkaistiin.
+- **Mitä EI tehdä nyt** ja miksi (yhtä tärkeää kuin mitä tehdään).
+- **Maanantaiaamun ensimmäinen askel:** yksi asia, jonka Patrik voi tehdä 15 minuutissa.
+
+Lopuksi päätuomari kysyy **täsmälleen**:
+
+&gt; Annatko luvan toteuttaa? Vastaa &quot;lupa kaikki&quot;, &quot;lupa 1 ja 3&quot; tai &quot;ei&quot;. Ilman lupaa mitään ei muuteta.
+
+## Vaihe 4: Luvan jälkeen
+
+- Toteutus vain luvan saaneisiin kohtiin, CLAUDE.md:n säännöillä (testit, `jarjestelmakartta.html`, KARTTA.md, PR + auto-merge).
+- Jos kohta koskee 24/7-raportin ideaa (S-xx), Patrik voi myös kommentoida Issueen `LUPA S-xx`; botti merkitsee sen raporttiin, mutta **botti ei toteuta mitään itse**.
+- Kun toteutus on valmis, kerro yhdellä rivillä per kohta, mitä muuttui ja miten Patrik näkee sen sivulla.
+
+## Muotoilu
+
+- Suomeksi, selkokielellä, ei emojeja. Hinnat muodossa &quot;2 000 – 2 300 €&quot;.
+- Koko vastaus mahtuu yhteen ruutuun per tuomari: lyhyt on parempi kuin kattava.
+- Faktaväitteille lähde (vero.fi, tulli.fi, traficom.fi, finlex.fi, kkv.fi, stripe.com). Arvio merkitään sanalla &quot;arvio&quot;.
+</pre>
+</section>
+<section id="f-README-md">
+<h2>README.md</h2>
+<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/README.md">README.md</a>, 814 merkkiä</div>
+<pre># X-auto data
+
+X-auton autoverolaskurin tiedostot. Lähteet: Verohallinnon julkaisemat autoveropäätökset, Traficomin avoin data ja US EPA fueleconomy.gov.
+
+## Autoilmoitukset
+
+- `scripts/fetch-listings.mjs` hakee autot auto.devistä ja laskee jokaiselle hinnan Suomeen samalla autoveromallilla kuin laskuri (`scripts/engine.mjs` ajaa `calc.js`:n laskentamoottoria `XAUTO_ENGINE()`-rajapinnan kautta).
+- Moottorin regressiotesti: `node scripts/engine-test.mjs`
+- Haut: `config/searches.json`. Kulut: `config/settings.json`.
+- Ajo joka yö GitHub Actionsissa (`.github/workflows/listings.yml`). API-avain repositorion salaisuutena nimellä `AUTODEV_KEY`.
+- Tulos: `data/listings.json`, jonka WordPressin Autot-sivu näyttää (`listings.js`, `listings.css`).
+- Testi ilman avainta: `node scripts/fetch-listings.mjs --mock`
+</pre>
+</section>
+<section id="f-config-settings-json">
+<h2>config/settings.json</h2>
+<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/config/settings.json">config/settings.json</a>, 20637 merkkiä</div>
+<pre>{
+  &quot;_ohje&quot;: &quot;Kulut euroina. Muuta tästä, niin kaikki ilmoitukset lasketaan uudelleen seuraavana yönä.&quot;,
+  &quot;usdEurFallback&quot;: 1.0979,
+  &quot;valuuttaMarginaali&quot;: 0,
+  &quot;_valuuttaMarginaali&quot;: &quot;Pankin valuutanvaihtomarginaali auton ostohintaan (esim. 0.005 = 0,5 %). Auton hinta = USD / pankin päiväkurssi × (1 + marginaali). Tulli ja ALV lasketaan Tullin kuukausikurssilla ilman marginaalia (config/rates.json, scripts/customs-rate.mjs). 0 = ei marginaalia (oletus 8.12.2026 alkaen; aseta, kun pankin marginaali tiedetään).&quot;,
+  &quot;kuljetus&quot;: {
+    &quot;ita&quot;: 2000,
+    &quot;lansi&quot;: 2700,
+    &quot;kanada&quot;: 2300
+  },
+  &quot;lansiosavaltiot&quot;: [
+    &quot;CA&quot;,
+    &quot;OR&quot;,
+    &quot;WA&quot;,
+    &quot;NV&quot;,
+    &quot;AZ&quot;,
+    &quot;UT&quot;,
+    &quot;ID&quot;,
+    &quot;MT&quot;,
+    &quot;WY&quot;,
+    &quot;CO&quot;,
+    &quot;NM&quot;,
+    &quot;AK&quot;,
+    &quot;HI&quot;
+  ],
+  &quot;kuljetusYlarajaKerroin&quot;: 1.15,
+  &quot;huolinta&quot;: 150,
+  &quot;kilometrikorjaus&quot;: { &quot;kaytossa&quot;: true, &quot;kmVuosi&quot;: 18000, &quot;matalaOsuus&quot;: 0.4, &quot;korkeaKm&quot;: 200000, &quot;maxPlus&quot;: 0.15, &quot;maxMinus&quot;: 0.3, &quot;_ohje&quot;: &quot;Patrik 13.12.2026: kilometrikorjauksen suojarajat (scripts/verotusarvo.mjs kmKorjaus). Tyypillinen km = kmVuosi x ikä. Verohallinnon päätösten regressio sisältää jo km-vaikutuksen; suojarajat leikkaavat vain ääripäät: km arvioidaan vähintään matalaOsuus x tyypillinen ja enintään korkeaKm, ja kokonaisvaikutus tyypilliseen km-määrään verrattuna rajataan välille -maxMinus ... +maxPlus. kaytossa=false poistaa suojarajat (erittely näkyy silti).&quot; },
+  &quot;katsastusJaRekisterointi&quot;: 450,
+  &quot;muutoskulut&quot;: { &quot;coc&quot;: [180, 300], &quot;cocVanha&quot;: [100, 200], &quot;cocN2&quot;: [250, 450], &quot;cocEnnenVuosi&quot;: 1997, &quot;cocEnnen&quot;: [0, 0], &quot;cocEU&quot;: [250, 350], &quot;cocUSA&quot;: [550, 850], &quot;muutosLisa&quot;: [400, 1200], &quot;valotHalpa&quot;: [400, 900], &quot;valotKeski&quot;: [900, 1800], &quot;valotKallis&quot;: [1200, 2500], &quot;valotEU&quot;: [200, 500], &quot;valotCC1&quot;: [500, 900], &quot;valotCC2&quot;: [900, 1500], &quot;rajoitin&quot;: [550, 750] },
+  &quot;_muutoskulut&quot;: &quot;USA-auton muutoskulut per auto (Patrik 5.12.2026), laskenta scripts/mods.mjs. coc = vaatimustenmukaisuus- ja vastaavuustodistus (GVWR &lt;= 3 500 kg), cocVanha = ennen 2001, cocN2 = GVWR &gt; 3 500 kg pickup, muutosLisa = ilmoitustekstissa tuned/supercharged/lift kit/straight pipe/delete/modified. Valot: valotHalpa = ohjelmoitavat (RAM, F-sarja, Mustang 2015-23, Charger/Challenger/Durango/Grand Cherokee 2011-21, GM perusmallit, alle 2008), valotKallis = huippuvarustelu, urheilu- ja erikoismallit, 2024-, tuntematon malli (myos 2008-2017, Patrik 7.12.2026); valotKeski = Durango/Grand Cherokee 2008-2010. valotEU = eurooppalainen merkki, valotCC1/CC2 = Charger/Challenger -2014 / 2015- (Patrik 5.12.2026: luvut suuntaa antavia, käytä mallikohtaista harkintaa). rajoitin = 89 km/h nopeudenrajoitin ja todistus vain N2. Asiakas voi valita hoitavansa itse (0 €). Ei mukana: rekisteröinti-/yksittäishyväksyntäkatsastus (oma rivinsä katsastusJaRekisterointi) eikä BEV-latausmuutokset. Ilmoitussivulla nämä kuuluvat ryhmään Viranomais- ja muutostyöarviot (veloitetaan toteutuneen mukaan).&quot;,
+  &quot;_todistusTarkennus&quot;: &quot;Patrik 14.12.2026: vaatimustenmukaisuus-/vastaavuustodistus (scripts/mods.mjs) ikä- ja merkkijaottelulla: vm &lt;= cocEnnenVuosi (1997) 0 EUR (Traficomin siirtymäsäännöt, pelkkä rekisteröintikatsastus); eurooppalaiset merkit vm 1998+ cocEU 250-350 EUR; muut (USA-merkit, ei EU-tyyppihyväksyntää) vm 1998+ cocUSA 550-850 EUR; N2 &gt; 3 500 kg vm 1998+ cocN2 (ennallaan); viritetty/muutettu +muutosLisa kuten ennen. KAIKKI HINNAT OVAT PATRIKIN ANTAMIA ARVIOITA, ei viranomaisen tai korjaamon hinnastoa. Vanhat avaimet coc ja cocVanha jäävät varalle (ei käytössä). N2-nopeudenrajoitin + kalibrointitodistus rajoitin 550-750 EUR (keskiarvo 650), vain GVWR &gt; 3 500 kg.&quot;,
+  &quot;vienti&quot;: { &quot;aes&quot;: { &quot;kaytossa&quot;: true, &quot;usd&quot;: [150, 250], &quot;arvio&quot;: true }, &quot;docFee&quot;: { &quot;kaytossa&quot;: true, &quot;minUsd&quot;: 50, &quot;maxUsd&quot;: 1500 } },
+  &quot;_vienti&quot;: &quot;Patrik 14.12.2026: aes = USA-vientitullaus (AES-ilmoitus + Title-käsittely), ARVIO 150-250 USD (keskiarvo 200) kunnes huolintaliikkeiden tarjous vahvistaa summan; lasketaan ajon USD/EUR-kurssilla omaksi riviksi USA-autoille (ei Kanada) ja kuuluu loppuhintaan (Viranomais- ja muutostyoarviot). kaytossa false poistaa rivin ja hinnan. docFee = myyjän ilmoittama käsittelymaksu (Dealer Doc Fee) VAIN ilmoitustekstistä (scripts/docfee.mjs), kun summa on minUsd..maxUsd USD; ei koskaan arvausta, ilman mainintaa riviä ei näytetä eikä summaa lisätä.&quot;,
+  &quot;palvelumaksu&quot;: 1500,
+  &quot;alv&quot;: 0.255,
+  &quot;tulli&quot;: 0.1,
+  &quot;usAlkuperaEtuus&quot;: true,
+  &quot;_usAlkuperaEtuus&quot;: &quot;Patrik 11.12.2026: USA:ssa valmistetun auton (manufactured_in_us, vPIC PlantCountry / VIN) tulli on 0 % EU:n USA-alkuperäetuuskohtelulla (asetus EU 2026/1455) ja vähennetään suoraan loppuhinnasta. OLETUS: autolle saadaan alkuperätodistus ja se kuljetetaan suoraan USA:sta Suomeen. Jos todistus puuttuu, tulli on normaali 10/22 % (näytetään tullirivillä). false = vanha malli: tulli hinnassa, säästö vain huomautuksena. Laskenta scripts/price.mjs.&quot;,
+  &quot;minVuosi&quot;: 0,
+  &quot;_minVuosi&quot;: &quot;Patrik 11.12.2026: vuosimalliraja poistettu (aiemmin 2016), myös alle 2001 autot haetaan ja hinnoitellaan. 0 = ei rajaa. Koskee kaikkia lähteitä (fetch-listings.mjs calc, ebay-fetcher.mjs esisuodatus). Mailiraja maxMailit pysyy.&quot;,
+  &quot;maxMailit&quot;: 90000,
+  &quot;naytaVainKannattavat&quot;: false,
+  &quot;osavaltiot&quot;: [
+    &quot;NY&quot;,
+    &quot;NJ&quot;
+  ],
+  &quot;_osavaltiot&quot;: &quot;Vain näiden osavaltioiden autot haetaan ja näytetään (lyhenteet). Tyhjä lista = kaikki.&quot;,
+  &quot;yleinenRaja&quot;: 3000,
+  &quot;_yleinenRaja&quot;: &quot;Vain hakujärjestykseen (yleiset mallit haetaan ensin) ja kenttään rare. Ei enää päätä, näytetäänkö auto: se on julkaisu-säännön tehtävä (7.12.2026).&quot;,
+  &quot;_karanteeni&quot;: &quot;S-04 (Patrik 15.12.2026): verotusarvon alaraja yli kerroin × ostohinta -&gt; auton kortilla huomautus Hinta tarkistetaan, ei nosteta etusivulle. Vain merkintä, hintoja ei muuteta. kaytossa false poistaa.&quot;,
+  &quot;karanteeni&quot;: { &quot;kaytossa&quot;: true, &quot;kerroin&quot;: 2.5 },
+  &quot;julkaisu&quot;: {
+    &quot;hintaKerroin&quot;: 1.15,
+    &quot;harvinainenRaja&quot;: 2000
+  },
+  &quot;_julkaisu&quot;: &quot;Julkaisusääntö (Patrik 7.12.2026, scripts/julkaisu.mjs): auto näytetään, jos loppuhinta Suomeen tuotuna &lt;= Suomen vertailuhinta × hintaKerroin TAI mallia/sukupolvea on Suomessa alle harvinainenRaja kpl (Traficom M1+N1+N2) tai Suomen vertailuhintaa ei ole. Syy kenttään julkaisusyy.&quot;,
+  &quot;halvempienOsuus&quot;: 0,
+  &quot;_halvempienOsuus&quot;: &quot;Tavoiteosuus Suomen hintaa halvemmille autoille. Muita autoja näytetään enintään niin monta, että tämä osuus täyttyy (harvinaisimmat ensin). 0 = ei rajausta.&quot;,
+  &quot;hakuKoko&quot;: 20,
+  &quot;_hakuKoko&quot;: &quot;Montako autoa yksi haku palauttaa. auto.devin ilmaisversio palauttaa enintään 20.&quot;,
+  &quot;naytaKaikki&quot;: false,
+  &quot;_naytaKaikki&quot;: &quot;false = julkaisu-sääntö on voimassa (oletus 7.12.2026 alkaen). true = sääntö ohitetaan ja kaikki haetut autot näytetään (vain vianetsintään).&quot;,
+  &quot;marketcheckRadius&quot;: 100,
+  &quot;_marketcheckRadius&quot;: &quot;Hakusäde mailia jokaisesta alla olevasta hakupisteestä.&quot;,
+  &quot;marketcheckOsavaltiot&quot;: [
+    &quot;NY&quot;,
+    &quot;NJ&quot;,
+    &quot;CT&quot;,
+    &quot;PA&quot;,
+    &quot;GA&quot;,
+    &quot;SC&quot;,
+    &quot;FL&quot;,
+    &quot;TX&quot;
+  ],
+  &quot;_marketcheckOsavaltiot&quot;: &quot;MarketCheck-tuloksissa hyväksytyt osavaltiot (100 mailin säteen sisällä hakupisteistä). auto.dev hakee edelleen vain osavaltiot-listan osavaltiot.&quot;,
+  &quot;marketcheckZips&quot;: [
+    &quot;10001&quot;,
+    &quot;31401&quot;,
+    &quot;32202&quot;,
+    &quot;77002&quot;,
+    &quot;33131&quot;
+  ],
+  &quot;_marketcheckZips&quot;: &quot;Hakupisteet (zip): New York / Newark NJ, Savannah GA, Jacksonville FL, Houston TX, Miami / Fort Lauderdale FL. Kaikki USA:n autot ovat näiden satamien lähellä, josta lähetys on edullisin.&quot;,
+  &quot;marketcheckSivuja&quot;: 1,
+  &quot;_marketcheckSivuja&quot;: &quot;Montako 50 auton sivua haetaan per malli ja hakupiste (säästää kuukausikiintiötä: 5 pistettä x 16 mallia = 80 kutsua per ajo).&quot;,
+  &quot;autodevRyhmat&quot;: 3,
+  &quot;_autodevRyhmat&quot;: &quot;auto.dev: mallit jaetaan 3 ryhmään, joka päivä haetaan yksi ryhmä (jokainen malli päivittyy kolmen päivän välein, NY ja NJ).&quot;,
+  &quot;marketcheckRyhmatNY&quot;: 3,
+  &quot;_marketcheckRyhmatNY&quot;: &quot;MarketCheck, New York / Newark: joka malli päivittyy 3 päivän välein.&quot;,
+  &quot;marketcheckRyhmatMuut&quot;: 10,
+  &quot;_marketcheckRyhmatMuut&quot;: &quot;MarketCheck, muut satamat (Savannah, Jacksonville, Houston, Miami): joka malli päivittyy 10 päivän välein.&quot;,
+  &quot;fbMax&quot;: 350,
+  &quot;_fbMax&quot;: &quot;Facebook Marketplace -autoja sivulla enintään (data/fbmp.json, haku tools/fetch-fbmp.mjs). 0 = ei näytetä.&quot;,
+  &quot;fbMinVuosi&quot;: 0,
+  &quot;fbMinSavingPct&quot;: 0,
+  &quot;fbMaxSavingPct&quot;: 35,
+  &quot;fbMinArvoPct&quot;: 25,
+  &quot;_fbMinArvoPct&quot;: &quot;Facebook-auto jätetään pois, jos auton hinta on alle näin monta prosenttia Verohallinnon arvioimasta verotusarvosta (alaraja). Estää käsirahat ja huijausilmoitukset.&quot;,
+  &quot;fbFill&quot;: true,
+  &quot;_fbFill&quot;: &quot;true = sivu täytetään fbMax-määrään myös autoilla, jotka eivät ole Suomea halvempia (halvemmat ja clean title ensin). false = vain Suomea halvemmat.&quot;,
+  &quot;_fbMinSavingPct&quot;: &quot;Facebook-auto näytetään vain, jos kokonaishinta Suomeen on vähintään näin monta prosenttia alle Suomen hintatason (0 = halvempi kuin Suomessa).&quot;,
+  &quot;maxIkaPaivaa&quot;: 14,
+  &quot;_maxIkaPaivaa&quot;: &quot;Auto poistetaan sivulta, jos sitä ei ole vahvistettu myynnissä näin monen päivän aikana. Jos haku onnistuu eikä autoa enää löydy, auto poistetaan heti.&quot;,
+  &quot;autodevMaxPerRun&quot;: 35,
+  &quot;marketcheckExtraPerRun&quot;: 2,
+  &quot;marketcheckMaxPerMonth&quot;: 450,
+  &quot;rekisterointiluokkaLisakulu&quot;: { &quot;N1_REDUCED&quot;: 400, &quot;N2&quot;: 0 },
+  &quot;_rekisterointiluokkaLisakulu&quot;: &quot;Pickupin luokkamuutoksen lisäkulu: N1 = takapenkkien poisto ja muutoskatsastus, N2 = 0, koska 89 km/h nopeudenrajoitin ja todistus ovat omalla rivillään (muutoskulut.rajoitin).&quot;,
+  &quot;ebay&quot;: { &quot;kaytossa&quot;: true, &quot;marketplace&quot;: &quot;EBAY_MOTORS_US&quot;, &quot;kategoriat&quot;: [6001, 6737, 6727], &quot;hakuKutsujaMaxAjo&quot;: 600, &quot;tiedotKutsujaMaxAjo&quot;: 100, &quot;hakuKutsujaMaxVrk&quot;: 4500, &quot;tiedotKutsujaMaxVrk&quot;: 4500, &quot;ostotavat&quot;: [&quot;FIXED_PRICE&quot;, &quot;BEST_OFFER&quot;, &quot;CLASSIFIED_AD&quot;], &quot;vainPuhdasTitle&quot;: false, &quot;osavaltiot&quot;: [], &quot;hintaRajat&quot;: [0, 5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000], &quot;muistiPaivaa&quot;: 30, &quot;yksittaisetMaxAjo&quot;: 1500, &quot;taydennysMaxAjo&quot;: 300 },
+  &quot;_ebay&quot;: &quot;eBay Motors US (scripts/ebay-fetcher.mjs). kaytossa=false katkaisee haun. Kutsurajat: eBay Browse API sallii oletuksena 5 000 hakua + 5 000 getItems-kutsua vuorokaudessa; tiedotKutsujaMaxAjo × 20 = uusia ilmoituksia ajossa (getItems). getItems vaatii eBayltä erillisen oikeuden (7.12.2026: 403), joten koodi hakee silloin ilmoitukset yksitellen getItem-kutsulla: yksittaisetMaxAjo = uusia ilmoituksia ajossa, ja ne kuluttavat samaa hakuKutsujaMaxVrk-kiintiötä kuin haku. ostotavat: pelkät huutokaupat (AUCTION) jätetään pois, koska hinta ei ole lopullinen. vainPuhdasTitle: true = salvage/rebuilt/flood pois; false (Patrik 11.12.2026) = kaikki title-tilat haetaan ja tila näytetään autolla (Clean / Rebuilt / Salvage). Romutettavat (junk, parts only, not repairable, dismantled) jätetään aina pois, koska niitä ei voi rekisteröidä. osavaltiot: eBay-autoille sallitut lisäosavaltiot (tyhjä = sama rajaus kuin osavaltiot + marketcheckOsavaltiot). hintaRajat: pilkonta, kun merkillä yli 10 000 ilmoitusta.&quot;,
+  &quot;valomuutokset&quot;: {
+    &quot;kaytossa&quot;: true,
+    &quot;vanhaVuosi&quot;: 2001,
+    &quot;takavilkut&quot;: { &quot;euro&quot;: [0, 0], &quot;ohjelmointi&quot;: [150, 300], &quot;polttimo&quot;: [150, 350], &quot;ledModuuli&quot;: [650, 900], &quot;led&quot;: [600, 1200] },
+    &quot;takasumuvalo&quot;: { &quot;ohjelmointi&quot;: [50, 150], &quot;asennus&quot;: [120, 250] },
+    &quot;sivuvilkut&quot;: { &quot;ohjelmointi&quot;: [50, 150], &quot;asennus&quot;: [80, 200] },
+    &quot;ajovalot&quot;: { &quot;koodaus&quot;: [80, 200], &quot;halogeeni&quot;: [50, 100], &quot;xenon&quot;: [250, 500], &quot;led&quot;: [400, 850], &quot;matrix&quot;: [600, 1200] },
+    &quot;luokat&quot;: {
+      &quot;vm1994&quot;: {
+        &quot;otsikko&quot;: &quot;Valomuutokset (vm. {vm}, ennen 1995 käyttöönotettu): etuparkit ja sivuvilkut&quot;,
+        &quot;syy&quot;: &quot;vuosimalli 1994 tai vanhempi: punaiset takavilkut ja DOT-etuvalot sallitaan, ei takasumuvalopakkoa&quot;,
+        &quot;osat&quot;: [
+          {
+            &quot;k&quot;: &quot;etuparkit&quot;,
+            &quot;t&quot;: &quot;Valkoiset etuparkit&quot;,
+            &quot;r&quot;: [
+              120,
+              170
+            ],
+            &quot;w&quot;: &quot;parkkivalojen muutos valkoisiksi&quot;
+          },
+          {
+            &quot;k&quot;: &quot;sivuvilkut&quot;,
+            &quot;t&quot;: &quot;Sivuvilkut (tarvittaessa)&quot;,
+            &quot;r&quot;: [
+              80,
+              130
+            ],
+            &quot;w&quot;: &quot;lisävilkkujen asennus&quot;
+          }
+        ]
+      },
+      &quot;vm1995&quot;: {
+        &quot;otsikko&quot;: &quot;Valomuutokset (vm. {vm}): keltaiset takavilkut, valkoiset etuparkit ja sivuvilkut&quot;,
+        &quot;syy&quot;: &quot;vuosimalli 1995–1997: ei takasumuvalopakkoa (pakollinen 1.1.1998 alkaen), keltaiset takavilkut, valkoiset etuparkit ja sivuvilkut vaaditaan&quot;,
+        &quot;osat&quot;: [
+          {
+            &quot;k&quot;: &quot;takavilkut&quot;,
+            &quot;t&quot;: &quot;Keltaiset takavilkut&quot;,
+            &quot;r&quot;: [
+              200,
+              260
+            ],
+            &quot;w&quot;: &quot;takavilkut punaisista keltaisiksi&quot;
+          },
+          {
+            &quot;k&quot;: &quot;etuparkit&quot;,
+            &quot;t&quot;: &quot;Valkoiset etuparkit&quot;,
+            &quot;r&quot;: [
+              120,
+              160
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;sivuvilkut&quot;,
+            &quot;t&quot;: &quot;Sivuvilkut&quot;,
+            &quot;r&quot;: [
+              100,
+              140
+            ],
+            &quot;w&quot;: &quot;lokasuoja / peili&quot;
+          }
+        ]
+      },
+      &quot;halogeeni&quot;: {
+        &quot;otsikko&quot;: &quot;Valomuutokset (halogeenitekniikka, vm. {vm}): keltaiset takavilkut, takasumuvalo, sivuvilkut, etuparkit ja ajovalojen suuntaus&quot;,
+        &quot;syy&quot;: &quot;vuosimalli 1998 tai uudempi, halogeeni- / perusumpiovalot: kaikki EU-valomuutokset&quot;,
+        &quot;osat&quot;: [
+          {
+            &quot;k&quot;: &quot;takavilkut&quot;,
+            &quot;t&quot;: &quot;Keltaiset takavilkut&quot;,
+            &quot;r&quot;: [
+              200,
+              260
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;takasumuvalo&quot;,
+            &quot;t&quot;: &quot;Takasumuvalo ja merkkivalo&quot;,
+            &quot;r&quot;: [
+              150,
+              190
+            ],
+            &quot;w&quot;: &quot;asennus, johdotus ja kojetaulun merkkivalo&quot;
+          },
+          {
+            &quot;k&quot;: &quot;sivuvilkut&quot;,
+            &quot;t&quot;: &quot;Sivuvilkut&quot;,
+            &quot;r&quot;: [
+              100,
+              140
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;ajovalot&quot;,
+            &quot;t&quot;: &quot;Valkoiset etuparkit ja ajovalojen suuntaus / muutos&quot;,
+            &quot;r&quot;: [
+              150,
+              190
+            ],
+            &quot;w&quot;: &quot;&quot;
+          }
+        ]
+      },
+      &quot;xenon&quot;: {
+        &quot;otsikko&quot;: &quot;Valomuutokset (Xenon/HID-tekniikka, vm. {vm}): keltaiset takavilkut, takasumuvalo, sivuvilkut, etuparkit, ajovalojen pesurit ja korkeudensäätö&quot;,
+        &quot;syy&quot;: &quot;vuosimalli 1998 tai uudempi, Xenon/HID-ajovalot: halogeenin muutokset + yli 2 000 lumenin valojen vaatimat pesurit ja korkeudensäätö&quot;,
+        &quot;osat&quot;: [
+          {
+            &quot;k&quot;: &quot;takavilkut&quot;,
+            &quot;t&quot;: &quot;Keltaiset takavilkut&quot;,
+            &quot;r&quot;: [
+              200,
+              260
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;takasumuvalo&quot;,
+            &quot;t&quot;: &quot;Takasumuvalo ja merkkivalo&quot;,
+            &quot;r&quot;: [
+              150,
+              190
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;sivuvilkut&quot;,
+            &quot;t&quot;: &quot;Sivuvilkut&quot;,
+            &quot;r&quot;: [
+              100,
+              140
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;ajovalot&quot;,
+            &quot;t&quot;: &quot;Valkoiset etuparkit ja ajovalojen suuntaus / muutos&quot;,
+            &quot;r&quot;: [
+              150,
+              190
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;pesurit&quot;,
+            &quot;t&quot;: &quot;Ajovalojen pesurit (Xenon)&quot;,
+            &quot;r&quot;: [
+              300,
+              380
+            ],
+            &quot;w&quot;: &quot;vaaditaan yli 2 000 lumenin valoille&quot;
+          },
+          {
+            &quot;k&quot;: &quot;korkeudensaato&quot;,
+            &quot;t&quot;: &quot;Ajovalojen automaattinen korkeudensäätö&quot;,
+            &quot;r&quot;: [
+              100,
+              120
+            ],
+            &quot;w&quot;: &quot;&quot;
+          }
+        ]
+      },
+      &quot;led&quot;: {
+        &quot;otsikko&quot;: &quot;Valomuutokset (LED-tekniikka, vm. {vm}): keltaiset LED-takavilkut, takasumuvalo, sivuvilkut, etuparkit ja LED-ajovalojen koodaus ja pesurit&quot;,
+        &quot;syy&quot;: &quot;moderni LED-valoinen auto (vm. 2016+ tai LED-valot): LED-takavalojen muutos keltaisiksi + LED-etuvalojen koodaus ja pesurit&quot;,
+        &quot;osat&quot;: [
+          {
+            &quot;k&quot;: &quot;takavilkut&quot;,
+            &quot;t&quot;: &quot;Keltaiset LED-takavilkut&quot;,
+            &quot;r&quot;: [
+              450,
+              600
+            ],
+            &quot;w&quot;: &quot;LED-takavalojen modifiointi tai vaihto&quot;
+          },
+          {
+            &quot;k&quot;: &quot;takasumuvalo&quot;,
+            &quot;t&quot;: &quot;Takasumuvalo ja merkkivalo&quot;,
+            &quot;r&quot;: [
+              150,
+              190
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;sivuvilkut&quot;,
+            &quot;t&quot;: &quot;Sivuvilkut&quot;,
+            &quot;r&quot;: [
+              100,
+              140
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;etuparkit&quot;,
+            &quot;t&quot;: &quot;Valkoiset etuparkit&quot;,
+            &quot;r&quot;: [
+              100,
+              130
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;ajovalot&quot;,
+            &quot;t&quot;: &quot;LED-ajovalojen koodaus ja ajovalojen pesurit&quot;,
+            &quot;r&quot;: [
+              400,
+              520
+            ],
+            &quot;w&quot;: &quot;&quot;
+          }
+        ]
+      },
+      &quot;urheilu&quot;: {
+        &quot;otsikko&quot;: &quot;Valomuutokset (urheiluauto, LED-tekniikka, vm. {vm}): keltaiset LED-takavilkut, takasumuvalo, sivuvilkut, etuparkit ja LED-ajovalojen koodaus ja pesurit&quot;,
+        &quot;syy&quot;: &quot;urheiluauto (Corvette / Camaro / Mustang GT, vm. 2018+): vaativampi LED-valojen muutos ja koodaus&quot;,
+        &quot;osat&quot;: [
+          {
+            &quot;k&quot;: &quot;takavilkut&quot;,
+            &quot;t&quot;: &quot;Keltaiset LED-takavilkut&quot;,
+            &quot;r&quot;: [
+              550,
+              700
+            ],
+            &quot;w&quot;: &quot;LED-takavalojen modifiointi tai vaihto&quot;
+          },
+          {
+            &quot;k&quot;: &quot;takasumuvalo&quot;,
+            &quot;t&quot;: &quot;Takasumuvalo ja merkkivalo&quot;,
+            &quot;r&quot;: [
+              150,
+              190
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;sivuvilkut&quot;,
+            &quot;t&quot;: &quot;Sivuvilkut&quot;,
+            &quot;r&quot;: [
+              100,
+              140
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;etuparkit&quot;,
+            &quot;t&quot;: &quot;Valkoiset etuparkit&quot;,
+            &quot;r&quot;: [
+              100,
+              130
+            ],
+            &quot;w&quot;: &quot;&quot;
+          },
+          {
+            &quot;k&quot;: &quot;ajovalot&quot;,
+            &quot;t&quot;: &quot;LED-ajovalojen koodaus ja ajovalojen pesurit&quot;,
+            &quot;r&quot;: [
+              550,
+              690
+            ],
+            &quot;w&quot;: &quot;&quot;
+          }
+        ]
+      }
+    },
+    &quot;_luokat&quot;: &quot;Patrik 13.12.2026: Traficomin ikärajat + valotekniikka (vm ≤1994 ~250 €, 1995–1997 ~490 €, 1998+ halogeeni ~690 €, Xenon/HID ~1 140 €, LED vm 2016+ ~1 390 €, urheiluautot ~1 650 €). Keskihinnat ovat Patrikin arvioita, haarukka (±~12 %) on lisätty; EI tarkistettu korjaamojen hinnastoista. Eurooppalaiset merkit käyttävät edelleen osahinnoittelua (alla). Poista luokat-avain → vanha osahinnoittelu.&quot;,
+    &quot;_ohje&quot;: &quot;Patrik 11.12.2026: ajoneuvokohtainen EU-valomuutoslaskuri (scripts/mods.mjs, osat + työ, euroa min-max). Valomuutos = takavilkut punaisista keltaisiksi + takasumuvalo + sivuvilkut (lokasuoja/peili) + ajovalot. Tekniikka päätellään vuosimallista, merkistä, mallista ja varustelusta: euro = eurooppalainen merkki, ohjelmointi = koodattavat mallit (RAM, F-sarja, Mustang 2015-23, Durango/Grand Cherokee 2011-21, GM perusmallit), polttimo = ennen vanhaVuosi tai 2007 ja vanhemmat sekä Charger/Challenger -2014, ledModuuli = Charger/Challenger 2015-, led = huippuvarustelu, urheilu-/erikoismallit, 2024- ja tuntemattomat. Ajovalot: matrix/xenon ilmoitustekstistä, halogeeni vanhoille, koodaus koodattaville, muuten led. ARVIOITA (Claude 11.12.2026): johdettu CLAUDE.md:n luokkahaarukoista 400-900 / 900-1 500 / 1 200-2 500 euroa, ei korjaamon hinnastosta - tarkista. kaytossa=false palauttaa vanhan luokkahinnan (muutoskulut.valot*).&quot;
+  },
+  &quot;carb&quot;: {&quot;minSaasto&quot;: 500, &quot;minVuosi&quot;: 2010, &quot;co2Marginaali&quot;: 1.1, &quot;_ohje&quot;: &quot;Patrik 11.12.2026: CARB-verosäästöhuomautus (scripts/verotusarvo.mjs carbEstimate). Vain huomautus, ei vaikuta hintaan. Säästö näytetään vain, jos &gt;= minSaasto €; CO2 = EPA-lukema x co2Marginaali (varovaisuus).&quot;},
+  &quot;verotusarvo&quot;: { &quot;yleinenMalliRaja&quot;: 2000, &quot;_ohje&quot;: &quot;Patrik 9.12.2026 (Verohallinnon ohje): mallit, joita Suomessa on vähintään yleinenMalliRaja kpl (Traficom), tarkennetaan Verohallinnon päätösten lisäksi saman mallin ja vuosimallin Nettiauto-mediaanilla (tools/valuation.mjs tier2 sameYear). Harvinaiset: takaisinmaksumenetelmä config/eu-verrokit.json + scripts/eu-market.mjs.&quot; },
+  &quot;taso2Mallit&quot;: [&quot;POLESTAR|2&quot;],
+  &quot;_taso2Mallit&quot;: &quot;Mallit, joiden verotusarvoa tarkennetaan Nettiauton hinnoilla (MERKKI|MALLI ilman välilyöntejä). Lisää malli, kun Nettiautossa on siitä riittävästi ilmoituksia.&quot;
+}</pre>
+</section>
+<section id="f-config-rates-json">
+<h2>config/rates.json</h2>
+<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/config/rates.json">config/rates.json</a>, 705 merkkiä</div>
+<pre>{
+ &quot;_ohje&quot;: &quot;Tullin vahvistama kuukausikurssi USD → EUR (1 EUR = x USD) tullausarvoon: tulli + maahantuonnin ALV. Yöajo (scripts/customs-rate.mjs) hakee kuluvan kuun kurssin tulli.fi:stä ja tallentaa sen kohtaan kuukaudet. Jos Tulli ei vastaa: EKP:n kurssi edellisen kuun toiseksi viimeiseltä keskiviikolta (sama sääntö kuin Tullilla, EU 2015/2447 146 art.), sitten viimeisin tallennettu kuukausi. Käsin vahvistettu kurssi kohtaan kasin, esim. \&quot;2026-12\&quot;: 1.0512 (voittaa aina). Auton hinta ja rahti lasketaan pankin päiväkurssilla.&quot;,
+ &quot;kasin&quot;: {},
+ &quot;kuukaudet&quot;: {
+  &quot;2026-12&quot;: {
+   &quot;usd&quot;: 1.0968,
+   &quot;src&quot;: &quot;EKP-sääntö&quot;,
+   &quot;ekpPaiva&quot;: &quot;2026-11-18&quot;,
+   &quot;ekp&quot;: 1.0968,
+   &quot;haettu&quot;: &quot;2026-12-08&quot;
   }
-  return { virhe: viimeinen };
+ }
 }
-
-async function commitit() {
-  var box = document.getElementById("commitsBox");
-  try {
-    var r = await fetch("https://api.github.com/repos/" + REPO + "/commits?per_page=25", { cache: "no-store" });
-    if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 403 ? " (GitHubin rajapinnan haku-raja täynnä, yritä myöhemmin)" : ""));
-    var lista = await r.json();
-    var t = el("table");
-    var th = el("tr");
-    ["Aika", "Sha", "Tekijä", "Viesti"].forEach(function (h) { th.appendChild(el("th", null, h)); });
-    t.appendChild(th);
-    lista.forEach(function (c) {
-      var tr = el("tr");
-      var d = new Date(c.commit.author.date);
-      tr.appendChild(el("td", null, d.toLocaleString("fi-FI")));
-      var td = el("td", { "class": "sha" });
-      var a = el("a", { href: c.html_url }, c.sha.slice(0, 7));
-      td.appendChild(a);
-      tr.appendChild(td);
-      tr.appendChild(el("td", null, c.commit.author.name));
-      tr.appendChild(el("td", null, c.commit.message.split("\n")[0]));
-      t.appendChild(tr);
-    });
-    box.textContent = "";
-    box.appendChild(t);
-  } catch (e) {
-    box.textContent = "";
-    box.appendChild(el("div", { "class": "err" }, "Commit-lokia ei saatu: " + e.message));
-  }
+</pre>
+</section>
+<section id="f-data-report-config-json">
+<h2>data/report-config.json</h2>
+<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/data/report-config.json">data/report-config.json</a>, 343 merkkiä</div>
+<pre>{
+  &quot;_ohje&quot;: &quot;paalla=true kun palvelin on pystyssä. api = Workerin osoite (ilman loppukauttaviivaa). hinta = asiakkaan hinta euroina sis. ALV. ulkoinenUrl = vaihtoehto: osoite toiselle sivustolle, {VIN} korvataan VIN-numerolla.&quot;,
+  &quot;paalla&quot;: false,
+  &quot;hinta&quot;: 4.9,
+  &quot;api&quot;: &quot;https://velo-raportti.ayritys11.workers.dev&quot;,
+  &quot;ulkoinenUrl&quot;: &quot;&quot;
 }
-
-async function kaikki() {
-  var toc = document.getElementById("toc");
-  var osiot = document.getElementById("osiot");
-  toc.appendChild(el("a", { href: "#commits" }, "Commitit"));
-  LUKULISTA.forEach(function (f) {
-    var s = el("section", { id: id(f.p) });
-    s.appendChild(el("h2", null, f.p));
-    var info = el("div", { "class": "src" }, "Ladataan...");
-    s.appendChild(info);
-    var pre = el("pre");
-    s.appendChild(pre);
-    osiot.appendChild(s);
-    f.s = s; f.info = info; f.pre = pre;
-  });
-  var tehtavat = LUKULISTA.map(async function (f) {
-    var v = await hae(f.p);
-    if (v.virhe) {
-      if (f.valinnainen) { f.s.remove(); return; }
-      f.info.className = "err";
-      f.info.textContent = "Ei saatu: " + v.virhe;
-      f.pre.remove();
-    } else {
-      f.info.textContent = "Lähde: " + v.lahde + " (" + v.teksti.length + " merkkiä)";
-      f.pre.textContent = v.teksti;
-    }
-    var a = el("a", { href: "#" + id(f.p) }, f.p);
-    f.a = a;
-  });
-  tehtavat.push(commitit());
-  await Promise.all(tehtavat);
-  LUKULISTA.forEach(function (f) { if (f.a) toc.appendChild(f.a); });
-  document.getElementById("meta").textContent =
-    "Haettu " + new Date().toLocaleString("fi-FI") + ". Sivu hakee tiedostot ja commit-lokin aina avattaessa. Repo: github.com/" + REPO;
-}
-kaikki();
-</script>
+</pre>
+</section>
 </body>
 </html>
