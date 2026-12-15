@@ -117,14 +117,16 @@ export function roroMitat(TBL, { make, model, trim, U, VF, drw, van }) {
     const dr = c.some((x) => x.drw) && !c.some((x) => !x.drw) ? true : !!drw;
     c = c.filter((x) => x.drw === dr);
     if (!c.length) c = cand;
-    const cab = vf.cab || (/\b(CREW|SUPERCREW|QUAD|DOUBLE CAB|CREWMAX|MEGA)\b/.test(txt) ? "crew" : /\b(SUPERCAB|SUPER CAB|EXTENDED|KING CAB|CLUB CAB|ACCESS)\b/.test(txt) ? "ext" : /\b(REGULAR|SINGLE CAB|WORK TRUCK)\b/.test(txt) ? "reg" : null);
+    let cab = /\bMEGA\b/.test(txt) ? "mega" : vf.cab || (/\b(CREW|SUPERCREW|QUAD|CREWMAX)\b/.test(txt) ? "crew" : /\b(SUPERCAB|SUPER CAB|EXTENDED|KING CAB|CLUB CAB|ACCESS|DOUBLE CAB)\b/.test(txt) ? "ext" : /\b(REGULAR|SINGLE CAB|WORK TRUCK)\b/.test(txt) ? "reg" : null);
+    if (cab === "mega" && !c.some((x) => x.ohjaamo === "mega")) cab = "crew"; // Mega Cab vain RAM-taulukossa
     if (cab && c.some((x) => x.ohjaamo === cab)) c = c.filter((x) => x.ohjaamo === cab);
     const bedMm = vf.bed_length_mm || 0;
     const bed = bedMm >= 2300 || /\b(8\s?(?:FT|'|FOOT)|LONG BED|LONGBED|LONG BOX)\b/.test(txt) ? "long" : bedMm > 0 || /\b(SHORT BED|SHORT BOX|6\.?\d*\s?(?:FT|'|FOOT))\b/.test(txt) ? "short" : null;
     if (bed && c.some((x) => x.lava === bed)) c = c.filter((x) => x.lava === bed);
   } else {
     const long = /\b(170|159|EXT(?:ENDED)?|LONG)\b/.test(txt);
-    if (long && c.some((x) => x.lava === "long")) c = c.filter((x) => x.lava === "long");
+    if (/\bEXT(?:ENDED)?\b/.test(txt) && c.some((x) => x.lava === "xl")) c = c.filter((x) => x.lava === "xl"); // 170" EXT / 159" EXT
+    else if (long && c.some((x) => x.lava === "long")) c = c.filter((x) => x.lava === "long");
   }
   return c.reduce((a, b) => (b.cbm > a.cbm ? b : a));
 }
