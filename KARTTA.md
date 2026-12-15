@@ -68,6 +68,11 @@ Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-
 
 - **Julkaisu (15.12.2026):** `julkaise.yml` käynnistyy itse, kun sivun tiedosto muuttuu mainissa (push + paths); testit ennen julkaisua, hätäpaluu käsiajolla ja vanhalla shalla. Ei esikatselupakkoa.
 
+## Ideat S-10, S-11, S-12 (15.12.2026)
+- **S-10 Jaettava osoite + schema.org:** `listings.js` `carUrl`/`seoOn`/`seoOff`/`bindShare`: "Jaa auto" -painike (Web Share tai linkin kopiointi, osoite `?auto=<VIN>`), `?auto=` muuttuu sivun avautuessa hash-osoitteeksi, ilmoituksen avautuessa sivulle lisätään `application/ld+json` (`Car` + `Offer`, EUR), otsikko, og-metat ja canonical; listaan palatessa ne palautetaan. Ei muuta hintoja. **Puuttuu:** oma domain (canonical/sitemap käyttävät nykyistä osoitetta) ja sitemap autoille; Google lukee JS-merkinnän, mutta ilman palvelinpuolen sivuja indeksointi on hidasta.
+- **S-11 Aikajana:** `config/settings.json` → `tuontiAikajana` (5 vaihetta, viikot ARVIOITA, `kaytossa`), `listings.js` `aikajanaHtml` ilmoituksen alaosassa.
+- **S-12 Tarinat:** `config/settings.json` → `tarinat.lista` (tyhjä: osiota ei näytetä, kunnes ensimmäinen toteutunut kauppa lisätään asiakkaan luvalla), `listings.js` `tarinatHtml`.
+
 ## Ideat S-07, S-08, S-09 (15.12.2026)
 - **S-08 Hintavahti:** `report-worker/hintavahti.js` (reitit `/vahti`, `/vahti/ok`, `/vahti/peru`, `/vahti/lista`, `/vahti/merkitse`; KV `vahti:<id>`, tuplavarmistus, suostumus, IP- ja sähköpostiraja, piilokenttä), `scripts/hintavahti.mjs` (osumasääntö `tasmaa`/`osumat`, viesti, lähetys Resendillä; `--mock`), `.github/workflows/hintavahti.yml` (Autoilmoitukset-ajon jälkeen), `data/hintavahti-config.json` (`paalla` false), `listings.js` `vahtiHtml`/`bindVahti` (lomake ilmoituksessa, näkyy vain kun `paalla` ja `api`). Salaisuudet: `RESEND_API_KEY`, `MAIL_FROM`, `VAHTI_SECRET`, `VAHTI_API`. Ei muuta hintoja eikä laskureita.
 - **S-09 Meta ja jakokuva:** WordPressin sivujen SEO-kuvaukset (`advanced_seo_description`), otsikot ja jakokuva (esiin nostettu kuva 757) asetettu suoraan sivuille ja etusivun kuvaus sivuston SEO-asetuksiin. Ei repokoodia.
