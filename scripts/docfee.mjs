@@ -19,3 +19,13 @@ export function docFee(text, min = 50, max = 1500) {
   }
   return null;
 }
+// Ilmoitus kertoo selvästi, ettei käsittelymaksua ole ("no doc fee", "doc fee waived", "no dealer fees", "no hidden fees"): silloin ei lisätä arviota.
+// Palauttaa true vain selvästä kiellosta; hiljaisuus ei ole kielto (arvio lisätään, Patrik 15.12.2026).
+const NOFEE = [/\b(?:no|zero|without|\$\s?0)\s+(?:dealer\s+|documentation\s+|doc(?:ument)?\.?\s+|processing\s+|handling\s+|admin\w*\s+)*fees?\b/i,
+  /\b(?:doc(?:ument(?:ation)?)?\.?|dealer|processing|handling)\s+fees?\s+(?:is\s+|are\s+)?(?:waived|free|included|\$\s?0\b|not\s+charged|none)/i,
+  /\b(?:waive[sd]?|waiving)\s+(?:the\s+|all\s+|any\s+)?(?:dealer\s+|documentation\s+|doc(?:ument)?\.?\s+|processing\s+)*fees?\b/i,
+  /\b(?:fees?\s+(?:are\s+)?waived|doc\s+fees?\s+waived)/i];
+export function docFeeNo(text) {
+  const t = String(text || "").replace(/\s+/g, " ");
+  return !!t && NOFEE.some((re) => re.test(t));
+}

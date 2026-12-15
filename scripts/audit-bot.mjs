@@ -250,21 +250,25 @@ export function osaR(cfg, f, ctx, tulos) {
 // ---------- K: Jokaisen auton kuva (kiertävä otos listings.json:sta, N / ajo; kattaa koko kannan muutamassa päivässä) ----------
 export async function osaK(cfg, f, ctx, L, ajo) {
   if (OFFLINE) return;
-  const cars = (L?.cars || []).filter((c) => c.img && /^https?:/.test(c.img)), n = cfg.rajat.kuviaAjo || 300;
-  if (!cars.length) return;
-  const alku = (((ajo || 1) - 1) * n) % cars.length, otos = Array.from({ length: Math.min(n, cars.length) }, (_, i) => cars[(alku + i) % cars.length]);
+  // Facebook Marketplace -kuvat vanhenevat nopeimmin (allekirjoitetut osoitteet): ne tarkistetaan KAIKKI joka ajolla (Patrik 15.12.2026).
+  // Muut lähteet (eBay ym.) kiertävät kuten ennen: `kuviaAjo` kuvaa / ajo kiertävänä otoksena.
+  const kaikki = (L?.cars || []).filter((c) => c.img && /^https?:/.test(c.img)), n = cfg.rajat.kuviaAjo || 300;
+  const fb = kaikki.filter((c) => c.src === "fb"), cars = kaikki.filter((c) => c.src !== "fb");
+  if (!kaikki.length) return;
+  const alku = cars.length ? (((ajo || 1) - 1) * n) % cars.length : 0;
+  const otos = fb.concat(Array.from({ length: Math.min(n, cars.length) }, (_, i) => cars[(alku + i) % cars.length]));
   const rikki = [], isot = [];
-  let i = 0;
+  let i = 0, rikkiFb = 0;
   await Promise.all(Array.from({ length: 12 }, async () => {
     while (i < otos.length) {
       const c = otos[i++];
       const r = await http(c.img, { headers: { range: "bytes=0-0" }, text: false, timeout: 12000 });
-      if (!(r.ok || r.status === 206)) rikki.push(`${(c.title || c.id || "").slice(0, 40)} (${new URL(c.img).host}, ${r.status || r.err})`);
+      if (!(r.ok || r.status === 206)) { if (c.src === "fb") rikkiFb++; rikki.push(`${(c.title || c.id || "").slice(0, 40)} (${new URL(c.img).host}, ${r.status || r.err})`); }
       else { const len = +(String(r.headers["content-range"] || "").split("/")[1] || 0); if (len > 600000) isot.push(`${new URL(c.img).host} ${Math.round(len / 1024)} kt`); }
     }
   }));
   const kierros = Math.ceil(cars.length / n);
-  f.add("B", "B-kuvat-kaikki", rikki.length > otos.length * 0.05 ? "varoitus" : "ok", rikki.length ? `${rikki.length}/${otos.length} tämän ajon autokuvasta ei lataudu` : `${otos.length} autokuvaa tarkistettu tällä ajolla, kaikki latautuvat (koko kanta ${cars.length} kuvaa kiertää ~${kierros} ajossa)`, rikki.slice(0, cfg.rajat.esimerkkeja));
+  f.add("B", "B-kuvat-kaikki", rikki.length > otos.length * 0.05 ? "varoitus" : "ok", rikki.length ? `${rikki.length}/${otos.length} tämän ajon autokuvasta ei lataudu (joista Facebook-autoja ${rikkiFb})` : `${otos.length} autokuvaa tarkistettu tällä ajolla (kaikki ${fb.length} Facebook-autoa + kiertävä otos), kaikki latautuvat (muu kanta ${cars.length} kuvaa kiertää ~${kierros} ajossa)`, rikki.slice(0, cfg.rajat.esimerkkeja));
   if (isot.length > otos.length * 0.2) f.add("B", "B-kuvat-isot", "info", `${isot.length}/${otos.length} kuvaa on yli 600 kt (hidastaa mobiilia)`, isot.slice(0, 3));
 }
 
@@ -539,7 +543,7 @@ export function raportti(cfg, f, ctx, ideat, tila, muutos) {
   L.push(`## Tuomioistuin`, "");
   L.push("Haluatko 6 asiantuntijan väittelyn näistä havainnoista? Avaa Claude ja kirjoita: *\"Aja TUOMIOISTUIN.md tämän raportin pohjalta\"* ja liitä tämän Issuen linkki. Päätuomari tiivistää 3–5 toimenpidettä ja kysyy luvan ennen kuin mitään muutetaan.", "");
   L.push(`## Mitä botti ei näe`, "");
-  L.push("- Autokorttien kuvat: tarkistetaan kiertävällä otoksella (" + (cfg.rajat.kuviaAjo || 300) + " kuvaa / ajo, koko kanta muutamassa päivässä). Kuvan ulkonäköä (rajaus, laatu) botti ei arvioi.", "- Mobiili: oikea Chrome puhelimen näkymällä ja hidastetulla suorittimella ajaa repon koodin paikallista kopiota vasten, koska WordPress.com estää headless-selaimen itse sivustolta. Tuotantosivun nopeus tulee Googlen PageSpeedistä. Oikeaa puhelinta se ei korvaa.", "- Lakitarkistus on sanahakulista (8 asiaa) etusivulta, Autot-sivulta ja ehtosivuilta. Se ei ole juristin lausunto: Tuomioistuinta ajettaessa juristi-ääni arvioi sisällön, ja varsinainen tarkistus kuuluu ihmisjuristille ennen myyntiä.", "");
+  L.push("- Autokorttien kuvat: kaikki Facebook Marketplace -autojen kuvat joka ajolla (vanhenevat nopeimmin), muut kiertävällä otoksella (" + (cfg.rajat.kuviaAjo || 300) + " kuvaa / ajo, koko kanta muutamassa päivässä). Kuvan ulkonäköä (rajaus, laatu) botti ei arvioi.", "- Mobiili: oikea Chrome puhelimen näkymällä ja hidastetulla suorittimella ajaa repon koodin paikallista kopiota vasten, koska WordPress.com estää headless-selaimen itse sivustolta. Tuotantosivun nopeus tulee Googlen PageSpeedistä. Oikeaa puhelinta se ei korvaa.", "- Lakitarkistus on sanahakulista (8 asiaa) etusivulta, Autot-sivulta ja ehtosivuilta. Se ei ole juristin lausunto: Tuomioistuinta ajettaessa juristi-ääni arvioi sisällön, ja varsinainen tarkistus kuuluu ihmisjuristille ennen myyntiä.", "");
   L.push(tilaTxt(tila));
   return L.join("\n");
 }

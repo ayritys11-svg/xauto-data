@@ -19,7 +19,7 @@ import { makeNormalizer, buildMarket, tier2, choose, fuelClass, driveClass } fro
 import { loadVero, tier1b } from "../tools/vero-data.mjs";
 import { decodeVins, specFi, equipFi } from "./vin-decode.mjs";
 import { priceBreakdown } from "./price.mjs";
-import { docFee } from "./docfee.mjs";
+import { docFee, docFeeNo } from "./docfee.mjs";
 import { loadEpaPhev, epaPhevCo2 } from "./epa-phev.mjs";
 import { taxCo2, carbEstimate, optionsAllowed, kmKorjaus, euValue, rareValue, tuontiArvo, EU_EEA, etwLookup } from "./verotusarvo.mjs";
 import { loadCarSpecs, mockApi as carSpecsMockApi } from "./carspecs.mjs";
@@ -710,9 +710,12 @@ function calc(L, fx) {
   const car = priceUsd / fx.rate * (1 + (+S.valuuttaMarginaali || 0)); // pankin päiväkurssi (+ vaihtomarginaali): auton hinta myyjälle
   const carC = priceUsd / fxT.rate; // Tullin kuukausikurssi: tullausarvo (tulli + ALV), scripts/customs-rate.mjs
   // Tulli, ALV, rekisteröintiluokka, EU-muutostyöt ja kokonaishinta: scripts/price.mjs (sama kaava kuin regressiotestissä)
-  // Dealer Doc Fee VAIN ilmoitustekstistä (FB-kuvaus), ei koskaan arvausta (Patrik 14.12.2026, scripts/docfee.mjs)
-  const DF = docFee(L.fbx && L.fbx.d, (S.vienti && S.vienti.docFee || {}).minUsd, (S.vienti && S.vienti.docFee || {}).maxUsd);
-  const PB = priceBreakdown({ S, VF, vin, state: st, car, carC, ship, year, make: v.make, model: v.model, trim: v.trim, text: [v.make, v.model, v.trim, L.fbx && L.fbx.d].filter(Boolean).join(" "), p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant: vd.PlantCountry, headlamp: vd.LowerBeamHeadlampLightSource, fxRate: fx.rate, docFeeUsd: DF ? DF.usd : 0 });
+  // Dealer Doc Fee (Patrik 15.12.2026): täsmällinen summa ilmoitustekstistä (FB-kuvaus, eBay/MarketCheck-kuvaus) jos löytyy; muuten ARVIO
+  // (settings.json → vienti.docFee.oletusUsd), ellei teksti sano "no doc fee" / "waived". Molemmat lisätään tullausarvoon (scripts/price.mjs).
+  const DFT = [L.fbx && L.fbx.d, L.kuvaus, EX0[vin] && EX0[vin].s, rl.description, rl.comments, L.description, kuvaus].filter(Boolean).join(" \n ");
+  const DFC = (S.vienti && S.vienti.docFee) || {};
+  const DF = docFee(DFT, DFC.minUsd, DFC.maxUsd);
+  const PB = priceBreakdown({ S, VF, vin, state: st, car, carC, ship, year, make: v.make, model: v.model, trim: v.trim, text: [v.make, v.model, v.trim, L.fbx && L.fbx.d].filter(Boolean).join(" "), p, pLo, pHi, V, VLo, VHi, taxLo, taxHi, tax, plant: vd.PlantCountry, headlamp: vd.LowerBeamHeadlampLightSource, fxRate: fx.rate, docFeeUsd: DF ? DF.usd : 0, docFeeNo: docFeeNo(DFT) });
   warn.push(...PB.warn);
   // CARB-verosäästöhuomautus (vain näytetään, ei vaikuta hintaan): EPA-lukemasta laskettu varovainen CARB-veroprosentti vs. massakaava
   let carb = null; // vain huomautus: virhe ei saa kaataa laskentaa eikä muuttaa hintaa
@@ -742,7 +745,7 @@ function calc(L, fx) {
     rows: {
       car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, dutyPct: Math.round(DU.rate * 100), made: PB.made.fi, madeSrc: PB.made.src, usSave: PB.usSave, ...(PB.usZero ? { usZero: true, dutyStd: r0(PB.dutyStd), dutyStdPct: Math.round(DU.rate * 100) } : {}), huolinta: S.huolinta,
-      ...(PB.aes ? { aes: PB.aes.map(r0), aesUsd: PB.aesUsd, aesEst: true } : {}), ...(PB.docFee ? { docFee: r0(PB.docFee), docFeeUsd: PB.docFeeUsd } : {}),
+      ...(PB.aes ? { aes: PB.aes.map(r0), aesUsd: PB.aesUsd, aesEst: true } : {}), ...(PB.docFee ? { docFee: r0(PB.docFee), docFeeUsd: PB.docFeeUsd, ...(PB.docFeeEst ? { docFeeEst: true } : {}) } : {}),
       vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, cocWhy: eu.cocWhy, modAdd: eu.modAdd, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lightClass ? { lightClass: eu.lightClass, lightsTitle: eu.lightsTitle } : {}), ...(eu.lightParts ? { lightParts: eu.lightParts } : {}), ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),
       tax: [r0(tLo), r0(tHi)], grp: PB.grp, ...(VF.pickup ? { dutyPct: Math.round(DU.rate * 100), cn: DU.cn } : {})
     },

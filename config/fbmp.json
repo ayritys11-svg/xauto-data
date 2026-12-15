@@ -56,5 +56,8 @@
  "maxAutotAjo": 400,
  "maxUsdAjo": 0.6,
  "usdPerAuto": 0.0015,
- "_maarat": "Patrik 11.12.2026: tavoite 300-400 Facebook-autoa sivulla (settings.json fbMax 350). Ajo hakee enintään maxAutotAjo ilmoitusta (jaettu tasan queriesPerRun haulle, Apify maxItems), enintään maxUsdAjo $ / ajo, enintään maxMinuutit min (uusia hakuja ei aloiteta viimeisten 3 min aikana, kesken oleva Apify-ajo pysäytetään ja kerätyt ilmoitukset tallennetaan). Hakujen aloitusten välissä satunnainen viiveMs tauko. Näkemättömät autot säilyvät keepDays päivää. minYear 0 = ei vuosimallirajaa. Ei esto- tai tunnistuksen kiertoa: epäonnistunut haku ohitetaan."
+ "_maarat": "Patrik 11.12.2026: tavoite 300-400 Facebook-autoa sivulla (settings.json fbMax 350). Ajo hakee enintään maxAutotAjo ilmoitusta (jaettu tasan queriesPerRun haulle, Apify maxItems), enintään maxUsdAjo $ / ajo, enintään maxMinuutit min (uusia hakuja ei aloiteta viimeisten 3 min aikana, kesken oleva Apify-ajo pysäytetään ja kerätyt ilmoitukset tallennetaan). Hakujen aloitusten välissä satunnainen viiveMs tauko. Näkemättömät autot säilyvät keepDays päivää. minYear 0 = ei vuosimallirajaa. Ei esto- tai tunnistuksen kiertoa: epäonnistunut haku ohitetaan.",
+ "_tasaus": "Patrik 15.12.2026: Nettiauto ajetaan vain joka toinen kuukausi, joten Facebook saa tilin ilmaisesta 5 $/kk:sta sen, mitä Nettiauto ei käytä. Ajon kulukatto = (stopAtUsagePct % tilin rajasta − kuukauden jo käytetty) / kuukauden jäljellä olevat ajot (ajoVaeliPv 3 pv välein), enintään maxUsdAjo; näin kulut jakautuvat tasaisesti ja Nettiaudon pikahaulle jää 10 %. Parillisina kuukausina ajo voi hakea ~400 autoa, parittomina ~150-250 (tavoite 300-400 FB-autoa sivulla, keepDays 7). tasaus false = vanha kiinteä maxUsdAjo.",
+ "tasaus": true,
+ "ajoVaeliPv": 3
 }

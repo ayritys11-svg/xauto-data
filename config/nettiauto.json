@@ -6,7 +6,7 @@
  "run": 5,
  "sort": "priceAsc",
  "merge": false,
- "_extraModels": "Ei käytössä. Tuntemattomat mallinimet (esim. Grand Cherokee 4xe) eivät enää kaada hakua: fetch-nettiauto.mjs lyhentää tai poistaa hylätyn nimen ja käynnistää haun uudelleen (enintään maxHylkays kertaa, 0,01 $ / kerta). Täysi ajo: kuun 1. päivä klo 3.15.",
+ "_extraModels": "Ei käytössä. Tuntemattomat mallinimet (esim. Grand Cherokee 4xe) eivät enää kaada hakua: fetch-nettiauto.mjs lyhentää tai poistaa hylätyn nimen ja käynnistää haun uudelleen (enintään maxHylkays kertaa, 0,01 $ / kerta). Täysi ajo: parittomien kuukausien 1. päivä klo 3.15.",
  "maxHylkays": 15,
  "_uudetMallit": "Uusien mallien pikahaku joka yö listings.yml:ssä ennen ilmoitusten laskentaa: vain mallit, joita on sivulla mutta ei Nettiauto-dataa. Enintään maxMalliaYo mallia ja maxItems autoa / yö, raha budjetti-osiosta (etusijalla), sama malli uudelleen vasta uudelleenPaivat päivän päästä. ohitaPaivat = täyden ajon päivä.",
  "uudetMallit": {
@@ -19,11 +19,21 @@
    1
   ]
  },
- "_budjetti": "Yhteinen Apify-katto kalenterikuukaudelle 4,30 $ (~4 €). Pikahaulle varattu 2,15 $ (~2 €) etusijalla; täysi ajo saa enintään 2,15 $ / ajo ja vain varauksen ulkopuolelta. Ajot käynnistetään kulukatolla (maxTotalChargeUsd). Kulutus: data/nettiauto_state.json → usd.<kk>. maxItems 1400 ≈ 2,1 $ (0,00148 $ / auto lisätietoineen).",
+ "_budjetti": "Apify-tilin ilmainen taso on 5 $/kk yhteensä (Nettiauto + Facebook). Patrik 15.12.2026: täysi ajo (maxItems 1400 ≈ 2,1 $) vain parittomina kuukausina, pikahaku (uudet mallit) enintään 0,5 $/kk, joten Nettiauto käyttää enintään 2,65 $ parittomina ja 0,5 $ parillisina kuukausina. Facebook saa loput (tilin käyttöraja 90 % = 4,5 $, tasattu ajoille). Ajot käynnistetään kulukatolla (maxTotalChargeUsd). Kulutus: data/nettiauto_state.json → usd.<kk>.",
  "budjetti": {
-  "kkMaxUsd": 4.3,
-  "pikahakuVarausUsd": 2.15,
+  "kkMaxUsd": 2.65,
+  "pikahakuVarausUsd": 0.5,
+  "pikahakuKkMaxUsd": 0.5,
   "taysiAjoMaxUsd": 2.15,
   "minAjoUsd": 0.05
- }
+ },
+ "_taysiKuukaudet": "Patrik 15.12.2026: täysi ajo vain joka toinen kuukausi (parittomat kuukaudet 1,3,5,7,9,11; cron 15 1 1 1,3,5,7,9,11 *). Parillisina kuukausina skripti ohittaa täyden ajon (myös config-muutoksen käynnistämänä), jolloin Nettiauton osuus on vain pikahaku (enintään pikahakuKkMaxUsd) ja loput tilin ilmaisesta 5 $/kk:sta jää Facebook-hauille (config/fbmp.json tasaus).",
+ "taysiKuukaudet": [
+  1,
+  3,
+  5,
+  7,
+  9,
+  11
+ ]
 }

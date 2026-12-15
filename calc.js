@@ -204,13 +204,15 @@ function extras(r,inp){
     var rg=function(x){return fmt(x[0])+(x[1]!==x[0]?" – "+fmt(x[1]):"")+" €"},year=+String(inp.reg||"").slice(0,4)||0,n2=!!(inp.massCo2&&inp.massCo2.gm>3500),mc;
     try{mc=MODS.modCosts({year:year,make:inp.make,model:inp.model,trim:"",text:"",n2:n2,M:SET.muutoskulut,VL:SET.valomuutokset});}catch(x){el2.innerHTML="";return;}
     var h='<h3>Muutostyöt ja todistukset Suomeen tuotaessa (arvio)</h3><table>';
-    var W=mc.cocWhy,cocT=W==="ennen1998"?" (ennen 1998)":W==="eu"?" (eurooppalainen merkki)":W==="usa"?" (USA-merkki, yksittäishyväksyntä)":W==="N2"?" (yli 3 500 kg)":"";
+    /* Tullirivi näkyy aina, myös kun tulli on 0 € (Patrik 15.12.2026) */
+    h+='<tr><td>Tulli<small>Tulli 0 % edellyttää valmistajan EU 2026/1455 -alkuperätodistusta ja suoraa kuljetusta USA:sta Suomeen. Ilman todistusta tulli on 10 / 22 % (+ ALV).</small></td><td>0 €<small>jos auto on valmistettu USA:ssa</small></td></tr>';
+    var W=mc.cocWhy,cocT=W==="ennen1998"?", auto ennen vuotta 1998":W==="eu"?", eurooppalainen merkki":W==="usa"?", USA-merkki (yksittäishyväksyntä)":W==="N2"?", yli 3 500 kg":"";
     var cocN=W==="ennen1998"?'Vuonna 1997 tai aiemmin käyttöön otetulle autolle ei tarvita todistusta (Traficomin siirtymäsäännöt, pelkkä rekisteröintikatsastus riittää).':W==="eu"?'Eurooppalaisella merkillä on EU-tyyppihyväksyntä, joten todistus on edullisempi (arvio).':W==="usa"?'USA-merkillä ei ole EU-tyyppihyväksyntää: yksittäishyväksynnän vaatimustenmukaisuustodistus (arvio).':'EU:n ulkopuolelta tuotava auto tarvitsee todistuksen ennen rekisteröintiä (arvio).';
-    h+='<tr><td>EU-vaatimustenmukaisuus ja vastaavuustodistus'+cocT+'<small>'+cocN+'</small></td><td>'+rg(mc.coc)+'</td></tr>';
+    h+='<tr><td>Vaatimustenmukaisuus- ja vastaavuustodistus (katsastusta varten)'+cocT+'<small>'+cocN+'</small></td><td>'+rg(mc.coc)+'</td></tr>';
     h+='<tr><td>'+esc(mc.lightsTitle||"EU-valomuutokset (osat ja työ)")+'<small>'+esc(mc.lightsWhy||"")+(mc.lightClass?' Tekniikka päätellään vuosimallista; Xenon/HID-ajovalot lisäävät hintaa (pesurit ja korkeudensäätö).':'')+'</small></td><td>'+rg(mc.lights)+'</td></tr>';
     if(mc.lightParts)mc.lightParts.forEach(function(x){h+='<tr><td style="padding-left:18px"><small>'+esc(x.t)+(x.w?' – '+esc(x.w):'')+'</small></td><td><small>'+rg(x.r)+'</small></td></tr>';});
     if(mc.lim)h+='<tr><td>Nopeudenrajoitin 89 km/h ja kalibrointitodistus<small>Vain yli 3 500 kg:n kuorma-autolle (N2). Arvio 550–750 €.</small></td><td>'+rg(mc.lim)+'</td></tr>';
-    var AE=SET.vienti&&SET.vienti.aes;if(AE&&AE.kaytossa!==false&&AE.usd){var ur=+SET.usdEurFallback||1;h+='<tr><td>USA-vientitullaus (AES-ilmoitus ja Title-käsittely), arvio<small>Arvio '+AE.usd[0]+' – '+AE.usd[1]+' $ (keskiarvo '+Math.round((AE.usd[0]+AE.usd[1])/2)+' $, asetusten kurssi) kunnes huolintaliikkeiden tarjous vahvistaa summan.</small></td><td>'+rg([Math.round(AE.usd[0]/ur),Math.round(AE.usd[1]/ur)])+'</td></tr>';}
+    var AE=SET.vienti&&SET.vienti.aes;if(AE&&AE.kaytossa!==false&&AE.usd){var ur=+SET.usdEurFallback||1;h+='<tr><td>USA-vientiselvitys ja omistuskirjan (Title) käsittely, arvio<small>Arvio '+AE.usd[0]+' – '+AE.usd[1]+' $ (keskiarvo '+Math.round((AE.usd[0]+AE.usd[1])/2)+' $, asetusten kurssi) kunnes huolintaliikkeiden tarjous vahvistaa summan.</small></td><td>'+rg([Math.round(AE.usd[0]/ur),Math.round(AE.usd[1]/ur)])+'</td></tr>';}
     h+='</table><p class="m">Osahinnat ovat arvioita, ei korjaamon hinnastoa. Rekisteröintikatsastuksen hintaa ei ole mukana.</p>';
     /* CARB-verosäästö (vain huomautus): vain kun CO2 on laskettu kokonaismassasta */
     try{var pt=$("ptype").value;

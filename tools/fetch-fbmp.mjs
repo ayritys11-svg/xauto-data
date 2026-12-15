@@ -192,12 +192,25 @@ const pick = Array.from({ length: per }, (_, i) => C.queries[(start + i) % C.que
 const res = LOCAL ? [{ q: "local", status: "LOCAL", usd: 0, items: LOCAL }] : [], queue = LOCAL ? [] : pick;
 if (!LOCAL) console.log("Haut tässä ajossa:", pick.join(", "));
 let stop = false, usdRun = 0, got = 0;
-const perQ = Math.max(10, Math.ceil((C.maxAutotAjo || 400) / Math.max(1, per)));
+// Budjetin tasaus (Patrik 15.12.2026): Nettiauto ajetaan vain joka toinen kuukausi, joten FB saa tilin ilmaisesta 5 $:sta sen, mitä Nettiauto ei käytä.
+// Ajon kulukatto = (tilin käyttöraja stopAtUsagePct − tämän kuun jo käytetty) / kuukauden jäljellä olevat ajot (joka 3. päivä), enintään maxUsdAjo.
+// Näin FB-kulut jakautuvat tasaisesti koko kuukaudelle (kuvat vanhenevat, joten tuoreus on tärkeää) eikä tili ylitä 5 $/kk; Nettiaudon pikahaulle jää 10 %.
+let capUsdRun = C.maxUsdAjo || Infinity, capCarsRun = C.maxAutotAjo || 400;
+if (before && before.max && C.tasaus !== false) {
+  const d = new Date(), dim = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(), step = C.ajoVaeliPv || 3;
+  const runsLeft = Math.max(1, Math.floor((dim - d.getUTCDate()) / step) + 1);
+  const room = Math.max(0, before.max * ((C.stopAtUsagePct || 90) / 100) - before.used);
+  const perRun = room / runsLeft;
+  capUsdRun = Math.min(capUsdRun, perRun); capCarsRun = Math.min(capCarsRun, Math.floor(perRun / (C.usdPerAuto || 0.0015)));
+  console.log(`Budjetin tasaus: tilillä käyttövaraa ${room.toFixed(2)} $, ajoja jäljellä ${runsLeft} → tämän ajon katto ${capUsdRun.toFixed(2)} $ / ${capCarsRun} autoa`);
+  if (capUsdRun < 0.05) { console.log("Tämän ajon osuus alle 0,05 $: hakuja ei tehdä, vanhat ilmoitukset säilyvät"); queue.length = 0; }
+}
+const perQ = Math.max(10, Math.ceil(capCarsRun / Math.max(1, per)));
 async function worker() {
   while (queue.length && !stop) {
     if (Date.now() > DEADLINE - 3 * 60e3) { console.log("Aikaraja lähellä: uusia hakuja ei aloiteta, tallennetaan"); stop = true; break; }
-    if (C.maxUsdAjo && usdRun >= C.maxUsdAjo) { console.log(`Ajon kulukatto ${C.maxUsdAjo} $ täynnä, haut lopetetaan`); stop = true; break; }
-    if (C.maxAutotAjo && got >= C.maxAutotAjo) { console.log(`${got} ilmoitusta haettu (raja ${C.maxAutotAjo}), haut lopetetaan`); stop = true; break; }
+    if (capUsdRun < Infinity && usdRun >= capUsdRun) { console.log(`Ajon kulukatto ${capUsdRun.toFixed(2)} $ täynnä, haut lopetetaan`); stop = true; break; }
+    if (got >= capCarsRun) { console.log(`${got} ilmoitusta haettu (raja ${capCarsRun}), haut lopetetaan`); stop = true; break; }
     const q = queue.shift();
     const u = await usagePct();
     if (u && u.pct >= (C.stopAtUsagePct || 90)) { console.log("Apifyn kuukausiraja lähes käytetty, haut lopetetaan"); stop = true; break; }

@@ -236,14 +236,15 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   // Tullausarvo Tullin kurssilla: tulli ja ALV carC:stä, auton hinta (sitovat erät) pankin kurssilla
   const VF0 = vehicleFacts({}, { make: "FORD", model: "MUSTANG" }), base = { S, VF: VF0, vin: "1FA6P8CF4K5000005", state: "NJ", ship: 2000, year: 2019, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 30, pLo: 30, pHi: 30, V: 40000, VLo: 38000, VHi: 42000, taxLo: 11400, taxHi: 12600, tax: 12000 };
   // Tullausarvon kaava testataan normaalilla tullilla (usAlkuperaEtuus false); USA-alkuperätulli 0 % testataan alla erikseen
-  const S0 = { ...S, usAlkuperaEtuus: false };
+  const SND = { ...S, vienti: { ...S.vienti, docFee: { ...S.vienti.docFee, oletusUsd: 0 } } }; // vanhat testit ilman arvioitua Doc Feetä (arvio testataan erikseen)
+  const S0 = { ...SND, usAlkuperaEtuus: false };
   const A = priceBreakdown({ ...base, S: S0, car: 30000 }), B = priceBreakdown({ ...base, S: S0, car: 30000, carC: 29000 });
   if (Math.round(B.dutyLo) !== Math.round((29000 + 2000) * 0.1) || Math.round(B.vatLo) !== Math.round((29000 + 2000 + 3100 + S.huolinta) * S.alv)) fail("tullausarvo", [B.dutyLo, B.vatLo]);
   if (B.grp.bind[0] !== A.grp.bind[0] || Math.round(A.dutyLo) !== 3200 || A.usSave !== Math.round(3200 * (1 + S.alv)) || !A.made.us) fail("sitovat erät / oletus carC = car", [A.grp.bind, B.grp.bind, A.dutyLo]);
   // USA-alkuperätulli 0 % (Patrik 11.12.2026): USA-valmisteinen → tulli 0 € ja vähennetty loppuhinnasta, säästö = normaali tulli + sen ALV
-  const U = priceBreakdown({ ...base, S: { ...S, usAlkuperaEtuus: true }, car: 30000 });
+  const U = priceBreakdown({ ...base, S: { ...SND, usAlkuperaEtuus: true }, car: 30000 });
   if (U.dutyLo !== 0 || !U.usZero || Math.round(U.dutyStd) !== 3200 || U.usSave !== A.usSave || Math.round(A.totLo - U.totLo) !== Math.round(3200 * (1 + S.alv)) || Math.round(U.vatLo) !== Math.round((30000 + 2000 + S.huolinta) * S.alv)) fail("USA-alkuperätulli 0 %", [U.dutyLo, U.dutyStd, U.usSave, A.totLo - U.totLo]);
-  const MX = priceBreakdown({ ...base, S: { ...S, usAlkuperaEtuus: true }, vin: "3FA6P8CF4K5000005", car: 30000 });
+  const MX = priceBreakdown({ ...base, S: { ...SND, usAlkuperaEtuus: true }, vin: "3FA6P8CF4K5000005", car: 30000 });
   if (MX.usZero || Math.round(MX.dutyLo) !== 3200) fail("Meksikossa valmistettu: normaali tulli", [MX.usZero, MX.dutyLo]); }
 // EU-muutostyöt (Patrik 11.12.2026, scripts/mods.mjs): todistus ennen 2001 omana hintanaan, ajoneuvokohtainen valomuutoslaskuri (osat summautuvat)
 { const { modCosts } = await import("./mods.mjs"), VO = { ...S.valomuutokset, luokat: undefined }, fail = (m, x) => { console.error("VIRHE (muutostyöt):", m, JSON.stringify(x)); process.exit(1); };
@@ -277,12 +278,35 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   }
   // Hintaerittely: AES omana arviorivinä (kuuluu hintaan), Doc Fee vain kun tekstistä löytyy
   const VFd = vehicleFacts({}, { make: "FORD", model: "MUSTANG" });
-  const bd = (x) => priceBreakdown({ S, VF: VFd, vin: "1FA6P8CF0J5000002", state: "TX", car: 20000, ship: 1500, year: 2018, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 20, pLo: 20, pHi: 20, V: 40000, VLo: 38000, VHi: 42000, taxLo: 8000, taxHi: 8000, tax: 8000, fxRate: 1.1, ...x });
+  const SND2 = { ...S, vienti: { ...S.vienti, docFee: { ...S.vienti.docFee, oletusUsd: 0 } } };
+  const bd = (x) => priceBreakdown({ S: SND2, VF: VFd, vin: "1FA6P8CF0J5000002", state: "TX", car: 20000, ship: 1500, year: 2018, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 20, pLo: 20, pHi: 20, V: 40000, VLo: 38000, VHi: 42000, taxLo: 8000, taxHi: 8000, tax: 8000, fxRate: 1.1, ...x });
   const b0 = bd({}), b1 = bd({ docFeeUsd: 599 }), b2 = bd({ docFeeUsd: 5000 }), b3 = bd({ state: "ON" });
   if (!b0.aes || Math.abs(b0.aes[0] - 150 / 1.1) > 1e-6 || Math.abs(b0.aes[1] - 250 / 1.1) > 1e-6 || b0.docFee !== 0) fail("AES 150–250 $ / kurssi, ei doc feetä", [b0.aes, b0.docFee]);
-  if (Math.abs(b1.docFee - 599 / 1.1) > 1e-6 || Math.abs((b1.totMid - b0.totMid) - 599 / 1.1) > 1e-6 || Math.abs(b1.grp.bind[0] - b0.grp.bind[0] - Math.round(599 / 1.1)) > 1) fail("Doc Fee lisää hintaan ja sitoviin eriin", [b1.docFee, b1.totMid - b0.totMid]);
+  if (Math.abs(b1.docFee - 599 / 1.1) > 1e-6 || Math.abs((b1.totMid - b0.totMid) - 599 / 1.1 * (1 + S.alv)) > 1e-6 || Math.abs(b1.grp.bind[0] - b0.grp.bind[0] - Math.round(599 / 1.1)) > 1) fail("Doc Fee lisää hintaan ja sitoviin eriin", [b1.docFee, b1.totMid - b0.totMid]);
   if (b2.docFee !== 0 || b2.totMid !== b0.totMid) fail("yli 1 500 $ ei Doc Feetä", b2.docFee);
   if (b3.aes !== null || b3.docFee !== 0) fail("Kanada: ei AES eikä Doc Fee", [b3.aes, b3.docFee]);
+  // Doc Fee ARVIO (Patrik 15.12.2026): ilman mainintaa 500 $ arvio omana rivinään, tullausarvoon ja ALV:hen; "no doc fee" / Kanada / täsmällinen summa ennallaan
+  { const bdE = (x) => priceBreakdown({ S, VF: VFd, vin: "1FA6P8CF0J5000002", state: "TX", car: 20000, carC: 19000, ship: 1500, year: 2018, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 20, pLo: 20, pHi: 20, V: 40000, VLo: 38000, VHi: 42000, taxLo: 8000, taxHi: 8000, tax: 8000, fxRate: 1.1, ...x });
+    const S1 = { ...S, usAlkuperaEtuus: false }, e0 = bdE({ S: S1 }), e1 = bdE({ S: S1, docFeeUsd: 599 }), e2 = bdE({ S: S1, docFeeNo: true }), e3 = bdE({ S: S1, state: "ON" });
+    if (S.vienti.docFee.oletusUsd !== 500) fail("settings vienti.docFee.oletusUsd pitää olla 500", S.vienti.docFee);
+    if (!e0.docFeeEst || Math.abs(e0.docFee - 500 / 1.1) > 1e-6 || e0.docFeeUsd !== 500) fail("arvioitu Doc Fee 500 $ puuttuessa", [e0.docFee, e0.docFeeUsd, e0.docFeeEst]);
+    if (e1.docFeeEst || e1.docFeeUsd !== 599) fail("ilmoitettu summa voittaa arvion", [e1.docFeeEst, e1.docFeeUsd]);
+    if (e2.docFee !== 0 || e2.docFeeEst) fail("no doc fee / waived → ei arviota", e2.docFee);
+    if (e3.docFee !== 0) fail("Kanada: ei Doc Feetä", e3.docFee);
+    // Tullausarvo = hinta + rahti + Doc Fee (Tullin kurssilla): tulli ja ALV kasvavat
+    const dfC = (500 / 1.1) * 19000 / 20000;
+    if (Math.abs(e0.dutyLo - (19000 + dfC + 1500) * 0.1) > 1e-6 || Math.abs(e0.vatLo - (19000 + dfC + 1500 + e0.dutyLo + S.huolinta) * S.alv) > 1e-6) fail("Doc Fee tullausarvoon ja ALV:hen", [e0.dutyLo, e0.vatLo, dfC]);
+    // arvio kuuluu arvioryhmään, täsmällinen summa sitoviin eriin
+    if (e0.grp.bind[0] !== e2.grp.bind[0] || e1.grp.bind[0] <= e2.grp.bind[0]) fail("arvioitu Doc Fee arvioryhmään, ilmoitettu sitoviin", [e0.grp.bind, e1.grp.bind, e2.grp.bind]);
+    const { docFeeNo } = await import("./docfee.mjs");
+    for (const [t, w] of [["No doc fee!", true], ["doc fee waived", true], ["we waive the documentation fee", true], ["No dealer fees, no hidden fees", true], ["Plus $599 doc fee", false], ["Clean one owner car", false], ["", false]]) if (docFeeNo(t) !== w) fail("docFeeNo: " + t, docFeeNo(t));
+    // Tullirivi aina näkyvissä + USA-alkuperän varoitus (listings.js, calc.js)
+    const LJ2 = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), CJ2 = fs.readFileSync(path.join(ROOT, "calc.js"), "utf8"), W2 = "Tulli 0 % edellyttää valmistajan EU 2026/1455 -alkuperätodistusta ja suoraa kuljetusta USA:sta Suomeen. Ilman todistusta tulli on 10 / 22 % (+ ALV).";
+    if (!LJ2.includes(W2) || !CJ2.includes(W2) || !/dutyRow\(c\)/.test(LJ2) || !/Doc Fee" \+ \(est \? ", arvio"/.test(LJ2)) fail("listings.js / calc.js: tullirivi, varoitus ja Doc Fee -arvio", 0);
+    for (const t of ["USA-vientiselvitys ja omistuskirjan (Title) käsittely, arvio", "Vaatimustenmukaisuus- ja vastaavuustodistus (katsastusta varten)", "Verotusarvo Suomessa (tullin ja verottajan arvio auton arvosta)", "Näin kauppa ja vastuunjako toimivat"]) if (!LJ2.includes(t)) fail("listings.js selkokielinen teksti puuttuu: " + t, 0);
+    for (const t of ["USA-vientiselvitys ja omistuskirjan (Title) käsittely, arvio", "Vaatimustenmukaisuus- ja vastaavuustodistus (katsastusta varten)"]) if (!CJ2.includes(t)) fail("calc.js selkokielinen teksti puuttuu: " + t, 0);
+    if (/"[^"\n]*(AES-ilmoitus|[Dd]etailing)[^"\n]*"/.test(LJ2)) fail("listings.js: ammattislangia (AES-ilmoitus / detailing) näkyvissä", 0);
+  }
   const off = priceBreakdown({ S: { ...S, vienti: { aes: { kaytossa: false } } }, VF: VFd, vin: "1FA6P8CF0J5000002", state: "TX", car: 20000, ship: 1500, year: 2018, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 20, pLo: 20, pHi: 20, V: 40000, VLo: 38000, VHi: 42000, taxLo: 8000, taxHi: 8000, tax: 8000, fxRate: 1.1 });
   if (off.aes !== null || Math.abs((b0.totMid - off.totMid) - 200 / 1.1) > 1e-6) fail("AES kaytossa false → ei riviä eikä hintaa", [off.aes, b0.totMid - off.totMid]); }
 // Traficomin ikärajat ja valotekniikka (Patrik 13.12.2026, settings.json → valomuutokset.luokat): kaikki kuusi luokkaa, erittelyn työvaiheet ja summat
