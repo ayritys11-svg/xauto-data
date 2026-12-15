@@ -208,13 +208,14 @@ const MAP = [
     </ul>
     <span class="warn">Koodi ei laske sisämaan rahtia ja merirahtia erikseen: kuljetus on yksi kiinteä summa alueen mukaan. Asetuksissa on myös Kanada {{s.kuljetus.kanada|eur}}, mutta koodi ei käytä sitä.</span>` },
   { t: "RoRo-kuljetus ylisuurille autoille", tag: "roro.mjs", b: `
-    <p>Jos auto ei mahdu standardikonttiin (enintään {{s.kuljetus.konttiMax.pituusM|num}} m pitkä, {{s.kuljetus.konttiMax.leveysM|num}} m leveä, {{s.kuljetus.konttiMax.korkeusM|num}} m korkea) tai siinä on paripyörät tai korotussarja, se kuljetetaan RoRo-laivalla (ajaa laivaan itse). Rivi hintaerittelyssä: "Merirahti Suomeen (RoRo-kuljetus – ei mahdu standardikonttiin, arvio)".</p>
+    <p>Jos auto ei mahdu standardikonttiin (enintään {{s.kuljetus.konttiMax.pituusM|num}} m pitkä, {{s.kuljetus.konttiMax.leveysM|num}} m leveä, {{s.kuljetus.konttiMax.korkeusM|num}} m korkea) tai siinä on paripyörät tai korotussarja, se kuljetetaan RoRo-laivalla (ajaa laivaan itse). Rivi hintaerittelyssä: "Merirahti Suomeen (RoRo-kuljetus – ei mahdu standardikonttiin, arvio)" ja sen alla auton mitat, esim. "Mitat: 6,4 × 2,4 × 2,0 m = 30,7 m³".</p>
     <ul>
-      <li><b>Kaava:</b> suurempi kuin {{s.kuljetus.roro.minUsd|usd}} tai tilavuus (m³) × {{s.kuljetus.roro.usdPerCbm|usd}} / m³, plus satamalisämaksu {{s.kuljetus.roro.satamaLisamaksuUsd|usd}}. Dollarit euroiksi ajon pankin kurssilla; haarukan yläpää kuljetus × {{s.kuljetusYlarajaKerroin|num}} kuten kontissa.</li>
-      <li><b>Tunnistus (säännöt, ei arvausta muille):</b> mitatut mitat (jos lähde antaa), paripyörät / 3500-sarja, raskas alusta (F-450+, RAM 4500/5500), korotussarja, pitkä avolava (akseliväli + ylitykset) ja high roof -pakettiauto.</li>
+      <li><b>Kaava:</b> suurempi kuin {{s.kuljetus.roro.minUsd|usd}} tai tilavuus (m³) × {{s.kuljetus.roro.usdPerCbm|usd}} / m³ × polttoainelisä (BAF) {{s.kuljetus.roro.bafKerroin|num}}, plus satamalisämaksu {{s.kuljetus.roro.satamaLisamaksuUsd|usd}}. Dollarit euroiksi ajon pankin kurssilla; haarukan yläpää kuljetus × {{s.kuljetusYlarajaKerroin|num}} kuten kontissa.</li>
+      <li><b>Tilavuus = pituus × leveys × korkeus.</b> Mittalähteet tässä järjestyksessä: 1) ilmoituksen tai NHTSA:n mitat, 2) valmistajan mitat (<code>config/roro-mitat.json</code>: F-250/350/450, RAM 2500/3500/4500, Silverado/Sierra HD, Transit / Sprinter / ProMaster High Roof), 3) korityypin turvalliset oletusmitat. Auton kortilla näkyy mittojen lähde.</li>
+      <li><b>Uudet ja tuntemattomat mallit:</b> jos malli ei ole taulukossa, RoRo-tarve päätellään NHTSA:n painoluokasta (yli 3 500 kg avolava tai pakettiauto) tai korityypistä (alusta, kuorma-auto, bussi) ja käytetään isoja oletusmittoja.</li>
       <li>RoRo edellyttää ajokuntoista autoa ilman irtotavaraa (huomautus rahtirivillä).</li>
     </ul>
-    <span class="warn">ARVIO: RoRo-taulukko on arvio, kunnes huolintaliikkeen sopimushinta vahvistetaan. Mittoja ei yleensä ole datassa, joten tunnistus perustuu mallikohtaisiin sääntöihin ja tilavuus on luokan arvio.</span>
+    <span class="warn">ARVIO: RoRo-taulukko (arvio kansainvälisen RoRo High &amp; Heavy -taksan tasosta, USA:n itärannikko – Kotka / Hanko) on arvio, kunnes huolintaliikkeen sopimushinta vahvistetaan. Valmistajan mittataulukko on kirjattu muistinvaraisesti ja pitää tarkistaa.</span>
     <span class="src">Tunnistus <code>scripts/roro.mjs</code>, rahti <code>scripts/price.mjs</code> (<code>kuljetusRahti</code>), näyttö <code>listings.js</code> (<code>shipRow</code>).</span>` },
   { t: "Yrityksen omat kulut ja kate", tag: "settings.json", b: `
     <ul>

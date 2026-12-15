@@ -32,6 +32,8 @@ import { vehicleFacts, getEligibleVehicleClasses, dutyFor, n1Deduction, LABELS }
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8"));
+let RORO_MITAT = null; // valmistajan ulkomitat RoRo-tilavuuteen (config/roro-mitat.json); puuttuessa luokan arvio
+try { RORO_MITAT = JSON.parse(fs.readFileSync(path.join(ROOT, "config/roro-mitat.json"), "utf8")); } catch (e) {}
 let EIREK = null; try { EIREK = JSON.parse(fs.readFileSync(path.join(ROOT, "config/ei-rekisteroitavat.json"), "utf8")); } catch (e) { EIREK = null; } // vain varoitus, ei vaikuta hintaan
 // Taso 2: verotusarvon tarkennus Nettiauton hinnoilla (tools/valuation.mjs), vain asetuksen taso2Mallit-malleille
 const T2 = (() => { try {
@@ -572,7 +574,7 @@ function calc(L, fx) {
   const stEarly = String(rl.state || "").toUpperCase();
   // Rahti: kontti tai RoRo (ylisuuret, scripts/roro.mjs + price.mjs kuljetusRahti, Patrik 15.12.2026)
   const ROTX = [v.make, v.model, v.trim, L.title, L.heading, rl.heading, L.mx && L.mx.otsikko, L.fbx && L.fbx.d, L.kuvaus, rl.description].filter(Boolean).join(" ");
-  const SH = kuljetusRahti({ S, state: stEarly, usdPerEur: fx.rate, make: v.make, model: v.model, trim: v.trim, year, text: ROTX, mx: L.mx, VF });
+  const SH = kuljetusRahti({ S, state: stEarly, usdPerEur: fx.rate, make: v.make, model: v.model, trim: v.trim, year, text: ROTX, mx: L.mx, VF, TBL: RORO_MITAT, bc: vd.BodyClass, vp: { len: vd.OverallLengthIN, wid: vd.OverallWidthIN, hgt: vd.OverallHeightIN } });
   const carE = priceUsd / fx.rate, shipE = SH.ship;
   const { Vfb, VI, SI } = tuontiArvo({ S, carE, shipE, p }); // scripts/verotusarvo.mjs (kaava ennallaan)
   let noCompare = false, euKey = null;
@@ -745,9 +747,10 @@ function calc(L, fx) {
     manufactured_in_us: PB.made.us, // EU:n USA-alkuperäetuus (asetus EU 2026/1455) mahdollinen vain USA:ssa valmistetuille
     origin_country: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US"), // lähtömaa (CLAUDE.md 5: maakohtaiset tulli-/verosäännöt)
     priceUsd, fx: fx.rate, fxDate: fx.date, fxT: { rate: fxT.rate, kk: fxT.kk, src: fxT.src }, // fxT = Tullin kuukausikurssi (tulli + ALV)
+    ...(SH.roro ? { roroMitat: { pituusM: SH.roro.dims.l, leveysM: SH.roro.dims.w, korkeusM: SH.roro.dims.h, cbm: SH.roro.cbm, lahde: SH.roro.dimSrc, ...(SH.roro.rivi ? { rivi: SH.roro.rivi } : {}) } } : {}), // RoRo: käytetyt mitat ja kuutiot
     rows: {
       car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin), kuljetusMuoto: SH.muoto,
-      ...(SH.roro ? { roro: { syyt: SH.roro.syyt, luokitus: SH.roro.luokitus, dims: SH.roro.dims, dimSrc: SH.roro.dimSrc, cbm: SH.roro.cbm, usd: SH.roro.usd, kontti: r0(SH.roro.kontti) } } : {}),
+      ...(SH.roro ? { roro: { syyt: SH.roro.syyt, luokitus: SH.roro.luokitus, dims: SH.roro.dims, dimSrc: SH.roro.dimSrc, cbm: SH.roro.cbm, usd: SH.roro.usd, perusUsd: SH.roro.perusUsd, baf: SH.roro.baf, kontti: r0(SH.roro.kontti), ...(SH.roro.rivi ? { rivi: SH.roro.rivi } : {}) } } : {}),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, dutyPct: Math.round(DU.rate * 100), made: PB.made.fi, madeSrc: PB.made.src, usSave: PB.usSave, ...(PB.usZero ? { usZero: true, dutyStd: r0(PB.dutyStd), dutyStdPct: Math.round(DU.rate * 100) } : {}), huolinta: S.huolinta,
       ...(PB.aes ? { aes: PB.aes.map(r0), aesUsd: PB.aesUsd, aesEst: true } : {}), ...(PB.docFee ? { docFee: r0(PB.docFee), docFeeUsd: PB.docFeeUsd, ...(PB.docFeeEst ? { docFeeEst: true } : {}) } : {}),
       vat: [r0(vatLo), r0(vatHi)], reg: REG, fee: S.palvelumaksu, ...(eu ? { coc: eu.coc, cocWhy: eu.cocWhy, modAdd: eu.modAdd, lights: eu.lights, lightsWhy: eu.lightsWhy, ...(eu.lightClass ? { lightClass: eu.lightClass, lightsTitle: eu.lightsTitle } : {}), ...(eu.lightParts ? { lightParts: eu.lightParts } : {}), ...(eu.lim ? { lim: eu.lim } : {}), ...(eu.mod ? { mod: eu.mod } : {}) } : {}),

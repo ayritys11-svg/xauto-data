@@ -633,7 +633,7 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
 { const { roroTarkista: rT } = await import("./roro.mjs"), { kuljetusRahti: kR } = await import("./price.mjs");
   const fail = (m, x) => { console.error("VIRHE (RoRo):", m, JSON.stringify(x)); process.exit(1); };
   const S0 = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8")), K = S0.kuljetus;
-  if (!K.roro || K.roro.usdPerCbm !== 95 || K.roro.minUsd !== 2600 || K.roro.satamaLisamaksuUsd !== 350 || K.konttiMax.pituusM !== 6.1 || K.konttiMax.leveysM !== 2.25 || K.konttiMax.korkeusM !== 2.2) fail("settings.json kuljetus.konttiMax / roro", K);
+  if (!K.roro || K.roro.usdPerCbm !== 95 || K.roro.bafKerroin !== 1.15 || !K.roro.lahde || K.roro.minUsd !== 2600 || K.roro.satamaLisamaksuUsd !== 350 || K.konttiMax.pituusM !== 6.1 || K.konttiMax.leveysM !== 2.25 || K.konttiMax.korkeusM !== 2.2) fail("settings.json kuljetus.konttiMax / roro", K);
   const T = (o) => rT({ K: K.konttiMax, VF: {}, ...o });
   if (!T({ make: "FORD", model: "F-350 Super Duty", text: "dually" })) fail("dually -> RoRo", 0);
   if (!T({ make: "RAM", model: "3500", trim: "Laramie" })) fail("RAM 3500 -> RoRo", 0);
@@ -650,17 +650,40 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (T({ make: "FORD", model: "X", mx: { len: "200", wid: "80", hgt: "70" } })) fail("mitat mahtuvat -> kontti", 0);
   // Kaava: max(minUsd, cbm * usdPerCbm) + satamaLisamaksuUsd, euroiksi kurssilla (tässä 1,25)
   const sh = (o) => kR({ S: S0, state: "NJ", usdPerEur: 1.25, make: "FORD", model: "BRONCO", text: "lifted", VF: {}, ...o });
-  const A = sh({}), cbm = A.roro.cbm, usd = Math.max(2600, cbm * 95) + 350;
+  const A = sh({}), cbm = A.roro.cbm, usd = Math.max(2600, cbm * 95 * 1.15) + 350;
   if (A.muoto !== "roro" || Math.abs(A.ship - usd / 1.25) > 0.6 || A.roroUsd !== Math.round(usd)) fail("RoRo-kaava", [A, usd]);
   const big = kR({ S: S0, state: "NJ", usdPerEur: 1.25, make: "RAM", model: "5500", text: "", VF: {} });
-  if (Math.abs(big.roroUsd - Math.round(Math.max(2600, big.roro.cbm * 95) + 350)) > 1 || big.roroUsd <= 2950) fail("iso auto: tilavuus x 95 ylittää minimin", big);
+  if (Math.abs(big.roroUsd - Math.round(Math.max(2600, big.roro.cbm * 95 * 1.15) + 350)) > 1 || big.roroUsd <= 2950) fail("iso auto: tilavuus x 95 ylittää minimin", big);
   const mn = kR({ S: S0, state: "NJ", usdPerEur: 1.25, make: "X", model: "Y", text: "", VF: {}, mx: { len: "200", wid: "80", hgt: "70" } });
   if (mn.muoto !== "kontti") fail("mahtuu -> kontti", mn);
   const norm = kR({ S: S0, state: "NJ", usdPerEur: 1.25, make: "FORD", model: "MUSTANG", text: "", VF: {} }), west = kR({ S: S0, state: "CA", usdPerEur: 1.25, make: "FORD", model: "MUSTANG", text: "", VF: {} });
   if (norm.muoto !== "kontti" || norm.ship !== K.ita || west.ship !== K.lansi) fail("kontti-rahti ennallaan", [norm, west]);
   if (kR({ S: { ...S0, kuljetus: { ita: 2000, lansi: 2700 } }, state: "NJ", usdPerEur: 1.25, make: "FORD", model: "F-450", text: "", VF: {} }).muoto !== "kontti") fail("ilman roro-asetusta kaikki kontilla", 0);
+  // Valmistajan mitat (config/roro-mitat.json, Patrik 15.12.2026): tilavuus = pituus x leveys x korkeus taulukosta, vPIC-mitat voittavat taulukon
+  const TB = JSON.parse(fs.readFileSync(path.join(ROOT, "config/roro-mitat.json"), "utf8"));
+  if (!TB.lahde || !TB.rivit.length || TB.rivit.some((x) => Math.abs(x.cbm - Math.round(x.pituusM * x.leveysM * x.korkeusM * 10) / 10) > 0.051 || !(x.pituusM > 0 && x.leveysM > 0 && x.korkeusM > 0))) fail("roro-mitat.json: cbm = L x W x H", TB.rivit.find((x) => Math.abs(x.cbm - x.pituusM * x.leveysM * x.korkeusM) > 0.051));
+  for (const fam of ["F-250", "F-350", "F-450", "2500", "3500", "4500", "TRANSIT", "SPRINTER", "PROMASTER"]) if (!TB.rivit.some((x) => x.mallit.includes(fam))) fail("roro-mitat.json: malli puuttuu " + fam, fam);
+  const TT = (o) => rT({ K: K.konttiMax, VF: {}, TBL: TB, ...o });
+  const dr = TT({ make: "FORD", model: "F-350 Super Duty", trim: "Lariat Crew Cab 8 ft dually", VF: { pickup: true, cab: "crew", bed_length_mm: 2440 } });
+  if (!dr || dr.dimSrc !== "valmistaja" || dr.cbm !== TB.rivit.find((x) => x.id === "f350-crew-long-drw").cbm) fail("F-350 DRW Crew 8 ft: taulukon rivi", dr);
+  const unk = TT({ make: "FORD", model: "F-350 Super Duty", text: "dually" });
+  if (!unk || unk.cbm < dr.cbm - 0.01) fail("tuntematon ohjaamo/lava: suurin vaihtoehto", [unk, dr]);
+  const hs = TT({ make: "FORD", model: "Transit", text: "high roof" });
+  if (!hs || hs.dimSrc !== "valmistaja" || hs.dims.h < 2.5) fail("Transit high roof: taulukon korkeus", hs);
+  const vq = TT({ make: "FORD", model: "F-350 Super Duty", text: "dually", vp: { len: "250", wid: "96", hgt: "80" } });
+  if (!vq || vq.dimSrc !== "vPIC" || Math.abs(vq.dims.l - 6.4) > 0.06 || vq.cbm !== Math.round(250 * 96 * 80 * 0.0254 ** 3 * 10) / 10) fail("vPIC-mitat voittavat taulukon", vq);
+  const lf = TT({ make: "FORD", model: "BRONCO", text: "lifted" });
+  if (!lf || lf.dimSrc !== "korityypin oletus") fail("taulukon ulkopuolinen malli: korityypin oletus", lf);
+  // 3. porras: uusi tuntematon malli, vPIC-painoluokka > 3 500 kg tai alustakori -> RoRo korityypin oletusmitoilla
+  const G1 = TT({ make: "NEWCO", model: "ZX-9 HEAVY", VF: { pickup: true, gvwr_kg_lo: 3856, gvwr_kg_hi: 4536 }, bc: "Pickup" });
+  if (!G1 || G1.dimSrc !== "korityypin oletus" || !/varasääntö/.test(G1.syyt.join()) || G1.cbm < 25) fail("tuntematon HD-pickup -> RoRo (varasääntö)", G1);
+  const G2 = TT({ make: "NEWCO", model: "CHASSIS", VF: {}, bc: "Incomplete - Chassis Cab" });
+  if (!G2 || G2.dims.h < 2.3 || G2.dimSrc !== "korityypin oletus") fail("alustakori -> RoRo", G2);
+  if (TT({ make: "NEWCO", model: "ZX-1", VF: { pickup: true, gvwr_kg_lo: 2722, gvwr_kg_hi: 3175 }, bc: "Pickup" }) || TT({ make: "NEWCO", model: "SUV", VF: {}, bc: "Sport Utility Vehicle (SUV)" })) fail("kevyt tuntematon auto kontilla", 0);
+  const vdSrc = fs.readFileSync(path.join(ROOT, "scripts/vin-decode.mjs"), "utf8");
+  if (!/OverallLengthIN/.test(vdSrc) || !/OverallWidthIN/.test(vdSrc) || !/OverallHeightIN/.test(vdSrc)) fail("vin-decode.mjs: ulkomitat puuttuvat", 0);
   const LJr = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), FLr = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8");
-  if (!/Merirahti Suomeen \(RoRo-kuljetus – ei mahdu standardikonttiin, arvio\)/.test(LJr) || !/RoRo-kuljetus edellyttää ajokuntoista autoa ilman irtotavaraa\./.test(LJr) || !/shipRow\(c, R\)/.test(LJr)) fail("listings.js: RoRo-rivi ja huomautus puuttuvat", 0);
-  if (!/kuljetusRahti\(/.test(FLr) || !/kuljetusMuoto: SH\.muoto/.test(FLr) || !/const ship = SH\.ship/.test(FLr)) fail("fetch-listings.mjs: RoRo-johdotus puuttuu", 0); }
+  if (!/Merirahti Suomeen \(RoRo-kuljetus – ei mahdu standardikonttiin, arvio\)/.test(LJr) || !/RoRo-kuljetus edellyttää ajokuntoista autoa ilman irtotavaraa\./.test(LJr) || !/shipRow\(c, R\)/.test(LJr) || !/Mitat: " \+ f1\(M\.pituusM\)/.test(LJr) || !/c\.roroMitat/.test(LJr)) fail("listings.js: RoRo-rivi, mitat ja huomautus puuttuvat", 0);
+  if (!/kuljetusRahti\(/.test(FLr) || !/kuljetusMuoto: SH\.muoto/.test(FLr) || !/roroMitat: \{ pituusM/.test(FLr) || !/roro-mitat\.json/.test(FLr) || !/const ship = SH\.ship/.test(FLr)) fail("fetch-listings.mjs: RoRo-johdotus puuttuu", 0); }
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");

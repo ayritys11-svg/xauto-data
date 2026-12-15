@@ -1,0 +1,827 @@
+{
+ "_ohje": "Valmistajan ulkomitat (metreinä) RoRo-tilavuuteen: cbm = pituus x leveys x korkeus (suorakulmainen laatikko, leveys ilman peilejä). Käyttö scripts/roro.mjs roroMitat(). Ohjaamo reg/ext/crew/van, lava short (alle 7,5 ft) / long (8 ft; vanit: lyhyt/pitkä akseliväli), drw = paripyörät. Jos ohjaamo tai lava ei selviä, käytetään suurinta vaihtoehtoa (varovainen suunta, katteen suojaus). Lähteiden etusijajärjestys: MarketCheck-mitat > NHTSA vPIC -mitat (OverallLengthIN ym., jos vastauksessa) > tämä taulukko > luokan arvio (merkitty arvioksi).",
+ "lahde": "Valmistajien (Ford, RAM, Chevrolet/GMC, Mercedes-Benz, Ram ProMaster) julkiset tekniset tiedot ja esitteet mallivuosille n. 2017-2025, kirjattu Clauden muistista ja pyöristetty 0,05 m tarkkuuteen. EI tarkistettu valmistajien sivuilta rivi riviltä.",
+ "tarkistettu": false,
+ "huom": "TARKISTETTAVA: arvot ovat sisäisesti johdonmukaisia ja suuruusluokaltaan oikeita, mutta eivät ole virallisia lukuja. Korvaa rivi tarkalla valmistajan luvulla, kun se on tarkistettu (aseta tarkistettu true).",
+ "rivit": [
+  {
+   "id": "f250-reg-long-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-250"
+   ],
+   "ohjaamo": "reg",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.2,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.6,
+   "cbm": 25.2
+  },
+  {
+   "id": "f250-ext-short-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-250"
+   ],
+   "ohjaamo": "ext",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.9,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.76,
+   "cbm": 24.0
+  },
+  {
+   "id": "f250-ext-long-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-250"
+   ],
+   "ohjaamo": "ext",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.5,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.17,
+   "cbm": 26.4
+  },
+  {
+   "id": "f250-crew-short-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-250"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.9,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.07,
+   "cbm": 24.0
+  },
+  {
+   "id": "f250-crew-long-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-250"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.4,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.47,
+   "cbm": 26.0
+  },
+  {
+   "id": "f350-reg-long-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-350"
+   ],
+   "ohjaamo": "reg",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.2,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.6,
+   "cbm": 25.2
+  },
+  {
+   "id": "f350-ext-short-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-350"
+   ],
+   "ohjaamo": "ext",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.9,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.76,
+   "cbm": 24.0
+  },
+  {
+   "id": "f350-ext-long-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-350"
+   ],
+   "ohjaamo": "ext",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.5,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.17,
+   "cbm": 26.4
+  },
+  {
+   "id": "f350-crew-short-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-350"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.9,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.07,
+   "cbm": 24.0
+  },
+  {
+   "id": "f350-crew-long-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-350"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.4,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.47,
+   "cbm": 26.0
+  },
+  {
+   "id": "f350-reg-long-drw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-350"
+   ],
+   "ohjaamo": "reg",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 6.2,
+   "leveysM": 2.44,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.6,
+   "cbm": 30.3
+  },
+  {
+   "id": "f350-ext-short-drw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-350"
+   ],
+   "ohjaamo": "ext",
+   "lava": "short",
+   "drw": true,
+   "pituusM": 5.9,
+   "leveysM": 2.44,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.76,
+   "cbm": 28.8
+  },
+  {
+   "id": "f350-ext-long-drw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-350"
+   ],
+   "ohjaamo": "ext",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 6.5,
+   "leveysM": 2.44,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.17,
+   "cbm": 31.7
+  },
+  {
+   "id": "f350-crew-short-drw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-350"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": true,
+   "pituusM": 5.9,
+   "leveysM": 2.44,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.07,
+   "cbm": 28.8
+  },
+  {
+   "id": "f350-crew-long-drw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-350"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 6.4,
+   "leveysM": 2.44,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.47,
+   "cbm": 31.2
+  },
+  {
+   "id": "f450-crew-short-drw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-450"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": true,
+   "pituusM": 6.0,
+   "leveysM": 2.44,
+   "korkeusM": 2.05,
+   "akselivaliM": 4.07,
+   "cbm": 30.0
+  },
+  {
+   "id": "f450-crew-long-drw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "F-450"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 6.4,
+   "leveysM": 2.44,
+   "korkeusM": 2.05,
+   "akselivaliM": 4.47,
+   "cbm": 32.0
+  },
+  {
+   "id": "ram2500-reg-long-srw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "2500"
+   ],
+   "ohjaamo": "reg",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.3,
+   "leveysM": 2.02,
+   "korkeusM": 1.98,
+   "akselivaliM": 3.6,
+   "cbm": 25.2
+  },
+  {
+   "id": "ram2500-crew-short-srw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "2500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.9,
+   "leveysM": 2.02,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.79,
+   "cbm": 23.8
+  },
+  {
+   "id": "ram2500-crew-long-srw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "2500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.5,
+   "leveysM": 2.02,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.3,
+   "cbm": 26.3
+  },
+  {
+   "id": "ram3500-reg-long-srw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "reg",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.3,
+   "leveysM": 2.02,
+   "korkeusM": 1.98,
+   "akselivaliM": 3.6,
+   "cbm": 25.2
+  },
+  {
+   "id": "ram3500-crew-short-srw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.9,
+   "leveysM": 2.02,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.79,
+   "cbm": 23.8
+  },
+  {
+   "id": "ram3500-crew-long-srw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.5,
+   "leveysM": 2.02,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.3,
+   "cbm": 26.3
+  },
+  {
+   "id": "ram3500-reg-long-drw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "reg",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 6.3,
+   "leveysM": 2.45,
+   "korkeusM": 1.98,
+   "akselivaliM": 3.6,
+   "cbm": 30.6
+  },
+  {
+   "id": "ram3500-crew-short-drw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": true,
+   "pituusM": 5.9,
+   "leveysM": 2.45,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.79,
+   "cbm": 28.9
+  },
+  {
+   "id": "ram3500-crew-long-drw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 6.5,
+   "leveysM": 2.45,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.3,
+   "cbm": 31.9
+  },
+  {
+   "id": "ram4500-crew-short-drw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "4500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": true,
+   "pituusM": 6.6,
+   "leveysM": 2.45,
+   "korkeusM": 2.2,
+   "akselivaliM": 4.4,
+   "huom": "yleisalusta (chassis cab), kori vaihtelee",
+   "cbm": 35.6
+  },
+  {
+   "id": "ram4500-crew-long-drw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "4500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 7.1,
+   "leveysM": 2.45,
+   "korkeusM": 2.2,
+   "akselivaliM": 4.7,
+   "huom": "yleisalusta (chassis cab), kori vaihtelee",
+   "cbm": 38.3
+  },
+  {
+   "id": "gm2500-reg-long-srw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "2500"
+   ],
+   "ohjaamo": "reg",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.3,
+   "leveysM": 2.03,
+   "korkeusM": 1.98,
+   "akselivaliM": 3.6,
+   "cbm": 25.3
+  },
+  {
+   "id": "gm2500-ext-long-srw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "2500"
+   ],
+   "ohjaamo": "ext",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.5,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.2,
+   "cbm": 26.4
+  },
+  {
+   "id": "gm2500-crew-short-srw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "2500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.9,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.75,
+   "cbm": 24.0
+  },
+  {
+   "id": "gm2500-crew-long-srw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "2500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.4,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.4,
+   "cbm": 26.0
+  },
+  {
+   "id": "gm3500-reg-long-srw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "reg",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.3,
+   "leveysM": 2.03,
+   "korkeusM": 1.98,
+   "akselivaliM": 3.6,
+   "cbm": 25.3
+  },
+  {
+   "id": "gm3500-ext-long-srw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "ext",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.5,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.2,
+   "cbm": 26.4
+  },
+  {
+   "id": "gm3500-crew-short-srw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.9,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.75,
+   "cbm": 24.0
+  },
+  {
+   "id": "gm3500-crew-long-srw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.4,
+   "leveysM": 2.03,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.4,
+   "cbm": 26.0
+  },
+  {
+   "id": "gm3500-reg-long-drw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "reg",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 6.3,
+   "leveysM": 2.44,
+   "korkeusM": 1.98,
+   "akselivaliM": 3.6,
+   "cbm": 30.4
+  },
+  {
+   "id": "gm3500-ext-long-drw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "ext",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 6.5,
+   "leveysM": 2.44,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.2,
+   "cbm": 31.7
+  },
+  {
+   "id": "gm3500-crew-short-drw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "short",
+   "drw": true,
+   "pituusM": 5.9,
+   "leveysM": 2.44,
+   "korkeusM": 2.0,
+   "akselivaliM": 3.75,
+   "cbm": 28.8
+  },
+  {
+   "id": "gm3500-crew-long-drw",
+   "merkit": [
+    "CHEVROLET",
+    "GMC"
+   ],
+   "mallit": [
+    "3500"
+   ],
+   "ohjaamo": "crew",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 6.4,
+   "leveysM": 2.44,
+   "korkeusM": 2.0,
+   "akselivaliM": 4.4,
+   "cbm": 31.2
+  },
+  {
+   "id": "transit-van-short-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "TRANSIT"
+   ],
+   "ohjaamo": "van",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.98,
+   "leveysM": 2.06,
+   "korkeusM": 2.75,
+   "akselivaliM": null,
+   "huom": "high roof",
+   "cbm": 33.9
+  },
+  {
+   "id": "transit-van-long-srw",
+   "merkit": [
+    "FORD"
+   ],
+   "mallit": [
+    "TRANSIT"
+   ],
+   "ohjaamo": "van",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.7,
+   "leveysM": 2.06,
+   "korkeusM": 2.78,
+   "akselivaliM": null,
+   "huom": "high roof",
+   "cbm": 38.4
+  },
+  {
+   "id": "sprinter-van-short-srw",
+   "merkit": [
+    "MERCEDES-BENZ",
+    "FREIGHTLINER",
+    "MERCEDES"
+   ],
+   "mallit": [
+    "SPRINTER"
+   ],
+   "ohjaamo": "van",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.93,
+   "leveysM": 2.02,
+   "korkeusM": 2.75,
+   "akselivaliM": null,
+   "huom": "high roof",
+   "cbm": 32.9
+  },
+  {
+   "id": "sprinter-van-long-srw",
+   "merkit": [
+    "MERCEDES-BENZ",
+    "FREIGHTLINER",
+    "MERCEDES"
+   ],
+   "mallit": [
+    "SPRINTER"
+   ],
+   "ohjaamo": "van",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 7.35,
+   "leveysM": 2.02,
+   "korkeusM": 2.8,
+   "akselivaliM": null,
+   "huom": "high roof",
+   "cbm": 41.6
+  },
+  {
+   "id": "promaster-van-short-srw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "PROMASTER"
+   ],
+   "ohjaamo": "van",
+   "lava": "short",
+   "drw": false,
+   "pituusM": 5.4,
+   "leveysM": 2.05,
+   "korkeusM": 2.75,
+   "akselivaliM": null,
+   "huom": "high roof",
+   "cbm": 30.4
+  },
+  {
+   "id": "promaster-van-long-srw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "PROMASTER"
+   ],
+   "ohjaamo": "van",
+   "lava": "long",
+   "drw": false,
+   "pituusM": 6.0,
+   "leveysM": 2.05,
+   "korkeusM": 2.78,
+   "akselivaliM": null,
+   "huom": "high roof",
+   "cbm": 34.2
+  }
+ ]
+}
