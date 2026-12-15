@@ -1,0 +1,36 @@
+name: AutoVelo 24/7 -syväskanneri
+# Patrik 15.12.2026. VAIN LUKEE JA RAPORTOI: ei pushaa, ei muuta asetuksia, ei koske WordPressiin.
+# Ainoa kirjoitus on Issue "AutoVelo 24/7 Tuomioistuin & Tilanneraportti" (runko + kommentti vain uusista kriittisistä).
+# 0 € kulut: ei maksullisia API-kutsuja, julkisen repon Actions-minuutit ovat ilmaisia.
+#
+# Ajat Suomen aikaa 07:30, 14:30 ja 21:30. GitHubin cron on UTC:ssä eikä tunne kesäaikaa, joten mukana on kaksi cronia:
+#   talviaika (UTC+2): 05:30, 12:30, 19:30 UTC     kesäaika (UTC+3): 04:30, 11:30, 18:30 UTC
+# Skripti (--ajastus) ohittaa sen cronin, joka ei vastaa tämän päivän Suomen aikaa (kesto ~5 s). GitHub voi viivästää ajastettuja ajoja 5–30 min.
+on:
+  schedule:
+    - cron: "30 5,12,19 * * *"
+    - cron: "30 4,11,18 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  issues: write
+  actions: read
+concurrency:
+  group: audit-bot
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syväskannaus ja raportti
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PSI_API_KEY: ${{ secrets.PSI_API_KEY }}   # valinnainen, ilmainen Google PageSpeed -avain
+        run: node scripts/audit-bot.mjs --ajastus "${{ github.event.schedule }}"

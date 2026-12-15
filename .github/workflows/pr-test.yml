@@ -23,3 +23,6 @@ jobs:
       # Tulos riippuu myös data/-aineistosta: jos aineisto päivittyy, golden luodaan uudelleen samassa PR:ssä (CLAUDE.md kohta 1).
       - name: Laskentamoottorin regressiotesti
         run: node scripts/engine-test.mjs
+      # 24/7-syväskannerin itsetesti (ei verkkoa): ajastus kesä-/talviaikana, HTML-jäsennys, datatarkistukset, lupakommentit, ei pushia.
+      - name: Audit-botin itsetesti
+        run: node scripts/audit-bot.mjs --selftest
