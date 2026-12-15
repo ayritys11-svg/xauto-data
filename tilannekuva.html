@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Xauto-data tilannekuva</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; padding: 16px; max-width: 1000px; margin-inline: auto; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 6px; padding-top: 10px; border-top: 2px solid #1a1a1a; }
+  .meta { color: #555; font-size: 13px; margin-bottom: 12px; }
+  .toc a { margin-right: 10px; white-space: nowrap; }
+  pre { white-space: pre-wrap; word-wrap: break-word; background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; margin: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border-bottom: 1px solid #ddd; padding: 4px 6px; text-align: left; vertical-align: top; }
+  td.sha { font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+  .err { color: #b00020; font-weight: 600; }
+  .ok { color: #1b6e20; }
+  .src { font-size: 12px; color: #666; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<h1>Xauto-data tilannekuva</h1>
+<div class="meta" id="meta">Ladataan...</div>
+<div class="toc" id="toc"></div>
+
+<h2 id="commits">Viimeiset 25 committia</h2>
+<div id="commitsBox">Ladataan...</div>
+
+<div id="osiot"></div>
+
+<script>
+// LUKULISTA: kaikki tiedostot, jotka sivu hakee ja näyttää kokonaisina.
+// Uusi projektin .md-tiedosto (tai julkinen, salaisuuksista vapaa asetustiedosto) lisätään tähän (CLAUDE.md kohta 7).
+// Ei salaisuuksia eikä isoja data/-tiedostoja. valinnainen: true = osio piilotetaan, jos tiedostoa ei ole.
+var REPO = "ayritys11-svg/xauto-data";
+var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
+var LUKULISTA = [
+  { p: "CLAUDE.md" },
+  { p: "KARTTA.md" },
+  { p: "TUOMIOISTUIN.md", valinnainen: true },
+  { p: "README.md" },
+  { p: "config/settings.json" },
+  { p: "config/rates.json" },
+  { p: "data/report-config.json" }
+];
+
+function el(tag, attrs, text) {
+  var e = document.createElement(tag);
+  if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function id(p) { return "f-" + p.replace(/[^a-z0-9]+/gi, "-"); }
+
+// Haku: ensin sivun omasta osoitteesta, varalla repon main (esim. jos sivu avataan tiedostona).
+async function hae(p) {
+  var urls = ["./" + p + "?t=" + Date.now(), RAW + p + "?t=" + Date.now()];
+  var viimeinen = "";
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var r = await fetch(urls[i], { cache: "no-store" });
+      if (r.ok) return { teksti: await r.text(), lahde: urls[i].split("?")[0] };
+      viimeinen = "HTTP " + r.status;
+      if (r.status === 404 && i === 0) { /* kokeile varaosoite */ }
+    } catch (e) { viimeinen = String(e.message || e); }
+  }
+  return { virhe: viimeinen };
+}
+
+async function commitit() {
+  var box = document.getElementById("commitsBox");
+  try {
+    var r = await fetch("https://api.github.com/repos/" + REPO + "/commits?per_page=25", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 403 ? " (GitHubin rajapinnan haku-raja täynnä, yritä myöhemmin)" : ""));
+    var lista = await r.json();
+    var t = el("table");
+    var th = el("tr");
+    ["Aika", "Sha", "Tekijä", "Viesti"].forEach(function (h) { th.appendChild(el("th", null, h)); });
+    t.appendChild(th);
+    lista.forEach(function (c) {
+      var tr = el("tr");
+      var d = new Date(c.commit.author.date);
+      tr.appendChild(el("td", null, d.toLocaleString("fi-FI")));
+      var td = el("td", { "class": "sha" });
+      var a = el("a", { href: c.html_url }, c.sha.slice(0, 7));
+      td.appendChild(a);
+      tr.appendChild(td);
+      tr.appendChild(el("td", null, c.commit.author.name));
+      tr.appendChild(el("td", null, c.commit.message.split("\n")[0]));
+      t.appendChild(tr);
+    });
+    box.textContent = "";
+    box.appendChild(t);
+  } catch (e) {
+    box.textContent = "";
+    box.appendChild(el("div", { "class": "err" }, "Commit-lokia ei saatu: " + e.message));
+  }
+}
+
+async function kaikki() {
+  var toc = document.getElementById("toc");
+  var osiot = document.getElementById("osiot");
+  toc.appendChild(el("a", { href: "#commits" }, "Commitit"));
+  LUKULISTA.forEach(function (f) {
+    var s = el("section", { id: id(f.p) });
+    s.appendChild(el("h2", null, f.p));
+    var info = el("div", { "class": "src" }, "Ladataan...");
+    s.appendChild(info);
+    var pre = el("pre");
+    s.appendChild(pre);
+    osiot.appendChild(s);
+    f.s = s; f.info = info; f.pre = pre;
+  });
+  var tehtavat = LUKULISTA.map(async function (f) {
+    var v = await hae(f.p);
+    if (v.virhe) {
+      if (f.valinnainen) { f.s.remove(); return; }
+      f.info.className = "err";
+      f.info.textContent = "Ei saatu: " + v.virhe;
+      f.pre.remove();
+    } else {
+      f.info.textContent = "Lähde: " + v.lahde + " (" + v.teksti.length + " merkkiä)";
+      f.pre.textContent = v.teksti;
+    }
+    var a = el("a", { href: "#" + id(f.p) }, f.p);
+    f.a = a;
+  });
+  tehtavat.push(commitit());
+  await Promise.all(tehtavat);
+  LUKULISTA.forEach(function (f) { if (f.a) toc.appendChild(f.a); });
+  document.getElementById("meta").textContent =
+    "Haettu " + new Date().toLocaleString("fi-FI") + ". Sivu hakee tiedostot ja commit-lokin aina avattaessa. Repo: github.com/" + REPO;
+}
+kaikki();
+</script>
+</body>
+</html>
