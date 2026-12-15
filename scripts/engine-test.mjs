@@ -133,6 +133,22 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
     const young = tier2({ ...t, year: 2024, optionsOk: true }, mkt, N, { sameYear: true }), old = tier2({ ...t, year: 2022, optionsOk: false }, mkt, N, { sameYear: true });
     if (young.eqAdj == null || old.eqAdj !== null) fail("varustekorjaus vain ≤ 24 kk", [young.eqAdj, old.eqAdj]);
     if (!young.comps.every((c) => c.year === 2024) || !old.comps.every((c) => c.year === 2022)) fail("sameYear: saman vuosimallin Nettiauto-mediaani", [young.comps.map((c) => c.year), old.comps.map((c) => c.year)]); }
+  // Nettiauton ulkomaiset ja verottamattomat ilmoitukset (15.12.2026, Lamborghini Urus): muunnetaan Suomen verollisiksi takaisinmaksukaavalla,
+  // ilman veroprosenttia jätetään pois; Suomen verollinen hinta sellaisenaan; tunnistus alueesta, maasta ja tekstistä
+  { const { naHinta, ulkomainen, fiMarket } = await import("./nettiauto-match.mjs"), { makeNormalizer, buildMarket, tier2 } = await import("../tools/valuation.mjs"), N = makeNormalizer();
+    if (!ulkomainen({ region: "Suomen ulkopuolella" }).abroad || !ulkomainen({ country: "EE" }).abroad || !ulkomainen({ variant: "Urus S verottamaton" }).taxFree || Object.keys(ulkomainen({ region: "Uusimaa", country: "FI", variant: "Urus S" })).length) fail("Nettiauto: ulkomainen/verottamaton tunnistus", 0);
+    const ee = naHinta({ price: 300000, country: "EE", abroad: true }, 50, { EE: 0.24 }), vf = naHinta({ price: 200000, taxFree: true }, 50, {});
+    if (Math.round(ee) !== Math.round(takaisinmaksu(300000, 0.24, 50)) || Math.round(vf) !== 400000 || naHinta({ price: 250000, region: "Uusimaa" }, 50) !== 250000 || naHinta({ price: 300000, abroad: true }, null) !== null) fail("Nettiauto: naHinta takaisinmaksukaava", [ee, vf]);
+    const rows = []; for (let i = 0; i < 6; i++) rows.push({ id: "u" + i, make: "LAMBORGHINI", model: "URUS", year: 2022, km: 20000 + i * 1000, price: 300000 + i * 5000, fuel: "Bensiini", drive: "Neliveto", kw: 478, region: "Uusimaa" });
+    rows.push({ id: "u7", make: "LAMBORGHINI", model: "URUS", year: 2022, km: 20000, price: 150000, fuel: "Bensiini", drive: "Neliveto", kw: 478, region: "Suomen ulkopuolella", country: "EE", abroad: true });
+    const mkt = buildMarket(rows, N, now), t = { make: "LAMBORGHINI", model: "URUS", year: 2022, km: 20000, fuel: "Bensiini", drive: "Neliveto", kw: 478 };
+    const a = tier2(t, mkt, N, { sameYear: true }), b = tier2(t, mkt, N, { sameYear: true, adjust: (r) => naHinta(r, 50, { EE: 0.24 }) });
+    if (a.nRaw !== 6 || a.nUlk !== 0 || b.nRaw !== 7 || b.nUlk !== 1 || !b.comps.length) fail("Nettiauto: tier2 ulkomaiset vain muunnettuina", [a.n, a.nUlk, b.nRaw, b.nUlk]);
+    const by = { "lamborghini|urus|pe": rows.map((r) => ({ ...r })) };
+    const f1 = fiMarket(by, { ...t, p: 50 }, { EE: 0.24 }), f2 = fiMarket(by, t);
+    if (!f1 || f1.n !== 7 || f1.nUlk !== 1 || !f2 || f2.n !== 6 || f2.nUlk) fail("Nettiauto: fiMarket ulkomaiset", [f1, f2]);
+    const src = fs.readFileSync(new URL("../tools/fetch-nettiauto.mjs", import.meta.url), "utf8");
+    if (!/have\.has\(norm\(m\)\)/.test(src) || !/siteWeight\(\)/.test(src) || !/country: x\.country/.test(src) || !/newKeys/.test(src)) fail("fetch-nettiauto: monisanaiset merkit, hintapainotettu pikahaku, maa, säilytys", 0); }
   // Takaisinmaksumenetelmä: Saksa (19 %) ja Ruotsi (25 %)
   if (Math.round(takaisinmaksu(50000, 0.19, 40)) !== Math.round(50000 / 1.19 * 1.255 / 0.6) || Math.round(takaisinmaksu(50000, 0.25, 40)) !== Math.round(50000 / 1.25 * 1.255 / 0.6)) fail("takaisinmaksukaava", 0);
   const deB = EUT.get("FORD", "BRONCO", 2022), seT = EUT.get("CHEVROLET", "TAHOE", 2021);

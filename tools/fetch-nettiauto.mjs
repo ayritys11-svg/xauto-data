@@ -14,6 +14,7 @@
 // Tuntematon mallinimi (Nettiauto hylkää koko haun, maksu 0,01 $) poistetaan tai lyhennetään ja haku käynnistetään uudelleen.
 import fs from "node:fs";
 import zlib from "node:zlib";
+import { ulkomainen } from "../scripts/nettiauto-match.mjs";
 
 const TOKEN = process.env.APIFY_TOKEN;
 if (!TOKEN) { console.error("APIFY_TOKEN puuttuu"); process.exit(1); }
@@ -138,11 +139,21 @@ const toCars = rows => rows
     fuel: x.fuel ?? null, gearbox: x.gearbox ?? null, drive: x.drive ?? null, body: x.bodyType ?? null,
     kw: num(x.powerKw), hp: num(x.powerHp), engine: num(x.engineSizeL),
     reg: x.firstRegistration ?? null, region: x.region ?? null, seller: x.sellerType ?? null,
+    // Ulkomailla myytävät (Nettiauto "Suomen ulkopuolella", esim. Tallinna) ja Suomessa verottamattomat: hinta ei sisällä Suomen autoveroa.
+    // Ne pidetään mukana, ja käyttäjä (tools/valuation.mjs tier2, scripts/nettiauto-match.mjs) muuntaa hinnan takaisinmaksukaavalla (15.12.2026).
+    country: x.country ?? null, ...ulkomainen(x),
   }));
 const siteModels = () => {
   // Vain mallit, joita on Velon omilla sivuilla (data/listings.json)
   const L = JSON.parse(fs.readFileSync("data/listings.json", "utf8")).cars;
   return [...new Set([...L.map(c => `${c.make} ${c.model}`), ...(cfg.extraModels || [])])].sort(); // extraModels: Nettiauton eri nimet (esim. Chrysler 300C)
+};
+
+// Mallin paino pikahaun järjestykseen: sivun autojen ostohinnat yhteensä (USD), "Merkki Malli" → summa
+const siteWeight = () => {
+  const w = {};
+  for (const c of JSON.parse(fs.readFileSync("data/listings.json", "utf8")).cars) { const k = `${c.make} ${c.model}`; w[k] = (w[k] || 0) + (+c.priceUsd || 1); }
+  return w;
 };
 
 // ---------- Uusien mallien pikahaku (joka yö, tiukka budjetti) ----------
@@ -156,10 +167,15 @@ if (UUDET) {
   const lim = await accountLimit();
   if (lim) { if (lim.left < B.minAjoUsd) stop(limitMsg(lim)); cap = Math.min(cap, lim.left); }
   const prev = readData();
-  const have = new Set(prev.map(c => norm(c.make) + "|" + norm(c.model)));
+  // Vertailu ilman välilyöntejä: "Land Rover" + "Range Rover Sport" = "landroverrangeroversport" (aiemmin split(" ") luki
+  // monisanaisen merkin väärin, ja jo haettu Range Rover Sport näytti puuttuvalta, 15.12.2026)
+  const have = new Set(prev.map(c => norm(c.make) + norm(c.model)));
   const fresh = (m) => !state.tried[m] || now - new Date(state.tried[m]) > (U.uudelleenPaivat || 30) * DAY;
-  const known = (m) => { const [mk, ...md] = m.split(" "); return have.has(norm(mk) + "|" + norm(md.join(" "))); };
-  const missing = siteModels().filter(m => !known(m) && !state.refused[m] && fresh(m));
+  const known = (m) => have.has(norm(m));
+  // Järjestys: eniten verotusarvoa sivulla (autojen määrä × hinta) ensin, jotta kalleimmat harvinaiset mallit (esim. Lamborghini Urus,
+  // 16 autoa × ~250 000 €) saavat Nettiauto-verrokit ennen halpoja (aiemmin aakkosjärjestys: Urus olisi ollut ~100 yön päässä).
+  const wt = siteWeight();
+  const missing = siteModels().filter(m => !known(m) && !state.refused[m] && fresh(m)).sort((a, b) => (wt[b] || 0) - (wt[a] || 0) || a.localeCompare(b));
   if (!missing.length) stop("ei uusia malleja ilman Nettiauto-dataa");
   const pick = missing.slice(0, U.maxMalliaYo || 3);
   for (const m of pick) state.tried[m] = now.toISOString().slice(0, 10);
@@ -216,7 +232,11 @@ if (!cfg.merge && cars.length < Math.max(50, prevN * 0.5)) {
 }
 
 // Yhdistä aiempiin (sama päivä/viikko): uusi tieto korvaa vanhan saman ilmoituksen
-const prev = cfg.merge ? readData() : [];
+// Täysi ajo lukee hakutulokset halvimmasta alkaen (Apify: yli 1 500 auton haku hintakaistoittain), joten kalleimmat mallit voivat jäädä
+// maxItems-rajan ulkopuolelle. Aiemmin haettujen mallien rivit, joita uusi ajo ei palauttanut lainkaan, säilytetään (15.12.2026).
+const newKeys = new Set(cars.map(c => norm(c.make) + norm(c.model)));
+const prev = cfg.merge ? readData() : readData().filter(c => !newKeys.has(norm(c.make) + norm(c.model)));
+if (!cfg.merge && prev.length) console.log(`Säilytetään ${prev.length} aiempaa ilmoitusta malleista, joita tämä ajo ei palauttanut`);
 const byId = new Map(prev.map(c => [c.id, c]));
 for (const c of cars) byId.set(c.id, c);
 const all = [...byId.values()];
