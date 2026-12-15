@@ -3,6 +3,7 @@
 // Hinnat, autovero ja Suomen hintavertailu lasketaan scripts/fetch-listings.mjs:ssä, joka myös valitsee sivulle näytettävät autot.
 import fs from "node:fs";
 import zlib from "node:zlib";
+import { onMopo } from "../scripts/mopo.mjs";
 
 const TOKEN = process.env.APIFY_TOKEN;
 if (!TOKEN) { console.error("APIFY_TOKEN puuttuu"); process.exit(1); }
@@ -157,6 +158,7 @@ function reason(c) {
   if (!c.priceUsd || c.priceUsd < (C.minPrice || 0)) return "hinta";
   if (c.miles != null && c.miles > C.maxMiles) return "mailit"; // puuttuva (null) ja vahvistettu 0 sallittu (Patrik 14.12.2026)
   if (!c.make || !c.model) return "malli";
+  if (onMopo({ make: c.make, model: c.model, trim: c.trim, title: c.titleRaw })) return "mopo"; // mopot, skootterit, moottoripyörät, mönkijät pois (Patrik 15.12.2026)
   if (/\b(lease|takeover|down ?payment|parts|part out|salvage|rebuilt)\b/i.test(c.titleRaw)) return "teksti";
   if (/\b(part out|for parts|salvage title|rebuilt title|flood|not running|doesn'?t run|does not run|mechanic special|lease (takeover|transfer))\b/i.test(c.description)) return "teksti";
   return null;

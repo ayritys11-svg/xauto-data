@@ -26,6 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { onMopo } from "./mopo.mjs";
 
 const DEF = {
   kaytossa: true,
@@ -88,6 +89,7 @@ export function mapDetail(it, cfg, S) {
   const titleSt = asp(it, "Vehicle Title", "Title Status");
   if (cfg.vainPuhdasTitle && BAD_TITLE.test(titleSt)) return { x: "title" };
   if (SCRAP_TITLE.test(titleSt)) return { x: "romu-title" };
+  if (onMopo({ make: asp(it, "Make"), model: asp(it, "Model"), trim: asp(it, "Trim", "Sub Model"), title: it.title, body: asp(it, "Body Type") })) return { x: "mopo" }; // Patrik 15.12.2026
   const loc = it.itemLocation || {};
   const photos = [it.image && it.image.imageUrl, ...((it.additionalImages || []).map((x) => x && x.imageUrl))].filter(Boolean);
   const cyl = asp(it, "Number of Cylinders");
