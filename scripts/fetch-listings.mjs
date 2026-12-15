@@ -4,7 +4,7 @@
 // eBay Motors US (scripts/ebay-fetcher.mjs, avaimet EBAY_CLIENT_ID + EBAY_CLIENT_SECRET): --mock --ebay-mock lisää testiaineiston
 // CarSpecsAPI-kokonaismassat (scripts/carspecs.mjs, avain CARSPECS_API_KEY): --mock --carspecs-mock käyttää testiaineistoa (tests/fixtures/carspecs-mock.json)
 // eBay-autot, --ebay-sample 20 hakee pienen oikean erän ja kirjoittaa vain data/ebay-test.json (ei listings.json:ia eikä data/x:ää).
-import { loadNettiauto, fiMarket } from "./nettiauto-match.mjs";
+import { loadNettiauto, fiMarket, naHinta } from "./nettiauto-match.mjs";
 import { julkaisuSyy } from "./julkaisu.mjs";
 import { eiRekisteroitava } from "./rekisterointi.mjs";
 import { onMopo } from "./mopo.mjs";
@@ -64,6 +64,8 @@ const MASS = JSON.parse(fs.readFileSync(path.join(ROOT, "config/kokonaismassa.js
 let ETW = null; try { ETW = JSON.parse(fs.readFileSync(path.join(ROOT, "data/epa_etw.json"), "utf8")); } catch (_) { ETW = null; }
 const EU = loadEuMarket(ROOT);
 // Wayke-kohdennus (Patrik 11.12.2026): Ruotsi haetaan vain malleille, joille ei löydy Suomen markkinahintaa Nettiautosta (fiMarket) eikä >= 10 Veron päätöstä
+// Maiden ALV Nettiauton ulkomaisten ilmoitusten muuntoon (naHinta, takaisinmaksukaava), sama taulukko kuin EU-verrokeilla
+const NA_ALV = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config/eu-verrokit.json"), "utf8")).alv || {}; } catch (e) { return {}; } })();
 const NAW = (() => { try { return loadNettiauto(ROOT); } catch (e) { console.error("Nettiauto (Wayke-kohdennus):", e.message); return null; } })();
 // CarSpecsAPI (Patrik 10.12.2026): valmistajan versiokohtainen kokonaismassa tarkentaa vPIC:n GVWR-luokkaa. Pysyvä välimuisti data/carspecs_cache.json.
 const CSP = (() => { try { return loadCarSpecs(ROOT); } catch (e) { console.error("CarSpecsAPI ei käytössä:", e.message); return { cfg: {}, get: () => null, want: () => {}, refresh: async () => ({}) }; } })();
@@ -595,7 +597,8 @@ function calc(L, fx) {
   // Harvinaiset mallit: Verohallinnon takaisinmaksumenetelmä EU-verrokeista (Saksa → Ruotsi → muu EU, scripts/eu-market.mjs), varalla tuontihinta
   let euR = null, EV = null, method = null;
   // Wayke (Ruotsi) vain, jos Veron päätöksiä < 10 JA Nettiaudosta ei löydy Suomen markkinahintaa (scripts/nettiauto-match.mjs fiMarket, sama malli/käyttövoima/vuosi/km/teho)
-  const fiNa = () => [String(v.model), ...models].some((md) => fiMarket(NAW, { make: v.make, model: md, fuel: F.fi, year, km, autovero: { kw } }));
+  const fiNa = () => [String(v.model), ...models].some((md) => fiMarket(NAW, { make: v.make, model: md, fuel: F.fi, year, km, p, autovero: { kw } }, NA_ALV));
+  const yleinenMalli = () => fleetCount(mk, models) >= ((S.verotusarvo && S.verotusarvo.yleinenMalliRaja) || 2000);
   const euFor = () => { euR = EU.get(mk, String(v.model), year, { models, noSe: (!!best && (best.n || 0) >= 10) || fiNa() }); EV = euValue(euR, p, S.alv); if (!euR) euKey = EU.key(mk, models[0], year); };
   if (!best) {
     euFor();
@@ -615,6 +618,22 @@ function calc(L, fx) {
     if (few || best.V > Vfb * 2.5) noCompare = fleetCount(mk, models) < 300;
     method = R;
     best = Object.assign({}, best, { V: Vm, VLow: Vm * Math.exp(-1.28 * sm), VHigh: Vm * Math.exp(1.28 * sm), s: sm, level: EV ? R.label : few ? "Vähän päätöksiä (" + (best.n || 0) + "): yhdistetty arvio päätöksistä ja tuontihinnasta" : best.V > Vfb * 2.5 ? "Päätökset koskevat eri ikäisiä tai erilaisia autoja: yhdistetty arvio päätöksistä ja tuontihinnasta" : best.level + ", yhdistetty tuontihintaan" });
+  }
+  // Harvinaiset mallit + Nettiauto (Patrik 15.12.2026): kun Veron päätöksiä on vähän tai ei lainkaan (takaisinmaksu- / tuontihinta-arvio),
+  // Nettiauton saman mallin, käyttövoiman ja tehon ilmoitukset (myös ulkomailla myytävät ja verottamattomat, muunnettu Suomen verollisiksi
+  // takaisinmaksukaavalla, scripts/nettiauto-match.mjs naHinta) yhdistetään arvioon käänteisvarianssilla. CLAUDE.md:n järjestys:
+  // 1) Veron päätökset, 2) Nettiauto-mediaani miinus pyyntihintavähennys, 3) harvinaisten varamenetelmä. Aiemmin Nettiautoa ei käytetty
+  // lainkaan, jos mallia on Suomessa < 2 000 kpl (Lamborghini Urus: 0 Nettiauto-verrokkia vaikka Nettiautossa 11 Urusta).
+  const naAdj = (r) => naHinta(r, p, NA_ALV, S.alv);
+  if (T2 && method && !yleinenMalli() && !T2.models.includes(T2.N.key(v.make, v.model))) {
+    const t = tier2({ make: v.make, model: String(v.model), year, km, fuel: F.fi, drive: v.drivetrain, kw, optionsOk: optionsAllowed(reg, today) }, T2.mkt, T2.N, { sameYear: true, adjust: naAdj });
+    if (t && !t.none && t.n >= 3 && t.V / best.V > 0.5 && t.V / best.V < 2) {
+      const s2 = Math.max(t.widened ? 0.2 : 0.12, Math.hypot(t.sd / Math.sqrt(t.n), 0.12)), s1 = Math.max(best.s || 0.3, 0.12);
+      const w1 = 1 / s1 ** 2, w2 = 1 / s2 ** 2, Vn = Math.exp((w1 * Math.log(best.V) + w2 * Math.log(t.V)) / (w1 + w2)), sn = 1 / Math.sqrt(w1 + w2);
+      const lbl = "Nettiauto-mediaani (" + t.n + " ilmoitusta" + (t.nUlk ? ", joista " + t.nUlk + " ulkomailla myytävää tai verottamatonta, muunnettu takaisinmaksukaavalla" : "") + (t.widened ? ", laajennettu vuosihaku" : "") + ")";
+      best = Object.assign({}, best, { V: Vn, VLow: Vn * Math.exp(-1.28 * sn), VHigh: Vn * Math.exp(1.28 * sn), s: sn, level: (best.level || "") + ", tarkennettu " + t.n + " Nettiauto-ilmoituksella" });
+      method = { ...method, method: (method.method || "harvinainen") + "+nettiauto", label: (method.label || "") + " + " + lbl, na: { n: t.n, nUlk: t.nUlk || 0, V: Math.round(t.V) } };
+    }
   }
   // Varmistus: verrataan koko mallin päätöksiin. Iso ero = teho tai ryhmä luultavasti väärin.
   let clash = false;
@@ -647,10 +666,10 @@ function calc(L, fx) {
   // Taso 2: tarkennetaan Nettiauton hinnoilla (pyyntihinta miinus Veron 3–15 % vähennys), kun ne ovat sopusoinnussa päätösten kanssa.
   // Yleiset mallit (Patrik 9.12.2026): kaikki mallit, joita Suomessa on vähintään verotusarvo.yleinenMalliRaja (2 000) kpl, saman mallin ja
   // vuosimallin Nettiauto-mediaani (sameYear). Varustelu ja lisävarusteet vain enintään 24 kk vanhoille (optionsAllowed).
-  const yleinen = fleetCount(mk, models) >= ((S.verotusarvo && S.verotusarvo.yleinenMalliRaja) || 2000);
+  const yleinen = yleinenMalli();
   if (T2 && !noCompare && (yleinen || T2.models.includes(T2.N.key(v.make, v.model)))) {
     const optionsOk = optionsAllowed(reg, today), FT = optionsOk ? carFeatures({ title: [v.make, v.model, v.trim].join(" "), trim: v.trim }, vd) : null;
-    const t = tier2({ make: v.make, model: String(v.model), year, km, fuel: F.fi, drive: v.drivetrain, kw, optionsOk, ...(FT ? { features: FT.features, trimTokens: FT.trimTokens } : {}) }, T2.mkt, T2.N, { sameYear: true });
+    const t = tier2({ make: v.make, model: String(v.model), year, km, fuel: F.fi, drive: v.drivetrain, kw, optionsOk, ...(FT ? { features: FT.features, trimTokens: FT.trimTokens } : {}) }, T2.mkt, T2.N, { sameYear: true, adjust: (r) => naHinta(r, p, NA_ALV, S.alv) });
     const c = choose({ V: best.V, s: best.s, n: best.n }, t, null);
     if (c && c.reliability !== "ESTIMATED" && /Nettiauto/.test(c.method)) {
       best = Object.assign({}, best, { V: c.V, VLow: c.V * Math.exp(-1.28 * c.s), VHigh: c.V * Math.exp(1.28 * c.s), s: c.s, level: (best.level || "") + ", tarkennettu " + t.n + " Nettiauto-ilmoituksella" });
@@ -1039,7 +1058,7 @@ if (!MOCK && !DISCOVER) {
 // Suomen markkinahinnat Nettiautosta (sama malli, käyttövoima, teho, vuosi ja km lähellä): näytetään ilmoitussivulla
 if (!DISCOVER) {
   const NA = loadNettiauto(ROOT);
-  for (const c of cars) { const m = fiMarket(NA, c); if (m) c.fiMkt = m; else delete c.fiMkt; }
+  for (const c of cars) { const m = fiMarket(NA, c, NA_ALV); if (m) c.fiMkt = m; else delete c.fiMkt; } // ulkomaiset muunnetaan auton veroprosentilla (c.autovero.p)
 }
 // Facebook-autoista sivulle vain Suomeen tuotuna kannattavimmat: kokonaishinta alle Suomen hintatason (Arvo Suomessa)
 // ja alle Nettiauton saman mallin mediaanin, jos se tiedetään. Enintään fbMax autoa, suurin säästö ensin.

@@ -154,6 +154,7 @@ const MAP = [
   { t: "Stripe – maksut", tag: "report-worker", b: `<p>Historiaraportin maksu Stripe Checkoutilla. Raportti haetaan vasta, kun Stripe vahvistaa maksun. Jos raporttia ei saada, maksu palautetaan automaattisesti.</p>` },
   { t: "Apify – Nettiauto- ja Facebook-haut", tag: "config/nettiauto.json", b: `
     <ul><li>Nettiauto-budjetti: enintään {{n.budjetti.kkMaxUsd|usd}} / kk (≈ 4 €). Pikahaulle varattu {{n.budjetti.pikahakuVarausUsd|usd}}, täysi ajo enintään {{n.budjetti.taysiAjoMaxUsd|usd}}.</li>
+    <li>Pikahaku (3 mallia / yö) hakee ensin mallit, joiden autoja on sivulla eniten euroissa (esim. Porsche 911, Lamborghinit), ei enää aakkosjärjestyksessä. Täysi ajo lukee halvimmat ensin, joten aiemmin haettujen kalliiden mallien ilmoitukset säilytetään, jos ajo ei palauta niitä.</li>
     <li>Budjettivahti: jokainen ajo käynnistetään kulukatolla, ja Apify-tilin oma raja tarkistetaan ennen ajoa. Kun raha loppuu, Apifya ei kutsuta ennen seuraavaa kuuta.</li>
     <li>Facebook Marketplace käyttää samaa Apify-tiliä: enintään {{f.maxUsdAjo|usd}} / ajo, ja haut pysähtyvät, kun tilin kuukausiraja on {{f.stopAtUsagePct|num}} % käytetty.</li></ul>
     <span class="warn">300–400 Facebook-autoa vaatii noin 0,6 $ / ajo eli noin 6 $ / kk, mikä ylittää Apifyn ilmaisen 5 $ kuukausikiintiön yhdessä Nettiaudon kanssa. Tili oli 10.12.2026 täynnä (5,07 / 5 $), joten Facebook-haku palautti 0 autoa.</span>` },
@@ -260,7 +261,7 @@ const MAP = [
   { t: "Verotusarvon 5-tasoinen ketju", tag: "verotusarvo.mjs", b: `
     <ol>
       <li><b>Verohallinnon päätökset</b> (viimeiset 12 kk, mallinimet normalisoitu, esim. F-150 / F150).</li>
-      <li><b>Nettiauto-mediaani</b> saman mallin ja vuosimallin autoista – yleiset mallit (Suomessa vähintään {{s.verotusarvo.yleinenMalliRaja|num}} kpl).</li>
+      <li><b>Nettiauto-mediaani</b> saman mallin ja vuosimallin autoista – yleiset mallit (Suomessa vähintään {{s.verotusarvo.yleinenMalliRaja|num}} kpl). <b>Harvinaiset mallit (15.12.2026):</b> kun Veron päätöksiä on vähän tai ei lainkaan, saman mallin, käyttövoiman ja tehon Nettiauto-ilmoitukset yhdistetään arvioon (esim. Lamborghini Urus). Mukana myös Nettiauton <b>ulkomailla myytävät</b> (esim. Tallinna) ja <b>verottamattomat</b> autot: niiden hinta muunnetaan Suomen verolliseksi takaisinmaksukaavalla (maan ALV, Suomessa verottamaton ALV {{s.alv|pct}}).</li>
       <li><b>Saksa, eBay.de</b> – takaisinmaksumenetelmä, Saksan ALV {{e.alv.DE|pct}}.</li>
       <li><b>Ruotsi, Wayke.se</b> – takaisinmaksumenetelmä, Ruotsin ALV {{e.alv.SE|pct}}. Vain jos Veron päätöksiä on alle 10 eikä Nettiaudosta löydy hintaa.</li>
       <li><b>Tuontikustannuslaskenta</b> – varalla, kun mikään yllä oleva ei anna hintaa.</li>

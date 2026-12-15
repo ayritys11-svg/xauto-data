@@ -112,18 +112,23 @@ export function buildMarket(fi, N, now = new Date()) {
   for (const r of fi) {
     if (!(r.price > 1000) || !(r.year > 1990)) continue;
     const k = N.key(r.make, r.model);
-    const row = { id: r.id, price: r.price, year: r.year, age: Math.max(0, yNow - (r.year + 0.5)), km: r.km || 0, kmK: (r.km || 0) / 1000, fc: fuelClass(r.fuel), dc: driveClass(r.drive), kw: r.kw || 0, url: r.url, f: flags([r.variant, r.drive, r.fuel].join(" ")), tt: trimTokens(r.variant) };
+    // Ulkomaiset / verottamattomat (abroad, taxFree, 15.12.2026): raakahinta talteen (raw), tier2 muuntaa sen opts.adjust-funktiolla
+    const row = { id: r.id, price: r.price, ...(r.abroad || r.taxFree || /suomen ulkopuolella/i.test(String(r.region || "")) ? { ulk: 1, raw: r } : {}), year: r.year, age: Math.max(0, yNow - (r.year + 0.5)), km: r.km || 0, kmK: (r.km || 0) / 1000, fc: fuelClass(r.fuel), dc: driveClass(r.drive), kw: r.kw || 0, url: r.url, f: flags([r.variant, r.drive, r.fuel].join(" ")), tt: trimTokens(r.variant) };
     if (!by.has(k)) by.set(k, []); by.get(k).push(row);
   }
   const slopes = new Map();
-  for (const [k, rows] of by) for (const fc of new Set(rows.map((r) => r.fc))) slopes.set(k + "|" + fc, fitSlopes(rows.filter((r) => r.fc === fc)));
+  for (const [k, rows] of by) for (const fc of new Set(rows.map((r) => r.fc))) slopes.set(k + "|" + fc, fitSlopes(rows.filter((r) => r.fc === fc && !r.ulk)));
   return { by, slopes, yNow };
 }
 
 // t: { make, model, year, km, fuel, drive, kw }, opts.exclude = Nettiauto-id joka jätetään pois (takaisintesti)
+// opts.adjust(raw) → Suomen verollinen hinta ulkomaiselle / verottamattomalle ilmoitukselle (scripts/nettiauto-match.mjs naHinta) tai null.
+// Ilman adjust-funktiota ulkomaiset ja verottamattomat jätetään pois (niiden hinnasta puuttuu Suomen autovero).
 export function tier2(t, mkt, N, opts = {}) {
-  const k = N.key(t.make, t.model), rows = mkt.by.get(k);
+  const k = N.key(t.make, t.model);
+  let rows = mkt.by.get(k);
   if (!rows) return null;
+  rows = rows.map((r) => { if (!r.ulk) return r; const a = opts.adjust ? opts.adjust(r.raw) : null; return a > 0 ? { ...r, price: a } : null; }).filter(Boolean);
   const fc = fuelClass(t.fuel), dc = driveClass(t.drive), age = Math.max(0, mkt.yNow - (t.year + 0.5)), kmK = (t.km || 0) / 1000;
   const sl = mkt.slopes.get(k + "|" + fc) || { age: -0.09, km: -0.0025 };
   const pass = (r, dy, dkm) => r.id !== opts.exclude && r.fc === fc && (!dc || !r.dc || r.dc === dc) && Math.abs(r.year - t.year) <= dy && Math.abs(r.km - (t.km || 0)) <= dkm &&
@@ -153,7 +158,7 @@ export function tier2(t, mkt, N, opts = {}) {
   const logs = adj.map((a) => Math.log(a.p)), mu = logs.reduce((a, b) => a + b, 0) / logs.length;
   const sd = Math.sqrt(logs.reduce((a, b) => a + (b - mu) ** 2, 0) / Math.max(1, logs.length - 1));
   const lo = adj[Math.floor(adj.length * 0.1)].p, hi = adj[Math.min(adj.length - 1, Math.ceil(adj.length * 0.9) - 1)].p;
-  return { V: ask * (1 - disc), ask, disc, lo: lo * (1 - disc), hi: hi * (1 - disc), eqAdj: tf ? +(adj.reduce((a, x) => a + x.e, 0) / adj.length * 100).toFixed(1) : null, sameTrim: adj.filter((a) => tw(a.r) > 1).length, n: adj.length, nRaw: comps.length, sd, widened, slopes: sl, comps: adj.slice(0, 12).map((a) => ({ year: a.r.year, km: a.r.km, price: a.r.price, adj: Math.round(a.p), url: a.r.url })) };
+  return { V: ask * (1 - disc), ask, disc, lo: lo * (1 - disc), hi: hi * (1 - disc), eqAdj: tf ? +(adj.reduce((a, x) => a + x.e, 0) / adj.length * 100).toFixed(1) : null, sameTrim: adj.filter((a) => tw(a.r) > 1).length, n: adj.length, nUlk: adj.filter((a) => a.r.ulk).length, nRaw: comps.length, sd, widened, slopes: sl, comps: adj.slice(0, 12).map((a) => ({ year: a.r.year, km: a.r.km, price: a.r.price, adj: Math.round(a.p), url: a.r.url })) };
 }
 
 // ---------- Taso 3: USA-hinta x kerroin ----------
