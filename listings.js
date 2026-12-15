@@ -1027,6 +1027,17 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   /* Tullirivi näkyy AINA, myös kun tulli on 0 € (Patrik 15.12.2026). USA-valmisteisella (tulli 0 %) heti rivin alla alkuperätodistuksen ehto. */
   var US_ORIGIN_WARN = "Tulli 0 % edellyttää valmistajan EU 2026/1455 -alkuperätodistusta ja suoraa kuljetusta USA:sta Suomeen. Ilman todistusta tulli on 10 / 22 % (+ ALV).";
+  /* Kuljetusrivi: tavallinen konttirahti tai RoRo (Patrik 15.12.2026). RoRo, kun auto ei mahdu standardikonttiin (scripts/roro.mjs):
+     selkokielinen rivinimi, syyt ja huomautus ajokuntoisuudesta. Tiedot: rows.kuljetusMuoto, rows.roro. */
+  function shipRow(c, R) {
+    var where = c.city || c.state ? esc([c.city, c.state].filter(Boolean).join(", ")) : (origin(c).indexOf("KANADA") === 0 ? "Kanada" : "USA");
+    if (R.kuljetusMuoto !== "roro") return line("Kuljetus " + where + " → Vantaa", "", rng(R.ship, R.shipHi));
+    var Z = R.roro || {}, why = (Z.syyt || []).map(esc).join("; ");
+    return line("Merirahti Suomeen (RoRo-kuljetus – ei mahdu standardikonttiin, arvio)",
+      "Lähtö: " + where + " → Vantaa." + (why ? " Syy: " + why + "." : "") +
+      '<span class="xroro-n">RoRo-kuljetus edellyttää ajokuntoista autoa ilman irtotavaraa.</span>', rng(R.ship, R.shipHi));
+  }
+
   function dutyRow(c) {
     var R = c.rows || {}, d = R.duty || [0, 0], zero = !!R.usZero || !(d[0] > 0);
     if (R.usZero) return line("Tulli 0 % " + QL, usZeroNote(c) + '<div class="xus">' + esc(US_ORIGIN_WARN) + "</div>" + '<span class="qht" hidden>' + dutyTxt(c) + "</span>", "0 €");
@@ -1206,7 +1217,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       grpHead("Sitovat kiinteät erät", "Kiinteät erät, jotka sovitaan kanssasi ennen ostoa.", G.bind, "b") +
       line("Auton hinta", "", eur(R.car)) +
       (R.docFeeEst ? "" : docFeeRow(R)) +
-      line("Kuljetus " + (c.city || c.state ? esc([c.city, c.state].filter(Boolean).join(", ")) : (origin(c).indexOf("KANADA") === 0 ? "Kanada" : "USA")) + " → Vantaa", "", rng(R.ship, R.shipHi)) +
+      shipRow(c, R) +
       line("Huolinta ja satamamaksut", "", eur(R.huolinta)) +
       line("Velon palvelumaksu " + QL, 'Auton haku, tarkastus, kaupat, kuljetus ja paperit<span class="qht" hidden><br>Kiinteä palkkiomme koko tuonnista. Siihen sisältyy auton historian ja kunnon tarkistus ennen ostoa, kaupat ja maksu myyjälle, kuljetuksen järjestäminen Suomeen, tullaus, autoveroilmoitus sekä rekisteröinnin paperit. Palkkio on sama auton hinnasta riippumatta.</span>', eur(R.fee)) +
       opt("Auton puhdistus", 0, [["Perus", "Peruspesu", 0], ["Laaja", "Laaja puhdistus ja kiillotus", DET[1]]]) +

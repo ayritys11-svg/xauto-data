@@ -629,5 +629,38 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   const HC = JSON.parse(fs.readFileSync(path.join(ROOT, "data/hintavahti-config.json"), "utf8")), WK = fs.readFileSync(path.join(ROOT, "report-worker/hintavahti.js"), "utf8"), LJh = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8");
   if (typeof HC.paalla !== "boolean" || !/vahvistuslinkki|\/vahti\/ok/.test(WK) || !/\/vahti\/peru/.test(WK) || !/consent !== true/.test(WK) || !/vahtiHtml\(c\)/.test(LJh) || !/List-Unsubscribe/.test(fs.readFileSync(path.join(ROOT, "scripts/hintavahti.mjs"), "utf8"))) { console.error("VIRHE (hintavahti): tuplavarmistus / peruutus / suostumus / lomake puuttuu"); bad++; }
 }
+// RoRo-kuljetus ylisuurille autoille (Patrik 15.12.2026, scripts/roro.mjs + price.mjs kuljetusRahti + listings.js shipRow)
+{ const { roroTarkista: rT } = await import("./roro.mjs"), { kuljetusRahti: kR } = await import("./price.mjs");
+  const fail = (m, x) => { console.error("VIRHE (RoRo):", m, JSON.stringify(x)); process.exit(1); };
+  const S0 = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8")), K = S0.kuljetus;
+  if (!K.roro || K.roro.usdPerCbm !== 95 || K.roro.minUsd !== 2600 || K.roro.satamaLisamaksuUsd !== 350 || K.konttiMax.pituusM !== 6.1 || K.konttiMax.leveysM !== 2.25 || K.konttiMax.korkeusM !== 2.2) fail("settings.json kuljetus.konttiMax / roro", K);
+  const T = (o) => rT({ K: K.konttiMax, VF: {}, ...o });
+  if (!T({ make: "FORD", model: "F-350 Super Duty", text: "dually" })) fail("dually -> RoRo", 0);
+  if (!T({ make: "RAM", model: "3500", trim: "Laramie" })) fail("RAM 3500 -> RoRo", 0);
+  if (T({ make: "FORD", model: "F-350 Super Duty", trim: "SRW" })) fail("SRW ei paripyöriä", 0);
+  if (!T({ make: "FORD", model: "F-450" })) fail("F-450 -> RoRo", 0);
+  if (!T({ make: "RAM", model: "5500" })) fail("RAM 5500 -> RoRo", 0);
+  if (!T({ make: "FORD", model: "BRONCO", text: "CUSTOM LIFTED LEATHER" }) || !T({ make: "FORD", model: "F-150", text: "6 inch lift kit" })) fail("korotussarja -> RoRo", 0);
+  for (const x of ["WHEELCHAIR LIFT", "KNEELING LIFT ONLY", "Front Lift", "power liftgate", "Carbon Options - Front Lift"]) if (T({ make: "FORD", model: "TRANSIT CONNECT", text: x })) fail("ei korotussarja: " + x, x);
+  if (T({ make: "FORD", model: "MUSTANG", trim: "GT" }) || T({ make: "CADILLAC", model: "ESCALADE" }) || T({ make: "TOYOTA", model: "TUNDRA" }) || T({ make: "FORD", model: "F-150", VF: { pickup: true, wheelbase_mm: 3820 } })) fail("tavalliset autot kontilla", 0);
+  const L1 = T({ make: "FORD", model: "F-250 SUPER DUTY", VF: { pickup: true, wheelbase_mm: 4170, gvwr_kg_lo: 3856 } });
+  if (!L1 || !/pituus/.test(L1.syyt.join())) fail("pitkä F-250 (akseliväli 4,17 m) -> pituus yli 6,10 m", L1);
+  const M1 = T({ make: "FORD", model: "X", mx: { len: "250", wid: "96", hgt: "80" } });
+  if (!M1 || M1.luokitus !== "mitattu" || M1.dimSrc !== "mitattu" || M1.syyt.length !== 2) fail("mitatut mitat: pituus + leveys", M1);
+  if (T({ make: "FORD", model: "X", mx: { len: "200", wid: "80", hgt: "70" } })) fail("mitat mahtuvat -> kontti", 0);
+  // Kaava: max(minUsd, cbm * usdPerCbm) + satamaLisamaksuUsd, euroiksi kurssilla (tässä 1,25)
+  const sh = (o) => kR({ S: S0, state: "NJ", usdPerEur: 1.25, make: "FORD", model: "BRONCO", text: "lifted", VF: {}, ...o });
+  const A = sh({}), cbm = A.roro.cbm, usd = Math.max(2600, cbm * 95) + 350;
+  if (A.muoto !== "roro" || Math.abs(A.ship - usd / 1.25) > 0.6 || A.roroUsd !== Math.round(usd)) fail("RoRo-kaava", [A, usd]);
+  const big = kR({ S: S0, state: "NJ", usdPerEur: 1.25, make: "RAM", model: "5500", text: "", VF: {} });
+  if (Math.abs(big.roroUsd - Math.round(Math.max(2600, big.roro.cbm * 95) + 350)) > 1 || big.roroUsd <= 2950) fail("iso auto: tilavuus x 95 ylittää minimin", big);
+  const mn = kR({ S: S0, state: "NJ", usdPerEur: 1.25, make: "X", model: "Y", text: "", VF: {}, mx: { len: "200", wid: "80", hgt: "70" } });
+  if (mn.muoto !== "kontti") fail("mahtuu -> kontti", mn);
+  const norm = kR({ S: S0, state: "NJ", usdPerEur: 1.25, make: "FORD", model: "MUSTANG", text: "", VF: {} }), west = kR({ S: S0, state: "CA", usdPerEur: 1.25, make: "FORD", model: "MUSTANG", text: "", VF: {} });
+  if (norm.muoto !== "kontti" || norm.ship !== K.ita || west.ship !== K.lansi) fail("kontti-rahti ennallaan", [norm, west]);
+  if (kR({ S: { ...S0, kuljetus: { ita: 2000, lansi: 2700 } }, state: "NJ", usdPerEur: 1.25, make: "FORD", model: "F-450", text: "", VF: {} }).muoto !== "kontti") fail("ilman roro-asetusta kaikki kontilla", 0);
+  const LJr = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), FLr = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8");
+  if (!/Merirahti Suomeen \(RoRo-kuljetus – ei mahdu standardikonttiin, arvio\)/.test(LJr) || !/RoRo-kuljetus edellyttää ajokuntoista autoa ilman irtotavaraa\./.test(LJr) || !/shipRow\(c, R\)/.test(LJr)) fail("listings.js: RoRo-rivi ja huomautus puuttuvat", 0);
+  if (!/kuljetusRahti\(/.test(FLr) || !/kuljetusMuoto: SH\.muoto/.test(FLr) || !/const ship = SH\.ship/.test(FLr)) fail("fetch-listings.mjs: RoRo-johdotus puuttuu", 0); }
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");
