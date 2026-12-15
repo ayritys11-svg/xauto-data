@@ -128,6 +128,8 @@ export function psiSyyt(lh) {
   const tw = a["total-byte-weight"]; if (tw?.numericValue) out.push(`Sivun koko yhteensä ${kb(tw.numericValue)}. Raskaimmat: ${(tw.details?.items || []).slice(0, 6).map((i) => `${lyh(i.url)} ${kb(i.totalBytes)}`).join(", ")}`);
   const bt = a["bootup-time"]?.details?.items; if (bt?.length) out.push(`JavaScriptin suoritus: ${bt.slice(0, 5).map((i) => `${lyh(i.url)} ${Math.round(i.total)} ms`).join(", ")}`);
   const mt = a["mainthread-work-breakdown"]?.details?.items; if (mt?.length) out.push(`Pääsäie: ${mt.slice(0, 4).map((i) => `${i.groupLabel || i.group} ${Math.round(i.duration)} ms`).join(", ")}`);
+  const lcpd = a["largest-contentful-paint-element"]?.details; if (lcpd) out.push(`LCP-erittely: ${JSON.stringify(lcpd).replace(/"(boundingRect|lhId|path|selector)":("[^"]*"|\{[^}]*\}),?/g, "").slice(0, 420)}`);
+  const nr0 = a["network-requests"]?.details?.items; if (nr0?.length) out.push(`Hitaimmat pyynnöt (valmistuu ms): ${nr0.slice().sort((x, y) => (y.networkEndTime || 0) - (x.networkEndTime || 0)).slice(0, 6).map((i) => `${lyh(i.url)} ${Math.round(i.networkEndTime)} (${kb(i.transferSize)})`).join(", ")}`);
   const nr = a["network-requests"]?.details?.items; if (nr?.length) out.push(`Pyyntöjä ${nr.length}, joista kolmannen osapuolen: ${nr.filter((i) => !/wpcomstaging|jsdelivr|githubusercontent/.test(i.url)).length}`);
   return out;
 }
