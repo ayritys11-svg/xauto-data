@@ -48,6 +48,8 @@
   "_osavaltiot": "Vain näiden osavaltioiden autot haetaan ja näytetään (lyhenteet). Tyhjä lista = kaikki.",
   "yleinenRaja": 3000,
   "_yleinenRaja": "Vain hakujärjestykseen (yleiset mallit haetaan ensin) ja kenttään rare. Ei enää päätä, näytetäänkö auto: se on julkaisu-säännön tehtävä (7.12.2026).",
+  "_karanteeni": "S-04 (Patrik 15.12.2026): verotusarvon alaraja yli kerroin × ostohinta -> auton kortilla huomautus Hinta tarkistetaan, ei nosteta etusivulle. Vain merkintä, hintoja ei muuteta. kaytossa false poistaa.",
+  "karanteeni": { "kaytossa": true, "kerroin": 2.5 },
   "julkaisu": {
     "hintaKerroin": 1.15,
     "harvinainenRaja": 2000

@@ -973,6 +973,16 @@ for (const c of cars) delete c._euKey;
   }
   console.log("Ei-rekisteröitävät (varoitus):", n);
 }
+// Hintakaranteeni S-04 (Patrik 15.12.2026): verotusarvon alaraja yli kerroin × ostohinta -> kenttä hintaTarkistus (kerroin). Vain merkintä: hintoja, veroja ja julkaisusääntöä ei muuteta; listings.js näyttää huomautuksen eikä nosta autoa etusivulle.
+{
+  const K = (S && S.karanteeni) || {}; let n = 0;
+  for (const c of cars) {
+    const buy = c.priceUsd > 0 && c.fx > 0 ? c.priceUsd * c.fx : 0, vlo = c.autovero && c.autovero.VLo;
+    const k = buy > 0 && vlo > 0 ? vlo / buy : 0;
+    if (K.kaytossa !== false && k > (K.kerroin || 2.5)) { c.hintaTarkistus = Math.round(k * 10) / 10; n++; } else delete c.hintaTarkistus;
+  }
+  console.log("Hintakaranteeni (verotusarvo > " + (K.kerroin || 2.5) + " × ostohinta):", n);
+}
 // Julkaisusääntö (Patrik 7.12.2026, scripts/julkaisu.mjs): näytetään, jos loppuhinta <= Suomen vertailuhinta × 1,15
 // TAI malli/sukupolvi on Suomessa harvinainen (< 2 000 kpl) tai Suomen vertailuhintaa ei ole. Syy tallennetaan kenttään julkaisusyy.
 // Ajetaan vaurioepäilyn jälkeen, koska se poistaa vertailuhinnan. naytaKaikki: true ohittaa säännön (vain vianetsintään).

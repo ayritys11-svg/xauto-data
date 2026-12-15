@@ -573,5 +573,13 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   const wf = ["listings", "fbmp", "vin-refresh"].filter((n) => { const t = fs.readFileSync(path.join(ROOT, ".github/workflows/" + n + ".yml"), "utf8"); return !t.includes("scripts/etusivu.mjs") || !t.includes("data/etusivu.json"); });
   if (wf.length) { console.error("VIRHE (etusivu): työnkulusta puuttuu etusivu.json: " + wf.join(", ")); bad++; }
 }
+/* Hintakaranteeni S-04: merkintä yöajossa, huomautus listings.js:ssä, ei etusivulle, price.mjs ei käytä */
+{
+  const FL = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8"), LJ2 = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), ES = fs.readFileSync(path.join(ROOT, "scripts/etusivu.mjs"), "utf8");
+  const SET = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8"));
+  if (!/hintaTarkistus/.test(FL) || !SET.karanteeni || !(SET.karanteeni.kerroin > 1)) { console.error("VIRHE (karanteeni): yöajo tai asetus puuttuu"); bad++; }
+  if (!/hintaTarkHtml\(c\)/.test(LJ2) || !/hintaTarkHtml\(c, 1\)/.test(LJ2) || !/img && !c\.hintaTarkistus/.test(LJ2) || !/!c\.hintaTarkistus/.test(ES)) { console.error("VIRHE (karanteeni): listings.js / etusivu.mjs"); bad++; }
+  if (/hintaTarkistus/.test(fs.readFileSync(path.join(ROOT, "scripts/price.mjs"), "utf8"))) { console.error("VIRHE (karanteeni): price.mjs ei saa käyttää merkintää"); bad++; }
+}
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");
