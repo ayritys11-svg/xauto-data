@@ -564,5 +564,14 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   const g = g0.split("\n"), w = w0.split("\n"), i = g.findIndex((l, k) => l !== w[k]);
   console.error("VIRHE (" + what + "): tulos muuttui (rivi " + (i + 1) + ")\n  ennen: " + (w[i] || "").slice(0, 300) + "\n  nyt:   " + (g[i] || "").slice(0, 300)); bad++;
 }
+/* Kevyt etusivudata: valinta rajattu, kuvalliset autot, työnkulut tuottavat tiedoston */
+{
+  const E = await import("./etusivu.mjs");
+  const cars = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map((i) => ({ id: "t" + i, make: "M" + (i % 4), model: "X" + i, img: i === 3 ? "" : "i" + i + ".jpg", saving: i % 2 ? 100 * i : 0, fleet: i }));
+  const pick = E.valitse(cars, E.LIMIT);
+  if (pick.length !== 12 || pick.some((c) => !c.img)) { console.error("VIRHE (etusivu): valinta väärin", pick.length); bad++; }
+  const wf = ["listings", "fbmp", "vin-refresh"].filter((n) => { const t = fs.readFileSync(path.join(ROOT, ".github/workflows/" + n + ".yml"), "utf8"); return !t.includes("scripts/etusivu.mjs") || !t.includes("data/etusivu.json"); });
+  if (wf.length) { console.error("VIRHE (etusivu): työnkulusta puuttuu etusivu.json: " + wf.join(", ")); bad++; }
+}
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");
