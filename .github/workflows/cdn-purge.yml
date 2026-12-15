@@ -1,0 +1,39 @@
+name: jsDelivr @main -päivitys
+# Patrik 15.12.2026: WordPress-sivut lataavat tiedostot jsDelivrin @main-haarasta. jsDelivr pitää haaran
+# tiedostoja CDN-välimuistissa jopa 12 h. Tämä ajo tyhjentää CDN:n heti, kun mainiin mergetään muutos
+# sivun tiedostoihin, ja tarkistaa, että CDN palauttaa saman sisällön kuin repo (loki näyttää välimuistiotsakkeet).
+# Vain luku + julkinen purge-kutsu: ei kirjoita repoon. Kävijän selaimen oma välimuisti ei tyhjene tällä.
+on:
+  push:
+    branches: [main]
+    paths: ["listings.js", "listings.css", "home-search.js", "home-search.css", "calc.js", "calc.css", "calc-data.js", "calc-co2.js", "calc-vero.js", "calc.html", "scripts/verotusarvo.mjs", "scripts/mods.mjs", "config/settings.json", "config/kokonaismassa.json", "config/epa-phev.json", "img/**"]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: cdn-purge
+  cancel-in-progress: false
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tyhjennä jsDelivr ja varmista
+        run: |
+          set +e
+          FILES="listings.js listings.css home-search.js home-search.css calc.js calc.css calc-data.js calc-co2.js calc-vero.js calc.html scripts/verotusarvo.mjs scripts/mods.mjs config/settings.json config/kokonaismassa.json config/epa-phev.json"
+          for f in $FILES; do curl -s -m 20 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" > /dev/null; done
+          sleep 20
+          bad=0
+          for f in $FILES; do
+            want=$(sha256sum "$f" | cut -d' ' -f1)
+            hdr=$(mktemp)
+            got=$(curl -s -m 20 -D "$hdr" "https://cdn.jsdelivr.net/gh/${{ github.repository }}@main/$f" | sha256sum | cut -d' ' -f1)
+            cc=$(grep -i '^cache-control:' "$hdr" | tr -d '\r'); age=$(grep -i '^age:' "$hdr" | tr -d '\r')
+            if [ "$want" = "$got" ]; then echo "OK    $f  $cc $age"; else echo "VANHA $f  $cc $age"; bad=$((bad+1)); fi
+          done
+          echo "Vanhoja: $bad"
+          # Ei kaadeta ajoa (purge-palvelu on paras-yritys); audit-botti raportoi jäljessä olevat tiedostot.

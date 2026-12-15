@@ -1,0 +1,41 @@
+{
+  "_ohje": "AutoVelo 24/7 -syväskanneri (scripts/audit-bot.mjs, .github/workflows/audit-bot.yml). Botti VAIN lukee, testaa ja raportoi yhteen GitHub Issueen; se ei koskaan muuta koodia, dataa, asetuksia eikä WordPressiä. 0 € kulut: ei maksullisia API-kutsuja (PageSpeed Insights on ilmainen, avain valinnainen). Raja-arvot ovat vain hälytysrajoja, ne eivät vaikuta hintoihin.",
+  "issueOtsikko": "AutoVelo 24/7 Tuomioistuin & Tilanneraportti",
+  "sivusto": "https://delicious-phantom-amphisbaena.wpcomstaging.com",
+  "sivut": [
+    { "nimi": "Etusivu", "polku": "/" },
+    { "nimi": "Autot", "polku": "/autot/" },
+    { "nimi": "Autoverolaskuri", "polku": "/autoverolaskuri/" }
+  ],
+  "ajoajat": ["07:30", "14:30", "21:30"],
+  "rajat": {
+    "hidasSivuMs": 2500,
+    "maxKuvat": 40,
+    "maxLinkit": 60,
+    "aikakatkaisuMs": 15000,
+    "minAutot": 3000,
+    "pudotusPct": 20,
+    "listingsMaxIkaH": 30,
+    "kurssiMaxIkaPv": 4,
+    "hintaKerroinMax": 4,
+    "hintaKerroinMin": 1.1,
+    "verotusarvoKerroinMax": 2.5,
+    "maxSaastoPct": 35,
+    "kmPuuttuuMaxPct": 5,
+    "harvinainenMaxOsuusPct": 80,
+    "esimerkkeja": 5
+  },
+  "cdnTiedostot": ["listings.js", "listings.css", "home-search.js", "home-search.css", "calc.js", "calc.css", "calc-data.js", "calc-co2.js", "calc-vero.js", "calc.html"],
+  "lahteet": [
+    { "nimi": "Vero.fi", "url": "https://www.vero.fi/" },
+    { "nimi": "Tulli.fi", "url": "https://tulli.fi/" },
+    { "nimi": "EKP (kurssit)", "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml" },
+    { "nimi": "EPA fueleconomy.gov", "url": "https://www.fueleconomy.gov/" },
+    { "nimi": "NHTSA vPIC", "url": "https://vpic.nhtsa.dot.gov/api/vehicles/getallmakes?format=json" },
+    { "nimi": "eBay API", "url": "https://api.ebay.com/" },
+    { "nimi": "Wayke.se", "url": "https://www.wayke.se/" }
+  ],
+  "pagespeed": { "kaytossa": true, "sivut": ["/"], "strategia": "mobile" },
+  "ideoitaPerRaportti": 3,
+  "ideaToistoPv": 7
+}

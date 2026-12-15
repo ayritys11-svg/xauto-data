@@ -52,3 +52,9 @@
 4. Lomakkeen näyttölogiikka: lomakkeen luku, CO₂-lähteen valinta, `forced`-muistin versionvalinta, `buildReport`/`reportHtml` ja tulosten näyttö (jäljellä `calc.js`:ssä).
 
 Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-listings.mjs --mock` + laskurisivun kokeilu selaimessa.
+
+## 24/7-syväskanneri, Tuomioistuin ja @main-julkaisu (15.12.2026)
+- **`scripts/audit-bot.mjs` + `.github/workflows/audit-bot.yml` + `config/audit-bot.json`:** lukeva valvontabotti 3 × vrk (07:30 / 14:30 / 21:30 Suomen aikaa, kaksi UTC-cronia + `ajastusOK`). Osat: `osaA` (sivusto, PageSpeed, kuvat, linkit, `cdnRefs` @main/@sha, jsDelivr-sisältö vs. repo), `osaB` (autokannan poikkeamat `data/listings.json` + `data/x`), `osaC` (kurssit, aineistojen ikä GitHub API:sta, viranomaissivut, Actions-ajojen tila), `osaD` (SEO, luottamus, laki), `IDEAT` + `valitseIdeat` (sokeat pisteet S-xx), `lueLuvat` (LUPA / EI -kommentit), `raportti` (Issuen markdown), tila Issuen piilokommentissa (`lueTila` / `tilaTxt`). Kirjoittaa vain Issueen "AutoVelo 24/7 Tuomioistuin & Tilanneraportti". Itsetesti `--selftest` (ajetaan `pr-test.yml`:ssä), paikallinen `--offline --dry`.
+- **`TUOMIOISTUIN.md`:** 6-ääninen tarkastusprotokolla Claudelle; päätuomari kysyy luvan ennen muutoksia.
+- **`.github/workflows/cdn-purge.yml`:** push mainiin (sivun js/css/html, `scripts/verotusarvo.mjs`, `scripts/mods.mjs`, laskurin config-tiedostot, `img/**`) → jsDelivr @main purge + sisällön tarkistus lokiin (välimuistiotsakkeet).
+- **WordPress-sivut** lataavat 15.12.2026 alkaen `@main` (ks. CLAUDE.md kohta 8).

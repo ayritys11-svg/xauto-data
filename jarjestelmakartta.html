@@ -104,7 +104,7 @@ footer{max-width:1200px;margin:0 auto 30px;padding:0 20px;color:var(--mut);font-
 "use strict";
 // Asetustiedostot. Haetaan ensin samasta osoitteesta (GitHub Pages / raw.githack / paikallinen palvelin), varalla raw.githubusercontent.com.
 const LAHTEET = { s: "config/settings.json", r: "config/rates.json", rc: "data/report-config.json", n: "config/nettiauto.json",
-  c: "config/carspecs.json", e: "config/eu-verrokit.json", p: "config/epa-phev.json", km: "config/kokonaismassa.json", f: "config/fbmp.json", er: "config/ei-rekisteroitavat.json" };
+  c: "config/carspecs.json", e: "config/eu-verrokit.json", p: "config/epa-phev.json", km: "config/kokonaismassa.json", f: "config/fbmp.json", er: "config/ei-rekisteroitavat.json", ab: "config/audit-bot.json" };
 const RAW = "https://raw.githubusercontent.com/ayritys11-svg/xauto-data/main/";
 const PAIVITYS_MS = 5 * 60 * 1000;
 
@@ -135,10 +135,19 @@ const MAP = [
       <li><b>Traficom ajoneuvokanta</b>: 5.1. ja 5.7. (kappalemäärät julkaisusääntöön).</li>
       <li><b>Facebook Marketplace -autot</b>: joka 3. päivä klo 7.10 (enintään {{f.maxMinuutit|num}} min, sen jälkeen tallennus).</li>
       <li><b>EPA-testipainot</b> (kokonaismassa): kuun 5. päivä klo 4.30, <code>epa-etw.yml</code>.</li>
-      <li><b>PR-testit</b> (<code>engine-test</code>): jokaisesta muutospyynnöstä ennen julkaisua.</li>
+      <li><b>PR-testit</b> (<code>engine-test</code> + audit-botin itsetesti): jokaisesta muutospyynnöstä ennen julkaisua.</li>
+      <li><b>24/7-syväskanneri</b> (<code>audit-bot.yml</code>): 3 kertaa päivässä klo {{ab.ajoajat|list}} Suomen aikaa (kesä- ja talviaika huomioitu) + käsin. Vain lukee ja raportoi Issueen "AutoVelo 24/7 Tuomioistuin &amp; Tilanneraportti", ei koskaan muuta mitään. Ks. oma kohta alla.</li>
+      <li><b>jsDelivr @main -päivitys</b> (<code>cdn-purge.yml</code>): kun sivun tiedosto muuttuu mainissa, CDN:n välimuisti tyhjennetään heti ja tulos tarkistetaan.</li>
       <li>Lisäksi kuvien rajaus, VIN-tiedot, raporttipalvelimen asennus ja kuvakaappaukset.</li>
     </ul><span class="src">Ajat Suomen talviaikaa.</span>` },
-  { t: "WordPress.com + jsDelivr-CDN – verkkosivu", tag: "listings.js", b: `<p>Autot-sivu ja etusivu ovat WordPress.comissa. Sivu lataa ohjelman (<code>listings.js</code>, <code>listings.css</code>) ja autolistan jsDelivr-CDN:stä suoraan GitHubista. 48 autoa / sivu.</p>` },
+  { t: "WordPress.com + jsDelivr-CDN – verkkosivu", tag: "listings.js", b: `<p>Etusivu, Autot-sivu ja Autoverolaskuri ovat WordPress.comissa. Sivut lataavat ohjelman (<code>listings.js</code>, <code>listings.css</code>, <code>home-search.*</code>, <code>calc*</code>) jsDelivr-CDN:stä suoraan GitHubin <b>@main</b>-haarasta (15.12.2026 alkaen; aiemmin lukittu commit, joka piti vaihtaa käsin). Autolista tulee raw.githubusercontent.comista. 48 autoa / sivu.</p><span class="warn">jsDelivr pitää @main-tiedostoja välimuistissa jopa 12 h. <code>cdn-purge.yml</code> tyhjentää CDN:n heti mergen jälkeen, mutta kävijän selaimen oma välimuisti voi näyttää vanhaa versiota vielä hetken. Jokainen mergetty PR menee suoraan tuotantoon ilman erillistä julkaisuporrasta.</span>` },
+  { t: "24/7-syväskanneri ja Tuomioistuin", tag: "audit-bot.mjs", b: `<p>Botti tarkistaa {{ab.ajoajat|list}} (Suomen aikaa):</p><ul>
+    <li><b>A. Sivusto:</b> latausaika (raja {{ab.rajat.hidasSivuMs|num}} ms), mobiili (viewport + Googlen PageSpeed), rikkinäiset kuvat ja linkit, lataako sivu @main- vai vanhaa versiota, vastaako jsDelivr repon mainia.</li>
+    <li><b>B. Autokanta:</b> nollahinnat, loppuhinta yli {{ab.rajat.hintaKerroinMax|num}} × ostohinta, verotusarvo yli {{ab.rajat.verotusarvoKerroinMax|num}} × ostohinta, veroprosentti yli 50 %, säästö yli {{ab.rajat.maxSaastoPct|num}} %, puuttuvat km / kuvat / kuvaukset, tuplat, julkaisusäännön rajatapaukset.</li>
+    <li><b>C. Lähteet:</b> EKP- ja Tullin kurssit, Vero.fi-, Nettiauto-, EPA-, Traficom-, eBay- ja Wayke-aineistojen ikä, viranomaissivujen saatavuus, epäonnistuneet automaattiajot.</li>
+    <li><b>D. SEO, luottamus ja laki:</b> title, meta-kuvaus, noindex, domain, tietosuoja, ehdot, yhteystiedot, Y-tunnus, CTA, keskeneräiset tekstit.</li>
+    <li><b>E. Sokeat pisteet:</b> enintään {{ab.ideoitaPerRaportti|num}} ideaa / raportti, Patrik vastaa <code>LUPA S-xx</code> / <code>EI S-xx</code>.</li></ul>
+    <p>Kommentti (= ilmoitus puhelimeen) tulee vain uusista kriittisistä havainnoista. <code>TUOMIOISTUIN.md</code>: 6 asiantuntijan väittely Claudessa, päätuomari kysyy luvan ennen muutoksia.</p><span class="src">Kulut 0 €. Raja-arvot: config/audit-bot.json (vain hälytysrajoja, eivät muuta hintoja).</span>` },
   { t: "Cloudflare Worker – historiaraportin palvelin", tag: "report-worker", b: `<p>Palvelin <code>velo-raportti</code> hoitaa raportin maksun, haun ja tallennuksen (KV-tietokanta VIN-numeron mukaan). Tila nyt: {{rc.paalla|onoff}}.</p>` },
   { t: "Stripe – maksut", tag: "report-worker", b: `<p>Historiaraportin maksu Stripe Checkoutilla. Raportti haetaan vasta, kun Stripe vahvistaa maksun. Jos raporttia ei saada, maksu palautetaan automaattisesti.</p>` },
   { t: "Apify – Nettiauto- ja Facebook-haut", tag: "config/nettiauto.json", b: `
