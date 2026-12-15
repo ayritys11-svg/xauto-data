@@ -1,0 +1,5 @@
+{
+ "/menu/model?year=2027&make=RIVIAN": { "status": 200, "json": { "menuItem": [{ "text": "R2T Pickup", "value": "R2T Pickup" }] } },
+ "/menu/options?year=2027&make=RIVIAN&model=R2T%20Pickup": { "status": 200, "json": { "menuItem": [{ "text": "Auto (A1), 6 cyl, 3.0 L", "value": "99001" }] } },
+ "/99001": { "status": 200, "json": { "VClass": "Standard Pickup Trucks 4WD", "drive": "All-Wheel Drive", "displ": 0, "atvType": "EV", "fuelType": "Electricity", "co2": 0, "co2TailpipeGpm": 0 } }
+}

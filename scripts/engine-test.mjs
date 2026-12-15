@@ -690,5 +690,71 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   const LJr = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), FLr = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8");
   if (!/Merirahti Suomeen \(RoRo-kuljetus – ei mahdu standardikonttiin, arvio\)/.test(LJr) || !/RoRo-kuljetus edellyttää ajokuntoista autoa ilman irtotavaraa\./.test(LJr) || !/shipRow\(c, R\)/.test(LJr) || !/Mitat: " \+ f1\(M\.pituusM\)/.test(LJr) || !/c\.roroMitat/.test(LJr)) fail("listings.js: RoRo-rivi, mitat ja huomautus puuttuvat", 0);
   if (!/kuljetusRahti\(/.test(FLr) || !/kuljetusMuoto: SH\.muoto/.test(FLr) || !/roroMitat: \{ pituusM/.test(FLr) || !/roro-mitat\.json/.test(FLr) || !/const ship = SH\.ship/.test(FLr)) fail("fetch-listings.mjs: RoRo-johdotus puuttuu", 0); }
+// Uuden mallin tiedonhakija (Patrik 15.12.2026): uusi malli, tietolähteet, EPA live (mock), valot vPIC:stä, CoC valmistusmaasta, EPA-CO2 ei veroprosenttiin
+{ const U = await import("./uusi-malli.mjs"), { modCosts } = await import("./mods.mjs"), { loadEpaLive } = await import("./epa-live.mjs"), { gvwrFor } = await import("./verotusarvo.mjs"),
+    os = await import("node:os"), fail = (m, x) => { console.error("VIRHE (uusi malli):", m, JSON.stringify(x)); process.exit(1); };
+  const MASS2 = JSON.parse(fs.readFileSync(path.join(ROOT, "config/kokonaismassa.json"), "utf8")), RORO2 = JSON.parse(fs.readFileSync(path.join(ROOT, "config/roro-mitat.json"), "utf8"));
+  // uusi malli = ei missään kolmesta taulukosta
+  const um1 = U.uusiMalli({ table: MASS2, roro: RORO2, etw: null, make: "RIVIAN", models: ["R2T"], year: 2027 }), um2 = U.uusiMalli({ table: MASS2, roro: RORO2, etw: null, make: "FORD", models: ["F-250"], year: 2022 }), um3 = U.uusiMalli({ table: MASS2, roro: RORO2, etw: { lo: 5000, hi: 5200 }, make: "RIVIAN", models: ["R2T"], year: 2027 });
+  if (!um1.uusi || um1.puuttuu.length !== 3 || um2.uusi || um3.uusi) fail("uusiMalli", [um1, um2, um3]);
+  // lähde: vPIC / EPA / valmistajan taulukko / korityypin oletus
+  const ML = [["NHTSA vPIC (GVWR-luokka)", "vPIC"], ["EPA testipaino 5000 lb (ajopaino 2100 kg) + kantavuuslisä (pickup, arvio)", "EPA"], ["tyypillinen kokonaismassa (config/kokonaismassa.json)", "valmistajan taulukko"], ["korityypin oletusmassa (pickup)", "korityypin oletus"]];
+  for (const [src, want] of ML) if (U.massaLahde(src) !== want) fail("massaLahde " + src, U.massaLahde(src));
+  const tl = U.tietolahde({ massaSrc: "korityypin oletusmassa (pickup)", dimSrc: "korityypin oletus", vd: {}, valot: "vuosimalli", coc: "oletus", uusi: true });
+  if (tl.massa !== "korityypin oletus" || tl.oletuksella.join() !== "massa,mitat" || tl.valot !== "vuosimalli" || !tl.uusiMalli) fail("tietolahde oletuksella", tl);
+  if (U.tietolahde({ massaSrc: "NHTSA vPIC (GVWR-luokka)", vd: { OverallLengthIN: "230", OverallWidthIN: "80", OverallHeightIN: "75" }, valot: "vPIC", coc: "merkki" }).oletuksella) fail("vPIC-lähteellä ei oletusta", 0);
+  // EPA-kokoluokka kaventaa vain korityypin oletuksen (pieni pickup ja SUV) eikä koske taulukko- / vPIC-polkua
+  const kl = U.epaKokoluokka("Small Pickup Trucks 2WD");
+  if (!kl || kl.hi !== 2722 || U.epaKokoluokka("Midsize Cars") !== null) fail("epaKokoluokka", kl);
+  const g0 = gvwrFor({ VF: { pickup: true }, make: "NEWCO", models: ["X"], year: 2026, body: "Pickup", table: MASS2 }), g1 = gvwrFor({ VF: { pickup: true }, make: "NEWCO", models: ["X"], year: 2026, body: "Pickup", table: MASS2, epaKl: { ...kl, vclass: "Small Pickup Trucks 2WD" } });
+  const g2 = gvwrFor({ VF: { pickup: true }, make: "NEWCO", models: ["X"], year: 2026, body: "Pickup", table: MASS2, epaKl: { ...U.epaKokoluokka("Standard Pickup Trucks 4WD"), vclass: "Standard Pickup Trucks 4WD" } });
+  if (!/^korityypin oletusmassa/.test(g0.src) || !/^EPA-kokoluokka/.test(g1.src) || g1.hi !== 2722 || g1.lo !== 1800 || g2.lo < g0.lo || g2.hi > g0.hi || U.massaLahde(g1.src) !== "EPA-kokoluokka") fail("gvwrFor epaKl", [g0, g1, g2]);
+  const gt = gvwrFor({ VF: { gvwr_kg_lo: 3000, gvwr_kg_hi: 3400, pickup: true }, make: "NEWCO", models: ["X"], year: 2026, body: "Pickup", table: MASS2, epaKl: { ...kl, vclass: "x" } });
+  if (!/^NHTSA vPIC/.test(gt.src)) fail("vPIC-luokka voittaa EPA-kokoluokan", gt);
+  // EPA live (mock-rajapinta): osuma, välimuisti 90 pv (ei uusia kutsuja), ei-osuma, virhe ei kaada eikä tallennu; CO2 g/mailia -> g/km
+  const tmpL = fs.mkdtempSync(path.join(os.tmpdir(), "epl-")); fs.mkdirSync(path.join(tmpL, "data")); fs.mkdirSync(path.join(tmpL, "config"));
+  const FX = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/epa-live-mock.json"), "utf8")), calls = [];
+  const api = async (u) => { const k = u.replace(/^https:\/\/www\.fueleconomy\.gov\/ws\/rest\/vehicle/, ""); calls.push(k); if (/FAIL/.test(k)) throw new Error("verkkovirhe"); return FX[k] || { status: 404, json: null }; };
+  const now0 = new Date("2026-12-15T12:00:00Z"), E1 = loadEpaLive(tmpL, { now: now0, cfg: { epaLive: { maxKutsujaAjo: 20 } } });
+  E1.want("Rivian", "R2T", 2027); E1.want("NEWCO", "NOPE", 2027);
+  const r1 = await E1.refresh({ api, log: () => {} }), lv = E1.get("RIVIAN", "R2T", 2027);
+  if (!lv || lv.vclass !== "Standard Pickup Trucks 4WD" || r1.osumia !== 1 || E1.get("NEWCO", "NOPE", 2027)) fail("EPA live osuma / ei-osuma", [r1, lv]);
+  if (U.epaKokoluokka(lv.vclass).lo !== 2722) fail("EPA live -> kokoluokka", lv);
+  const n1 = calls.length, E2 = loadEpaLive(tmpL, { now: new Date(now0.getTime() + 60 * 864e5), cfg: { epaLive: {} } });
+  E2.want("RIVIAN", "R2T", 2027); E2.want("NEWCO", "NOPE", 2027); await E2.refresh({ api, log: () => {} });
+  if (calls.length !== n1 + 1) fail("välimuisti 60 pv: osuma ei haeta uudelleen, ei-osuma (30 pv) haetaan", [n1, calls.length, calls.slice(n1)]);
+  const E3 = loadEpaLive(tmpL, { now: new Date(now0.getTime() + 100 * 864e5), cfg: { epaLive: {} } }); E3.want("RIVIAN", "R2T", 2027);
+  if (E3.queue.size !== 1) fail("välimuisti vanhenee 90 pv", E3.queue.size);
+  const E4 = loadEpaLive(tmpL, { now: now0, cfg: { epaLive: {} } }); E4.want("FAIL", "FAIL", 2027);
+  const r4 = await E4.refresh({ api, log: () => {} }); if (E4.get("FAIL", "FAIL", 2027) || r4.osumia) fail("verkkovirhe ei tallennu", r4);
+  const E5 = loadEpaLive(tmpL, { now: now0, cfg: { epaLive: { kaytossa: false } } }); E5.want("X", "Y", 2027); if (E5.queue.size) fail("kaytossa false", 0);
+  // CO2 muunnos (g/mailia -> g/km) tallennetaan vain CARB-huomautusta varten; verotusarvo.mjs ei lue epa-live-tietoa veroprosenttiin
+  const vsrc = fs.readFileSync(path.join(ROOT, "scripts/verotusarvo.mjs"), "utf8"), flsrc = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8");
+  if (/epa-live|co2gkm|EPL\./.test(vsrc)) fail("EPA live ei veroprosenttiin (verotusarvo.mjs)", 0);
+  if (/EPL\.get\([^)]*\)[^;]{0,80}\bp\s*=/.test(flsrc) || !/fueleconomy\.gov live: vain CARB-huomautukseen, ei veroprosenttiin/.test(flsrc)) fail("EPA live vain CARB-huomautukseen", 0);
+  // Valot: vPIC LowerBeamHeadlampLightSource ensin, sitten ilmoitusteksti, vasta sitten vuosimalli
+  const VL2 = S.valomuutokset, M2 = S.muutoskulut, mc = (o) => modCosts({ make: "NEWCO", model: "ZZ", trim: "", text: "", n2: false, M: M2, VL: VL2, ...o });
+  const L1 = mc({ year: 2022, headlamp: "Halogen" }), L2 = mc({ year: 2012, headlamp: "LED" }), L3 = mc({ year: 2020, headlamp: "HID" }), L4 = mc({ year: 2022 }), L5 = mc({ year: 2010 }), L6 = mc({ year: 2020, text: "halogen headlights" }), L7 = mc({ year: 2020, headlamp: "Halogen", text: "LED headlights" });
+  if (L1.lightClass !== "halogeeni" || L1.lightSrc !== "vPIC" || L2.lightClass !== "led" || L2.lightSrc !== "vPIC" || L3.lightClass !== "xenon") fail("valot vPIC:stä", [L1, L2, L3].map((x) => [x.lightClass, x.lightSrc]));
+  if (L4.lightClass !== "led" || L4.lightSrc !== "vuosimalli" || L5.lightClass !== "halogeeni" || L5.lightSrc !== "vuosimalli" || L6.lightClass !== "halogeeni" || L6.lightSrc !== "ilmoitusteksti") fail("valot tekstistä / vuosimallista", [L4, L5, L6].map((x) => [x.lightClass, x.lightSrc]));
+  if (L7.lightClass !== "halogeeni") fail("vPIC voittaa ilmoitustekstin", L7.lightClass);
+  // CoC: merkki + vPIC PlantCountry; epävarmassa tapauksessa turvallinen USA-hinta
+  const cc = (o) => modCosts({ year: 2021, model: "ZZ", trim: "", text: "", n2: false, M: M2, VL: VL2, ...o });
+  const C1 = cc({ make: "BMW", plant: "GERMANY" }), C2 = cc({ make: "BMW", plant: "UNITED STATES (USA)" }), C3 = cc({ make: "BMW" }), C4 = cc({ make: "FORD", plant: "GERMANY" }), C5 = cc({ make: "NEWEURO", plant: "SWEDEN" }), C6 = cc({ make: "NEWCO" }), C7 = cc({ make: "TESLA", plant: "GERMANY" }), C8 = cc({ make: "MERCEDES-BENZ", plant: "UNITED STATES (USA)" });
+  const w = (o) => o.cocWhy;
+  if (w(C1) !== "eu" || w(C2) !== "usa" || w(C3) !== "eu" || w(C4) !== "usa" || w(C5) !== "eu" || w(C6) !== "usa" || w(C7) !== "eu" || w(C8) !== "usa") fail("CoC merkki + valmistusmaa", [C1, C2, C3, C4, C5, C6, C7, C8].map(w));
+  if (C6.cocSrc !== "oletus" || C1.cocSrc !== "merkki+valmistusmaa" || C5.cocSrc !== "valmistusmaa" || C6.coc[0] !== M2.cocUSA[0]) fail("CoC lähde ja turvallinen oletus", [C6.cocSrc, C1.cocSrc, C5.cocSrc]);
+  if (U.plantEuropa("GERMANY") !== true || U.plantEuropa("MEXICO") !== false || U.plantEuropa("") !== null) fail("plantEuropa", 0);
+  // vPIC: kaikki vaaditut kentät haetaan (config/uusi-malli.json vpicKentat) ja mitta-/tarkennuskenttien uudelleenhaku vanhoille riveille on rajattu
+  const UMC = JSON.parse(fs.readFileSync(path.join(ROOT, "config/uusi-malli.json"), "utf8")), vsr = fs.readFileSync(path.join(ROOT, "scripts/vin-decode.mjs"), "utf8");
+  for (const f of UMC.vpicKentat) if (!new RegExp('"' + f + '"').test(vsr)) fail("vin-decode.mjs: vPIC-kenttä puuttuu " + f, f);
+  if (!/DIM_REFRESH/.test(vsr) || !/_d: 1/.test(vsr)) fail("vin-decode.mjs: _d-merkintä / DIM_REFRESH", 0);
+  // johdotus: pre-pass, EU-prio, Nettiauton prio, tallennus, audit
+  const ntx = fs.readFileSync(path.join(ROOT, "tools/fetch-nettiauto.mjs"), "utf8"), wf = fs.readFileSync(path.join(ROOT, ".github/workflows/listings.yml"), "utf8");
+  if (!/uusiMalli\(/.test(flsrc) || !/prio: NEWM\.has/.test(flsrc) || !/EPL\.refresh/.test(flsrc) || !/data\/uudet_mallit\.json/.test(flsrc) || !/tietolahde: tietolahde\(/.test(flsrc) || !/epaKl:/.test(flsrc)) fail("fetch-listings.mjs: johdotus puuttuu", 0);
+  if (!/uudet_mallit\.json/.test(ntx) || !/isNew\(b\)/.test(ntx)) fail("fetch-nettiauto.mjs: uudet mallit ensin", 0);
+  if (!/data\/epa_live_cache\.json/.test(wf) || !/data\/uudet_mallit\.json/.test(wf)) fail("listings.yml: tallennuspolut", 0);
+  console.log("OK: uuden mallin tiedonhakija (uusi malli, tietolähteet, EPA live mock, valot vPIC:stä, CoC valmistusmaasta)");
+}
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");

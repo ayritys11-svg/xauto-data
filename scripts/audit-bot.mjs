@@ -331,6 +331,12 @@ export function osaB(cfg, f, ctx, L) {
     const kp = pct(d, n);
     f.add("B", "B-kuvaus", kp < 50 ? "varoitus" : "info", `Myyjän kuvaus ${pct(d, n)} %, varusteet ${pct(v, n)} %, turvallisuusvarusteet ${pct(t, n)} % autoista${m ? `, ${m} autolta puuttuu lisätietotiedosto` : ""}`);
   }
+  // Tietolähteet (Uuden mallin tiedonhakija, Patrik 15.12.2026): autot, joiden massa / mitat / valot / todistus jäi oletuksen varaan (od), ja täysin uudet mallit (um).
+  // Vain tiedoksi: oletus on turvallinen arvio, mutta uusi malli kannattaa lisätä taulukkoon (config/kokonaismassa.json, config/roro-mitat.json).
+  const od = cars.filter((c) => Array.isArray(c.od) && c.od.length), um = cars.filter((c) => c.um);
+  const odMalli = {}; for (const c of od) { const k = `${c.make} ${c.model}`; odMalli[k] = odMalli[k] || { n: 0, mit: new Set() }; odMalli[k].n++; c.od.forEach((x) => odMalli[k].mit.add(x)); }
+  const odLista = Object.entries(odMalli).sort((a, b) => b[1].n - a[1].n).slice(0, R.esimerkkeja).map(([k, v]) => `${k}: ${v.n} autoa (${[...v.mit].join(", ")})`);
+  f.add("B", "B-oletus", od.length ? "info" : "ok", od.length ? `${od.length} autolla massa, mitat, valot tai todistus perustuu oletukseen (ei viranomaislähteeseen): ${[...new Set(od.map((c) => `${c.make} ${c.model}`))].length} mallia. Uusia malleja ilman taulukkoriviä: ${um.length} autoa` : "Kaikilla autoilla massa ja mitat tulivat viranomaislähteestä tai taulukosta", odLista);
   if (Array.isArray(L.failedSearches) && L.failedSearches.length) f.add("B", "B-haut", "info", `${L.failedSearches.length} hakua epäonnistui viime yöajossa: ${L.failedSearches.slice(0, 8).join(", ")}`);
   ctx.harvOsuus = pct(harv, n); ctx.vaOutliers = va.length;
 }
@@ -647,6 +653,8 @@ async function selftest() {
   assert(id("B-veropct")?.taso === "kriittinen", "veroprosentti > 50 %");
   assert(id("B-tupla")?.taso === "varoitus", "tupla-VIN");
   assert(id("B-km")?.taso === "varoitus", "puuttuva km > 5 %");
+  const f2 = F(); osaB({ ...cfg, rajat: { ...cfg.rajat, minAutot: 1 } }, f2, { now: new Date(), head: "abc" }, { updated: new Date().toISOString(), cars: [car({}), car({ od: ["massa", "mitat"], um: 1 })] });
+  assert(f2.list.find((x) => x.id === "B-oletus")?.taso === "info" && /1 autolla massa/.test(f2.list.find((x) => x.id === "B-oletus").teksti || f2.list.find((x) => x.id === "B-oletus").viesti || JSON.stringify(f2.list.find((x) => x.id === "B-oletus"))), "oletus-havainto (od)");
   // Ideat: enintään N, hylättyä ei ehdoteta, juuri näytetty siirtyy taakse
   const tila = { paatokset: { "S-02": { p: "ei" } }, ideat: { "S-04": new Date().toISOString() } };
   const id3 = valitseIdeat(f, tila, 3, 7, new Date());
