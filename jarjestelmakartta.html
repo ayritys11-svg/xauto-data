@@ -13,7 +13,7 @@
 -->
 <style>
 :root{--bg:#0f1420;--panel:#171e2e;--card:#1e2740;--line:#33405f;--tx:#e8ecf5;--mut:#9aa6c0;--warn:#ffb347;--ok:#4cd28a;--bad:#ff6b6b;
---c1:#5b9dff;--c2:#4cd2b5;--c3:#ffcf5b;--c4:#ff8a5b;--c5:#c58bff;--c6:#ff6fae}
+--c1:#5b9dff;--c2:#4cd2b5;--c3:#ffcf5b;--c4:#ff8a5b;--c5:#c58bff;--c6:#ff6fae;--c7:#9be15d}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{padding:18px 20px 8px;max-width:1200px;margin:0 auto}
@@ -57,6 +57,7 @@ details.leaf .bd{padding:0 16px 14px 34px;color:#d5dbea}
 .v.miss{background:rgba(255,107,107,.2);color:var(--bad)}
 .warn{display:block;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(255,179,71,.12);border:1px solid rgba(255,179,71,.4);color:#ffd7a0;font-size:.92rem}
 .warn::before{content:"Huom: ";font-weight:700}
+.cfg{margin:6px 0;border:1px solid var(--line);border-radius:10px;padding:0 10px}.cfg summary{cursor:pointer;padding:8px 0;font-weight:600}.cfg table{width:100%;border-collapse:collapse;font-size:.85rem;margin:4px 0 8px}.cfg td{padding:3px 6px;border-top:1px solid var(--line);vertical-align:top;word-break:break-word}.cfg td:first-child{color:var(--mut);white-space:nowrap}
 .src{display:block;margin-top:8px;font-size:.8rem;color:var(--mut)}
 .src code,.bd code{background:#0b1020;padding:1px 5px;border-radius:5px;font-size:.82rem}
 .tag{font-size:.72rem;padding:1px 7px;border-radius:20px;background:#0b1020;color:var(--mut);font-weight:500;margin-left:auto;white-space:nowrap}
@@ -127,20 +128,7 @@ const MAP = [
     </ul>` },
 ]},
 { id: "tyokalut", icon: "1", t: "Sovellukset, työkalut & automaatiot", s: "Mitä palveluja käytetään", col: "var(--c1)", d: "Ohjelmat ja palvelut, jotka hakevat autot, laskevat hinnat ja pyörittävät sivua automaattisesti.", k: [
-  { t: "GitHub Actions – automaattiset ajot", tag: ".github/workflows", b: `
-    <ul>
-      <li><b>Autoilmoitukset</b> (yöajo): joka yö klo 4.17 – hakee autot, laskee hinnat ja julkaisee <code>data/listings.json</code>.</li>
-      <li><b>Nettiauto-hinnat</b>: kuun 1. päivä klo 3.15 (täysi ajo) + uusien mallien pikahaku joka yö.</li>
-      <li><b>Veron verotusarvot</b>: kuun 20. päivä klo 5.40.</li>
-      <li><b>Traficom ajoneuvokanta</b>: 5.1. ja 5.7. (kappalemäärät julkaisusääntöön).</li>
-      <li><b>Facebook Marketplace -autot</b>: joka 3. päivä klo 7.10 (enintään {{f.maxMinuutit|num}} min, sen jälkeen tallennus).</li>
-      <li><b>EPA-testipainot</b> (kokonaismassa): kuun 5. päivä klo 4.30, <code>epa-etw.yml</code>.</li>
-      <li><b>PR-testit</b> (<code>engine-test</code> + audit-botin itsetesti): jokaisesta muutospyynnöstä ennen julkaisua.</li>
-      <li><b>24/7-syväskanneri</b> (<code>audit-bot.yml</code>): 3 kertaa päivässä klo {{ab.ajoajat|list}} Suomen aikaa (kesä- ja talviaika huomioitu) + käsin. Vain lukee ja raportoi Issueen "AutoVelo 24/7 Tuomioistuin &amp; Tilanneraportti", ei koskaan muuta mitään. Ks. oma kohta alla.</li>
-      <li><b>jsDelivr @main -päivitys</b> (<code>cdn-purge.yml</code>): kun sivun tiedosto muuttuu mainissa, esikatselun CDN-välimuisti tyhjennetään heti ja tulos tarkistetaan.</li>
-      <li><b>Julkaise sivustolle</b> (<code>julkaise.yml</code>, käsin / Claude): testit → julkaisuhaara → jsDelivr @julkaisu tyhjennys.</li>
-      <li>Lisäksi kuvien rajaus, VIN-tiedot, raporttipalvelimen asennus ja kuvakaappaukset.</li>
-    </ul><span class="src">Ajat Suomen talviaikaa.</span>` },
+  { t: "GitHub Actions – automaattiset ajot (luetaan repon työnkuluista)", tag: ".github/workflows", auto: "workflows", b: `<div data-auto="workflows"><span class="warn">Työnkulkulistaa ei saatu haettua GitHubista (haku epäonnistui tai kutsuraja täynnä). Yritä hetken päästä uudelleen: "Päivitä luvut".</span></div>` },
   { t: "WordPress.com + jsDelivr-CDN – verkkosivu", tag: "listings.js", b: `<p>Etusivu, Autot-sivu ja Autoverolaskuri ovat WordPress.comissa. Sivut lataavat ohjelman (<code>listings.js</code>, <code>listings.css</code>, <code>home-search.*</code>, <code>calc*</code>) jsDelivr-CDN:stä suoraan GitHubin <b>@main</b>-haarasta (15.12.2026 alkaen; aiemmin lukittu commit, joka piti vaihtaa käsin). Autolista tulee raw.githubusercontent.comista. 48 autoa / sivu.</p><span class="warn">jsDelivr pitää @main-tiedostoja välimuistissa jopa 12 h. <code>cdn-purge.yml</code> tyhjentää CDN:n heti mergen jälkeen. Kävijän selain pitäisi @main-tiedostoja 7 vrk, joten sivujen lataaja lisää osoitteisiin 10 minuutin välein vaihtuvan ?v=-parametrin: muutos näkyy kaikille viimeistään noin 10 minuutissa purgen jälkeen. </span><p><b>Julkaisuhaara (15.12.2026):</b> sivut käyttävät <code>@julkaisu</code>-haaraa. Mainiin mergetty muutos näkyy ensin vain esikatselussa (sivun osoitteeseen <code>?esikatselu</code>). <b>Julkaisu on automaattinen (15.12.2026):</b> kun sivun tiedosto yhdistyy mainiin, <code>julkaise.yml</code> käynnistyy itse, eikä esikatselua tarvita. Käsiajo (Actions → <i>Julkaise sivustolle</i>) on hätäpaluuta varten. Ajo tekee näin: ajaa testit, siirtää julkaisuhaaran ja tyhjentää jsDelivrin; vanhan commitin sha = paluu edelliseen versioon. Autolista ja laskurin isot data-tiedostot tulevat aina mainista, joten yöajon data näkyy heti.</p><p><b>Kevyt etusivudata (15.12.2026):</b> yöajot kirjoittavat <code>data/etusivu.json</code>in (12 autoa, noin 20 kt, <code>scripts/etusivu.mjs</code>). Etusivun kortit piirtyvät siitä heti; koko autolista latautuu rinnalla ja tuo haun ja suodattimet. Ulkoasu on sama kuin ennen.</p><p><b>Hintakaranteeni (15.12.2026):</b> jos verotusarvon alaraja on yli {{s.karanteeni.kerroin}} × ostohinta, auton kortilla lukee "Hinta tarkistetaan" eikä sitä nosteta etusivulle. Hintoja ei muuteta.</p>` },
   { t: "24/7-syväskanneri ja Tuomioistuin", tag: "audit-bot.mjs", b: `<p>Botti tarkistaa {{ab.ajoajat|list}} (Suomen aikaa):</p><ul>
     <li><b>A. Sivusto:</b> latausaika (raja {{ab.rajat.hidasSivuMs|num}} ms), mobiili (viewport + Googlen PageSpeed), rikkinäiset kuvat ja linkit, lataako sivu @main- vai vanhaa versiota, vastaako jsDelivr repon mainia.</li>
@@ -291,6 +279,11 @@ const MAP = [
   { t: "Hintavahti (S-08)", tag: "hintavahti.js", b: `<ul><li>Tila: {{hv.paalla|onoff}}</li><li>Kävijä tilaa autoilmoituksesta vahdin (merkki, malli, enimmäishinta Suomessa) ja vahvistaa sen sähköpostin linkistä (tuplavarmistus).</li><li>Yöajon jälkeen <code>scripts/hintavahti.mjs</code> lähettää viestin, kun sivulle tulee täsmäävä auto hinnan alle. Sama auto ilmoitetaan vain kerran, jokaisessa viestissä peruutuslinkki.</li><li>Tilaukset ovat Workerin KV:ssä, ei repossa.</li></ul><span class="warn">Vaatii oman domainin sähköpostin (Resend) ja tietosuojaselosteen päivityksen ennen päälle kytkemistä.</span>` },
   { t: "Automaattinen Stripe-palautus", tag: "worker.js", b: `<p>Jos raporttia ei saada tuotettua, maksu palautetaan automaattisesti Stripen kautta, ja asiakas näkee siitä ilmoituksen.</p>` },
   { t: "Tietolähteet", tag: "tarkista", b: `<ul><li>NHTSA vPIC (ilmainen VIN-tulkinta).</li><li>Maksullinen historia-API (<code>PROVIDER_URL</code>).</li></ul><span class="warn">VINData ei näy koodissa; tarjoaja on valitsematta. CLAUDE.md:n mainitsemia NHTSA Recalls- ja Safety Ratings -hakuja ei vielä ole palvelimen koodissa.</span>` },
+  ]},
+{ id: "auto", icon: "7", t: "Koodista automaattisesti", s: "Päivittyy itse, ei käsityötä", col: "var(--c7)", d: "Tämä haara luetaan suoraan repon tiedostoista sivun avautuessa ja 30 min välein. Uusi sääntö, työnkulku tai asetustiedosto ilmestyy tänne ilman että tätä sivua muokataan.", k: [
+  { t: "Säännöt ja päätökset (CLAUDE.md)", tag: "CLAUDE.md", auto: "rules", b: `<div data-auto="rules"><span class="warn">CLAUDE.md:tä ei saatu haettua.</span></div>` },
+  { t: "Kaikki automaattiajot (työnkulut)", tag: ".github/workflows", auto: "workflows", b: `<div data-auto="workflows"><span class="warn">Työnkulkulistaa ei saatu haettua.</span></div>` },
+  { t: "Kaikki asetustiedostot ja niiden arvot", tag: "config/ + data/*config*", auto: "config", b: `<div data-auto="config"><span class="warn">Asetustiedostoja ei saatu haettua.</span></div>` },
 ]},
 ];
 
@@ -316,7 +309,7 @@ const tpl = (h) => h.replace(/\{\{([\w.]+)\|(\w+)\}\}/g, (_, p, f) => `<b class=
 // ---------- Kartan piirto ----------
 const $ = (s, el = document) => el.querySelector(s);
 const mapEl = $("#map"), svg = $("#map svg"), panel = $("#panel");
-let active = "hinta", DATA = {};
+let active = "hinta", DATA = {}, AUTO = {};
 
 function drawNodes() {
   MAP.forEach((b) => {
@@ -365,7 +358,7 @@ function openAll() {
 }
 
 // ---------- Haku ----------
-const plain = (k) => (k.t + " " + (k.tag || "") + " " + tpl(k.b).replace(/<[^>]+>/g, " ")).toLowerCase();
+const plain = (k) => (k.t + " " + (k.tag || "") + " " + tpl(k.b).replace(/<[^>]+>/g, " ") + " " + (k.auto && AUTO[k.auto] ? AUTO[k.auto].replace(/<[^>]+>/g, " ") : "")).toLowerCase();
 function valText(k) { // hakuun mukaan myös asetuksista haetut luvut
   return [...k.b.matchAll(/\{\{([\w.]+)\|(\w+)\}\}/g)].map(([, p, f]) => fmtVal(p, f) || "").join(" ").toLowerCase();
 }
@@ -391,6 +384,7 @@ function mark(el, re) {
 function get(p) { return p.split(".").reduce((o, k) => (o == null ? undefined : o[k]), DATA); }
 function fmtVal(p, f) { const v = get(p); if (v === undefined || v === null) return null; try { return (F[f] || F.raw)(v); } catch { return null; } }
 function fill() {
+  document.querySelectorAll("[data-auto]").forEach((el) => { const h = AUTO[el.dataset.auto]; if (h) el.innerHTML = h; });
   document.querySelectorAll(".v[data-p]").forEach((el) => {
     const t = fmtVal(el.dataset.p, el.dataset.f);
     el.textContent = t == null ? "ei saatu" : t; el.classList.toggle("miss", t == null);
@@ -428,12 +422,66 @@ async function load() {
   if ($("#q").value) search($("#q").value);
 }
 
+// ---------- Automaattiset osiot: luetaan suoraan repon tiedostoista (ei käsin ylläpidettyä tekstiä) ----------
+const API = "https://api.github.com/repos/ayritys11-svg/xauto-data/contents/";
+const AUTO_MS = 30 * 60 * 1000; // GitHub API sallii ilman tunnistautumista 60 kutsua / h / IP, siksi harvemmin
+async function ghList(dir) { const r = await fetch(API + dir + "?ref=main"); if (!r.ok) throw new Error(dir + " " + r.status); return r.json(); }
+async function rawText(u) { const r = await fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / AUTO_MS)); if (!r.ok) throw new Error(u); return r.text(); }
+function md(t) { // pieni, turvallinen markdown: **lihavointi**, `koodi`
+  return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+async function autoWorkflows() {
+  const files = (await ghList(".github/workflows")).filter((f) => /\.ya?ml$/.test(f.name));
+  const rows = await Promise.all(files.map(async (f) => {
+    const t = await rawText(f.download_url), name = (t.match(/^name:\s*(.+)$/m) || [, f.name])[1].replace(/^["']|["']$/g, "");
+    const cron = [...t.matchAll(/cron:\s*["']([^"']+)["']\s*(?:#\s*(.*))?/g)].map((m) => (m[2] ? esc(m[2].trim()) : "") + ` <code>${esc(m[1])}</code>`);
+    const trig = [];
+    if (/^\s*push:/m.test(t)) trig.push("kun mainiin tulee muutos"); if (/^\s*pull_request/m.test(t)) trig.push("jokaisesta PR:stä");
+    if (/workflow_dispatch/.test(t)) trig.push("käsin / Clauden käynnistämänä"); if (/workflow_run/.test(t)) trig.push("toisen ajon jälkeen");
+    const when = [...cron.map((c) => "ajastettu: " + c), ...(trig.length ? [trig.join(", ")] : [])].join("; ") || "ei automaattista käynnistystä";
+    return `<li><b>${esc(name)}</b> <code>${esc(f.name)}</code><br><span class="src">${when}</span></li>`;
+  }));
+  return `<p>${rows.length} työnkulkua. Lista, nimet ja ajat luetaan suoraan tiedostoista <code>.github/workflows/</code>. Ajat ovat UTC-cronia, jonka vieressä on tiedoston oma selitys.</p><ul>${rows.join("")}</ul>`;
+}
+async function autoRules() {
+  const t = await rawText(RAW + "CLAUDE.md"), parts = t.split(/^## /m).slice(1);
+  return `<p>Tämä on CLAUDE.md sellaisenaan, joten uusi sääntö näkyy tässä heti, kun se on mergattu mainiin.</p>` + parts.map((sec) => {
+    const [head, ...body] = sec.split("\n"), li = body.filter((l) => /^\s*[-*] /.test(l) || l.trim() && !/^#/.test(l));
+    const html = li.map((l) => /^\s{2,}[-*] /.test(l) ? `<li style="margin-left:18px">${md(l.replace(/^\s*[-*] /, ""))}</li>` : /^[-*] /.test(l) ? `<li>${md(l.replace(/^[-*] /, ""))}</li>` : `<p>${md(l)}</p>`).join("");
+    return `<details class="cfg"><summary>${md(head)}</summary><ul>${html}</ul></details>`;
+  }).join("");
+}
+function cell(v) {
+  if (Array.isArray(v)) return v.length > 30 ? v.length + " alkiota" : v.every((x) => x === null || typeof x !== "object") ? esc(v.join(", ")) : esc(JSON.stringify(v)).slice(0, 160);
+  if (v && typeof v === "object") { const j = JSON.stringify(v); return esc(j.length > 160 ? Object.keys(v).length + " avainta: " + Object.keys(v).slice(0, 8).join(", ") + (Object.keys(v).length > 8 ? " …" : "") : j); }
+  return esc(v);
+}
+async function autoConfig() {
+  const [c, d] = await Promise.all([ghList("config"), ghList("data").catch(() => [])]);
+  const files = [...c, ...d.filter((f) => /config\.json$/.test(f.name))].filter((f) => /\.json$/.test(f.name) && f.size < 200000);
+  const out = await Promise.all(files.map(async (f) => {
+    try {
+      const j = JSON.parse(await rawText(f.download_url)), ohje = j._ohje || j._huom || "";
+      const rows = Object.entries(j).filter(([k]) => !k.startsWith("_")).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${cell(v)}</td></tr>`).join("");
+      return `<details class="cfg"><summary>${esc(f.path)}</summary>${ohje ? `<p>${esc(String(ohje).slice(0, 700))}${String(ohje).length > 700 ? " …" : ""}</p>` : ""}<table>${rows}</table></details>`;
+    } catch { return `<details class="cfg"><summary>${esc(f.path)}</summary><p>Ei luettavissa JSON:ina.</p></details>`; }
+  }));
+  return `<p>${out.length} asetustiedostoa. Jokainen <code>config/*.json</code> ja <code>data/*config.json</code> näkyy tässä itsestään omine selityksineen ja nykyisine arvoineen.</p>` + out.join("");
+}
+async function loadAuto() {
+  const jobs = { workflows: autoWorkflows, rules: autoRules, config: autoConfig }, fails = [];
+  await Promise.all(Object.entries(jobs).map(async ([k, fn]) => { try { AUTO[k] = await fn(); } catch { fails.push(k); } }));
+  fill();
+  if (fails.length) { const st = $("#status"); st.className = "err"; st.textContent += " Automaattiosioita ei saatu: " + fails.join(", ") + " (GitHubin kutsuraja tai verkko)."; }
+  if ($("#q").value) search($("#q").value);
+}
+
 drawNodes(); open("hinta", false);
 $("#q").addEventListener("input", (e) => search(e.target.value));
 $("#all").onclick = openAll;
-$("#reload").onclick = load;
+$("#reload").onclick = () => { load(); loadAuto(); };
 addEventListener("resize", layout);
-load(); setInterval(load, PAIVITYS_MS);
+load(); loadAuto(); setInterval(load, PAIVITYS_MS); setInterval(loadAuto, AUTO_MS);
 </script>
 </body>
 </html>

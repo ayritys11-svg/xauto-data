@@ -29,3 +29,27 @@ jobs:
       # tilannekuva.html rakentuu (staattinen koontisivu, ei JavaScriptiä); itse tiedoston päivittää tilannekuva.yml mainissa.
       - name: Tilannekuvan rakennustesti
         run: node scripts/build-tilannekuva.mjs --check
+  # Patrik 15.12.2026: järjestelmäkartta (jarjestelmakartta.html) ei saa jäädä jälkeen. Jos PR muuttaa asetuksia, skriptejä,
+  # työnkulkuja tai laskentakoodia, mutta ei yhtään karttaan vaikuttavaa tiedostoa (jarjestelmakartta.html, CLAUDE.md, KARTTA.md),
+  # tarkistus menee punaiseksi. Ohitus: kirjoita PR:n kuvaukseen "kartta-ei-muutosta" (esim. puhdas korjaus ilman uutta sääntöä).
+  # Sivun haara 7 lukee CLAUDE.md:n, työnkulut ja config-tiedostot itse, joten sääntö riittää kirjata CLAUDE.md:hen.
+  kartta-tarkistus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Onko järjestelmäkartta ajan tasalla
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          KUVAUS: ${{ github.event.pull_request.body }}
+        run: |
+          muutetut=$(git diff --name-only "$BASE...$HEAD")
+          echo "$muutetut"
+          if echo "$KUVAUS" | grep -qi "kartta-ei-muutosta"; then echo "Ohitettu PR:n kuvauksen merkinnällä."; exit 0; fi
+          if ! echo "$muutetut" | grep -Eq '^(config/|scripts/|\.github/workflows/|calc.*\.js$|listings\.js$|report-worker/)'; then echo "Ei karttaan vaikuttavia muutoksia."; exit 0; fi
+          if echo "$muutetut" | grep -Eq '^(jarjestelmakartta\.html|CLAUDE\.md|KARTTA\.md)$'; then echo "Kartta/säännöt päivitetty."; exit 0; fi
+          echo "::error::Muutit asetuksia, skriptejä tai työnkulkuja, mutta et jarjestelmakartta.html:ää, CLAUDE.md:tä tai KARTTA.md:tä (CLAUDE.md kohta 7). Päivitä ne tai lisää PR:n kuvaukseen 'kartta-ei-muutosta'."
+          exit 1
