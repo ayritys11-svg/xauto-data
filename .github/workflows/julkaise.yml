@@ -1,0 +1,41 @@
+name: Julkaise sivustolle
+# Patrik 15.12.2026: WordPress-sivut lataavat koodin jsDelivrin julkaisuhaarasta (@julkaisu). main on esikatselu:
+# lisää sivun osoitteeseen ?esikatselu, niin sivu käyttää mainia. Tämä ajo siirtää julkaisuhaaran valittuun
+# committiin (oletus: main) VASTA kun engine-test ja audit-botin itsetesti menevät läpi, ja tyhjentää jsDelivrin.
+# Paluu vanhaan versioon: aja tämä ja anna kenttään vanhan commitin sha. Ei koske main-haaraan.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit (tyhjä = main nyt). Vanha sha = paluu edelliseen versioon."
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: julkaise
+  cancel-in-progress: false
+jobs:
+  julkaise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha || 'main' }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testit ennen julkaisua
+        run: |
+          node scripts/engine-test.mjs
+          node scripts/audit-bot.mjs --selftest
+      - name: Siirrä julkaisuhaara
+        run: |
+          SHA=$(git rev-parse HEAD)
+          echo "Julkaistaan $SHA ($(git log -1 --format=%s))"
+          git push --force origin "$SHA:refs/heads/julkaisu"
+          echo "### Julkaistu: \`${SHA:0:7}\` $(git log -1 --format=%s)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Tyhjennä jsDelivr @julkaisu ja varmista
+        run: bash scripts/cdn-purge.sh julkaisu | tee -a "$GITHUB_STEP_SUMMARY"

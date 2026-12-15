@@ -1,4 +1,5 @@
 name: jsDelivr @main -päivitys
+# 15.12.2026 (iltapäivä): sivusto käyttää julkaisuhaaraa (julkaise.yml); @main on esikatselu (?esikatselu).
 # Patrik 15.12.2026: WordPress-sivut lataavat tiedostot jsDelivrin @main-haarasta. jsDelivr pitää haaran
 # tiedostoja CDN-välimuistissa jopa 12 h. Tämä ajo tyhjentää CDN:n heti, kun mainiin mergetään muutos
 # sivun tiedostoihin, ja tarkistaa, että CDN palauttaa saman sisällön kuin repo (loki näyttää välimuistiotsakkeet).
@@ -21,20 +22,5 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Tyhjennä jsDelivr ja varmista
-        run: |
-          set +e
-          FILES="listings.js listings.css home-search.js home-search.css calc.js calc.css calc-data.js calc-co2.js calc-vero.js calc.html scripts/verotusarvo.mjs scripts/mods.mjs config/settings.json config/kokonaismassa.json config/epa-phev.json"
-          for f in $FILES; do curl -s -m 20 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" > /dev/null; done
-          sleep 20
-          bad=0
-          for f in $FILES; do
-            want=$(sha256sum "$f" | cut -d' ' -f1)
-            hdr=$(mktemp)
-            curl -s -m 20 -D "$hdr" -o body.tmp "https://cdn.jsdelivr.net/gh/${{ github.repository }}@main/$f"
-            got=$(sha256sum body.tmp | cut -d' ' -f1)
-            st=$(head -1 "$hdr" | tr -d '\r'); cc=$(grep -i '^cache-control:' "$hdr" | tr -d '\r'); age=$(grep -i '^age:' "$hdr" | tr -d '\r')
-            if [ "$want" = "$got" ]; then echo "OK    $f  $cc $age"; else echo "VANHA $f  [$st] $cc $age :: $(head -c 200 body.tmp | tr '\n' ' ')"; bad=$((bad+1)); fi
-          done
-          echo "Vanhoja: $bad"
-          # Ei kaadeta ajoa (purge-palvelu on paras-yritys); audit-botti raportoi jäljessä olevat tiedostot.
+      - name: Tyhjennä jsDelivr @main (esikatselu) ja varmista
+        run: bash scripts/cdn-purge.sh main

@@ -16,7 +16,8 @@ function start(){fetch(XVQ(base+"calc.html")).then(function(r){if(!r.ok)throw ne
 var need=[["XAUTO_DATA","calc-data.js"],["XAUTO_CO2","calc-co2.js"],["XAUTO_VERO","calc-vero.js"]].filter(function(x){return!G[x[0]]});
 function next(){var x=need.shift();if(!x)return start();var sd=document.createElement("script");sd.src=XVQ(base+x[1]);sd.onload=next;sd.onerror=fail;document.head.appendChild(sd);}
 next();
-function XAUTO_MAIN(headless){var XAB=((document.querySelector(".xac")||{dataset:{}}).dataset.base||"")+"data/";
+function XAUTO_MAIN(headless){var XEL=(document.querySelector(".xac")||{dataset:{}}).dataset,XAB=XEL.data||((XEL.base||"")+"data/"),XBASE=XEL.base||"";
+/* Julkaisuhaara (15.12.2026): koodi ja config tulevat data-base-haarasta (julkaisu), isot data/-tiedostot valinnaisesta data-data-osoitteesta (main, yöajot päivittävät sen). Ilman data-data:ta kuten ennen. */
 var D=null,$=function(i){return document.getElementById(i)};
 var XD=G.XAUTO_DATA;
 /* CO2-haut (calc-co2.js): puhtaat funktiot, aineisto annetaan CO2.set()-kutsulla, teho parametrina. */
@@ -184,7 +185,7 @@ function show(r,inp){
 /* Lisämoduulit (13.12.2026): yöajon omat funktiot ladataan selaimeen dynaamisella import()-kutsulla, jottei kaavoja kopioida:
    scripts/verotusarvo.mjs (gvwrFor, etwLookup, carbEstimate, kmKorjaus), scripts/mods.mjs (modCosts: valomuutosten osat, ennen 2001 todistus),
    config/settings.json, data/epa_etw.json (EPA-testipainot) ja config/epa-phev.json. Kaikki valinnaisia: virhe ei estä laskuria. */
-var VX=null,MODS=null,SET=null,ETW=null,PHEV=null,KMJ=null,XROOT=XAB.replace(/data\/$/,"");
+var VX=null,MODS=null,SET=null,ETW=null,PHEV=null,KMJ=null,XROOT=XBASE;
 function XVQ2(u){var G2=typeof globalThis!=="undefined"?globalThis:window;return G2.XVQ&&!/\/data\//.test(u)?G2.XVQ(u):u}
 function absu(u){try{return new URL(u,document.baseURI).href}catch(e){return u}}
 function jget(u){return fetch(absu(XVQ2(u))).then(function(r){return r.ok?r.json():null}).catch(function(){return null});}
@@ -324,7 +325,7 @@ $("sample").addEventListener("click",function(){
   $("units").value="eu";applyUnits();$("make").value="TOYOTA";updModels();$("model").value="RAV4 HYBRID";$("kw").value=131;$("reg").value="2021-04-13";$("km").value=60000;$("co2").value="";$("basis").value="wltp";$("ev").checked=false;calc();
 });
 /* Kokonaismassan ehdotukset (massHint): taulukko ja CarSpecsAPI-välimuisti. Valinnaisia: virhe ei estä laskuria. */
-fetch(XVQ2(XAB.replace(/data\/$/,"")+"config/kokonaismassa.json")).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){KMJ=j;CO2.set({km:j});}}).catch(function(){});
+fetch(XVQ2(XBASE+"config/kokonaismassa.json")).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){KMJ=j;CO2.set({km:j});}}).catch(function(){});
 fetch(XAB+"carspecs_cache.json").then(function(r){return r.ok?r.json():null}).then(function(j){if(j)CO2.set({cs:{malli:j.malli||{}}});}).catch(function(){});
 XD.load(XAB,{same:function(j){VERO.set({same:j});},epa:function(j){CO2.set({epa:j});},an:function(j){VERO.set({an:j});},pt:function(j){CO2.set({pt:j});},cm:function(j){CO2.set({cm:j});},c2:function(j){CO2.set({c2:j});},
   core:init,fail:function(){$("load").className="note b";$("load").textContent="Aineiston lataus epäonnistui. Lataa sivu uudelleen.";}});

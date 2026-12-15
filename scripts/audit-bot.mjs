@@ -104,8 +104,16 @@ export function parseHtml(html, base) {
 export function cdnRefs(urls) {
   return urls.filter(Boolean).filter((u) => /cdn\.jsdelivr\.net\/gh\/[^/]+\/xauto-data@/i.test(u)).map((u) => {
     const ref = u.match(/xauto-data@([^/]+)\//i)?.[1] || "";
-    return { url: u, ref, tyyppi: ref === "main" ? "main" : /^[0-9a-f]{7,40}$/i.test(ref) ? "sha" : "muu" };
+    return { url: u, ref, tyyppi: ref === "main" ? "main" : ref === "julkaisu" ? "julkaisu" : /^[0-9a-f]{7,40}$/i.test(ref) ? "sha" : "muu" };
   });
+}
+
+// VELO-lataajan haara: julkaisu (normaali), main (esikatselu/vanha) tai sha (hätäpaluu)
+export function lataaja(html) {
+  if (!/VeloLoad/.test(html || "")) return null;
+  const B = (html.match(/var B="([^"]+)"/) || [])[1] || "";
+  const url = /xauto-data@julkaisu\//.test(html) ? "@julkaisu" : B;
+  return { url, haara: /@julkaisu/.test(url) ? "julkaisu" : /@main\//.test(url) ? "main" : "sha" };
 }
 
 // ---------- Havainnot ----------
@@ -133,9 +141,9 @@ async function osaA(cfg, f, ctx) {
     if (!p.viewport) f.add("A", `A-viewport-${s.polku}`, "kriittinen", `${s.nimi}: mobiilin viewport-meta puuttuu`);
     // jsDelivr: @main vai lukittu sha
     // Myös VELO @main -lataajan inline-skriptin osoitteet (B = @main, F = varaversio ei ole käytössä normaalisti)
-    const inl = /VeloLoad/.test(r.data) ? (r.data.match(/var B="([^"]+)"/) || [])[1] : null;
+    const lat = lataaja(r.data), inl = lat?.url || null;
     const refs = cdnRefs([...p.scripts, ...p.styles, ...p.bases, inl]);
-    if (/VeloLoad/.test(r.data)) f.add("A", `A-lataaja-${s.polku}`, inl && /@main\//.test(inl) ? "ok" : "varoitus", `${s.nimi}: VELO-lataaja ${inl && /@main\//.test(inl) ? "käyttää @main-haaraa (?v vaihtuu 10 min välein)" : `osoittaa lukittuun versioon (${inl || "?"}): hätäpaluu päällä?`}`);
+    if (lat) { ctx.lataaja = ctx.lataaja || lat.haara; f.add("A", `A-lataaja-${s.polku}`, lat.haara === "sha" ? "varoitus" : "ok", `${s.nimi}: VELO-lataaja ${lat.haara === "julkaisu" ? "käyttää julkaisuhaaraa (esikatselu ?esikatselu → main)" : lat.haara === "main" ? "käyttää @main-haaraa (jokainen merge näkyy heti)" : `osoittaa lukittuun versioon (${inl}): hätäpaluu päällä?`}`); }
     const shat = [...new Set(refs.filter((x) => x.tyyppi === "sha").map((x) => x.ref))];
     const main = refs.filter((x) => x.tyyppi === "main").length;
     if (shat.length) {
@@ -144,6 +152,7 @@ async function osaA(cfg, f, ctx) {
         ? `${s.nimi}: lataa lukitun version @${vanha.map((x) => x.slice(0, 7)).join(", @")}, main on @${ctx.head.slice(0, 7)} → uusimmat muutokset eivät näy`
         : `${s.nimi}: lataa lukitun version @${shat[0].slice(0, 7)} (= main nyt)`);
     } else if (main) f.add("A", `A-main-${s.polku}`, "ok", `${s.nimi}: lataa ${main} tiedostoa @main-haarasta`);
+    else if (refs.some((x) => x.tyyppi === "julkaisu")) f.add("A", `A-main-${s.polku}`, "ok", `${s.nimi}: lataa tiedostot julkaisuhaarasta`);
     else if (!refs.length && s.polku !== "/") f.add("A", `A-noref-${s.polku}`, "varoitus", `${s.nimi}: sivulta ei löytynyt xauto-data-latausta`);
   }
   // Rikkinäiset kuvat ja sisäiset linkit (staattinen HTML; JS:n piirtämät autokortit eivät näy tässä)
@@ -159,22 +168,35 @@ async function osaA(cfg, f, ctx) {
   for (const u of sis) { const r = await http(u, { method: "HEAD", timeout: 10000 }); if (r.status >= 400 || r.status === 0) rl.push(`${u} (${r.status || r.err})`); }
   f.add("A", "A-linkit", rl.length ? "varoitus" : "ok", rl.length ? `${rl.length}/${sis.length} sisäistä linkkiä rikki` : `${sis.length} sisäistä linkkiä tarkistettu, kaikki toimivat`, rl.slice(0, R.esimerkkeja));
   // jsDelivr @main: vastaako CDN:n tiedosto repon mainia + välimuistiotsakkeet (näyttää todellisen viiveen)
-  const vanhat = [], otsakkeet = [];
+  const vanhat = [], otsakkeet = [], hr = ctx.lataaja === "julkaisu" ? "julkaisu" : "main";
   for (const fn of cfg.cdnTiedostot) {
-    let r = await http(`https://cdn.jsdelivr.net/gh/${REPO}@main/${fn}`, { text: false, timeout: R.aikakatkaisuMs });
-    if (!r.ok) { await new Promise((ok) => setTimeout(ok, 5000)); r = await http(`https://cdn.jsdelivr.net/gh/${REPO}@main/${fn}`, { text: false, timeout: R.aikakatkaisuMs }); }
+    let r = await http(`https://cdn.jsdelivr.net/gh/${REPO}@${hr}/${fn}`, { text: false, timeout: R.aikakatkaisuMs });
+    if (!r.ok) { await new Promise((ok) => setTimeout(ok, 5000)); r = await http(`https://cdn.jsdelivr.net/gh/${REPO}@${hr}/${fn}`, { text: false, timeout: R.aikakatkaisuMs }); }
     if (!r.ok) { vanhat.push(`${fn}: HTTP ${r.status || r.err} ${r.data ? Buffer.from(r.data).toString("utf8", 0, 160).replace(/\s+/g, " ") : ""}`); continue; }
-    let local; try { local = fs.readFileSync(path.join(ROOT, fn)); } catch { continue; }
-    if (sha256(r.data) !== sha256(local)) vanhat.push(`${fn}: CDN:n @main-kopio eri kuin repon main (age ${r.headers.age || "?"} s)`);
+    let local;
+    if (hr === "main") { try { local = fs.readFileSync(path.join(ROOT, fn)); } catch { continue; } }
+    else { const g = await http(`https://raw.githubusercontent.com/${REPO}/${hr}/${fn}`, { text: false, timeout: R.aikakatkaisuMs }); if (!g.ok) continue; local = g.data; }
+    if (sha256(r.data) !== sha256(local)) vanhat.push(`${fn}: CDN:n @${hr}-kopio eri kuin GitHubin ${hr} (age ${r.headers.age || "?"} s)`);
     if (otsakkeet.length < 2) otsakkeet.push(`${fn}: cache-control "${r.headers["cache-control"] || "-"}", age ${r.headers.age || "-"} s, x-cache ${r.headers["x-cache"] || "-"}`);
   }
-  if (cfg.cdnTiedostot.length && !OFFLINE) f.add("A", "A-cdn", vanhat.length ? "varoitus" : "ok", vanhat.length ? `jsDelivr @main jäljessä ${vanhat.length}/${cfg.cdnTiedostot.length} tiedostossa (purku: cdn-purge.yml)` : `jsDelivr @main = repon main kaikissa ${cfg.cdnTiedostot.length} tiedostossa`, [...vanhat.slice(0, R.esimerkkeja), ...otsakkeet]);
+  if (cfg.cdnTiedostot.length && !OFFLINE) f.add("A", "A-cdn", vanhat.length ? "varoitus" : "ok", vanhat.length ? `jsDelivr @${hr} jäljessä ${vanhat.length}/${cfg.cdnTiedostot.length} tiedostossa (purku: ${hr === "main" ? "cdn-purge.yml" : "julkaise.yml"})` : `jsDelivr @${hr} = GitHubin ${hr} kaikissa ${cfg.cdnTiedostot.length} tiedostossa`, [...vanhat.slice(0, R.esimerkkeja), ...otsakkeet]);
+  // Julkaisuhaara: montako sivun tiedostoa odottaa julkaisua (main → julkaisu, julkaise.yml)
+  if (ctx.lataaja === "julkaisu" && TOKEN) {
+    const c = await gh(`repos/${REPO}/compare/julkaisu...main`);
+    if (c) {
+      const sivu = (c.files || []).map((x) => x.filename).filter((x) => cfg.cdnTiedostot.includes(x) || /^(scripts\/(verotusarvo|mods)\.mjs|config\/(settings|kokonaismassa|epa-phev)\.json|img\/)/.test(x));
+      const pv = c.merge_base_commit ? Math.floor((ctx.now - new Date(c.merge_base_commit.commit.committer.date)) / 864e5) : 0;
+      f.add("A", "A-julkaisu", !sivu.length ? "ok" : pv > 3 ? "varoitus" : "info", !sivu.length ? "Julkaisuhaara ajan tasalla: kaikki sivun tiedostot julkaistu" : `${sivu.length} sivun tiedostoa odottaa julkaisua (julkaisu ${pv} pv vanha). Esikatselu: lisää osoitteeseen ?esikatselu. Julkaisu: Actions → Julkaise sivustolle`, sivu.slice(0, R.esimerkkeja));
+    }
+  }
   // PageSpeed Insights (ilmainen; avain valinnainen PSI_API_KEY)
   if (cfg.pagespeed?.kaytossa && !OFFLINE) {
     for (const pth of cfg.pagespeed.sivut) {
       const k = process.env.PSI_API_KEY ? `&key=${process.env.PSI_API_KEY}` : "";
-      const r = await http(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(site + pth)}&strategy=${cfg.pagespeed.strategia}&category=performance&category=seo&category=accessibility&category=best-practices${k}`, { timeout: 90000 });
-      if (!r.ok) { f.add("A", `A-psi-${pth}`, "info", `PageSpeed Insights ei vastannut (${r.status || r.err}); ilman avainta kiintiö on jaettu, lisää halutessasi ilmainen PSI_API_KEY`); continue; }
+      const psiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(site + pth)}&strategy=${cfg.pagespeed.strategia}&category=performance&category=seo&category=accessibility&category=best-practices${k}`;
+      let r = await http(psiUrl, { timeout: 90000 });
+      if (r.status === 429 || r.status >= 500) { await new Promise((ok) => setTimeout(ok, 30000)); r = await http(psiUrl, { timeout: 90000 }); }
+      if (!r.ok) { f.add("A", `A-psi-${pth}`, "info", `PageSpeed Insights ei vastannut (${r.status || r.err})${k ? "" : ": ilman avainta Googlen kiintiö on jaettu ja usein täynnä. Lisää ilmainen avain GitHubin salaisuudeksi PSI_API_KEY"}`); continue; }
       try {
         const j = JSON.parse(r.data), c = j.lighthouseResult.categories, a = j.lighthouseResult.audits;
         const sc = (x) => Math.round((c[x]?.score || 0) * 100);
@@ -341,12 +363,12 @@ async function osaD(cfg, f, ctx) {
 // ---------- E: Sokeat pisteet (ideat). Botti EHDOTTAA, Patrik päättää. Max N / raportti. ----------
 const has = (f, re) => f.list.some((x) => re.test(x.id) && (x.taso === "kriittinen" || x.taso === "varoitus"));
 export const IDEAT = [
-  { id: "S-01", prio: 10, t: "Oma .fi-domain ja siirto pois staging-osoitteesta", miksi: "Väliaikaiseen osoitteeseen ei kerry Google-näkyvyyttä eikä luottamusta.", hyoty: "Pohja kaikelle SEO:lle ja mainonnalle", tyo: "pieni (domain ~15 €/v)", kun: (f) => has(f, /^D-domain|^D-noindex/) },
+  { id: "S-01", julk: true, prio: 10, t: "Oma .fi-domain ja siirto pois staging-osoitteesta", miksi: "Väliaikaiseen osoitteeseen ei kerry Google-näkyvyyttä eikä luottamusta.", hyoty: "Pohja kaikelle SEO:lle ja mainonnalle", tyo: "pieni (domain ~15 €/v)", kun: (f) => has(f, /^D-domain|^D-noindex/) },
   { id: "S-02", prio: 9, t: "Rahoituslaskurin 0 % -korko-oletus lainmukaiseksi", miksi: "Kortilla näkyvä €/kk lasketaan 0 % korolla. Kun kuluttajaluoton kuukausierä mainitaan numerona, kuluttajansuojalaki (7 luku 8 §) edellyttää todellisen vuosikoron ja edustavan esimerkin. Tarkistettava juristilla.", hyoty: "Poistaa juridisen riskin ja harhaanjohtavuuden", tyo: "pieni", kun: () => true },
-  { id: "S-03", prio: 9, t: "Tietosuojaseloste, toimitusehdot ja välitys vs. kauppa -selvennys", miksi: "Stripe ja kuluttajansuoja vaativat ehdot. Asiakkaan pitää tietää, onko Velo myyjä vai välittäjä (vastuu virheistä).", hyoty: "Luottamus + maksujen avaaminen", tyo: "keskikokoinen", kun: (f) => has(f, /^D-(tietosuoja|ehdot)/) },
+  { id: "S-03", julk: true, prio: 9, t: "Tietosuojaseloste, toimitusehdot ja välitys vs. kauppa -selvennys", miksi: "Stripe ja kuluttajansuoja vaativat ehdot. Asiakkaan pitää tietää, onko Velo myyjä vai välittäjä (vastuu virheistä).", hyoty: "Luottamus + maksujen avaaminen", tyo: "keskikokoinen", kun: (f) => has(f, /^D-(tietosuoja|ehdot)/) },
   { id: "S-04", prio: 8, t: "Poikkeavien verotusarvojen karanteeni ennen julkaisua", miksi: "Auto, jonka verotusarvo on moninkertainen ostohintaan nähden, näyttää asiakkaalle järjettömän hinnan. Piilota tai merkitse 'hinta tarkistetaan'.", hyoty: "Ei noloja hintoja, parempi konversio", tyo: "pieni", kun: (f) => has(f, /^B-(verotusarvo|kerroin|veropct)/) },
   { id: "S-05", prio: 8, t: "Julkaisusäännön harvinaisuusehto liian löysä", miksi: "Lähes kaikki autot pääsevät sivulle 'harvinainen < 2 000 kpl' -syyllä, joten hintaehto (+15 %) ei suodata. Kalliita autoja näkyy edullisten seassa.", hyoty: "Sivulla vain aidosti kannattavat autot", tyo: "pieni (päätös + asetus)", kun: (f) => has(f, /^B-julkaisu$/) },
-  { id: "S-06", prio: 8, t: "Yhteystiedot, Y-tunnus ja kasvot sivulle", miksi: "Ulkomaan autokaupassa suurin pelko on huijaus. Nimi, Y-tunnus, puhelin ja kuva yrittäjästä poistavat sen.", hyoty: "Tarjouspyyntöjen määrä", tyo: "pieni", kun: (f) => has(f, /^D-(yhteys|ytunnus|placeholder)/) },
+  { id: "S-06", julk: true, prio: 8, t: "Yhteystiedot, Y-tunnus ja kasvot sivulle", miksi: "Ulkomaan autokaupassa suurin pelko on huijaus. Nimi, Y-tunnus, puhelin ja kuva yrittäjästä poistavat sen.", hyoty: "Tarjouspyyntöjen määrä", tyo: "pieni", kun: (f) => has(f, /^D-(yhteys|ytunnus|placeholder)/) },
   { id: "S-07", prio: 7, t: "Laskeutumissivut Google-hauille", miksi: "Suomalaiset hakevat 'auton tuonti USA:sta', 'autovero laskuri', 'F-150 maahantuonti'. Jokaiselle oma sivu, jossa laskuri ja esimerkkiauto.", hyoty: "Ilmainen liikenne, joka kasvaa kuukausittain", tyo: "keskikokoinen", kun: () => true },
   { id: "S-08", prio: 7, t: "Hintavahti sähköpostilla ('ilmoita kun F-150 alle 40 000 €')", miksi: "Suurin osa kävijöistä ei osta heti. Sähköposti on ainoa tapa saada heidät takaisin.", hyoty: "Liidirekisteri + toistuvat käynnit", tyo: "keskikokoinen", kun: () => true },
   { id: "S-09", prio: 7, t: "Meta-kuvaukset ja Open Graph -kuvat kaikille sivuille", miksi: "Ilman kuvausta Google ja Facebook keksivät tekstin itse.", hyoty: "Klikkausprosentti hakutuloksissa ja jaoissa", tyo: "pieni", kun: (f) => has(f, /^D-meta/) },
@@ -364,7 +386,7 @@ export const IDEAT = [
 ];
 export function valitseIdeat(f, tila, n, toistoPv, now) {
   const paat = tila.paatokset || {}, shown = tila.ideat || {};
-  const kand = IDEAT.filter((i) => !paat[i.id]).map((i) => {
+  const kand = IDEAT.filter((i) => !paat[i.id] && !(i.julk && tila.ennenJulkaisua)).map((i) => {
     const viim = shown[i.id] ? (now - new Date(shown[i.id])) / 864e5 : Infinity;
     return { i, s: i.prio + (i.kun(f) ? 5 : 0) - (viim < toistoPv ? 20 : 0) };
   }).sort((a, b) => b.s - a.s);
@@ -384,6 +406,19 @@ export function lueLuvat(comments, owner) {
   return out;
 }
 
+// Helppo lupa: Patrik rastii ruudun Issuessa (vain kirjoitusoikeudella voi muokata runkoa)
+export function lueRastit(body, at) {
+  const out = {};
+  for (const m of (body || "").matchAll(/^\s*[-*] \[[xX]\] (Kyllä|Ei)[^\n]*?\((S-\d{2})\)/gm)) out[m[2]] = { p: m[1] === "Kyllä" ? "lupa" : "ei", at: at || new Date().toISOString(), tapa: "rasti" };
+  return out;
+}
+// Ennen julkaisua (ei asiakkaita, ei myyntiä): domain, ehdot, yhteystiedot yms. vain tiedoksi
+export function ennenJulkaisua(cfg, f) {
+  if (cfg.sivustoJulkaistu !== false) return;
+  const ids = cfg.ennenJulkaisua || [];
+  for (const x of f.list) if (ids.some((p) => x.id === p || x.id.startsWith(p + "-")) && (x.taso === "kriittinen" || x.taso === "varoitus")) { x.taso = "info"; x.teksti = `(ennen julkaisua) ${x.teksti}`; }
+}
+
 // ---------- Raportti ----------
 const MERKKI = { kriittinen: "[KRIITTINEN]", varoitus: "[VAROITUS]", ok: "[OK]", info: "[INFO]" };
 const ALUEET = { A: "A. Sivusto, nopeus ja mobiili", B: "B. Autokannan poikkeamavahti", C: "C. Viranomais- ja lähdevahti", D: "D. Hakukoneet, luottamus ja laki" };
@@ -392,7 +427,7 @@ export function raportti(cfg, f, ctx, ideat, tila, muutos) {
   const krit = f.list.filter((x) => x.taso === "kriittinen"), var_ = f.list.filter((x) => x.taso === "varoitus");
   L.push(`# ${cfg.issueOtsikko}`, "");
   L.push(`Päivitetty **${h.txt}** (Suomen aikaa) · ajo nro ${tila.ajo} · main @${ctx.head.slice(0, 7)} · ajot ${cfg.ajoajat.join(", ")} · [ajon loki](${ctx.runUrl || "#"})`, "");
-  L.push(`> Botti vain lukee ja raportoi. Se ei muuta koodia, dataa, asetuksia eikä sivustoa. Luvan ideaan annat kommentilla \`LUPA S-xx\` (tai \`EI S-xx\`), minkä jälkeen pyydät Claudea toteuttamaan sen.`, "");
+  L.push(`> Botti vain lukee ja raportoi. Se ei muuta koodia, dataa, asetuksia eikä sivustoa. Ideaan vastaat rastimalla ruudun "Kyllä" tai "Ei" (tai sanot Claudelle "kyllä S-05"). Toteutus tehdään vasta, kun pyydät Claudea.`, "");
   L.push(`## Tilanne yhdellä silmäyksellä`, "");
   L.push(`**${krit.length} kriittistä · ${var_.length} varoitusta** · ${fmt(ctx.autot)} autoa sivulla`, "");
   for (const [k, nm] of Object.entries(ALUEET)) {
@@ -412,11 +447,11 @@ export function raportti(cfg, f, ctx, ideat, tila, muutos) {
   }
   L.push("", `## Sokeat pisteet: ${ideat.length} ideaa tälle kerralle`, "");
   L.push("Botti nostaa joka ajolla enintään " + cfg.ideoitaPerRaportti + " ideaa (tärkeimmät ja tähän tilanteeseen liittyvät ensin, sama idea uudelleen aikaisintaan " + cfg.ideaToistoPv + " pv päästä). Mitään ei toteuteta ilman lupaasi.", "");
-  for (const i of ideat) L.push(`- **${i.id} ${i.t}** (työmäärä: ${i.tyo})  \n  Miksi: ${i.miksi}  \n  Hyöty: ${i.hyoty}  \n  Lupa: kommentoi \`LUPA ${i.id}\` tai \`EI ${i.id}\``);
+  for (const i of ideat) L.push(`- **${i.id} ${i.t}** (työmäärä: ${i.tyo})  \n  Miksi: ${i.miksi}  \n  Hyöty: ${i.hyoty}\n  - [ ] Kyllä, tee tämä (${i.id})\n  - [ ] Ei kiitos (${i.id})`);
   const luvat = Object.entries(tila.paatokset || {});
   if (luvat.length) {
     L.push("", "**Päätöksesi:**");
-    for (const [id, p] of luvat) { const i = IDEAT.find((x) => x.id === id); L.push(`- ${id} ${i ? i.t : ""}: ${p.p === "lupa" ? "LUPA annettu → pyydä Claudea toteuttamaan" : "hylätty, ei ehdoteta uudelleen"}`); }
+    for (const [id, p] of luvat) { const i = IDEAT.find((x) => x.id === id); L.push(`- ${id} ${i ? i.t : ""}: ${p.p === "lupa" ? "KYLLÄ → sano Claudelle \"tee hyväksytyt ideat\"" : "hylätty, ei ehdoteta uudelleen"}`); }
   }
   L.push("", `## Kaikki tarkistukset`, "");
   for (const [k, nm] of Object.entries(ALUEET)) {
@@ -462,6 +497,7 @@ async function main() {
   try { osaB(cfg, f, ctx, L); } catch (e) { f.add("B", "B-virhe", "info", `Datatarkistus keskeytyi: ${e.message}`); }
   await osaC(cfg, f, ctx, L).catch((e) => f.add("C", "C-virhe", "info", `Lähdetarkistus keskeytyi: ${e.message}`));
   await osaD(cfg, f, ctx).catch((e) => f.add("D", "D-virhe", "info", `SEO-tarkistus keskeytyi: ${e.message}`));
+  ennenJulkaisua(cfg, f);
 
   // Muutokset edelliseen ajoon (vain kriittiset ja varoitukset)
   const nyt = Object.fromEntries(f.list.filter((x) => x.taso === "kriittinen" || x.taso === "varoitus").map((x) => [x.id, x.taso]));
@@ -470,17 +506,23 @@ async function main() {
     uudet: f.list.filter((x) => nyt[x.id] && ennen[x.id] !== x.taso),
     korjatut: Object.keys(ennen).filter((k) => !nyt[k]).map((k) => (edellinen.tekstit || {})[k] || k),
   };
-  const paatokset = { ...(edellinen.paatokset || {}), ...lueLuvat(comments, REPO.split("/")[0]) };
-  const tila = { v: 1, ajo: (edellinen.ajo || 0) + 1, at: ctx.now.toISOString(), autot: ctx.autot, havainnot: nyt, tekstit: Object.fromEntries(f.list.filter((x) => nyt[x.id]).map((x) => [x.id, x.teksti.slice(0, 160)])), ideat: { ...(edellinen.ideat || {}) }, paatokset };
+  const paatokset = { ...(edellinen.paatokset || {}), ...lueLuvat(comments, REPO.split("/")[0]), ...lueRastit(issue?.body) };
+  const tila = { v: 1, ajo: (edellinen.ajo || 0) + 1, at: ctx.now.toISOString(), autot: ctx.autot, havainnot: nyt, tekstit: Object.fromEntries(f.list.filter((x) => nyt[x.id]).map((x) => [x.id, x.teksti.slice(0, 160)])), ideat: { ...(edellinen.ideat || {}) }, paatokset, ennenJulkaisua: cfg.sivustoJulkaistu === false };
   const ideat = valitseIdeat(f, tila, cfg.ideoitaPerRaportti, cfg.ideaToistoPv, ctx.now);
   for (const i of ideat) tila.ideat[i.id] = ctx.now.toISOString();
-  const body = raportti(cfg, f, ctx, ideat, tila, muutos);
+  let body = raportti(cfg, f, ctx, ideat, tila, muutos);
   if (opt("--out")) fs.writeFileSync(opt("--out"), body);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, body.replace(TILA_RE, ""));
 
   if (DRY || !TOKEN) { console.log(body.replace(TILA_RE, "<!-- tila -->")); console.log(`\n(kuiva ajo: Issueen ei kirjoitettu)`); return; }
   if (!issue) issue = await gh(`repos/${REPO}/issues`, { method: "POST", body: { title: cfg.issueOtsikko, body } });
-  else await gh(`repos/${REPO}/issues/${issue.number}`, { method: "PATCH", body: { body } });
+  else {
+    // Rasti, joka tehtiin ajon aikana, ei saa hävitä: luetaan runko uudelleen juuri ennen kirjoitusta
+    const tuore = await gh(`repos/${REPO}/issues/${issue.number}`), uudet = lueRastit(tuore?.body);
+    const puuttuu = Object.keys(uudet).filter((k) => !tila.paatokset[k]);
+    if (puuttuu.length) { for (const k of puuttuu) tila.paatokset[k] = uudet[k]; body = raportti(cfg, f, ctx, ideat.filter((i) => !uudet[i.id]), tila, muutos); }
+    await gh(`repos/${REPO}/issues/${issue.number}`, { method: "PATCH", body: { body } });
+  }
   // Ilmoitus (kommentti = sähköposti/puhelinilmoitus) VAIN uusista kriittisistä: ei kohinaa joka ajolla
   const uudetKrit = muutos.uudet.filter((x) => x.taso === "kriittinen");
   if (issue && uudetKrit.length && edellinen.ajo) await gh(`repos/${REPO}/issues/${issue.number}/comments`, { method: "POST", body: { body: `Uusi kriittinen havainto (${helsinki(ctx.now).txt}):\n\n${uudetKrit.map((x) => `- ${x.teksti}`).join("\n")}\n\nKoko raportti ylhäällä.` } });
@@ -531,12 +573,28 @@ async function selftest() {
   // Luvat kommenteista vain omistajalta
   const lv = lueLuvat([{ user: { login: "ayritys11-svg" }, body: "LUPA S-05 ja EI s-07", created_at: "x" }, { user: { login: "vieras" }, author_association: "NONE", body: "LUPA S-01" }], "ayritys11-svg");
   assert(lv["S-05"]?.p === "lupa" && lv["S-07"]?.p === "ei" && !lv["S-01"], "luvat kommenteista");
+  // Rastit Issuen rungosta
+  const rr = lueRastit("- [x] Kyllä, tee tämä (S-05)\n  - [ ] Ei kiitos (S-05)\n  - [ ] Kyllä, tee tämä (S-07)\n  - [X] Ei kiitos (S-07)\n- [ ] Kyllä (S-09)");
+  assert(rr["S-05"]?.p === "lupa" && rr["S-07"]?.p === "ei" && !rr["S-09"], "rastit");
+  // Ennen julkaisua: domain/ehdot/yhteystiedot vain tiedoksi, S-01/03/06 eivät nouse
+  const fj = F(); fj.add("D", "D-domain", "kriittinen", "x"); fj.add("D", "D-noindex-/", "kriittinen", "x"); fj.add("B", "B-nolla", "kriittinen", "x");
+  ennenJulkaisua({ sivustoJulkaistu: false, ennenJulkaisua: ["D-domain", "D-noindex"] }, fj);
+  assert(fj.list[0].taso === "info" && fj.list[1].taso === "info" && fj.list[2].taso === "kriittinen", "ennen julkaisua -tila");
+  const ij = valitseIdeat(fj, { ennenJulkaisua: true }, 20, 7, new Date());
+  assert(!ij.some((i) => i.julk) && ij.length > 3, "julkaisua odottavat ideat");
+  assert(cfg.sivustoJulkaistu === false && cfg.ennenJulkaisua.includes("D-domain"), "config: sivustoJulkaistu");
+  // Lataajan haara
+  assert(lataaja('VeloLoad var M="x@main/",J="https://cdn.jsdelivr.net/gh/a/xauto-data@julkaisu/",B=J').haara === "julkaisu", "lataaja julkaisu");
+  assert(lataaja('VeloLoad var B="https://cdn.jsdelivr.net/gh/a/xauto-data@main/"').haara === "main" && lataaja('VeloLoad var B="https://cdn.jsdelivr.net/gh/a/xauto-data@e673fee/"').haara === "sha" && !lataaja("x"), "lataaja main/sha");
+  const jw = fs.readFileSync(path.join(ROOT, ".github/workflows/julkaise.yml"), "utf8");
+  assert(jw.includes("workflow_dispatch") && jw.includes("engine-test.mjs") && jw.includes("refs/heads/julkaisu") && !/refs\/heads\/main/.test(jw), "julkaise.yml: testi ennen julkaisua, ei koske mainiin");
   // Tila kulkee Issuen rungossa
   const t = { ajo: 3, havainnot: { "B-km": "varoitus" } };
   assert(lueTila("abc\n" + tilaTxt(t)).ajo === 3, "tilan tallennus");
   // Raportti: ei emojeja (CLAUDE.md 3a1), sisältää lupaohjeen
   const md = raportti(cfg, f, ctx, id3, { ajo: 1, paatokset: {} }, { uudet: [], korjatut: [] });
-  assert(/LUPA S-\d\d/.test(md) && md.includes("Tuomioistuin"), "raportin sisältö");
+  assert(/- \[ \] Kyllä, tee tämä \(S-\d\d\)/.test(md) && md.includes("Tuomioistuin"), "raportin sisältö");
+  assert(Object.keys(lueRastit(md.replace("- [ ] Kyllä", "- [x] Kyllä"))).length === 1, "raportin rastit luettavissa");
   assert(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(md), "raportissa ei emojeja");
   console.log("audit-bot itsetesti: OK");
 }
