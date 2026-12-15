@@ -3,7 +3,27 @@ name: Julkaise sivustolle
 # lisää sivun osoitteeseen ?esikatselu, niin sivu käyttää mainia. Tämä ajo siirtää julkaisuhaaran valittuun
 # committiin (oletus: main) VASTA kun engine-test ja audit-botin itsetesti menevät läpi, ja tyhjentää jsDelivrin.
 # Paluu vanhaan versioon: aja tämä ja anna kenttään vanhan commitin sha. Ei koske main-haaraan.
+# Patrik 15.12.2026 (myöhemmin): muutokset julkaistaan suoraan oikealle sivustolle. Mainiin mergetty sivun tiedosto
+# käynnistää tämän ajon itse (push + paths). Testit ajetaan ennen julkaisua kuten ennen. Paluu vanhaan: käsiajo + sha.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "listings.js"
+      - "listings.css"
+      - "home-search.js"
+      - "home-search.css"
+      - "calc.js"
+      - "calc.css"
+      - "calc.html"
+      - "calc-*.js"
+      - "scripts/verotusarvo.mjs"
+      - "scripts/mods.mjs"
+      - "scripts/teksti.mjs"
+      - "config/settings.json"
+      - "config/epa-phev.json"
+      - "config/kokonaismassa.json"
+      - "img/**"
   workflow_dispatch:
     inputs:
       sha:

@@ -62,3 +62,5 @@ Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-
 - **Julkaisuhaara:** `.github/workflows/julkaise.yml` (testit → `julkaisu`-haara mainiin tai annettuun sha:han → `scripts/cdn-purge.sh julkaisu`). Sivut: `@julkaisu`, `?esikatselu` → `@main`. `calc.js` `XBASE` (koodi/config, `data-base`) ja `XAB` (data, `data-data`). Audit-botti: `lataaja()`, `A-julkaisu`, `lueRastit` (rastit), `ennenJulkaisua` (`sivustoJulkaistu`).
 - **`.github/workflows/cdn-purge.yml`** (skripti `scripts/cdn-purge.sh main`): push mainiin (sivun js/css/html, `scripts/verotusarvo.mjs`, `scripts/mods.mjs`, laskurin config-tiedostot, `img/**`) → jsDelivr @main purge + sisällön tarkistus lokiin (välimuistiotsakkeet).
 - **WordPress-sivut** lataavat 15.12.2026 alkaen `@main` VELO-lataajalla (`?v=` 10 min välein, ks. CLAUDE.md kohta 8). `calc.js` `XAUTO_V` / `XVQ` / `XVQ2`: sama parametri laskurin koodi- ja asetustiedostoihin (`data-v`).
+
+- **Julkaisu (15.12.2026):** `julkaise.yml` käynnistyy itse, kun sivun tiedosto muuttuu mainissa (push + paths); testit ennen julkaisua, hätäpaluu käsiajolla ja vanhalla shalla. Ei esikatselupakkoa.
