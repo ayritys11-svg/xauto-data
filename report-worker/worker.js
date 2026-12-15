@@ -1,6 +1,7 @@
 // Velo-historiaraportti: Stripe Checkout -> maksun varmistus -> raportti (API, välimuistissa VIN:n mukaan) -> oma raporttisivu.
 // Ei vaadi kirjautumista. Maksullinen API-kutsu tehdään vasta maksun jälkeen, ja kerran haettu raportti tallennetaan.
-// Reitit: /checkout?vin= | /done?session_id= | /r/<VIN>.<allekirjoitus> | /webhook | /demo
+// Reitit: /checkout?vin= | /done?session_id= | /r/<VIN>.<allekirjoitus> | /webhook | /demo | /vahti* (hintavahti, ks. hintavahti.js)
+import { vahti } from "./hintavahti.js";
 const H = (extra) => ({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...extra });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -124,6 +125,7 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname;
     try {
+      if (p.startsWith("/vahti")) { const r = await vahti(req, env, u, { hmac, page }); if (r) return r; }
       if (p === "/demo") { const dec = await decodeVin("WP0AB2A71JL142398"); return reportPage(env, normalize(await fetchProvider({ PROVIDER: "mock" }, "x"), dec), u.origin + "/demo", false); }
 
       if (p === "/checkout") {

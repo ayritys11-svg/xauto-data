@@ -597,5 +597,13 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (!/hintaTarkHtml\(c\)/.test(LJ2) || !/hintaTarkHtml\(c, 1\)/.test(LJ2) || !/img && !c\.hintaTarkistus/.test(LJ2) || !/!c\.hintaTarkistus/.test(ES)) { console.error("VIRHE (karanteeni): listings.js / etusivu.mjs"); bad++; }
   if (/hintaTarkistus/.test(fs.readFileSync(path.join(ROOT, "scripts/price.mjs"), "utf8"))) { console.error("VIRHE (karanteeni): price.mjs ei saa käyttää merkintää"); bad++; }
 }
+{ // Hintavahti (S-08, 15.12.2026): osumasääntö, kerran / auto, karanteeni, lomake ja Worker
+  const HV = await import("./hintavahti.mjs"), M = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/hintavahti-mock.json"), "utf8"));
+  const ids = (v) => HV.osumat(v, M.cars).map((c) => c.id).join(",");
+  if (ids(M.vahdit[0]) !== "V1") { console.error("VIRHE (hintavahti): F-150 osumat", ids(M.vahdit[0])); bad++; }
+  if (ids(M.vahdit[1]) !== "V6") { console.error("VIRHE (hintavahti): Dodge osumat", ids(M.vahdit[1])); bad++; }
+  const HC = JSON.parse(fs.readFileSync(path.join(ROOT, "data/hintavahti-config.json"), "utf8")), WK = fs.readFileSync(path.join(ROOT, "report-worker/hintavahti.js"), "utf8"), LJh = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8");
+  if (typeof HC.paalla !== "boolean" || !/vahvistuslinkki|\/vahti\/ok/.test(WK) || !/\/vahti\/peru/.test(WK) || !/consent !== true/.test(WK) || !/vahtiHtml\(c\)/.test(LJh) || !/List-Unsubscribe/.test(fs.readFileSync(path.join(ROOT, "scripts/hintavahti.mjs"), "utf8"))) { console.error("VIRHE (hintavahti): tuplavarmistus / peruutus / suostumus / lomake puuttuu"); bad++; }
+}
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");

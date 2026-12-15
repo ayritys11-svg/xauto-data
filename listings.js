@@ -1030,6 +1030,41 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (!REPP) REPP = fetch(base + "data/report-config.json?t=" + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { REPC = j || {}; return REPC; }).catch(function () { REPC = {}; return REPC; });
     return REPP;
   }
+  /* Hintavahti (S-08, 15.12.2026): sähköposti, kun saman merkin ja mallin auto tulee sivulle tilaajan enimmäishinnan alle.
+     Tilaus tallennetaan Workeriin (report-worker/hintavahti.js) ja on voimassa vasta sähköpostin vahvistuslinkistä (GDPR).
+     Asetukset data/hintavahti-config.json (paalla, api). Ei päällä = osiota ei näytetä. */
+  var VAHC = null, VAHP = null;
+  function vahtiCfg() {
+    if (!VAHP) VAHP = fetch(base + "data/hintavahti-config.json?t=" + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { VAHC = j || {}; return VAHC; }).catch(function () { VAHC = {}; return VAHC; });
+    return VAHP;
+  }
+  function vahtiHtml(c) {
+    if (!c.make || !(c.total && c.total.mid > 0)) return "";
+    var nm = esc(c.make + (c.model ? " " + c.model : "")), pm = Math.max(1000, Math.floor(c.total.mid * 0.95 / 1000) * 1000);
+    return '<section class="sec sec-vahti" id="xl-vahti" hidden><h2>Hintavahti</h2><p class="lead">Ilmoitamme sähköpostilla, kun sivulle tulee ' + nm + ' halvemmalla. Hinta on loppuhinta Suomessa kaikkine kuluineen.</p>' +
+      '<form class="vh-f" novalidate><label>Enimmäishinta Suomessa (€)<input type="text" inputmode="numeric" name="pmax" value="' + pm + '" autocomplete="off"></label>' +
+      '<label>Sähköposti<input type="email" name="email" autocomplete="email" required></label>' +
+      '<input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="vh-hp">' +
+      '<label class="vh-c"><input type="checkbox" name="consent"> Haluan sähköpostia tästä hintavahdista. Voin perua sen milloin tahansa jokaisen viestin linkistä. <a href="/tietosuojaseloste/">Tietosuojaseloste</a></label>' +
+      '<button type="submit" class="cta">Tilaa hintavahti</button><p class="vh-m" role="status" aria-live="polite"></p></form></section>';
+  }
+  function bindVahti(c) {
+    var sec = root.querySelector("#xl-vahti"); if (!sec) return;
+    vahtiCfg().then(function (C) {
+      if (!C.paalla || !C.api) return;
+      sec.hidden = false;
+      var f = sec.querySelector("form"), m = sec.querySelector(".vh-m");
+      f.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var b = { make: c.make, model: c.model || "", pmax: +String(f.pmax.value).replace(/[^0-9]/g, ""), email: f.email.value, consent: f.consent.checked, hp: f.hp.value };
+        m.textContent = "Lähetetään…";
+        fetch(C.api.replace(/\/$/, "") + "/vahti", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (j) { if (j.ok) { m.textContent = "Kiitos! Lähetimme vahvistuslinkin osoitteeseen " + b.email + ". Vahti alkaa, kun avaat linkin."; f.querySelector("button").disabled = true; } else m.textContent = j.err || "Tilaus ei onnistunut. Yritä hetken päästä uudelleen."; })
+          .catch(function () { m.textContent = "Tilaus ei onnistunut. Yritä hetken päästä uudelleen."; });
+      });
+    });
+  }
   function reportHtml(c) {
     if (!c.vin || String(c.vin).length !== 17) return "";
     var items = [["Kolari- ja vahinkomerkinnät", "Onko autolla ollut vakuutusyhtiön lunastus tai vakava vahinko."], ["Lunastus-, tulva- ja romutusmerkinnät", "Salvage, flood, junk, rebuilt: yleisimmät syyt, miksi auto on arvoton Suomessa."], ["Mittarilukemahistoria", "Lukemat eri vuosilta: näkee, onko mittaria muutettu."], ["Omistajat ja käyttötarkoitus", "Omistajien määrä ja onko auto ollut vuokra- tai yritysautona."], ["Huutokauppa- ja vauriotiedot", "Jos auto on ollut huutokaupassa, myyntitiedot ja kuvat."], ["Varkausmerkinnät", "Onko autoa ilmoitettu varastetuksi."]];
@@ -1205,8 +1240,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<section class="sec"><h2><b>2</b>Loppuhinta ja vertailu Suomeen</h2><div class="cmp"><div><small>Tuotuna ja rekisteröitynä</small><b><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></b></div>" + (noCmp(c) ? "" : "<div><small>Arvo Suomessa</small><b>" + fiR(c) + "</b></div>") + (noCmp(c) ? '<div class="rare"><small>Sama malli Suomessa (Traficom 9/2026)</small><b>' + (c.fleet === 0 ? "Ei yhtään" : fmt(c.fleet) + " kpl") + "</b>" : c.saving == null ? "<div><small>Ero</small><b>–</b>" : "<div><small>Säästät</small><b style=\"color:var(--good)\">" + eur(Math.abs(c.saving)) + "</b>") + "</div></div>" +
       (EVC ? '<p class="lead" style="margin-top:12px">Hinta on arvio. Kuljetuksen tarkka hinta selviää tarjouksessa, ennen kuin mitään ostetaan.</p>' + (plainWarn(c.warnings, c.fuel === "Sähkö").length ? '<ul class="warn">' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") : '<p class="lead" style="margin-top:12px">Hinta on arvio. Hinta vaihtelee, koska autoveron, tullin ja kuljetuksen tarkat summat selviävät vasta tarjouksessa. Saat tarkan hinnan ennen kuin mitään ostetaan. Lopullisen autoveron päättää Verohallinto.</p>') + '</section>' +
       rahoHtml(c) +
-      '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + (listsHtml(c) ? listsHtml(c) + origEqHtml(c) : extraHtml(c) + equipHtml(c)) + "</section>" + descHtml(c) + reportHtml(c);
-    bindGallery(c); bindReport(c); bindRaho(root, c);
+      '<section class="sec sec-info"><h2>Tiedot ja varusteet</h2><div class="facts">' + facts + "</div>" + (listsHtml(c) ? listsHtml(c) + origEqHtml(c) : extraHtml(c) + equipHtml(c)) + "</section>" + descHtml(c) + vahtiHtml(c) + reportHtml(c);
+    bindGallery(c); bindReport(c); bindVahti(c); bindRaho(root, c);
     var single = root.querySelector(".gal .ph:not(.gtr) img");
     if (single) { single.style.cursor = "zoom-in"; single.addEventListener("click", function () { openLB([c.img], 0, c.title); }); }
     Array.prototype.forEach.call(root.querySelectorAll(".copy"), function (b) {
