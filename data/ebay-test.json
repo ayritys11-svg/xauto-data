@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:55:50.536Z",
+ "at": "2026-12-16T09:01:43.292Z",
  "fx": {
   "rate": 1.0733,
   "date": "2026-12-15",
@@ -9,7 +9,7 @@
   "rows": 17,
   "shown": 17,
   "calls": {
-   "search": 3,
+   "search": 2,
    "items": 0,
    "item": 79
   },
@@ -18,7 +18,7 @@
   "pending": 0,
   "stop": "",
   "filtered": {
-   "osavaltio": 371,
+   "osavaltio": 259,
    "mailit": 30,
    "ei VIN": 14
   }
@@ -269,7 +269,7 @@
      ],
      "est": [
       31364,
-      47829
+      47828
      ]
     }
    },
@@ -814,136 +814,6 @@
    ]
   },
   {
-   "ebayId": "v1|168923207637|0",
-   "title": "2025 Polestar - NEW $89,200.00",
-   "vin": "00000000000000000",
-   "state": "FL",
-   "miles": 9888,
-   "priceUsd": 34920,
-   "origin_country": "US",
-   "kw": 0,
-   "co2": 0,
-   "vero": [
-    0,
-    0
-   ],
-   "luokka": "M1",
-   "rivit": {
-    "car": 32535,
-    "ship": 2000,
-    "shipHi": 2300,
-    "kuljetusMuoto": "kontti",
-    "duty": [
-     3429,
-     3429
-    ],
-    "usOrigin": false,
-    "dutyPct": 10,
-    "made": "",
-    "madeSrc": "VIN",
-    "usSave": 0,
-    "huolinta": 150,
-    "aes": [
-     140,
-     233
-    ],
-    "aesUsd": [
-     150,
-     250
-    ],
-    "aesEst": true,
-    "docFee": 466,
-    "docFeeUsd": 500,
-    "docFeeEst": true,
-    "vat": [
-     9658,
-     9734
-    ],
-    "reg": 450,
-    "fee": 1500,
-    "coc": [
-     250,
-     350
-    ],
-    "cocWhy": "eu",
-    "cocSrc": "merkki",
-    "modAdd": [
-     400,
-     1200
-    ],
-    "lights": [
-     180,
-     500
-    ],
-    "lightsWhy": "takavilkut usein valmiiksi keltaiset",
-    "lightParts": [
-     {
-      "k": "takavilkut",
-      "t": "Takavilkut punaisista keltaisiksi",
-      "r": [
-       0,
-       0
-      ],
-      "w": "takavilkut usein valmiiksi keltaiset"
-     },
-     {
-      "k": "takasumuvalo",
-      "t": "Takasumuvalo",
-      "r": [
-       50,
-       150
-      ],
-      "w": "valmiin valon aktivointi"
-     },
-     {
-      "k": "sivuvilkut",
-      "t": "Sivuvilkut (lokasuoja / peili)",
-      "r": [
-       50,
-       150
-      ],
-      "w": "sivumerkkivalot koodataan vilkkumaan"
-     },
-     {
-      "k": "ajovalot",
-      "t": "Ajovalot",
-      "r": [
-       80,
-       200
-      ],
-      "w": "ajovalot ja huomiovalot koodataan EU-tilaan"
-     }
-    ],
-    "tax": [
-     0,
-     0
-    ],
-    "grp": {
-     "bind": [
-      36185,
-      36485
-     ],
-     "est": [
-      14573,
-      15162
-     ]
-    }
-   },
-   "total": {
-    "lo": 50800,
-    "hi": 51600,
-    "mid": 51100
-   },
-   "fiPrice": null,
-   "saving": null,
-   "julkaisusyy": "ei Suomen vertailuhintaa",
-   "julkaisuKpl": 13056,
-   "confidence": "matala",
-   "warnings": [
-    "Verohallinnolla ei ole päätöksiä tästä mallista, joten auton arvo Suomessa on arvioitu tuontihinnasta. Suosittelemme pyytämään Verohallinnolta ennakkoratkaisun ennen ostoa."
-   ]
-  },
-  {
    "ebayId": "v1|960317078337|0",
    "title": "2018 Lexus LC500 LC 500 Coupe 2D",
    "vin": "JTHHP5AY2JA002567",
@@ -1083,6 +953,136 @@
    "confidence": "matala",
    "warnings": [
     "Autolla ei ole virallista EU-CO₂-arvoa (EY-tyyppihyväksyntää), joten Verohallinto laskee veroprosentin kokonaismassasta (2268–2722 kg) ja käyttövoimasta. USA:n EPA-arvoa ei hyväksytä ilman erillistä päästömittausta. Tarkka kokonaismassa näkyy auton tyyppikilvestä.",
+    "Verohallinnolla ei ole päätöksiä tästä mallista, joten auton arvo Suomessa on arvioitu tuontihinnasta. Suosittelemme pyytämään Verohallinnolta ennakkoratkaisun ennen ostoa."
+   ]
+  },
+  {
+   "ebayId": "v1|168923207637|0",
+   "title": "2025 Polestar - NEW $89,200.00",
+   "vin": "00000000000000000",
+   "state": "FL",
+   "miles": 9888,
+   "priceUsd": 34920,
+   "origin_country": "US",
+   "kw": 0,
+   "co2": 0,
+   "vero": [
+    0,
+    0
+   ],
+   "luokka": "M1",
+   "rivit": {
+    "car": 32535,
+    "ship": 2000,
+    "shipHi": 2300,
+    "kuljetusMuoto": "kontti",
+    "duty": [
+     3429,
+     3429
+    ],
+    "usOrigin": false,
+    "dutyPct": 10,
+    "made": "",
+    "madeSrc": "VIN",
+    "usSave": 0,
+    "huolinta": 150,
+    "aes": [
+     140,
+     233
+    ],
+    "aesUsd": [
+     150,
+     250
+    ],
+    "aesEst": true,
+    "docFee": 466,
+    "docFeeUsd": 500,
+    "docFeeEst": true,
+    "vat": [
+     9658,
+     9734
+    ],
+    "reg": 450,
+    "fee": 1500,
+    "coc": [
+     250,
+     350
+    ],
+    "cocWhy": "eu",
+    "cocSrc": "merkki",
+    "modAdd": [
+     400,
+     1200
+    ],
+    "lights": [
+     180,
+     500
+    ],
+    "lightsWhy": "takavilkut usein valmiiksi keltaiset",
+    "lightParts": [
+     {
+      "k": "takavilkut",
+      "t": "Takavilkut punaisista keltaisiksi",
+      "r": [
+       0,
+       0
+      ],
+      "w": "takavilkut usein valmiiksi keltaiset"
+     },
+     {
+      "k": "takasumuvalo",
+      "t": "Takasumuvalo",
+      "r": [
+       50,
+       150
+      ],
+      "w": "valmiin valon aktivointi"
+     },
+     {
+      "k": "sivuvilkut",
+      "t": "Sivuvilkut (lokasuoja / peili)",
+      "r": [
+       50,
+       150
+      ],
+      "w": "sivumerkkivalot koodataan vilkkumaan"
+     },
+     {
+      "k": "ajovalot",
+      "t": "Ajovalot",
+      "r": [
+       80,
+       200
+      ],
+      "w": "ajovalot ja huomiovalot koodataan EU-tilaan"
+     }
+    ],
+    "tax": [
+     0,
+     0
+    ],
+    "grp": {
+     "bind": [
+      36185,
+      36485
+     ],
+     "est": [
+      14573,
+      15162
+     ]
+    }
+   },
+   "total": {
+    "lo": 50800,
+    "hi": 51600,
+    "mid": 51100
+   },
+   "fiPrice": null,
+   "saving": null,
+   "julkaisusyy": "ei Suomen vertailuhintaa",
+   "julkaisuKpl": 13056,
+   "confidence": "matala",
+   "warnings": [
     "Verohallinnolla ei ole päätöksiä tästä mallista, joten auton arvo Suomessa on arvioitu tuontihinnasta. Suosittelemme pyytämään Verohallinnolta ennakkoratkaisun ennen ostoa."
    ]
   },
@@ -1799,7 +1799,7 @@
    "kw": 368,
    "co2": 257,
    "vero": [
-    64496,
+    64495,
     137830
    ],
    "luokka": "M1",
@@ -1890,7 +1890,7 @@
      }
     ],
     "tax": [
-     64496,
+     64495,
      137830
     ],
     "grp": {
@@ -2195,7 +2195,7 @@
    "kw": 394,
    "co2": 359,
    "vero": [
-    101058,
+    101057,
     172728
    ],
    "luokka": "M1",
@@ -2298,7 +2298,7 @@
      }
     ],
     "tax": [
-     101058,
+     101057,
      172728
     ],
     "grp": {
@@ -2308,7 +2308,7 @@
      ],
      "est": [
       160041,
-      232362
+      232361
      ]
     }
    },
