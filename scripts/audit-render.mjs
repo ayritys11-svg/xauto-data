@@ -11,7 +11,7 @@ const PORT = 8123, B = `http://localhost:${PORT}/`;
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".gz": "application/gzip" };
 const SHELL = (head, body) => `<!doctype html><html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}</head><body>${body}</body></html>`;
 const PAGES = [
-  { nimi: "Etusivu", kortit: ".xl .car", suodatin: ".xl-hb .bar", valikko: "#xl-makes", html: SHELL(`<link rel="stylesheet" href="${B}listings.css"><link rel="stylesheet" href="${B}home-search.css">`, `<div class="xh"><div class="hero"><div class="in"><p class="lead">x</p><div class="vq"><div class="search"><div class="types"><button class="type" aria-pressed="false">Sedan</button><button class="type" aria-pressed="false">Maastoauto</button></div><div class="fields"><select></select><select></select><select></select></div><div class="sbar"><button>Tyhjennä</button><button>Lisää hakuehtoja</button><button>Hae</button></div></div></div></div></div><div class="listhead"><h2>x</h2></div><div class="grid" id="grid"></div></div><div class="xl" id="xh-feat" data-mode="featured" data-limit="12" data-list="/autot/" data-base="${B}" data-offer="/?page_id=81"></div><script src="${B}home-search.js"></script><script src="${B}listings.js"></script>`) },
+  { nimi: "Etusivu", kortit: ".xl .car", suodatin: ".xl-hb .bar", valikko: "#xl-makes", html: SHELL(`<link rel="stylesheet" href="${B}listings.css"><link rel="stylesheet" href="${B}home-search.css">`, `<div class="xh"><section class="hero"><div class="in"><div><h1>Auto ulkomailta</h1><p class="lead">x</p></div><div class="row"></div><div class="vq"><div class="search"><div class="types"><button class="type" aria-pressed="false">Sedan</button><button class="type" aria-pressed="false">Maastoauto</button></div><div class="fields"><select></select><select></select><select></select></div><div class="sbar"><button>Tyhjennä</button><button>Lisää hakuehtoja</button><button>Hae</button></div></div></div></div></section><div class="listhead"><h2>x</h2></div><div class="grid" id="grid"></div></div><div class="xl" id="xh-feat" data-mode="featured" data-limit="12" data-list="/autot/" data-base="${B}" data-offer="/?page_id=81"></div><script src="${B}home-search.js"></script><script src="${B}listings.js"></script>`) },
   { nimi: "Autot", kortit: ".xl .car", suodatin: ".xl .bar", valikko: "#xl-makes", html: SHELL(`<link rel="stylesheet" href="${B}listings.css">`, `<div class="xl" data-base="${B}" data-offer="/?page_id=81"></div><script src="${B}listings.js"></script>`) },
   { nimi: "Autoverolaskuri", laskuri: true, html: SHELL(`<link rel="stylesheet" href="${B}calc.css">`, `<div class="xac" data-base="${B}"></div><script src="${B}calc.js"></script>`) },
 ];
@@ -41,7 +41,7 @@ else {
     p.on("response", async (r) => { try { const h = r.headers()["content-length"]; if (h) tavut += +h; } catch {} });
     p.on("pageerror", (e) => errs.push(String(e.message).slice(0, 160)));
     p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 160)); });
-    p.on("requestfailed", (r) => failed.push(r.url())); let kokoData = false; p.on("request", (r) => { if (/data\/listings\.json/.test(r.url())) kokoData = true; });
+    p.on("requestfailed", (r) => failed.push(r.url()));
     const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: lt.cpu });
     const r = { nimi: pg.nimi, laite: lt.laite, virheet: [...new Set(errs)].slice(0, 5) };
     try {
@@ -60,7 +60,14 @@ else {
       }
       r.ylivuoto = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       const m = await p.evaluate(() => window.__m || {}); r.cls = Math.round((m.cls || 0) * 1000) / 1000; r.lcpMs = Math.round(m.lcp || 0); r.siirtoKt = Math.round(tavut / 1024);
-      if (pg.nimi === "Etusivu") r.kokoDataEnnenKosketusta = kokoData; /* kevyt etusivu: koko listings.json ei saa latautua ennen kuin käyttäjä koskee hakuun */
+      /* Kevyt etusivu + taustalämmitys (Patrik 16.12.2026): koko data/listings.json ei saa alkaa latautua ennen ensimmäistä piirtoa
+         (FCP) eikä ensimmäisten 300 ms aikana; sen jälkeen taustalämmitys on sallittu ja odotettu (valikot valmiina klikatessa). */
+      if (pg.nimi === "Etusivu") {
+        const ajat = await p.evaluate(() => { const f = performance.getEntriesByName("first-contentful-paint")[0], l = performance.getEntriesByType("resource").filter((e) => /data\/listings\.json/.test(e.name))[0]; return { fcp: f ? Math.round(f.startTime) : null, koko: l ? Math.round(l.startTime) : null }; });
+        r.fcpMs = ajat.fcp; r.kokoDataAlkaaMs = ajat.koko;
+        r.kokoDataEnnenPiirtoa = ajat.koko != null && (ajat.fcp == null || ajat.koko < Math.max(ajat.fcp, 300));
+        r.taustalammitys = ajat.koko != null; /* tieto: lämmitys käynnistyi ilman kosketusta (odotettu) */
+      }
     } catch (e) { r.virhe = String(e.message).slice(0, 160); }
     res.sivut.push(r); await ctx.close();
   }
