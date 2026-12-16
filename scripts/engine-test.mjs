@@ -480,6 +480,23 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const OLD = price.slice(-4);
   for (const x of OLD) { if (x.p > 50 || !(x.total[2] < 1e6) || !(x.autovero[1] <= x.V[2] * 0.5 + 1)) fail("vanhan auton hinta", x); }
   if (OLD.map((x) => x.p).join() !== "38,35,35,35") fail("vanhojen autojen veroprosentit", OLD.map((x) => x.p)); }
+// Ennen 1.1.2008 autojen korkean autoveroprosentin selite (Patrik 16.12.2026): vain teksti, vero ja golden eivät muutu
+{ const fail = (m, x) => { console.error("VIRHE (vanhan auton veroselite):", m, JSON.stringify(x)); process.exit(1); };
+  const LJ3 = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), CJ3 = fs.readFileSync(path.join(ROOT, "calc.js"), "utf8");
+  const i0 = LJ3.indexOf("var OLD_TAX_NOTE_P"), i1 = LJ3.indexOf("/* USA-alkuperätulli 0 %");
+  if (i0 < 0 || i1 < i0) fail("listings.js: oldTaxNote puuttuu", 0);
+  const note = new Function(LJ3.slice(i0, i1) + "; return oldTaxNote;")();
+  const est = (reg, my) => M.estimate({ reg, co2: 0, wltp: false, ev: false, make: "FORD", model: "MUSTANG", kw: 150, km: 100000, fu: "B", my });
+  for (const [reg, my, show] of [["1994-06-01", 0, true], ["1990-06-01", 0, true], ["1992-10-01", 1993, true], ["2000-06-01", 0, false], ["2005-06-01", 0, false]]) {
+    const e = est(reg, my), h = note({ p: e.p, pSrc: e.pSource });
+    if (!!h !== show) fail("selite " + reg + " my " + my + " p " + e.p, h); }
+  if (note({ p: 44, pSrc: "verotaulukko 1, laki 1316/2011" })) fail("2008+ CO2-taulukon auto ei saa selitettä", 0);
+  if (!note({ p: 38, pSrc: "vertailuvero (ennen 2008)", co2src: "ennen 2008 käyttöön otettu: vertailuvero" })) fail("vanha tallennettu data (co2src) ei näytä selitettä", 0);
+  if (!/carbNote\(A\) \+ oldTaxNote\(A\)/.test(LJ3)) fail("listings.js: selite autoverorivillä", 0);
+  if (!/r\.p>=35&&\/ikäluokkataulukko\/i\.test/.test(CJ3)) fail("calc.js: selite laskurissa", 0);
+  if (/massan/.test(LJ3.slice(i0, i1))) fail("selite ei saa väittää massaperustetta (ikäluokkataulukko ei käytä massaa)", 0);
+  console.log("OK: ennen 2008 autojen veroselite (>= 35 %, ikäluokkataulukko, listings.js + calc.js)");
+}
 // Traficom-kappalemäärät kahdella tasolla + puuttuva mittarilukema (Patrik 14.12.2026, scripts/traficom-malli.mjs, mittarilukema.mjs, listings.js).
 // Lukee Traficomin kannan (data/fleet.json, fleet_detail.json); tarkistaa vain säännöt (ei kappalemääriä), joten puolivuosittainen päivitys ei riko testiä.
 { const TM = await import("./traficom-malli.mjs"), { mittarilukema } = await import("./mittarilukema.mjs");

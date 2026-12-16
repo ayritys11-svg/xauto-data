@@ -1494,3 +1494,5 @@ html body .xl.xl.xl .bar label.tg input{flex:none}
 .xl .car .ph img{object-fit:cover}
 .xl[data-mode="featured"]{min-height:560px}
 .xl[data-mode="featured"] .empty{min-height:200px}
+/* Ennen 1.1.2008 autojen korkean autoveroprosentin selite (oldTaxNote) */
+.xold{display:block;margin-top:4px;font-size:.92em;line-height:1.45;color:#3d4a5c;overflow-wrap:anywhere}
