@@ -310,6 +310,9 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
     { const SJ = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8")), ta = SJ.tuontiAikajana;
       if (!ta || ta.vaiheet?.length !== 5 || !ta.yhteensaViikkoa || ta.vaiheet.some((v) => !v.otsikko || !v.viikot || !v.teksti)) fail("settings.json tuontiAikajana: 5 vaihetta viikkoineen", 0);
       if (!SJ.tarinat || !Array.isArray(SJ.tarinat.lista)) fail("settings.json tarinat.lista puuttuu", 0); }
+    // S-13 / S-19 (16.12.2026): UTM-mittaus (Jetpack Stats) ja kuvien alt-tekstit
+    for (const k of ["function utmQ(", "utm_medium=", 'utmQ("tarjouspyynto", c)', 'utmQ("jako", c, "jako")', "function altTxt(", "altTxt(c, k)", "altTxt(c, i)", "altTxt(c)"]) if (!LJ2.includes(k)) fail("listings.js S-13/S-19 puuttuu: " + k, 0);
+    if (/<img[^>]*alt=""/.test(LJ2.replace(/home-search/g, ""))) fail("listings.js: kuva ilman alt-tekstiä (S-19)", 0);
     if (/"[^"\n]*(AES-ilmoitus|[Dd]etailing)[^"\n]*"/.test(LJ2)) fail("listings.js: ammattislangia (AES-ilmoitus / detailing) näkyvissä", 0);
   }
   const off = priceBreakdown({ S: { ...S, vienti: { aes: { kaytossa: false } } }, VF: VFd, vin: "1FA6P8CF0J5000002", state: "TX", car: 20000, ship: 1500, year: 2018, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 20, pLo: 20, pHi: 20, V: 40000, VLo: 38000, VHi: 42000, taxLo: 8000, taxHi: 8000, tax: 8000, fxRate: 1.1 });

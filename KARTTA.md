@@ -75,6 +75,10 @@ Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-
 - **S-11 Aikajana:** `config/settings.json` → `tuontiAikajana` (5 vaihetta, viikot ARVIOITA, `kaytossa`), `listings.js` `aikajanaHtml` ilmoituksen alaosassa.
 - **S-12 Tarinat:** `config/settings.json` → `tarinat.lista` (tyhjä: osiota ei näytetä, kunnes ensimmäinen toteutunut kauppa lisätään asiakkaan luvalla), `listings.js` `tarinatHtml`.
 
+## Ideat S-13, S-19 (16.12.2026)
+- **S-13 Mittaus:** `listings.js` `utmQ`/`utmSlug`: "Kysy lisätietoa" -linkki ja "Jaa auto" -osoite saavat `utm_source` (sivu tai `jako`), `utm_medium` (`tarjouspyynto` / `jako`) ja `utm_campaign` (merkki-malli). Jetpack Stats (UTM-raportti, WordPress) laskee tarjouspyyntösivun avaukset ja jaetut linkit autoittain. 0 €, ei uusia evästeitä eikä henkilötietoja. Raportti: WP Stats → UTM.
+- **S-19 Alt-tekstit:** `listings.js` `altTxt(c, k)`: kortti, galleria, pyyhkäisykuvat ja kuvakatselin saavat tekstin "2021 Ford F-150, kuva 2" (ei tyhjiä alt-arvoja; koriikonit ovat koristekuvia ja pysyvät tyhjinä).
+
 ## Ideat S-07, S-08, S-09 (15.12.2026)
 - **S-08 Hintavahti:** `report-worker/hintavahti.js` (reitit `/vahti`, `/vahti/ok`, `/vahti/peru`, `/vahti/lista`, `/vahti/merkitse`; KV `vahti:<id>`, tuplavarmistus, suostumus, IP- ja sähköpostiraja, piilokenttä), `scripts/hintavahti.mjs` (osumasääntö `tasmaa`/`osumat`, viesti, lähetys Resendillä; `--mock`), `.github/workflows/hintavahti.yml` (Autoilmoitukset-ajon jälkeen), `data/hintavahti-config.json` (`paalla` false), `listings.js` `vahtiHtml`/`bindVahti` (lomake ilmoituksessa, näkyy vain kun `paalla` ja `api`). Salaisuudet: `RESEND_API_KEY`, `MAIL_FROM`, `VAHTI_SECRET`, `VAHTI_API`. Ei muuta hintoja eikä laskureita.
 - **S-09 Meta ja jakokuva:** WordPressin sivujen SEO-kuvaukset (`advanced_seo_description`), otsikot ja jakokuva (esiin nostettu kuva 757) asetettu suoraan sivuille ja etusivun kuvaus sivuston SEO-asetuksiin. Ei repokoodia.
