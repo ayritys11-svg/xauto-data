@@ -28,7 +28,18 @@
     "harvinainenMaxOsuusPct": 80,
     "esimerkkeja": 5,
     "kuviaAjo": 300,
-    "renderMs": 5000
+    "renderMs": 5000,
+    "yksiKuvaMaxPct": 10,
+    "kuvausPuuttuuMaxPct": 40,
+    "varusteetPuuttuuMaxPct": 50,
+    "veroPctVaroitus": 45,
+    "muutKulutMin": 1500,
+    "muutKulutMax": 25000,
+    "ilmoitusMaxIkaPv": 14,
+    "vanhaMaxPct": 20,
+    "tehoPuuttuuMaxPct": 30,
+    "jsonMaxKb": 12000,
+    "valimuistiMaxMb": 40
   },
   "cdnTiedostot": ["listings.js", "listings.css", "home-search.js", "home-search.css", "calc.js", "calc.css", "calc-data.js", "calc-co2.js", "calc-vero.js", "calc.html"],
   "lahteet": [
@@ -41,6 +52,6 @@
     { "nimi": "Wayke.se", "url": "https://www.wayke.se/" }
   ],
   "pagespeed": { "kaytossa": true, "sivut": ["/", "/?esikatselu"], "strategia": "mobile" },
-  "ideoitaPerRaportti": 3,
-  "ideaToistoPv": 7
+  "ideoitaPerRaportti": 99,
+  "ideaToistoPv": 1
 }
