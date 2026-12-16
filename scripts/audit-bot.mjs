@@ -261,6 +261,7 @@ export function osaR(cfg, f, ctx, tulos) {
     const muut = [];
     /* 16.12.2026: koko data saa lämmetä taustalla ensimmäisen piirron jälkeen, mutta ei ennen sitä (FCP / 300 ms) */
     if (s.kokoDataEnnenPiirtoa === true) muut.push(`etusivu alkoi ladata koko data/listings.json -tiedostoa ennen ensimmäistä piirtoa (${s.kokoDataAlkaaMs} ms, FCP ${s.fcpMs} ms): kevyt alku ei toimi`);
+    if (typeof s.okVasteMs === "number" && s.okVasteMs > 200) muut.push(`Merkki-valikon OK-nappi: ruutu päivittyy vasta ${s.okVasteMs} ms klikkauksen jälkeen (raja 200 ms, hidastettu puhelin 4x): valikon sulkeminen odottaa suodatusta`);
     if (s.ylivuoto > 1) muut.push(`sivu leviää sivusuunnassa ${s.ylivuoto} px (vaakavieritys puhelimella)`);
     if (s.kuviaNakyvissa >= 3 && s.kuviaRikki / s.kuviaNakyvissa > 0.2) muut.push(`${s.kuviaRikki}/${s.kuviaNakyvissa} näkyvää kuvaa ei latautunut`);
     if (s.ensimmainenMs > R.renderMs) muut.push(`ensimmäinen sisältö vasta ${(s.ensimmainenMs / 1000).toFixed(1)} s (${s.laite === "tietokone" ? "tietokone" : "hidastettu puhelin 4x"}, raja ${R.renderMs / 1000} s)`);

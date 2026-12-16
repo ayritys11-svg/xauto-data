@@ -135,7 +135,10 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   function state(){ var f={sort:"save"}; f.make=MK.get(); f.model=MD.get(); Object.keys(R).forEach(function(k){ if(R[k]){f[k]=R[k]} }); Object.keys(X).forEach(function(k){ var v=X[k].get(); if(v){ f[k]=(k==="good"||k==="rare") ? true : v; } }); var t=types(); if(t.length){f.body=t.join("|")} return f; }
   var LITEN=0; /* etusivu.json count */
   var LITE=false; /* kevyt hakuluettelo (etusivu.json): valikot täynnä heti, luvut vasta koko datalla */
+  var CSIG="";
   function count(){
+    /* Sama suodatin + sama data + sama tila kuin viimeksi: nappi ja valikot ovat jo oikein, koko läpikäyntiä ei tehdä (OK-napin vaste, 16.12.2026) */
+    var sg=JSON.stringify(state())+"|"+CARS.length+"|"+(LITE?1:0)+"|"+LITEN+"|"+(window.VeloAPI?1:0); if(sg===CSIG){ return; } CSIG=sg;
     var n=CARS.length && !LITE ? (window.VeloAPI ? window.VeloAPI.count(CARS,state()) : CARS.filter(ok).length) : 0;
     /* kevyt luettelo ilman valintoja: kokonaismäärä etusivu.json:sta (sama kuin koko datassa), ei hyppyä */
     var st=state(), noF=Object.keys(st).every(function(k){return k==="sort"||!st[k]});

@@ -333,6 +333,11 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
       { const E3 = await import("./etusivu.mjs"); const rl = (LJ2.match(/var RARE = (\d+);/) || [])[1]; if (String(E3.RARE) !== rl) fail("etusivu.mjs RARE ei ole sama kuin listings.js RARE", [E3.RARE, rl]);
         const lu = E3.luvut([{ saving: 5 }, { saving: -1, fleet: 10 }, { saving: null, fleet: 99999 }, { fleet: 0 }]); if (lu.ng !== 1 || lu.nr !== 2) fail("etusivu.mjs luvut väärin", lu);
         const rk = E3.rakenna({ cars: [{ make: "Audi", model: "A4", img: "x", saving: 1, fleet: 5 }] }); if (rk.lite.ng !== 1 || rk.lite.nr !== 1 || rk.count !== 1) fail("etusivu.mjs rakenna: ng/nr/count puuttuu", rk.lite); }
+      /* OK-napin vaste (16.12.2026): picker ei suorita raskasta suodatusta ennen piirtoa; audit-render mittaa vasteen */
+      { const LJ3 = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), AR3 = fs.readFileSync(path.join(ROOT, "scripts/audit-render.mjs"), "utf8");
+        if (!/function afterPaint\(fn\) \{ requestAnimationFrame\(function \(\) \{ setTimeout\(fn, 0\)/.test(LJ3) || !LJ3.includes("function listSoon(") || !LJ3.includes("function pkModels(sel, direct) { afterPaint(")) fail("listings.js: OK-napin viivästetty suodatus (afterPaint / listSoon) puuttuu", 0);
+        if (/function pkApply\([^)]*\) \{[^}]*\blist\(\)/.test(LJ3)) fail("listings.js: pkApply ajaa list():in synkronisesti OK-napin painalluksessa", 0);
+        if (!AR3.includes("okVasteMs")) fail("audit-render.mjs: OK-napin vastemittaus (okVasteMs) puuttuu", 0); }
       { const AR = fs.readFileSync(path.join(ROOT, "scripts/audit-render.mjs"), "utf8"); if (!AR.includes("kokoDataEnnenPiirtoa") || !AR.includes("Math.max(ajat.fcp, 300)")) fail("audit-render.mjs: FCP/300 ms -tarkistus puuttuu", 0); }
       { const E2 = await import("./etusivu.mjs"); const lt = E2.luettelo([{ make: "Audi", model: "A4", fuel: "Bensiini", year: 2010, body: "Sedan" }, { make: "BMW", model: "3 Series", year: 2015 }, { make: "Tesla", model: "", year: 2020 }]);
         if (lt.mm.BMW[0] !== "BMW 3 Series" || !lt.mm.Tesla || lt.mm.Audi[0] !== "A4" || lt.yr[0] !== 2010 || lt.yr[1] !== 2020 || lt.fu[0] !== "Bensiini") fail("etusivu.mjs luettelo väärin", lt);

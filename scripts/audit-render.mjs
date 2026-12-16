@@ -58,6 +58,17 @@ else {
         const im = await p.$$eval(`${pg.kortit} .ph img`, (is) => is.filter((i) => i.getAttribute("src")).map((i) => ({ ok: i.complete && i.naturalWidth > 0, vis: i.getBoundingClientRect().top < innerHeight * 2 })));
         const nak = im.filter((x) => x.vis); r.kuviaNakyvissa = nak.length; r.kuviaRikki = nak.filter((x) => !x.ok).length;
       }
+      /* OK-napin vaste (16.12.2026): Merkki-valikon OK -> valikko pois seuraavaan ruutuun (Event Timing: klikkauksesta seuraavaan piirtoon). Raja 200 ms hidastetulla suorittimella; ei muuta mitään pysyvästi. */
+      if (pg.nimi === "Autot") {
+        try {
+          await p.evaluate(() => { window.__okEv = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__okEv.push(e.duration); }).observe({ type: "event", durationThreshold: 16 }); } catch (e) {} });
+          await p.locator('.bar .cb[data-k="make"] .pk-open').first().click({ force: true }); await p.waitForSelector(".vpk", { timeout: 5000 });
+          await p.locator(".vpk-n").nth(1).click(); await p.evaluate(() => { window.__okEv.length = 0; });
+          await p.locator(".vpk-ok").click(); await p.waitForTimeout(1500);
+          const ev = await p.evaluate(() => window.__okEv.slice()); r.okVasteMs = ev.length ? Math.round(Math.max.apply(null, ev)) : 0;
+          if (await p.locator(".vpk").count()) { await p.locator(".vpk-ok").click(); await p.waitForTimeout(500); }
+        } catch (e) { r.okVasteVirhe = String(e.message).slice(0, 100); }
+      }
       r.ylivuoto = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       const m = await p.evaluate(() => window.__m || {}); r.cls = Math.round((m.cls || 0) * 1000) / 1000; r.lcpMs = Math.round(m.lcp || 0); r.siirtoKt = Math.round(tavut / 1024);
       /* Kevyt etusivu + taustalämmitys (Patrik 16.12.2026): koko data/listings.json ei saa alkaa latautua ennen ensimmäistä piirtoa
