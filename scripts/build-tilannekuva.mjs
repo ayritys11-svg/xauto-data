@@ -1,5 +1,6 @@
 // Rakentaa tilannekuva.html:n staattisesti: kaikki sisältö on valmiina HTML:ssä (ei JavaScriptiä, ei "Ladataan..."-tekstiä),
 // jotta ihmiset ja ulkoiset lukijat/agentit näkevät sen heti. Ajo: node scripts/build-tilannekuva.mjs  (tai --check)
+// Kirjoittaa myös kevyen TILANNE.md:n repon juureen (max ~5 000 merkkiä; neuvonantaja lukee sen raw.githubusercontent.com-osoitteesta).
 // Lukee vain: repon juuren .md-tiedostot, config/settings.json, config/rates.json, data/report-config.json ja `git log -n 25`.
 // Ei salaisuuksia eikä isoja data/-tiedostoja. Uusi julkinen asetustiedosto lisätään ASETUKSET-listaan.
 import fs from "node:fs";
@@ -9,6 +10,9 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "tilannekuva.html");
+const OUT_MD = path.join(ROOT, "TILANNE.md");
+const MD_MAX = 5000; // TILANNE.md:n merkkiraja
+const BOTTI = /^Päivitä tilannekuva/; // botin oma commit: ei näy commit-listoissa (muuten lista muuttuisi jokaisella ajolla)
 const REPO = "ayritys11-svg/xauto-data";
 const ENSIN = ["CLAUDE.md", "KARTTA.md", "TUOMIOISTUIN.md", "README.md"]; // järjestys; muut juuren .md-tiedostot perään aakkosjärjestyksessä
 const ASETUKSET = ["config/settings.json", "config/rates.json", "data/report-config.json"];
@@ -18,15 +22,16 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const slug = (p) => "f-" + p.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
 
 export function tiedostot() {
-  const md = fs.readdirSync(ROOT).filter((f) => f.endsWith(".md") && fs.statSync(path.join(ROOT, f)).isFile());
+  const md = fs.readdirSync(ROOT).filter((f) => f.endsWith(".md") && f !== "TILANNE.md" && fs.statSync(path.join(ROOT, f)).isFile());
   const lista = [...ENSIN.filter((f) => md.includes(f)), ...md.filter((f) => !ENSIN.includes(f)).sort()];
   return [...lista, ...ASETUKSET.filter((f) => fs.existsSync(path.join(ROOT, f)))];
 }
 
 export function commitit() {
   try {
-    const out = execFileSync("git", ["log", "-n", "25", "--format=%H%x1f%cI%x1f%an%x1f%s"], { cwd: ROOT, encoding: "utf8" });
-    return out.split("\n").filter(Boolean).map((l) => { const [sha, aika, tekija, viesti] = l.split("\x1f"); return { sha, aika, tekija, viesti }; });
+    const out = execFileSync("git", ["log", "-n", "80", "--format=%H%x1f%cI%x1f%an%x1f%s"], { cwd: ROOT, encoding: "utf8" });
+    return out.split("\n").filter(Boolean).map((l) => { const [sha, aika, tekija, viesti] = l.split("\x1f"); return { sha, aika, tekija, viesti }; })
+      .filter((c) => !BOTTI.test(c.viesti)).slice(0, 25);
   } catch { return []; }
 }
 
@@ -51,6 +56,7 @@ export function rakenna() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="30">
 <title>Xauto-data tilannekuva</title>
 <!-- TÄMÄ TIEDOSTO ON GENEROITU: scripts/build-tilannekuva.mjs. Älä muokkaa käsin, aja skripti (CLAUDE.md kohta 7). -->
 <style>
@@ -64,7 +70,7 @@ td.sha{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}.src
 </head>
 <body>
 <h1>Xauto-data tilannekuva</h1>
-<div class="meta">Tilanne: viimeisin commit ${esc(tila)} (Suomen aika). Sivu on rakennettu valmiiksi, ja päivittyy automaattisesti kun .md-tiedostot, asetukset tai tämä skripti muuttuvat mainissa. Repo: <a href="https://github.com/${REPO}">github.com/${REPO}</a></div>
+<div class="meta">Tilanne: viimeisin commit ${esc(tila)} (Suomen aika). Sivu on rakennettu valmiiksi, selain lataa sen uudelleen 30 sekunnin välein, ja sisältö päivittyy kun .md-tiedostot, asetukset tai tämä skripti muuttuvat mainissa. Repo: <a href="https://github.com/${REPO}">github.com/${REPO}</a></div>
 <div class="toc">
 ${toc}
 </div>
@@ -81,6 +87,53 @@ ${osiot}
 `;
 }
 
+const lue = (p) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8")); } catch { return null; } };
+const onOff = (v) => (v === false ? "POIS" : v === true ? "PÄÄLLÄ" : "ei tiedossa");
+const lyhyt = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+
+// TILANNE.md: kevyt selkokielinen tilannekuva (ei salaisuuksia: vain nimetyt julkiset asetukset, ei data/-tiedostoja).
+export function rakennaMd(nyt = new Date()) {
+  const cs = commitit();
+  const s = lue("config/settings.json") || {};
+  const rt = lue("config/rates.json") || {};
+  const rc = lue("data/report-config.json") || {};
+  const km = lue("config/kokonaismassa.json") || {};
+  const ro = lue("config/roro-mitat.json") || {};
+  const cp = lue("config/carspecs.json") || {};
+  const ab = lue("config/audit-bot.json") || {};
+  const hv = lue("data/hintavahti-config.json") || {};
+  const L = [];
+  L.push("# Xauto-data tilanne", "");
+  L.push(`Päivitetty: ${fi(nyt.toISOString())} (Suomen aika). Generoitu: \`node scripts/build-tilannekuva.mjs\`, älä muokkaa käsin.`);
+  L.push(cs.length ? `Viimeisin commit: **${fi(cs[0].aika)}** (${cs[0].sha.slice(0, 7)}).` : "Viimeisin commit: tuntematon.", "");
+  L.push("## 15 tuoreinta committia");
+  for (const c of cs.slice(0, 15)) L.push(`- ${fi(c.aika)} ${c.sha.slice(0, 7)} ${lyhyt(c.viesti.replace(/\s+/g, " "), 90)}`);
+  L.push("", "## Asetukset");
+  const kk = Object.keys(rt.kuukaudet || {}).sort().pop();
+  const ju = s.julkaisu || {};
+  L.push(`- Palvelumaksu ${s.palvelumaksu ?? "?"} €, huolinta ${s.huolinta ?? "?"} €, katsastus ja rekisteröinti ${s.katsastusJaRekisterointi ?? "?"} €, ALV ${s.alv != null ? s.alv * 100 : "?"} %`);
+  L.push(`- Julkaisusääntö: hinta <= vertailu × ${ju.hintaKerroin ?? "?"} tai alle ${ju.harvinainenRaja ?? "?"} kpl Suomessa; näytäKaikki ${onOff(s.naytaKaikki)}`);
+  L.push(`- USA-tulli 0 % alkuperätodistuksella: ${onOff(s.usAlkuperaEtuus)}; varakurssi USD→EUR ${s.usdEurFallback ?? "?"}`);
+  L.push(`- Tullin kuukausikurssi: ${kk ? `${kk} = ${rt.kuukaudet[kk].usd}` : "ei tallennettu"}`);
+  L.push(`- Historiaraportti: hinta ${rc.hinta ?? "?"} €, palvelin ${onOff(rc.paalla)}; hintavahti ${onOff(hv.paalla)}`);
+  L.push(`- CarSpecsAPI-haku ${onOff(cp.kaytossa)}; sivusto julkaistu (audit-botti) ${onOff(ab.sivustoJulkaistu)}`);
+  L.push("", "## Taulukot");
+  const tilat = {};
+  for (const v of Object.values(km.lahteet || {})) tilat[v.tila] = (tilat[v.tila] || 0) + 1;
+  L.push(`- Kokonaismassataulukko (config/kokonaismassa.json): ${Object.keys(km.mallit || {}).length} riviä; ${Object.entries(tilat).map(([t, n]) => `${t} ${n}`).join(", ") || "ei lähdetietoja"}`);
+  L.push(`- RoRo-mitat (config/roro-mitat.json): ${Array.isArray(ro.rivit) ? ro.rivit.length : Object.keys(ro.rivit || {}).length} riviä, tarkistettu: ${ro.tarkistettu ? "kyllä" : "ei"}`);
+  L.push("", "## Avoimet asiat");
+  const ev = Object.entries(km.lahteet || {}).filter(([, v]) => v.tila === "ei-vahvistettu").map(([k]) => k);
+  L.push(ev.length ? `- Kokonaismassa: ${ev.length} riviä on Clauden arvio ilman vahvistusta: ${lyhyt(ev.join(", "), 400)}` : "- Kokonaismassa: kaikki rivit vahvistettu.");
+  if (hv.paalla === false) L.push("- Hintavahti on koodattu mutta pois päältä (odottaa domainia, lähetysosoitetta ja tietosuojaselostetta).");
+  if (cp.kaytossa === false) L.push("- CarSpecsAPI on pois (ilmaistaso ei anna versiokohtaisia massoja).");
+  if (ab.sivustoJulkaistu === false) L.push("- Sivusto ei vielä julkaistu asiakkaille: domain, yhteystiedot ja ehdot puuttuvat.");
+  L.push("- Tarkemmat avoimet: Issue #44 (audit-botti) ja CLAUDE.md. Koko sisältö: tilannekuva.html.");
+  let out = L.join("\n") + "\n";
+  if (out.length > MD_MAX) out = out.slice(0, MD_MAX - 40).replace(/\n[^\n]*$/, "") + "\n(katkaistu)\n";
+  return out;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const html = rakenna();
   if (/Ladataan/.test(html.replace(/<pre>[\s\S]*?<\/pre>/g, ""))) { console.error("Sivulle jäi 'Ladataan'-teksti."); process.exit(1); }
@@ -88,10 +141,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     // Tarkistaa vain rakenteen (commit-loki muuttuu jokaisella commitilla, joten sitä ei verrata).
     const need = ["CLAUDE.md", "KARTTA.md", "README.md", "config/settings.json"];
     const puuttuu = need.filter((p) => !html.includes(`id="${slug(p)}"`));
-    if (puuttuu.length || html.includes("<script")) { console.error("tilannekuva: rakenne virheellinen", puuttuu); process.exit(1); }
-    console.log("OK: tilannekuva rakentuu (" + tiedostot().length + " tiedostoa).");
+    const md = rakennaMd();
+    if (md.length > MD_MAX || !/Viimeisin commit/.test(md) || /(api[_-]?key|secret|token|password)\s*[:=]/i.test(md)) { console.error("tilannekuva: TILANNE.md virheellinen"); process.exit(1); }
+    if (puuttuu.length || html.includes("<script") || !html.includes('<meta http-equiv="refresh" content="30">')) { console.error("tilannekuva: rakenne virheellinen", puuttuu); process.exit(1); }
+    console.log("OK: tilannekuva rakentuu (" + tiedostot().length + " tiedostoa, TILANNE.md " + md.length + " merkkiä).");
   } else {
     fs.writeFileSync(OUT, html);
+    const md = rakennaMd();
+    fs.writeFileSync(OUT_MD, md);
+    console.log("Kirjoitettu TILANNE.md (" + md.length + " merkkiä).");
     console.log("Kirjoitettu tilannekuva.html (" + html.length + " merkkiä, " + tiedostot().length + " tiedostoa).");
   }
 }
