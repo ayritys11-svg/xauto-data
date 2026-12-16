@@ -43,7 +43,7 @@ const DEF = {
   hintaRajat: [0, 5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000],
   muistiPaivaa: 30,
   yksittaisetMaxAjo: 1500,
-  taydennysMaxAjo: 800, // 15.12.2026: muistissa olevien ilmoitusten kuvaus / varusteet / mittarilukema täydennetään getItem-kutsulla (kiintiö yhteinen yksittaisetMaxAjo)
+  taydennysMaxAjo: 800, // (käyttää vain uusien ilmoitusten haun jälkeen jäävää kiintiötä) 15.12.2026: muistissa olevien ilmoitusten kuvaus / varusteet / mittarilukema täydennetään getItem-kutsulla (kiintiö yhteinen yksittaisetMaxAjo)
 };
 export const MUISTI_VERSIO = 2; // d.k: 2 = sisältää kuvauksen (desc), varusteet (ft/fv) ja otsikon (ot)
 const CAP = 9800; // Browse API palauttaa enintään 10 000 tulosta yhdelle haulle (offset 0–9 999)
@@ -340,18 +340,6 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
       }
       todo.push(iid);
     }
-    // Muistirivien täydennys (kuvaus, varusteet, mittarilukema tekstistä): getItem yksi kerrallaan, kiintiö yhteinen yksittaisetMaxAjo
-    if (!sample) {
-      for (const { iid, idx } of taydenna) {
-        const it = await call("item", BASE + "item/" + encodeURIComponent(iid));
-        if (!it) { if (stop) break; continue; }
-        const d = mapDetail(it, cfg, S);
-        if (d.x) { MEM[iid] = { t: day, x: d.x }; drop(d.x); res.rows[idx] = null; res.stats.taydennetty = (res.stats.taydennetty || 0) + 1; continue; }
-        if (allowSt && d.state && !allowSt.has(d.state)) { MEM[iid] = { t: day, x: "osavaltio" }; drop("osavaltio"); res.rows[idx] = null; continue; }
-        MEM[iid] = { t: day, d }; res.rows[idx] = toRow(iid, d, seen.get(iid).sum, seen.get(iid).es); res.stats.taydennetty = (res.stats.taydennetty || 0) + 1;
-      }
-      res.rows = res.rows.filter(Boolean);
-    }
     // Uusien ilmoitusten tiedot: getItems (20 / kutsu). eBay rajaa getItemsin erikseen haettavaksi oikeudeksi (403 Access denied,
     // todettu 7.12.2026 tuotantoavaimilla) → silloin getItem yksi kerrallaan (sama 5 000 / vrk -kiintiö kuin haulla).
     const use = (iid, it) => {
@@ -380,6 +368,20 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
         else res.pending.add(iid);
       }
       if (sample && res.rows.length >= sample) break;
+    }
+    // Muistirivien täydennys (kuvaus, varusteet, mittarilukema tekstistä): getItem yksi kerrallaan. ETUSIJA (Patrik 16.12.2026): uusien ilmoitusten tietojen haku
+    // (yllä) ajetaan aina ensin, joten täydennys käyttää vain sen jälkeen jäljelle jäävää ajon (yksittaisetMaxAjo) ja vuorokauden (hakuKutsujaMaxVrk) kiintiötä
+    // (`call` tarkistaa molemmat). Uusi auto ei jää hakematta täydennyksen takia.
+    if (!sample) {
+      for (const { iid, idx } of taydenna) {
+        const it = await call("item", BASE + "item/" + encodeURIComponent(iid));
+        if (!it) { if (stop) break; continue; }
+        const d = mapDetail(it, cfg, S);
+        if (d.x) { MEM[iid] = { t: day, x: d.x }; drop(d.x); res.rows[idx] = null; res.stats.taydennetty = (res.stats.taydennetty || 0) + 1; continue; }
+        if (allowSt && d.state && !allowSt.has(d.state)) { MEM[iid] = { t: day, x: "osavaltio" }; drop("osavaltio"); res.rows[idx] = null; continue; }
+        MEM[iid] = { t: day, d }; res.rows[idx] = toRow(iid, d, seen.get(iid).sum, seen.get(iid).es); res.stats.taydennetty = (res.stats.taydennetty || 0) + 1;
+      }
+      res.rows = res.rows.filter(Boolean);
     }
     if (sample) res.rows = res.rows.slice(0, sample);
     res.ok = !stop;

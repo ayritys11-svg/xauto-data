@@ -1039,7 +1039,13 @@ for (const c of cars) delete c._euKey;
     }
   }
   // eBay ilman Clean Title -rajausta (Patrik 11.12.2026): Rebuilt / Salvage / Flood -autoa ei verrata ehjän auton Suomen hintaan
-  for (const c of cars) if (c.titleStatus && /salvage|rebuil|flood|lemon/i.test(c.titleStatus)) {
+  // Facebook (Patrik 16.12.2026): title-tila kentästä fb.title tai ilmoitustekstistä ("rebuilt title", "salvage title"); tallennetaan titleStatus-kenttään, jotta sivun vauriovaroitus näkyy samoin kuin eBayssä
+  for (const c of cars) if (!c.titleStatus && c.src === "fb") {
+    const ft = c.fb && c.fb.title, tx = String((FBX[c.vin] && FBX[c.vin].d) || "") + " " + String(c.title || "");
+    if (ft && /salvage|rebuil|reconstruct/i.test(ft)) c.titleStatus = /salvage/i.test(ft) ? "Salvage" : "Rebuilt";
+    else if (/\b(salvage|rebuilt|reconstructed)\s+title\b|\b(salvage|rebuilt)\b/i.test(tx)) c.titleStatus = /salvage/i.test(tx) ? "Salvage" : "Rebuilt";
+  }
+  for (const c of cars) if (c.titleStatus && /salvage|rebuil|flood|lemon|reconstruct/i.test(c.titleStatus)) {
     c.noCompare = true; c.fiPrice = null; c.saving = null; c.savingPct = null; c.sure = false;
     c.warnings = [...new Set([...(c.warnings || []), "Autolla on USA:ssa " + c.titleStatus + " -title (vaurioitunut tai korjattu). Suomen hintaan ei verrata, ja kunto ja korjaukset tarkistetaan ennen ostoa."])].slice(0, 4);
   }

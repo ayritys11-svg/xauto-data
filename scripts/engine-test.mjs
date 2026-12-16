@@ -777,5 +777,16 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (/vaurio/i.test(fs.readFileSync(path.join(ROOT, "scripts/price.mjs"), "utf8"))) fail("price.mjs ei saa käyttää vaurio-tunnistusta (vain näyttö)", 0);
   console.log("OK: vaurio- / projekti- / Rebuilt-varoitus (kortti + avattu ilmoitus)");
 }
+// Facebook: Rebuilt / Salvage sallittu, romut pois; eBay: uudet ilmoitukset ennen täydennystä (Patrik 16.12.2026)
+{
+  const FBJ = fs.readFileSync(path.join(ROOT, "tools/fetch-fbmp.mjs"), "utf8"), EBJ = fs.readFileSync(path.join(ROOT, "scripts/ebay-fetcher.mjs"), "utf8"), FLJ = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8");
+  const rs = FBJ.slice(FBJ.indexOf("function reason(c)"), FBJ.indexOf("// Haut"));
+  if (/salvage\|rebuilt|salvage title|rebuilt title/.test(rs.replace(/rebuil\|salvage\|reconstruct/, ""))) fail("fetch-fbmp.mjs: Rebuilt / Salvage ei saa hylätä", 0);
+  if (!/SCRAP_FB\s*=\s*\/.*junk.*parts only.*certificate of destruction.*non-\?repairable/.test(FBJ) || !/SCRAP_FB\.test\(c\.titleStatus\)/.test(rs)) fail("fetch-fbmp.mjs: romut (junk, parts only, certificate of destruction, non-repairable) pitää hylätä", 0);
+  if (!/c\.src === "fb"[\s\S]{0,400}c\.titleStatus = /.test(FLJ)) fail("fetch-listings.mjs: FB-auton titleStatus puuttuu (vauriovaroitus + noCompare)", 0);
+  const tiIx = EBJ.indexOf("for (let i = 0; i < todo.length; i += 20)"), tdIx = EBJ.indexOf("for (const { iid, idx } of taydenna)");
+  if (tiIx < 0 || tdIx < 0 || tdIx < tiIx) fail("ebay-fetcher.mjs: uusien ilmoitusten haku pitää ajaa ennen täydennystä", [tiIx, tdIx]);
+  console.log("OK: FB Rebuilt / Salvage sallittu, romut pois; eBay uudet ennen täydennystä");
+}
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");
