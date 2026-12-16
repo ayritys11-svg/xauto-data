@@ -1,10 +1,15 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.00 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 9.57** (980498e).
+Päivitetty: 16.12.2026 klo 10.02 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.00** (3562e31).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 10.00 3562e31 Yhdistä main tilan säilymisen haaraan
+- 16.12.2026 klo 10.00 2647438 Merge pull request #77 from ayritys11-svg/kokonaismassa-viimeiset-9
+- 16.12.2026 klo 9.59 7ae88c4 Merge remote-tracking branch 'origin/main' into kokonaismassa-viimeiset-9
+- 16.12.2026 klo 9.58 b05708a Kokonaismassa: viimeiset 9 Clauden arviota Patrikin antamilla GVWR-haarukoilla
 - 16.12.2026 klo 9.57 980498e Säilytä avattu ilmoitus, listan sivu, suodattimet ja vierityskohta päivityksessä
+- 16.12.2026 klo 9.56 c0aedbd Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 9.54 f715b94 Merge pull request #75 from ayritys11-svg/tilannekuva-tilanne-md
 - 16.12.2026 klo 9.53 5e42e97 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 9.52 0ef370f Tilannekuva: 30 s meta refresh ja TILANNE.md
@@ -14,11 +19,6 @@ Viimeisin commit: **16.12.2026 klo 9.57** (980498e).
 - 16.12.2026 klo 9.48 2d0ab64 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 9.47 f76a547 Kokonaismassa: Patrikin GVWR-haarukat (Tacoma ≤2004, Viper, Fusion, RAV4, Tahoe, Titan, T…
 - 16.12.2026 klo 9.47 babc191 Yhdistä main PR 73:een
-- 16.12.2026 klo 9.46 1229262 S-13 UTM-mittaus ja S-19 kuvien alt-tekstit
-- 16.12.2026 klo 9.43 3976ff7 Merge pull request #72 from ayritys11-svg/kokonaismassa-4-rivia
-- 16.12.2026 klo 9.43 0b61b10 Kokonaismassataulukko: 4 riviä Patrikin antamilla GVWR-haarukoilla
-- 16.12.2026 klo 9.38 8e1b450 Merge pull request #71 from ayritys11-svg/data/merkit-vin
-- 16.12.2026 klo 9.37 9619d05 Data: merkki ja otsikko 8 merkittömälle eBay-autolle (McLaren, Ferrari, Jaguar)
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
