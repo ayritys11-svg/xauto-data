@@ -1,9 +1,13 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.42 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.42** (667936e).
+Päivitetty: 16.12.2026 klo 10.48 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.48** (7c74e9b).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 10.48 7c74e9b Merge pull request #87 from ayritys11-svg/claude/codeql-high-korjaukset
+- 16.12.2026 klo 10.47 2452214 Korjaa CodeQL High -löydökset (URL-tarkistus, HTML-siivous, tmp-hakemisto, Python-tiedost…
+- 16.12.2026 klo 10.44 d84d8a0 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
+- 16.12.2026 klo 10.43 3a6650b Facebook Marketplace -autot 2026-12-16 [skip ci]
 - 16.12.2026 klo 10.42 667936e Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.39 64ccd35 Merge pull request #86 from ayritys11-svg/fb-rebuilt-ebay-kiintio
 - 16.12.2026 klo 10.39 35fd532 FB: Rebuilt/Salvage sallittu, eBay: uudet ilmoitukset ennen täydennystä
@@ -15,10 +19,6 @@ Viimeisin commit: **16.12.2026 klo 10.42** (667936e).
 - 16.12.2026 klo 10.13 7443625 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.10 60b7984 Merge pull request #79 from ayritys11-svg/tuomioistuin-tilannekuvaan
 - 16.12.2026 klo 10.09 95b5150 Yhdistä main (generoidut tiedostot mainin versiolla, tilannekuva.yml rakentaa ne)
-- 16.12.2026 klo 10.09 b485c68 Merge pull request #78 from ayritys11-svg/claude/audit-laajennus-codeql
-- 16.12.2026 klo 10.08 6e25b80 Yhdistä main
-- 16.12.2026 klo 10.08 5e8364b Yhdistä main ja luo tilannekuva uudelleen
-- 16.12.2026 klo 10.07 6af4526 Ilmoitukset päivitetty 2026-12-16
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 10.42 Hintavahti: käynnissä (2 s)
-- 16.12.2026 klo 10.42 Kuvien rajaus: pending (1 s)
-- 16.12.2026 klo 10.42 Tilannekuva: käynnissä (3 s)
-- 16.12.2026 klo 10.42 pages build and deployment: käynnissä (5 s)
-- 16.12.2026 klo 10.39 pages build and deployment: onnistui (54 s)
-- 16.12.2026 klo 10.39 Facebook Marketplace -autot: käynnissä (3 s)
-- 16.12.2026 klo 10.39 Autoilmoitukset: onnistui (2 min 47 s)
-- 16.12.2026 klo 10.39 CodeQL: onnistui (1 min 32 s)
-- 16.12.2026 klo 10.39 Tilannekuva: onnistui (23 s)
-- 16.12.2026 klo 10.39 pages build and deployment: peruttu (29 s)
+- 16.12.2026 klo 10.48 Veron verotusarvot: käynnissä (3 s)
+- 16.12.2026 klo 10.48 Julkaise sivustolle: käynnissä (4 s)
+- 16.12.2026 klo 10.48 CodeQL: käynnissä (4 s)
+- 16.12.2026 klo 10.48 Autoilmoitukset: käynnissä (4 s)
+- 16.12.2026 klo 10.48 Kuvien rajaus: pending (1 s)
+- 16.12.2026 klo 10.48 jsDelivr @main -päivitys: käynnissä (4 s)
+- 16.12.2026 klo 10.48 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 10.48 pages build and deployment: käynnissä (5 s)
+- 16.12.2026 klo 10.47 PR-testit: onnistui (23 s)
+- 16.12.2026 klo 10.47 CodeQL: käynnissä (4 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
