@@ -134,7 +134,7 @@
       2050
     ],
     "HONDA|CIVIC": [
-      1770,
+      1725,
       1860
     ],
     "NISSAN|ALTIMA": [
@@ -226,7 +226,7 @@
       2800
     ],
     "TOYOTA|LAND CRUISER": [
-      3200,
+      3100,
       3350
     ],
     "HONDA|CR-V": [
@@ -338,8 +338,8 @@
       2720
     ],
     "GMC|CANYON": [
-      2590,
-      2720
+      2500,
+      2850
     ],
     "FORD|RANGER|2019-": [
       2720,
@@ -396,6 +396,10 @@
     "TOYOTA|TACOMA|-2004": [
       2100,
       2400
+    ],
+    "MINI|COOPER": [
+      1565,
+      1725
     ]
   },
   "oletus": {
@@ -781,14 +785,10 @@
       "tark": "2026-12-16"
     },
     "HONDA|CIVIC": {
-      "src": "NHTSA/EPA",
-      "tila": "vahvistettu-luokka",
-      "luokka": [
-        "1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)",
-        "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
-      ],
-      "vin": 4,
-      "epa": "uskottava",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
+      "luokka": [],
+      "vin": 0,
       "tark": "2026-12-16"
     },
     "NISSAN|ALTIMA": {
@@ -1009,13 +1009,10 @@
       "tark": "2026-12-16"
     },
     "TOYOTA|LAND CRUISER": {
-      "src": "ristiriita (ei muutettu)",
-      "tila": "ristiriita-ei-muutettu",
-      "luokka": [
-        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
-      ],
-      "vin": 1,
-      "epa": "uskottava",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
+      "luokka": [],
+      "vin": 0,
       "tark": "2026-12-16"
     },
     "HONDA|CR-V": {
@@ -1289,13 +1286,10 @@
       "tark": "2026-12-16"
     },
     "GMC|CANYON": {
-      "src": "ristiriita (ei muutettu)",
-      "tila": "ristiriita-ei-muutettu",
-      "luokka": [
-        "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
-      ],
-      "vin": 1,
-      "epa": "uskottava",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
+      "luokka": [],
+      "vin": 0,
       "tark": "2026-12-16"
     },
     "FORD|RANGER|2019-": {
@@ -1427,7 +1421,14 @@
       ],
       "vin": 1,
       "tark": "2026-12-16"
+    },
+    "MINI|COOPER": {
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
+      "luokka": [],
+      "vin": 0,
+      "tark": "2026-12-16"
     }
   },
-  "_lahteet": "Tarkistus 2026-12-16 (tools/verify-gvwr.mjs): lahteet[avain] kertoo, mihin rivi perustuu. tila vahvistettu-luokka = väli mahtuu NHTSA vPIC:n GVWR-luokkien kaistaan (luokka on painoväli, EI tyyppikilven tarkka luku); rajattu/korvattu = ristiriitainen väli korjattu luokkaan; ei-vahvistettu = ei NHTSA-luokkaa saatavilla, arvo on edelleen Clauden arvio. EPA-testipaino on vain uskottavuustarkistus."
+  "_lahteet": "Tarkistus 2026-12-16 (tools/verify-gvwr.mjs): lahteet[avain] kertoo, mihin rivi perustuu. tila vahvistettu-luokka = väli mahtuu NHTSA vPIC:n GVWR-luokkien kaistaan (luokka on painoväli, EI tyyppikilven tarkka luku); rajattu/korvattu = ristiriitainen väli korjattu luokkaan; ei-vahvistettu = ei NHTSA-luokkaa saatavilla, arvo on edelleen Clauden arvio. EPA-testipaino on vain uskottavuustarkistus. 16.12.2026: neljä viimeistä riviä (Land Cruiser, GMC Canyon, Honda Civic, MINI Cooper) päivitetty Patrikin antamilla GVWR-haarukoilla; tila vahvistettu-patrik, lähde 'Patrikin antama' (Claude ei ole tarkistanut valmistajalta). MINI|COOPER lisättiin uutena rivinä (F56, vPIC-malli Cooper), koska taulukossa ei ollut MINI-riviä."
 }

@@ -86,6 +86,8 @@ if (NET) {
 const report = { at: today, verkko: NET, rivit: [], yhteenveto: {} };
 const out = JSON.parse(JSON.stringify(T)); out.lahteet = { ...(T.lahteet || {}) };
 for (const [k, range] of rows) {
+  // Patrikin antamat haarukat (16.12.2026) ovat voimassa: työkalu ei kirjoita niitä yli eikä rajaa niitä
+  if (T.lahteet && T.lahteet[k] && T.lahteet[k].src === "Patrikin antama") { report.rivit.push({ avain: k, vanha: range, uusi: range, tila: "vahvistettu-patrik", vin: 0, luokkia: 0, luokat: [], epaAjopaino: null, epa: null }); continue; }
   const vins = byRow.get(k), cls = [], names = new Set();
   for (const v of vins) { const g = (VC[v] && VC[v].GVWR) || NEW[v], r = gvwrRange(g); if (r && r[1] < 99999) { cls.push(r); names.add(String(g).replace(/^Class\s+/i, "").slice(0, 60)); } }
   // EPA: ajopaino ≈ (testipaino − 300 lb) kg:ksi, mallin kaikki rivit taulukon vuosirajan sisällä
