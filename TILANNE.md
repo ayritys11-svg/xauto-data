@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 15.17 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 15.16** (45c36f5).
+Päivitetty: 16.12.2026 klo 15.18 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 15.17** (5064a27).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 15.17 5064a27 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 15.16 45c36f5 Merge pull request #97 from ayritys11-svg/claude/vanha-autovero-selite
 - 16.12.2026 klo 15.15 c3e6c39 Selkokielinen selite ennen 1.1.2008 autojen korkealle autoveroprosentille
 - 16.12.2026 klo 15.14 fcaa90a Ilmoitukset päivitetty 2026-12-16
@@ -18,7 +19,6 @@ Viimeisin commit: **16.12.2026 klo 15.16** (45c36f5).
 - 16.12.2026 klo 13.56 caf3bb5 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 13.53 c3ce16a Merge pull request #94 from ayritys11-svg/hotfix-suodatinpalkki
 - 16.12.2026 klo 13.52 936fbdb Hätäkorjaus: etusivun hakupalkki ja valikot heti kevyestä merkki/malli-luettelosta (PR 93…
-- 16.12.2026 klo 13.35 7cdf29a Ilmoitukset päivitetty 2026-12-16
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 15.16 Autoilmoitukset: pending (1 s)
+- 16.12.2026 klo 15.17 Hintavahti: käynnissä (3 s)
+- 16.12.2026 klo 15.17 Kuvien rajaus: pending (1 s)
+- 16.12.2026 klo 15.17 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 15.17 pages build and deployment: käynnissä (9 s)
+- 16.12.2026 klo 15.17 pages build and deployment: peruttu (43 s)
+- 16.12.2026 klo 15.16 Autoilmoitukset: käynnissä (1 min 7 s)
 - 16.12.2026 klo 15.16 CodeQL: käynnissä (4 s)
-- 16.12.2026 klo 15.16 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 15.16 Tilannekuva: onnistui (26 s)
 - 16.12.2026 klo 15.16 Julkaise sivustolle: käynnissä (4 s)
 - 16.12.2026 klo 15.16 jsDelivr @main -päivitys: käynnissä (8 s)
-- 16.12.2026 klo 15.16 pages build and deployment: käynnissä (5 s)
-- 16.12.2026 klo 15.16 CodeQL: käynnissä (3 s)
-- 16.12.2026 klo 15.16 PR-testit: onnistui (17 s)
-- 16.12.2026 klo 15.14 pages build and deployment: onnistui (55 s)
-- 16.12.2026 klo 15.14 Hintavahti: onnistui (18 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
