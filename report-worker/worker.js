@@ -121,10 +121,43 @@ async function fulfil(env, session) {
   return tok;
 }
 
+// Wayke.se-haku (EU-verrokit, scripts/eu-market.mjs). Suojattu jaetulla salaisuudella (WAYKE_SECRET, otsake x-wayke-secret).
+// Vain julkinen hakusivu /sok/<merkki>/<malli>/<vuosi>, robots.txt luetaan ja noudatetaan, tunnistautuva User-Agent
+// (ei selaimeksi tekeytymistä), tulos välimuistiin KV:hen 24 h. Ei estojen kiertoa: jos Wayke palauttaa 403/429, se välitetään sellaisenaan.
+const WAYKE_UA = "Mozilla/5.0 (compatible; xauto-data/1.0; +https://github.com/ayritys11-svg/xauto-data)";
+const WAYKE_H = { "user-agent": WAYKE_UA, accept: "text/html,application/xhtml+xml,application/json", "accept-language": "sv-SE,sv;q=0.9,en;q=0.8" };
+const jsonRes = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+function waykeRobotsAllows(txt, pathname) { // yksinkertainen: User-agent * -ryhmän Allow/Disallow, pisin sääntö voittaa
+  let ua = false, best = null;
+  for (const raw of String(txt || "").split(/\r?\n/)) {
+    const l = raw.replace(/#.*/, "").trim(); const m = l.match(/^([a-z-]+)\s*:\s*(.*)$/i); if (!m) continue;
+    const k = m[1].toLowerCase(), v = m[2].trim();
+    if (k === "user-agent") ua = v === "*" || /xauto/i.test(v);
+    else if (ua && (k === "allow" || k === "disallow") && v && pathname.startsWith(v) && (!best || v.length > best.len || (v.length === best.len && k === "allow"))) best = { len: v.length, allow: k === "allow" };
+  }
+  return !best || best.allow;
+}
+async function wayke(req, env, u) {
+  if (!env.WAYKE_SECRET || req.headers.get("x-wayke-secret") !== env.WAYKE_SECRET) return new Response("forbidden", { status: 403 });
+  const path = (u.searchParams.get("path") || "").toLowerCase();
+  if (!/^[a-z0-9-]{1,40}\/[a-z0-9-]{1,40}\/(19|20)\d\d$/.test(path)) return jsonRes({ status: 400, text: "", via: "worker", err: "bad path" }, 400);
+  const key = "wayke:" + path, hit = await env.REPORTS.get(key, "json");
+  if (hit) return jsonRes({ ...hit, via: "worker (välimuisti)" });
+  let robots = await env.REPORTS.get("wayke-robots");
+  if (robots === null) { try { const r = await fetch("https://www.wayke.se/robots.txt", { headers: WAYKE_H }); robots = r.ok ? await r.text() : ""; await env.REPORTS.put("wayke-robots", robots, { expirationTtl: 86400 }); } catch (e) { robots = ""; } }
+  const sp = "/sok/" + path;
+  if (!waykeRobotsAllows(robots, sp)) return jsonRes({ status: 451, text: "", via: "worker", err: "robots.txt kieltää " + sp }, 200);
+  const r = await fetch("https://www.wayke.se" + sp, { headers: WAYKE_H });
+  const out = { status: r.status, text: r.ok ? (await r.text()).slice(0, 1500000) : "", server: r.headers.get("server") || "", via: "worker" };
+  if (r.ok || r.status === 404) await env.REPORTS.put(key, JSON.stringify({ status: out.status, text: out.text }), { expirationTtl: 86400 });
+  return jsonRes(out);
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname;
     try {
+      if (p === "/wayke") return await wayke(req, env, u);
       if (p.startsWith("/vahti")) { const r = await vahti(req, env, u, { hmac, page }); if (r) return r; }
       if (p === "/demo") { const dec = await decodeVin("WP0AB2A71JL142398"); return reportPage(env, normalize(await fetchProvider({ PROVIDER: "mock" }, "x"), dec), u.origin + "/demo", false); }
 

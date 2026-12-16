@@ -132,8 +132,22 @@ function makePageFetcher(W, log) {
     else return null;
     log("EU-verrokit: varapalvelu " + via + " HTTP " + (r && r.status)); return null;
   };
+  // Workerin kautta (report-worker /wayke, 16.12.2026): Cloudflaren IP, sama tunnistautuva UA ja robots.txt; salaisuus vain ympäristömuuttujista.
+  const WK = W.worker || {}, wUrl = (process.env.WAYKE_WORKER_URL || "").trim().replace(/\/$/, ""), wSec = (process.env.WAYKE_SECRET || "").trim();
+  let wOk = WK.kaytossa !== false && !!wUrl && !!wSec, wFail = 0;
+  const viaWorker = async (url) => {
+    const pth = new URL(url).pathname.replace(/^\/sok\//, "");
+    const r = await fetch(wUrl + "/wayke?path=" + encodeURIComponent(pth), { headers: { "x-wayke-secret": wSec }, signal: AbortSignal.timeout(T * 2) });
+    if (!r.ok) { log("EU-verrokit: Worker HTTP " + r.status); if (++wFail >= 2) wOk = false; return undefined; }
+    const j = await r.json();
+    if (j.status === 200) { wFail = 0; return { status: 200, text: j.text || "", via: j.via || "worker" }; }
+    if (j.status === 404) return { status: 200, text: "", via: "worker (404)" };
+    if (j.status === 451) { log("EU-verrokit: Worker: " + (j.err || "robots.txt kieltää")); return null; } // robots kieltää: ei suoraa hakuakaan
+    log("EU-verrokit: Wayke (Worker) HTTP " + j.status + " server=" + (j.server || "-")); if (++wFail >= 2) wOk = false; return undefined; // 403/429: ei kiertoa, suora haku varalla
+  };
   return async (url) => {
     let st = 0;
+    if (wOk) { try { const w = await viaWorker(url); if (w !== undefined) return w; } catch (e) { log("EU-verrokit: Worker-haku epäonnistui:", e.message); if (++wFail >= 2) wOk = false; } }
     if (direct) {
       try {
         if (robots === null) { // robots.txt kerran ajossa
@@ -343,6 +357,17 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       if (calls.filter((c) => /\/sok\//.test(c[0])).length !== 2) fail("Wayke: 2 estoa lopettaa suoran haun", calls.map((c) => c[0]));
       if (!/^Mozilla\/5\.0 \(compatible; xauto-data/.test(calls[1][1]["User-Agent"]) || /Chrome|Safari\//.test(calls[1][1]["User-Agent"])) fail("Wayke: tunnistautuva User-Agent", calls[1][1]);
     } finally { globalThis.fetch = realFetch; } }
+  // Worker-reitti (16.12.2026): haku kulkee Workerin /wayke-reitin kautta salaisuusotsakkeella; Workerin 403 → suora haku varalla (ei kiertoa); ilman ympäristömuuttujia ei Workeria
+  { const calls = []; const realFetch = globalThis.fetch; process.env.WAYKE_WORKER_URL = "https://w.example/"; process.env.WAYKE_SECRET = "s3";
+    globalThis.fetch = async (u, o) => { calls.push([String(u), o && o.headers]); if (String(u).startsWith("https://w.example/wayke")) return new Response(JSON.stringify({ status: 200, text: "<html>ok</html>", via: "worker" }), { status: 200 }); return new Response("x", { status: 403 }); };
+    try { const pf = makePageFetcher({}, () => {}); const r = await pf("https://www.wayke.se/sok/ford/bronco/2021");
+      if (!r || r.text !== "<html>ok</html>" || calls.length !== 1 || calls[0][0] !== "https://w.example/wayke?path=ford%2Fbronco%2F2021" || calls[0][1]["x-wayke-secret"] !== "s3") fail("Worker-reitti", calls);
+      calls.length = 0; globalThis.fetch = async (u, o) => { calls.push(String(u)); return new Response("no", { status: 403 }); };
+      const pf2 = makePageFetcher({}, () => {}); await pf2("https://www.wayke.se/sok/ford/bronco/2021"); await pf2("https://www.wayke.se/sok/ford/bronco/2022"); await pf2("https://www.wayke.se/sok/ford/bronco/2023");
+      if (calls.filter((c) => c.startsWith("https://w.example")).length !== 2 || calls.some((c) => /scrapfly|scrapingbee|firecrawl/.test(c))) fail("Worker 403: 2 yritystä, ei kiertoa", calls);
+      delete process.env.WAYKE_WORKER_URL; calls.length = 0; await makePageFetcher({}, () => {})("https://www.wayke.se/sok/ford/bronco/2021");
+      if (calls.some((c) => /w\.example/.test(c))) fail("ilman WAYKE_WORKER_URL ei Workeria", calls);
+    } finally { globalThis.fetch = realFetch; delete process.env.WAYKE_WORKER_URL; delete process.env.WAYKE_SECRET; } }
   console.log("OK: eu-market Wayke (", sew.n, "ilmoitusta, mediaani", sew.med, "€; 403 → ohitus; 2 mallia/ajo)");
   console.log("OK: eu-market (Saksa", de.n, "ilmoitusta, mediaani", de.med, "€; Ruotsi", se.med, "€; NL", nl.med, "€)");
 }
