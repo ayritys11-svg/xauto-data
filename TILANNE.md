@@ -1,9 +1,11 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.07 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.05** (e3644bd).
+Päivitetty: 16.12.2026 klo 10.08 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.07** (5a02aa0).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 10.07 5a02aa0 Yhdistä main
+- 16.12.2026 klo 10.05 5ec19e4 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.05 e3644bd Tilannekuvaan Tuomioistuin-raportti (Issue #44) ja viimeisimmät ajot
 - 16.12.2026 klo 10.02 28206b7 Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta
 - 16.12.2026 klo 10.02 442b812 Yhdistä main
@@ -17,8 +19,6 @@ Viimeisin commit: **16.12.2026 klo 10.05** (e3644bd).
 - 16.12.2026 klo 9.54 f715b94 Merge pull request #75 from ayritys11-svg/tilannekuva-tilanne-md
 - 16.12.2026 klo 9.53 5e42e97 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 9.52 0ef370f Tilannekuva: 30 s meta refresh ja TILANNE.md
-- 16.12.2026 klo 9.50 d51458e Merge pull request #73 from ayritys11-svg/claude/s13-s19
-- 16.12.2026 klo 9.49 79c357f Yhdistä main PR 73:een
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
