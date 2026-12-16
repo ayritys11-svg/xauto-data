@@ -548,7 +548,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var RT = MODE === "featured" ? HB : root; CUR_RT = RT;
     LDATA = DATA; LSIG = JSON.stringify(F);
     var cars = DATA.cars.slice();
-    var sig = JSON.stringify(F); if (lastSig) { if (sig !== lastSig) { PG = 1; try { sessionStorage.setItem(SHK, "1"); } catch (e) {} } } lastSig = sig;
+    var sig = JSON.stringify(F); if (lastSig) { if (sig !== lastSig) { PG = 1; try { sessionStorage.setItem(SHK, "1"); } catch (e) {} } } lastSig = sig; saveList();
     // vaihtoehdot rajautuvat muiden valintojen mukaan (esim. merkki → mallit)
     var O = {}; ["make", "model", "trim", "body", "fuel", "gear", "drive", "loc", "color", "doors", "steer", "seller"].forEach(function (k) { O[k] = {}; });
     var val = { make: function (c) { return c.make; }, model: modelName, trim: function (c) { return c.trim; }, body: bodyOf, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf, seller: sellerOf };
@@ -1680,7 +1680,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var id = decodeURIComponent(location.hash.slice(1));
     var c = id && DATA.cars.filter(function (x) { return x.id === id; })[0];
     if (MODE === "featured") { if (!c) { var fresh = !LP || LDATA !== DATA || !LP.innerHTML; pane("l"); if (fresh) { LDATA = DATA; featured(); homeBar(); list(); } return; } }
-    if (!c) { DETC = null; seoOff(); }
+    if (!c) { DETC = null; seoOff(); openVin(null); }
+    if (c) openVin(c.id);
     if (c && DETC === c && DP && !DP.hidden) return;
     if (c && !c._b) c._b = baseSig(c);
     if (!c) { if (LP) { if (LDATA === DATA) { if (LSIG === JSON.stringify(F)) { if (LP.innerHTML) { pane("l"); return; } } } } list(); return; }
@@ -1703,6 +1704,17 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   // Vierityskohta säilyy: sivun päivitys tai paluu ilmoituksesta listaan palauttaa samaan kohtaan.
   // Sisältö piirretään vasta datan tultua, joten selaimen oma palautus ei toimi: tallennetaan kohta itse.
+  /* Avattu ilmoitus ja listan tila säilyvät päivityksessä ja puhelimen lepotilan yli (sessionStorage, vain tämä välilehti, 0 €):
+     velo_open_vin = avatun auton VIN (osoitteessa on lisäksi #<VIN>), velo_list_state = sivu, suodattimet, lajittelu ja scrollY. */
+  var PGK = location.pathname + location.search, LRST = false;
+  function openVin(v) {
+    try { if (MODE === "featured") return; if (v) { sessionStorage.setItem("velo_open_vin", v); sessionStorage.setItem("velo_open_page", PGK); } else { sessionStorage.removeItem("velo_open_vin"); sessionStorage.removeItem("velo_open_page"); } } catch (e) {}
+  }
+  function saveList() {
+    if (MODE === "featured" || LRST || !DATA || DATA.partial || DETC || location.hash.length > 1) return;
+    try { sessionStorage.setItem("velo_list_state", JSON.stringify({ p: PGK, pg: PG, f: F, y: Math.round(window.scrollY) })); } catch (e) {}
+  }
+  function loadList() { try { var st = JSON.parse(sessionStorage.getItem("velo_list_state") || "null"); return st && st.p === PGK ? st : null; } catch (e) { return null; } }
   var SK = "velo-scroll:" + location.pathname + location.search, firstRoute = true, saveT = 0;
   function skey(h) { return SK + (h == null ? location.hash : h); }
   function saveScroll(h) { if (location.hash.length > 1 && !DETC && h == null) return; try { sessionStorage.setItem(skey(h), String(Math.round(window.scrollY))); } catch (e) {} }
@@ -1723,8 +1735,11 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   {
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
-    window.addEventListener("scroll", function () { clearTimeout(saveT); saveT = setTimeout(function () { saveScroll(); }, 150); }, { passive: true });
-    window.addEventListener("pagehide", function () { saveScroll(); });
+    window.addEventListener("scroll", function () { clearTimeout(saveT); saveT = setTimeout(function () { saveScroll(); saveList(); }, 150); }, { passive: true });
+    window.addEventListener("pagehide", function () { saveScroll(); saveList(); });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { saveScroll(); saveList(); } });
+    /* Ennen ilmoituksen avausta: listan kohta talteen (paluu samaan kohtaan) */
+    root.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a.car")) saveList(); }, true);
     /* Takaisin-nuoli: jos ilmoitus avattiin toiselta sivulta (esim. etusivulta), palataan sinne eikä Kaikki autot -listaan */
     var INPAGE = false;
     root.addEventListener("click", function (e) {
@@ -1779,7 +1794,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   /* Etusivun kevyt data (15.12.2026): kortit piirtyvät heti data/etusivu.json:sta (12 autoa, ~20 kt), koko data tulee rinnalla ja korvaa sen.
      Puuttuva tai vanha tiedosto ei haittaa: koko data piirtää kortit kuten ennen. Kevyen datan aikana (DATA.partial) hakua ja suodattimia ei piirretä. */
-  if (MODE === "featured") {
+  /* Auto avataan osoitteesta (#<VIN>, #auto=<VIN>, ?auto=<VIN>): ohitetaan kevyen datan pikapiirto, ettei etusivun lista välähdä ennen ilmoitusta */
+  var DEEP = false; try { DEEP = location.hash.length > 1 || !!new URLSearchParams(location.search).get("auto"); } catch (e) {}
+  if (MODE === "featured" && !DEEP) {
     try {
       fetch(base + "data/etusivu.json?t=" + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         if (!j || !j.cars || !j.cars.length || DATA) return;
@@ -1799,8 +1816,32 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       var nc = (j.cars || []).filter(function (x) { return x.id === DETC.id; })[0];
       if (nc && DETC._b && DETC._b === baseSig(nc)) j.cars[j.cars.indexOf(nc)] = DETC;
     }
+    /* Palautus (Patrik 16.12.2026): #auto=<VIN> → #<VIN>; ilman osoitteen tunnistetta avattu ilmoitus sessionStoragesta; sivu ja suodattimet ensin */
+    var LST = null, nt0 = "";
+    if (MODE !== "featured" && !had) {
+      try { var ne1 = performance.getEntriesByType("navigation")[0]; nt0 = ne1 ? ne1.type : ""; } catch (e) {}
+      try { if (/^#auto=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#" + location.hash.slice(6)); } catch (e) {}
+      var back = nt0 === "reload" || nt0 === "back_forward";
+      if (!location.hash && !new URLSearchParams(location.search).get("auto") && back) {
+        try { var ov = sessionStorage.getItem("velo_open_vin"); if (ov && sessionStorage.getItem("velo_open_page") === PGK && j.cars.some(function (x) { return x.id === ov; })) { history.replaceState(null, "", location.pathname + location.search + "#" + encodeURIComponent(ov)); RESTD = true; } } catch (e) {}
+      }
+      if (!location.hash && back) {
+        LST = loadList();
+        if (LST) { F = Object.assign({ make: "", fuel: "", sort: "rec", good: false }, LST.f || {}); PG = Math.max(1, LST.pg || 1); LRST = true; }
+      }
+    }
     if (MODE !== "featured" && !location.hash) { try { var qa = new URLSearchParams(location.search).get("auto"); if (qa) { var u2 = new URL(location.href); u2.searchParams.delete("auto"); history.replaceState(null, "", u2.pathname + u2.search + "#" + encodeURIComponent(qa)); } } catch (e) {} }
     DATA = j; route();
+    if (LST) {
+      /* kortit on piirretty: vieritys vasta sen jälkeen, uudelleen kunnes sivun korkeus riittää tai käyttäjä itse vierittää */
+      var ly = LST.y || 0, lt = 0, ls = false; onUser(function () { ls = true; LRST = false; });
+      requestAnimationFrame(function () { window.scrollTo(0, ly); (function again() {
+        if (ls || ++lt > 30) { LRST = false; return; }
+        if (Math.abs(window.scrollY - ly) > 8 && document.documentElement.scrollHeight >= ly + window.innerHeight * 0.6) window.scrollTo(0, ly);
+        setTimeout(again, 100);
+      })(); });
+      firstRoute = false; document.documentElement.classList.remove("vrest"); return;
+    }
     /* Etusivun laskuripilleri: autoilmoitusten määrä sivustolla */
     var cnt = document.querySelector(".xh .count");
     if (cnt) { if (j.cars) cnt.innerHTML = "<small>Valitse</small><b>" + fmt(j.cars.length) + "</b><small>autosta</small>"; }
