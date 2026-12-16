@@ -1,9 +1,13 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 15.31 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 15.20** (bff07d5).
+Päivitetty: 16.12.2026 klo 18.42 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 18.41** (e07e059).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 18.41 e07e059 Merge pull request #98 from ayritys11-svg/ukk-faq-skeema
+- 16.12.2026 klo 18.40 145ef2b Lisää UKK-linkit, FAQPage-skeema ja ?merkki=&malli=-aliakset
+- 16.12.2026 klo 16.14 f99bb18 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
+- 16.12.2026 klo 15.44 8c1ffbd Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
 - 16.12.2026 klo 15.20 bff07d5 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 15.17 5064a27 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 15.16 45c36f5 Merge pull request #97 from ayritys11-svg/claude/vanha-autovero-selite
@@ -15,10 +19,6 @@ Viimeisin commit: **16.12.2026 klo 15.20** (bff07d5).
 - 16.12.2026 klo 14.31 50d6540 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 14.29 e49d6bb Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
 - 16.12.2026 klo 14.27 efee632 Merge pull request #95 from ayritys11-svg/etusivu-taustalammitys
-- 16.12.2026 klo 14.27 2a3f3dc Etusivu: koko data lämpenee taustalla ensimmäisen piirron jälkeen, hakukortti ei hyppää
-- 16.12.2026 klo 13.59 dc7a9c6 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
-- 16.12.2026 klo 13.56 caf3bb5 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 13.53 c3ce16a Merge pull request #94 from ayritys11-svg/hotfix-suodatinpalkki
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 15.28. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 15.30 Tilannekuva: käynnissä (4 s)
-- 16.12.2026 klo 15.27 AutoVelo 24/7 -syväskanneri: onnistui (3 min 19 s)
-- 16.12.2026 klo 15.21 pages build and deployment: onnistui (55 s)
-- 16.12.2026 klo 15.21 Hintavahti: onnistui (16 s)
-- 16.12.2026 klo 15.21 Kuvien rajaus: pending (1 s)
-- 16.12.2026 klo 15.21 Tilannekuva: onnistui (26 s)
-- 16.12.2026 klo 15.21 pages build and deployment: peruttu (33 s)
-- 16.12.2026 klo 15.18 pages build and deployment: onnistui (1 min 0 s)
-- 16.12.2026 klo 15.17 Hintavahti: onnistui (18 s)
-- 16.12.2026 klo 15.17 Kuvien rajaus: peruttu (3 min 22 s)
+- 16.12.2026 klo 18.41 Tilannekuva: käynnissä (5 s)
+- 16.12.2026 klo 18.41 jsDelivr @main -päivitys: käynnissä (4 s)
+- 16.12.2026 klo 18.41 Autoilmoitukset: käynnissä (5 s)
+- 16.12.2026 klo 18.41 Julkaise sivustolle: käynnissä (3 s)
+- 16.12.2026 klo 18.41 CodeQL: käynnissä (3 s)
+- 16.12.2026 klo 18.41 pages build and deployment: käynnissä (4 s)
+- 16.12.2026 klo 18.41 PR-testit: onnistui (18 s)
+- 16.12.2026 klo 18.41 CodeQL: käynnissä (8 s)
+- 16.12.2026 klo 16.14 pages build and deployment: onnistui (1 min 14 s)
+- 16.12.2026 klo 15.44 pages build and deployment: onnistui (59 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
