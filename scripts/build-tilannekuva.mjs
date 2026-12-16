@@ -18,6 +18,8 @@ const BOTTI = /^Päivitä tilannekuva/; // botin oma commit: ei näy commit-list
 const REPO = "ayritys11-svg/xauto-data";
 const ENSIN = ["CLAUDE.md", "KARTTA.md", "TUOMIOISTUIN.md", "README.md"]; // järjestys; muut juuren .md-tiedostot perään aakkosjärjestyksessä
 const ASETUKSET = ["config/settings.json", "config/rates.json", "data/report-config.json"];
+// Juuren ulkopuoliset .md-tiedostot, jotka halutaan lukulistalle (lisätään käsin, CLAUDE.md kohta 7).
+const MUUT_MD = ["wordpress/sivut/OHJE.md"];
 const SUURIN = 400000; // turva: yli 400 kt tiedostoa ei upoteta kokonaan
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -26,7 +28,7 @@ const slug = (p) => "f-" + p.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
 export function tiedostot() {
   const md = fs.readdirSync(ROOT).filter((f) => f.endsWith(".md") && f !== "TILANNE.md" && fs.statSync(path.join(ROOT, f)).isFile());
   const lista = [...ENSIN.filter((f) => md.includes(f)), ...md.filter((f) => !ENSIN.includes(f)).sort()];
-  return [...lista, ...ASETUKSET.filter((f) => fs.existsSync(path.join(ROOT, f)))];
+  return [...lista, ...MUUT_MD.filter((f) => fs.existsSync(path.join(ROOT, f))), ...ASETUKSET.filter((f) => fs.existsSync(path.join(ROOT, f)))];
 }
 
 export function commitit() {
