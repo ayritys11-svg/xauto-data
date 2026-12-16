@@ -227,7 +227,8 @@ export function loadEuMarket(root, { now = new Date() } = {}) {
     const usageP = path.join(root, "data/ebay_usage.json"), maxVrk = (S.ebay && S.ebay.hakuKutsujaMaxVrk) || 4500;
     let usage = { day, search: 0, items: 0, item: 0 };
     if (!api) try { const u = JSON.parse(fs.readFileSync(usageP, "utf8")); if (u.day === day) usage = Object.assign(usage, u); } catch (e) {}
-    const page = apiSe ? async (u) => { const a = await apiSe(u); return a && a.status === 200 ? { status: 200, text: a.text, via: "testi" } : null; } : (doSe ? makePageFetcher(W, log) : null);
+    // wayke.kaytossa false (16.12.2026, Cloudflare-haaste): ei sivuhakua lainkaan, ei Workeria, ei robots.txt:ää eikä SEK-kurssia (myös testikorvikkeella)
+    const page = !doSe ? null : apiSe ? async (u) => { const a = await apiSe(u); return a && a.status === 200 ? { status: 200, text: a.text, via: "testi" } : null; } : makePageFetcher(W, log);
     const fx = doSe && page ? (sekEur ? { rate: sekEur, src: "testi" } : await ecbSekEur(cfg.sekEur || 0.087)) : null;
     let tok = null, deStop = false, seStop = false;
     // Kokonaisaikaraja (11.12.2026): EU-haut eivät saa venyttää yöajoa, vaikka yksittäiset haut hidastuisivat (oletus 6 min, config maxSekuntiaAjo)
@@ -338,6 +339,19 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   if ((W3.queue.get("TOYOTA|TUNDRA|2022") || { noSe: true }).noSe !== true || !W3.queue.has("GMC|YUKON|2022") || W3.queue.get("GMC|YUKON|2022").noSe) fail("Wayke-kohdennus: noSe-lippu", [...W3.queue.values()]);
   const u3 = []; await W3.refresh({ apiSe: async (u) => { u3.push(u); return { status: 200, text: "<html></html>" }; }, sekEur: 0.09, log: () => {} });
   if (u3.some((u) => /tundra/.test(u)) || !u3.some((u) => /yukon/.test(u))) fail("Wayke-kohdennus: URLit", u3);
+  // Wayke pois päältä (Patrik 16.12.2026, Cloudflare-haaste): ei yhtään Wayke-kutsua, ei virhelokia; eBay.de ja ruotsi-taulukko toimivat ennallaan
+  { const tmp5 = fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "eum5-"));
+    fs.mkdirSync(path.join(tmp5, "config")); fs.mkdirSync(path.join(tmp5, "data"));
+    fs.writeFileSync(path.join(tmp5, "config/eu-verrokit.json"), JSON.stringify({ ...F.config, wayke: { kaytossa: false, worker: { kaytossa: false } } }));
+    const W5 = loadEuMarket(tmp5, { now: new Date("2026-12-09T12:00:00Z") }); W5.get("GMC", "YUKON", 2022); W5.get("FORD", "BRONCO", 2022);
+    const u5 = [], q5 = [], l5 = [];
+    const r5 = await W5.refresh({ api: async (u) => { q5.push(u); return { status: 200, json: F.ebayDe[new URL(u).searchParams.get("q")] || { itemSummaries: [] } }; }, apiSe: async (u) => { u5.push(u); return { status: 200, text: "<html></html>" }; }, sekEur: 0.09, log: (...a) => l5.push(a.join(" ")) });
+    if (u5.length || r5.wayke !== 0 || l5.some((x) => /Wayke (HTTP|-haku|:)|Wayke \(Worker\)|robots/.test(x))) fail("Wayke pois: kutsuja tai virhelokia", { u5, l5 });
+    if (!q5.length) fail("Wayke pois: eBay.de pitää yhä hakea", q5);
+    const s5 = loadEuMarket(tmp5, { now: new Date("2026-12-09T12:00:00Z") }).get("CHEVROLET", "TAHOE", 2021);
+    if (!s5 || s5.country !== "SE") fail("Wayke pois: ruotsi-taulukko käytössä", s5);
+    const real = JSON.parse(fs.readFileSync(path.join(ROOT, "config/eu-verrokit.json"), "utf8"));
+    if (real.wayke && real.wayke.kaytossa === false && real.wayke.worker && real.wayke.worker.kaytossa !== false) fail("Wayke pois: myös worker.kaytossa false", real.wayke.worker); }
   // Täysin uudet mallit (Uuden mallin tiedonhakija, 15.12.2026): prio-lippu vie mallin jonon kärkeen, vaikka se tulisi jonoon viimeisenä (raja 1 malli / ajo)
   { const W4 = loadEuMarket(tmp2, { now: new Date("2026-12-09T12:00:00Z") }); W4.cache.malli = {}; W4.cfg.maxUudetMallitAjo = 1;
     W4.get("TOYOTA", "TUNDRA", 2022, { noSe: true }); W4.get("GMC", "YUKON", 2022); W4.get("RIVIAN", "R2T", 2027, { noSe: true, prio: true });
