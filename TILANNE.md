@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 9.54 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 9.54** (f715b94).
+Päivitetty: 16.12.2026 klo 9.57 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 9.56** (c0aedbd).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 9.56 c0aedbd Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 9.54 f715b94 Merge pull request #75 from ayritys11-svg/tilannekuva-tilanne-md
 - 16.12.2026 klo 9.53 5e42e97 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 9.52 0ef370f Tilannekuva: 30 s meta refresh ja TILANNE.md
@@ -18,7 +19,6 @@ Viimeisin commit: **16.12.2026 klo 9.54** (f715b94).
 - 16.12.2026 klo 9.43 0b61b10 Kokonaismassataulukko: 4 riviä Patrikin antamilla GVWR-haarukoilla
 - 16.12.2026 klo 9.38 8e1b450 Merge pull request #71 from ayritys11-svg/data/merkit-vin
 - 16.12.2026 klo 9.37 9619d05 Data: merkki ja otsikko 8 merkittömälle eBay-autolle (McLaren, Ferrari, Jaguar)
-- 16.12.2026 klo 9.36 5e32061 Merge pull request #70 from ayritys11-svg/fix/merkkisuodatin-merkittomat
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
