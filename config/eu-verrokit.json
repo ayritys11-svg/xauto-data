@@ -34,12 +34,13 @@
   "maxUudetMallitAjo": 10,
   "_kohdennus": "Hakee vain mallit, joille ei ole Suomen vertailuhintaa (ei Verohallinnon päätöksiä tai < 10 päätöstä; fetch-listings.mjs euFor). Enintään maxUudetMallitAjo mallia / yöajo, 90 pv välimuisti (data/eu_market.json; eBay.de ja Wayke omilla aikaleimoillaan at / seAt).",
   "wayke": {
-    "kaytossa": true,
+    "kaytossa": false,
+    "_pois": "POIS PÄÄLTÄ 16.12.2026 (Patrik): yöajon loki vahvisti, että Wayke.se palauttaa Cloudflaren selainhaasteen (cf-mitigated=challenge, \"Just a moment...\"), jota ei sääntöjen mukaan kierretä. Waykeen ei tehdä kutsuja (ei suoraa hakua, ei Worker-reittiä, ei robots.txt-hakua, ei SEK-kurssihakua). Ruotsi = käsin ylläpidetty ruotsi-taulukko, Saksa = eBay.de automaattisesti. Koodi säilyy: kaytossa true palauttaa haun.",
     "aikakatkaisuMs": 15000,
     "valiMs": 1500,
     "maxHautAjo": 30,
     "minHintaSek": 20000,
-    "worker": { "kaytossa": true, "_huom": "Haku Cloudflare Workerin /wayke-reitin kautta (report-worker/, 16.12.2026) kun GitHub Secrets WAYKE_WORKER_URL ja WAYKE_SECRET on asetettu; muuten tai Workerin virheessä suora haku. Ei estojen kiertoa: sama tunnistautuva User-Agent, robots.txt noudatetaan, tulos välimuistissa 24 h." },
+    "worker": { "kaytossa": false, "_huom": "Haku Cloudflare Workerin /wayke-reitin kautta (report-worker/, 16.12.2026) kun GitHub Secrets WAYKE_WORKER_URL ja WAYKE_SECRET on asetettu; muuten tai Workerin virheessä suora haku. Ei estojen kiertoa: sama tunnistautuva User-Agent, robots.txt noudatetaan, tulos välimuistissa 24 h." },
     "varapalvelu": {
       "kaytossa": false,
       "maxKutsujaAjo": 8

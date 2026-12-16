@@ -72,6 +72,9 @@ else {
       /* FAQPage-skeema (16.12.2026): script#velo-faq-ld on validia JSON-LD:tä, FAQPage + vähintään 3 kysymystä ja vastausta; JS-virheet lasketaan jo virheet-listaan */
       await p.waitForFunction(() => document.getElementById("velo-faq-ld"), null, { timeout: 8000 }).catch(() => {});
       r.faqOk = await p.evaluate(() => { try { const e = document.getElementById("velo-faq-ld"); if (!e || e.type !== "application/ld+json") return false; const j = JSON.parse(e.text); return j["@type"] === "FAQPage" && Array.isArray(j.mainEntity) && j.mainEntity.length >= 3 && j.mainEntity.every((q) => q["@type"] === "Question" && q.name && q.acceptedAnswer && q.acceptedAnswer["@type"] === "Answer" && q.acceptedAnswer.text); } catch (e) { return false; } });
+      /* Näkyvä UKK (16.12.2026): details-haitari on sivulla, sen kysymykset ja vastaukset ovat samat kuin JSON-LD:ssä (Googlen ehto: merkitty teksti näkyvissä) */
+      await p.waitForFunction(() => document.getElementById("velo-faq"), null, { timeout: 4000 }).catch(() => {});
+      r.faqNakyy = await p.evaluate(() => { try { const w = document.getElementById("velo-faq"), e = document.getElementById("velo-faq-ld"); if (!w || !e) return false; const j = JSON.parse(e.text).mainEntity, d = w.querySelectorAll("details"); if (d.length !== j.length || w.getBoundingClientRect().height <= 0) return false; return j.every((q, i) => d[i].querySelector("summary").textContent === q.name && d[i].querySelector("p").textContent === q.acceptedAnswer.text); } catch (e) { return false; } });
       r.ylivuoto = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       const m = await p.evaluate(() => window.__m || {}); r.cls = Math.round((m.cls || 0) * 1000) / 1000; r.lcpMs = Math.round(m.lcp || 0); r.siirtoKt = Math.round(tavut / 1024);
       /* Kevyt etusivu + taustalämmitys (Patrik 16.12.2026): koko data/listings.json ei saa alkaa latautua ennen ensimmäistä piirtoa

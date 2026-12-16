@@ -257,6 +257,7 @@ export function osaR(cfg, f, ctx, tulos) {
     if (s.kortteja === 0) ongelmat.push("yhtään autokorttia ei piirtynyt");
     if (s.suodatinNakyy === false) ongelmat.push("suodatinpalkki ei ole näkyvissä tai merkkivalikko on tyhjä");
     if (s.faqOk === false) ongelmat.push("FAQPage-skeema (script#velo-faq-ld) puuttuu tai ei ole validia JSON-LD:tä");
+    if (s.faqNakyy === false) ongelmat.push("näkyvä UKK-haitari (#velo-faq) puuttuu tai sen teksti eroaa FAQPage-skeemasta (Googlen ehto: merkitty teksti näkyviin)");
     if (s.tulosOk === false) ongelmat.push("laskurin Esimerkki-tulos ei piirtynyt");
     const krit = ongelmat.length > 0;
     const muut = [];
@@ -513,7 +514,8 @@ async function osaC(cfg, f, ctx, L) {
   }
   const eu = readJson("data/eu_market.json", {}); let se = 0, de = 0, seYr = 0;
   for (const v of Object.values(eu?.malli || {})) { if (v.se?.p?.length) se++; if (v.seAt) seYr++; if (v.de) de++; }
-  f.add("C", "C-eu", se ? "ok" : "varoitus", `EU-verrokit: eBay.de ${de} mallivuodella, Wayke.se ${se} osumaa / ${seYr} yritystä${se ? "" : " (Wayke ei tuota hintoja, ks. CLAUDE.md 3c)"}`);
+  const wOff = readJson("config/eu-verrokit.json", {})?.wayke?.kaytossa === false; // Wayke pois päältä 16.12.2026 (Cloudflare-haaste): ei varoitusta, Ruotsi käsin
+  f.add("C", "C-eu", se || wOff ? "ok" : "varoitus", `EU-verrokit: eBay.de ${de} mallivuodella, ${wOff ? "Wayke.se pois päältä (Cloudflare-haaste, Ruotsi käsin ruotsi-taulukosta, ks. CLAUDE.md 3c)" : `Wayke.se ${se} osumaa / ${seYr} yritystä${se ? "" : " (Wayke ei tuota hintoja, ks. CLAUDE.md 3c)"}`}`);
   const eb = readJson("data/ebay_usage.json", {});
   if (eb.day) f.add("C", "C-ebay", "info", `eBay-kiintiö ${eb.day}: ${fmt(eb.search)} hakua, ${fmt(eb.item)} ilmoitushakua`);
   for (const s of cfg.lahteet) {
@@ -888,6 +890,7 @@ async function selftest() {
   assert(/vaakavieritys|sivusuunnassa/.test(rid("A-render-Autot").teksti) && /ei latautunut/.test(rid("A-render-Autot").teksti), "osaR sisältö");
   { const fr2 = F(); osaR({ rajat: { renderMs: 5000, renderCls: 0.1 } }, fr2, {}, { sivut: [{ nimi: "Etusivu", laite: "tietokone", suodatinNakyy: true, kortteja: 12, ensimmainenMs: 900, kuviaNakyvissa: 4, kuviaRikki: 0, ylivuoto: 0, virheet: [], cls: 0.02, lcpMs: 1500, siirtoKt: 300 }, { nimi: "Etusivu", laite: "mobiili", kortteja: 12, ensimmainenMs: 900, kuviaNakyvissa: 4, kuviaRikki: 0, ylivuoto: 0, virheet: [], cls: 0.4 }] });
     const x1 = fr2.list.find((x) => x.id === "A-render-tk-Etusivu"), x2 = fr2.list.find((x) => x.id === "A-render-Etusivu");
+    { const fr5 = F(); osaR({ rajat: { renderMs: 5000 } }, fr5, {}, { sivut: [{ nimi: "Autot", kortteja: 48, suodatinNakyy: true, faqOk: true, faqNakyy: false, ensimmainenMs: 900, virheet: [] }] }); assert(fr5.list.find((x) => x.id === "A-render-Autot")?.taso === "kriittinen" && /näkyvä UKK/.test(fr5.list.find((x) => x.id === "A-render-Autot").teksti), "osaR: näkyvä UKK puuttuu = kriittinen"); }
     { const fr4 = F(); osaR({ rajat: { renderMs: 5000 } }, fr4, {}, { sivut: [{ nimi: "Autot", kortteja: 48, suodatinNakyy: true, faqOk: false, ensimmainenMs: 900, virheet: [] }] }); assert(fr4.list.find((x) => x.id === "A-render-Autot")?.taso === "kriittinen" && /FAQPage/.test(fr4.list.find((x) => x.id === "A-render-Autot").teksti), "osaR: FAQPage puuttuu = kriittinen"); }
     { const fr3 = F(); osaR({ rajat: { renderMs: 5000 } }, fr3, {}, { sivut: [{ nimi: "Autot", kortteja: 48, suodatinNakyy: false, ensimmainenMs: 900, virheet: [] }] }); assert(fr3.list.find((x) => x.id === "A-render-Autot")?.taso === "kriittinen", "osaR: suodatinpalkki puuttuu = kriittinen"); }
     assert(x1?.taso === "ok" && /tietokoneella/.test(x1.teksti) && /CLS 0\.02/.test(x1.teksti) && x2?.taso === "varoitus" && /CLS 0\.4/.test(x2.teksti), "osaR: tietokone + CLS"); }

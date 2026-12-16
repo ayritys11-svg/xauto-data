@@ -321,6 +321,22 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
       if (added.length !== 1 || added[0].type !== "application/ld+json") fail("FAQPage-skeema: lisäys", added.length);
       const J = JSON.parse(added[0].text), EMO = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;
       if (J["@type"] !== "FAQPage" || J.mainEntity.length !== 4 || J.mainEntity.some((q) => q["@type"] !== "Question" || !q.name || q.acceptedAnswer?.["@type"] !== "Answer" || !q.acceptedAnswer.text || EMO.test(q.name + q.acceptedAnswer.text))) fail("FAQPage-skeeman rakenne", J);
+      // Näkyvä UKK-haitari (16.12.2026): samat Q-tekstit kuin skeemassa, details/summary, sisarelementtinä listan / laskurin jälkeen, ei innerHTML:ää, ei emojeja
+      { const mk = (tag) => ({ tag, children: [], attrs: {}, appendChild(c) { this.children.push(c); return c; }, setAttribute(k, v) { this.attrs[k] = v; } });
+        const root = { parentNode: { ins: null, insertBefore(n, ref) { this.ins = [n, ref]; } }, nextSibling: "NEXT", getBoundingClientRect: () => ({ height: 800 }) }; const sandbox = (doc) => ({ document: doc, window: { addEventListener() {} }, setTimeout: (f) => f(), Math });
+        const hd = []; const d2 = { readyState: "complete", head: { appendChild: (e) => hd.push(e) }, documentElement: {}, getElementById: (id) => hd.find((e) => e.id === id) || null, createElement: mk, querySelector: (q) => (q === ".xl:not(.xl-hb)" ? root : null) };
+        vm.runInNewContext(B1, sandbox(d2));
+        const sec = root.parentNode.ins && root.parentNode.ins[0];
+        if (!sec || sec.id !== "velo-faq" || root.parentNode.ins[1] !== "NEXT") fail("näkyvä UKK: paikka (listan jälkeen sisarena)", 0);
+        const dets = sec.children.filter((c) => c.tag === "details");
+        if (dets.length !== J.mainEntity.length) fail("näkyvä UKK: kysymysmäärä eroaa skeemasta", dets.length);
+        dets.forEach((d, i) => { if (d.children[0].tag !== "summary" || d.children[0].textContent !== J.mainEntity[i].name || d.children[1].textContent !== J.mainEntity[i].acceptedAnswer.text) fail("näkyvä UKK: teksti eroaa skeemasta " + i, 0); });
+        if (!/still < 2 && \+\+tries < 40/.test(B1)) fail("näkyvä UKK: lisäys vasta kun listan korkeus on vakiintunut (CLS)", 0);
+        if (/innerHTML|insertAdjacentHTML|document\.write/.test(B1)) fail("näkyvä UKK: ei saa käyttää innerHTML:ää", 0);
+        for (const [n, c] of [["listings.css", "listings.css"], ["calc.css", "calc.css"]]) { const t = fs.readFileSync(path.join(ROOT, c), "utf8"); if (!/\.velo-faq details/.test(t) || !/\.velo-faq summary/.test(t)) fail(n + ": .velo-faq-tyyli puuttuu", 0); }
+        const d3 = { readyState: "complete", head: { appendChild() {} }, documentElement: {}, getElementById: () => null, createElement: mk, querySelector: () => null };
+        vm.runInNewContext(B1, sandbox(d3)); // ei juurta: ei virhettä
+      }
       // Vastaukset eivät lupaa mitään, mitä koodi ei tue: avainluvut tulevat asetuksista
       const T = J.mainEntity.map((q) => q.acceptedAnswer.text).join(" ");
       if (!T.includes("25,5 %") || !T.includes("EU 2026/1455") || !/0 %/.test(T)) fail("FAQPage-vastausten avainluvut", 0);

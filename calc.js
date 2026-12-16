@@ -355,6 +355,28 @@ XD.load(XAB,{same:function(j){VERO.set({same:j});},epa:function(j){CO2.set({epa:
         s.text = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: Q.map(function (x) { return { "@type": "Question", name: x[0], acceptedAnswer: { "@type": "Answer", text: x[1] } }; }) });
         (document.head || document.documentElement).appendChild(s);
       } catch (e) {}
+      /* Näkyvä UKK-haitari (16.12.2026): samat kysymykset ja vastaukset (Q) kuin skeemassa, joten teksti on näkyvissä sivulla (Googlen ehto). Lisätään sivun latauduttua listan / laskurin JÄLKEEN (sisarelementtinä, ei uudelleenpiirretä), vain tekstisolmuja (textContent). */
+      try {
+        if (document.getElementById("velo-faq")) return;
+        var r = document.querySelector(".xl:not(.xl-hb)") || document.querySelector(".xac"); if (!r || !r.parentNode) return;
+        /* Ei asettelun hyppyä: haitari lisätään vasta, kun lista / laskuri on piirtynyt ja sen korkeus on pysynyt samana kahdella tarkistuksella (muuten lohko siirtyisi alaspäin listan piirtyessä); enintään 40 x 250 ms, sitten joka tapauksessa. */
+        var last = -1, still = 0, tries = 0, tick = function () {
+          try {
+            var hh = Math.round(r.getBoundingClientRect().height || 0); still = hh > 300 && hh === last ? still + 1 : 0; last = hh;
+            if (still < 2 && ++tries < 40) return setTimeout(tick, 250);
+            put();
+          } catch (e) {}
+        };
+        var put = function () {
+        if (document.getElementById("velo-faq")) return;
+        var w = document.createElement("section"); w.id = "velo-faq"; w.className = "velo-faq"; w.setAttribute("aria-labelledby", "velo-faq-h");
+        var h = document.createElement("h2"); h.id = "velo-faq-h"; h.textContent = "Usein kysytyt kysymykset"; w.appendChild(h);
+        Q.forEach(function (x) { var d = document.createElement("details"), m = document.createElement("summary"), p = document.createElement("p"); m.textContent = x[0]; p.textContent = x[1]; d.appendChild(m); d.appendChild(p); w.appendChild(d); });
+        var a = document.createElement("p"), l = document.createElement("a"); a.className = "velo-faq-more"; l.href = "/usein-kysyttya/"; l.textContent = "Kaikki kysymykset ja vastaukset \u2192"; a.appendChild(l); w.appendChild(a);
+        r.parentNode.insertBefore(w, r.nextSibling);
+        };
+        tick();
+      } catch (e) {}
     };
     if (document.readyState === "complete") run(); else window.addEventListener("load", run);
   } catch (e) {}
