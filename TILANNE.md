@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.33 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.33** (bf7d177).
+Päivitetty: 16.12.2026 klo 10.36 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.35** (7d7e771).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 10.35 7d7e771 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.33 bf7d177 Merge pull request #85 from ayritys11-svg/viisi-parannusta-autot-botti
 - 16.12.2026 klo 10.32 7c0e377 Autot-sivun purge, eBay-täydennys 800, vauriovaroitus ja audit-botin N2/Dependabot-tarken…
 - 16.12.2026 klo 10.18 19c7304 Ilmoitukset päivitetty 2026-12-16
@@ -18,7 +19,6 @@ Viimeisin commit: **16.12.2026 klo 10.33** (bf7d177).
 - 16.12.2026 klo 10.07 5a02aa0 Yhdistä main
 - 16.12.2026 klo 10.05 5ec19e4 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.05 e3644bd Tilannekuvaan Tuomioistuin-raportti (Issue #44) ja viimeisimmät ajot
-- 16.12.2026 klo 10.04 108d1db Laajenna audit-botti (datan laatu, järjestelmä, kaikki ideat) ja kytke CodeQL + Dependabot
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 10.33 Tilannekuva: käynnissä (4 s)
-- 16.12.2026 klo 10.33 jsDelivr @main -päivitys: käynnissä (4 s)
-- 16.12.2026 klo 10.33 Julkaise sivustolle: käynnissä (4 s)
-- 16.12.2026 klo 10.33 Autoilmoitukset: käynnissä (3 s)
-- 16.12.2026 klo 10.33 CodeQL: käynnissä (4 s)
-- 16.12.2026 klo 10.33 pages build and deployment: käynnissä (4 s)
-- 16.12.2026 klo 10.32 CodeQL: käynnissä (12 s)
-- 16.12.2026 klo 10.32 PR-testit: onnistui (30 s)
-- 16.12.2026 klo 10.18 pages build and deployment: onnistui (56 s)
-- 16.12.2026 klo 10.18 Hintavahti: onnistui (15 s)
+- 16.12.2026 klo 10.35 Hintavahti: käynnissä (3 s)
+- 16.12.2026 klo 10.35 Kuvien rajaus: pending (1 s)
+- 16.12.2026 klo 10.35 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 10.35 pages build and deployment: käynnissä (4 s)
+- 16.12.2026 klo 10.33 pages build and deployment: onnistui (58 s)
+- 16.12.2026 klo 10.33 Tilannekuva: onnistui (26 s)
+- 16.12.2026 klo 10.33 jsDelivr @main -päivitys: onnistui (1 min 55 s)
+- 16.12.2026 klo 10.33 Julkaise sivustolle: onnistui (2 min 6 s)
+- 16.12.2026 klo 10.33 Autoilmoitukset: onnistui (2 min 43 s)
+- 16.12.2026 klo 10.33 CodeQL: onnistui (1 min 26 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
