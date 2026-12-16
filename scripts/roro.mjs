@@ -123,6 +123,10 @@ export function roroMitat(TBL, { make, model, trim, U, VF, drw, van }) {
     const bedMm = vf.bed_length_mm || 0;
     const bed = bedMm >= 2300 || /\b(8\s?(?:FT|'|FOOT)|LONG BED|LONGBED|LONG BOX)\b/.test(txt) ? "long" : bedMm > 0 || /\b(SHORT BED|SHORT BOX|6\.?\d*\s?(?:FT|'|FOOT))\b/.test(txt) ? "short" : null;
     if (bed && c.some((x) => x.lava === bed)) c = c.filter((x) => x.lava === bed);
+    // Alustamallit (RAM 4500 Chassis Cab, 16.12.2026): ohjaamo-akseliväli (CA) 60" = short, 84" = long, 108"-120" = xl
+    const ca = txt.match(/\b(60|84|108|120)\s*(?:"|''|IN(?:CH)?\.?)?\s*(?:CA|CAB[\s-]*TO[\s-]*AXLE)\b/);
+    const caLava = ca ? (ca[1] === "60" ? "short" : ca[1] === "84" ? "long" : "xl") : null;
+    if (!bed && caLava && c.some((x) => x.lava === caLava)) c = c.filter((x) => x.lava === caLava);
   } else {
     const long = /\b(170|159|EXT(?:ENDED)?|LONG)\b/.test(txt);
     if (/\bEXT(?:ENDED)?\b/.test(txt) && c.some((x) => x.lava === "xl")) c = c.filter((x) => x.lava === "xl"); // 170" EXT / 159" EXT
