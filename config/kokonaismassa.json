@@ -182,8 +182,8 @@
       2350
     ],
     "DODGE|VIPER": [
-      1700,
-      1800
+      1725,
+      1815
     ],
     "PONTIAC|FIREBIRD": [
       1850,
@@ -394,12 +394,36 @@
       2900
     ],
     "TOYOTA|TACOMA|-2004": [
-      2100,
-      2400
+      2225,
+      2315
     ],
     "MINI|COOPER": [
       1565,
       1725
+    ],
+    "FORD|FUSION|2013-2020": [
+      1950,
+      2150
+    ],
+    "SRT|VIPER": [
+      1725,
+      1815
+    ],
+    "TOYOTA|RAV4|2019-": [
+      2090,
+      2230
+    ],
+    "CHEVROLET|TAHOE|2015-": [
+      3220,
+      3400
+    ],
+    "NISSAN|TITAN|2016-2024": [
+      3175,
+      3355
+    ],
+    "TOYOTA|TUNDRA|2007-": [
+      3085,
+      3345
     ]
   },
   "oletus": {
@@ -902,12 +926,16 @@
       "tark": "2026-12-16"
     },
     "DODGE|VIPER": {
-      "src": "ei vahvistettu",
-      "tila": "ei-vahvistettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [],
       "vin": 0,
-      "epa": "ristiriita",
-      "tark": "2026-12-16"
+      "lb": "3 800–4 000 lb",
+      "tark": "2026-12-16",
+      "vanha": [
+        1700,
+        1800
+      ]
     },
     "PONTIAC|FIREBIRD": {
       "src": "NHTSA",
@@ -1414,13 +1442,18 @@
       "tark": "2026-12-16"
     },
     "TOYOTA|TACOMA|-2004": {
-      "src": "ristiriita (ei muutettu)",
-      "tila": "ristiriita-ei-muutettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [
         "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
       ],
       "vin": 1,
-      "tark": "2026-12-16"
+      "lb": "4 900–5 100 lb",
+      "tark": "2026-12-16",
+      "vanha": [
+        2100,
+        2400
+      ]
     },
     "MINI|COOPER": {
       "src": "Patrikin antama",
@@ -1428,7 +1461,55 @@
       "luokka": [],
       "vin": 0,
       "tark": "2026-12-16"
+    },
+    "FORD|FUSION|2013-2020": {
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
+      "luokka": [],
+      "vin": 0,
+      "lb": "4 300–4 740 lb",
+      "tark": "2026-12-16"
+    },
+    "SRT|VIPER": {
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
+      "luokka": [],
+      "vin": 0,
+      "lb": "3 800–4 000 lb (2013–2014 merkillä SRT)",
+      "tark": "2026-12-16"
+    },
+    "TOYOTA|RAV4|2019-": {
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
+      "luokka": [],
+      "vin": 0,
+      "lb": "4 610–4 920 lb",
+      "tark": "2026-12-16"
+    },
+    "CHEVROLET|TAHOE|2015-": {
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
+      "luokka": [],
+      "vin": 0,
+      "lb": "7 100–7 500 lb",
+      "tark": "2026-12-16"
+    },
+    "NISSAN|TITAN|2016-2024": {
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
+      "luokka": [],
+      "vin": 0,
+      "lb": "7 000–7 400 lb",
+      "tark": "2026-12-16"
+    },
+    "TOYOTA|TUNDRA|2007-": {
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
+      "luokka": [],
+      "vin": 0,
+      "lb": "6 800–7 375 lb",
+      "tark": "2026-12-16"
     }
   },
-  "_lahteet": "Tarkistus 2026-12-16 (tools/verify-gvwr.mjs): lahteet[avain] kertoo, mihin rivi perustuu. tila vahvistettu-luokka = väli mahtuu NHTSA vPIC:n GVWR-luokkien kaistaan (luokka on painoväli, EI tyyppikilven tarkka luku); rajattu/korvattu = ristiriitainen väli korjattu luokkaan; ei-vahvistettu = ei NHTSA-luokkaa saatavilla, arvo on edelleen Clauden arvio. EPA-testipaino on vain uskottavuustarkistus. 16.12.2026: neljä viimeistä riviä (Land Cruiser, GMC Canyon, Honda Civic, MINI Cooper) päivitetty Patrikin antamilla GVWR-haarukoilla; tila vahvistettu-patrik, lähde 'Patrikin antama' (Claude ei ole tarkistanut valmistajalta). MINI|COOPER lisättiin uutena rivinä (F56, vPIC-malli Cooper), koska taulukossa ei ollut MINI-riviä."
+  "_lahteet": "Tarkistus 2026-12-16 (tools/verify-gvwr.mjs): lahteet[avain] kertoo, mihin rivi perustuu. tila vahvistettu-luokka = väli mahtuu NHTSA vPIC:n GVWR-luokkien kaistaan (luokka on painoväli, EI tyyppikilven tarkka luku); rajattu/korvattu = ristiriitainen väli korjattu luokkaan; ei-vahvistettu = ei NHTSA-luokkaa saatavilla, arvo on edelleen Clauden arvio. EPA-testipaino on vain uskottavuustarkistus. 16.12.2026: neljä viimeistä riviä (Land Cruiser, GMC Canyon, Honda Civic, MINI Cooper) päivitetty Patrikin antamilla GVWR-haarukoilla; tila vahvistettu-patrik, lähde 'Patrikin antama' (Claude ei ole tarkistanut valmistajalta). MINI|COOPER lisättiin uutena rivinä (F56, vPIC-malli Cooper), koska taulukossa ei ollut MINI-riviä. 16.12.2026 (toinen erä, Patrik): Patrikin antamat GVWR-haarukat: TOYOTA|TACOMA|-2004 2225–2315 (korvasi ristiriitarivin; huom. ainoa NHTSA-VIN oli luokassa 1C ≤ 2268 kg), DODGE|VIPER ja uusi SRT|VIPER 1725–1815, sekä uudet vuosirivit FORD|FUSION|2013-2020 1950–2150, TOYOTA|RAV4|2019- 2090–2230, CHEVROLET|TAHOE|2015- 3220–3400, NISSAN|TITAN|2016-2024 3175–3355, TOYOTA|TUNDRA|2007- 3085–3345 (vuosirivi voittaa vuosirajattoman rivin). Lähde Patrikin antama, Claude ei ole tarkistanut valmistajalta. Vanhemmat vuosimallit (Fusion 2006–2012, RAV4 ≤ 2018, Titan 2004–2015, Tahoe ≤ 2006, Tundra ≤ 2006) sekä Grand Cherokee ≤ 2010, Ranger ≤ 2012 ja RAM 1500 ≤ 2008 ovat edelleen Clauden arvioita (ei-vahvistettu)."
 }
