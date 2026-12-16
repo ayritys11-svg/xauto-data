@@ -931,6 +931,22 @@ if (!MOCK && !DISCOVER && !EBAY_SAMPLE && S.fbMax > 0) {
     console.log(`Facebook Marketplace: ${n} ehdokasta, ${exp} pois vanhentuneiden kuvien takia, ${dup} tuplailmoitusta`);
   } catch (e) { console.error("Facebook-autot", e.message); }
 }
+// Puuttuva merkki VIN-koodin valmistajatunnuksesta (WMI, 3 ensimmäistä merkkiä). eBay jättää joskus Make-kentän tyhjäksi
+// (esim. McLaren 720S, Ferrari Roma/SF90/Purosangue): ilman merkkiä auto ohitti sivun merkkisuodattimen (Patrik 16.12.2026).
+const WMI_MAKE = { SBM: "McLaren", ZFF: "Ferrari", ZSG: "Ferrari", ZHW: "Lamborghini", ZPB: "Lamborghini", ZAM: "Maserati", ZN6: "Maserati", ZAR: "Alfa Romeo", ZAS: "Alfa Romeo",
+  SAJ: "Jaguar", SAD: "Jaguar", SAL: "Land Rover", SCF: "Aston Martin", SCB: "Bentley", SJA: "Bentley", SCA: "Rolls-Royce", SLA: "Rolls-Royce", SCC: "Lotus", VF9: "Bugatti",
+  WP0: "Porsche", WP1: "Porsche", WBA: "BMW", WBS: "BMW", WBY: "BMW", "5UX": "BMW", "5YM": "BMW", WDD: "Mercedes-Benz", W1K: "Mercedes-Benz", W1N: "Mercedes-Benz", "4JG": "Mercedes-Benz",
+  WAU: "Audi", WUA: "Audi", WA1: "Audi", "5YJ": "Tesla", "7SA": "Tesla", "7G2": "Tesla", "1G1": "Chevrolet", "1GC": "Chevrolet", "1FA": "Ford", "1FT": "Ford", "1FM": "Ford",
+  "1GY": "Cadillac", "1GT": "GMC", JTD: "Toyota", "5TF": "Toyota", "5TD": "Toyota", "1N4": "Nissan", "1N6": "Nissan" };
+{
+  let n = 0;
+  for (const L of raw) {
+    const v = L.vehicle; if (!v || String(v.make || "").trim()) continue;
+    const mk = WMI_MAKE[String(v.vin || L.vin || "").slice(0, 3).toUpperCase()];
+    if (mk) { v.make = mk; n++; }
+  }
+  if (n) console.log("Puuttuva merkki täydennetty VIN-koodista:", n);
+}
 let skipped = 0, common = 0;
 // VIN-dekoodaus ennen laskentaa: valmistajan ilmoittama teho on tarkempi kuin rekisteristä arvattu
 const VC = (!MOCK && !DISCOVER) ? await decodeVins(ROOT, raw.map((L) => (L.vehicle && L.vehicle.vin) || L.vin).filter((v) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(String(v || "")))) : {};
