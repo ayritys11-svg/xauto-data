@@ -1,9 +1,13 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 11.12 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 11.12** (97a98ca).
+Päivitetty: 16.12.2026 klo 13.05 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 13.04** (4fb8deb).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 13.04 4fb8deb Merge pull request #90 from ayritys11-svg/claude/wrangler-kiinnitys
+- 16.12.2026 klo 13.04 128144a report-worker: wrangler-action v4, Wrangler kiinnitetty versioon 3
+- 16.12.2026 klo 11.41 af544e6 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
+- 16.12.2026 klo 11.12 7297ef3 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
 - 16.12.2026 klo 11.12 97a98ca Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 11.09 88b7986 Merge pull request #81 from ayritys11-svg/dependabot/github_actions/actions/upload-artifa…
 - 16.12.2026 klo 11.08 6b300d4 Merge pull request #89 from ayritys11-svg/wayke-worker
@@ -15,10 +19,6 @@ Viimeisin commit: **16.12.2026 klo 11.12** (97a98ca).
 - 16.12.2026 klo 11.01 aff153c Merge pull request #80 from ayritys11-svg/dependabot/github_actions/actions/setup-node-7
 - 16.12.2026 klo 10.57 53bd314 deps(actions): bump actions/setup-python from 5 to 7
 - 16.12.2026 klo 10.57 2471b69 deps(actions): bump actions/setup-node from 4 to 7
-- 16.12.2026 klo 10.56 a483baf eBay-testihaku 2026-12-16 [skip ci]
-- 16.12.2026 klo 10.56 dc16802 Traficomin ajoneuvokanta 2026-12-16 [skip ci]
-- 16.12.2026 klo 10.55 a0ba0cd Merge pull request #84 from ayritys11-svg/dependabot/github_actions/actions/checkout-7
-- 16.12.2026 klo 10.53 4dc24c2 deps(actions): bump actions/checkout from 4 to 7
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 11.12 Kuvien rajaus: pending (1 s)
-- 16.12.2026 klo 11.12 Hintavahti: käynnissä (3 s)
-- 16.12.2026 klo 11.12 Tilannekuva: käynnissä (2 s)
-- 16.12.2026 klo 11.12 pages build and deployment: käynnissä (4 s)
-- 16.12.2026 klo 11.09 pages build and deployment: onnistui (49 s)
-- 16.12.2026 klo 11.09 pages build and deployment: peruttu (40 s)
-- 16.12.2026 klo 11.09 CodeQL: onnistui (2 min 3 s)
-- 16.12.2026 klo 11.09 Tilannekuva: onnistui (43 s)
-- 16.12.2026 klo 11.09 pages build and deployment: peruttu (7 s)
-- 16.12.2026 klo 11.08 CodeQL: peruttu (48 s)
+- 16.12.2026 klo 13.04 Tilannekuva: käynnissä (4 s)
+- 16.12.2026 klo 13.04 CodeQL: käynnissä (4 s)
+- 16.12.2026 klo 13.04 pages build and deployment: käynnissä (5 s)
+- 16.12.2026 klo 13.04 PR-testit: onnistui (17 s)
+- 16.12.2026 klo 13.04 CodeQL: käynnissä (4 s)
+- 16.12.2026 klo 11.41 pages build and deployment: onnistui (49 s)
+- 16.12.2026 klo 11.12 pages build and deployment: onnistui (50 s)
+- 16.12.2026 klo 11.12 pages build and deployment: peruttu (6 s)
+- 16.12.2026 klo 11.12 Kuvien rajaus: onnistui (29 min 30 s)
+- 16.12.2026 klo 11.12 Hintavahti: onnistui (17 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
