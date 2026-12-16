@@ -1,9 +1,11 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.14 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.13** (7443625).
+Päivitetty: 16.12.2026 klo 10.18 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.18** (19c7304).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 10.18 19c7304 Ilmoitukset päivitetty 2026-12-16
+- 16.12.2026 klo 10.18 74495e3 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
 - 16.12.2026 klo 10.13 7443625 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.10 60b7984 Merge pull request #79 from ayritys11-svg/tuomioistuin-tilannekuvaan
 - 16.12.2026 klo 10.09 95b5150 Yhdistä main (generoidut tiedostot mainin versiolla, tilannekuva.yml rakentaa ne)
@@ -17,8 +19,6 @@ Viimeisin commit: **16.12.2026 klo 10.13** (7443625).
 - 16.12.2026 klo 10.04 108d1db Laajenna audit-botti (datan laatu, järjestelmä, kaikki ideat) ja kytke CodeQL + Dependabot
 - 16.12.2026 klo 10.02 28206b7 Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta
 - 16.12.2026 klo 10.02 442b812 Yhdistä main
-- 16.12.2026 klo 10.00 3562e31 Yhdistä main tilan säilymisen haaraan
-- 16.12.2026 klo 10.00 2794c93 Ilmoitukset päivitetty 2026-12-16
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 10.13 pages build and deployment: käynnissä (8 s)
+- 16.12.2026 klo 10.18 Hintavahti: käynnissä (3 s)
+- 16.12.2026 klo 10.18 Kuvien rajaus: pending (1 s)
+- 16.12.2026 klo 10.18 Tilannekuva: käynnissä (4 s)
+- 16.12.2026 klo 10.18 pages build and deployment: käynnissä (8 s)
+- 16.12.2026 klo 10.18 pages build and deployment: peruttu (14 s)
+- 16.12.2026 klo 10.14 pages build and deployment: onnistui (52 s)
+- 16.12.2026 klo 10.13 pages build and deployment: peruttu (34 s)
 - 16.12.2026 klo 10.13 Hintavahti: onnistui (17 s)
-- 16.12.2026 klo 10.13 Kuvien rajaus: pending (1 s)
-- 16.12.2026 klo 10.13 Tilannekuva: käynnissä (21 s)
-- 16.12.2026 klo 10.13 pages build and deployment: peruttu (22 s)
-- 16.12.2026 klo 10.13 Tilannekuva: onnistui (33 s)
-- 16.12.2026 klo 10.12 PR-testit: EPÄONNISTUI (18 s) ← kartta-tarkistus: Onko järjestelmäkartta ajan tasalla
-- 16.12.2026 klo 10.12 CodeQL: onnistui (1 min 12 s)
-- 16.12.2026 klo 10.11 github_actions in / for actions/setup-node - Update #1794453714: onnistui (40 s)
-- 16.12.2026 klo 10.11 pages build and deployment: onnistui (46 s)
+- 16.12.2026 klo 10.13 Kuvien rajaus: käynnissä (4 min 40 s)
+- 16.12.2026 klo 10.13 Tilannekuva: onnistui (48 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
