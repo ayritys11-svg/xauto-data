@@ -19,7 +19,7 @@ Lue vain sen verran kuin aihe vaatii, CLAUDE.md:n kiintiösäännöt voimassa (e
 
 ## Vaihe 1: Viisi tuomaria lausuvat (kukin enintään 6 kohtaa)
 
-Jokainen tuomari puhuu omalla äänellään, suoraan ja kaunistelematta. Jokainen kohta: **havainto → miksi se on ongelma tai mahdollisuus → konkreettinen korjaus**. Ei yleisiä neuvoja ("paranna SEO:ta"), vaan esim. "Etusivun otsikko on 'Velo'. Vaihda: 'Auto USA:sta Suomeen – kokonaishinta heti'".
+Jokainen tuomari puhuu omalla äänellään, suoraan ja kaunistelematta. Jokainen kohta: **havainto → miksi se on ongelma tai mahdollisuus → konkreettinen korjaus**. **Kaikki hyödyt ja haitat oma-aloitteisesti (Patrik 16.12.2026, CLAUDE.md kohta 1):** jokaisen ehdotuksen yhteydessä tuomari kertoo sekä **hyödyt (plussat)** että **haitat, riskit ja vaivat (miinukset)** kaikista olennaisista näkökulmista (laki ja verotus, peruttavuus, rahalliset ja piilokulut, sivun nopeus, ymmärrettävyys 60-vuotiaalle ensiostajalle, ylläpitovaiva, ulkopuolisten palveluiden riippuvuus ja tietoturva), ei vain ilmeisiä. Ei yleisiä neuvoja ("paranna SEO:ta"), vaan esim. "Etusivun otsikko on 'Velo'. Vaihda: 'Auto USA:sta Suomeen – kokonaishinta heti'".
 
 1. **Skeptinen 60-vuotias ensiostaja** – ymmärrettävyys ja pelkojen poisto.
    Kysyy kuin ihminen, joka ei ole koskaan tuonut autoa: Mitä tämä maksaa oikeasti? Kenelle maksan? Mitä jos auto on romu? Kuka vastaa? Missä on puhelinnumero? Mitä tarkoittaa "verotusarvo", "CoC", "AES"? Osoittaa jokaisen kohdan, jossa hän lopettaisi lukemisen tai lähtisi pois.
@@ -42,6 +42,7 @@ Jokainen tuomari arvioi muiden ehdotukset **nimettöminä** (ideoita, ei ihmisi�
 
 - **Tuomio yhdellä lauseella:** mikä on tärkein asia juuri nyt.
 - **3–5 toimenpidettä tärkeysjärjestyksessä**, jokaisesta:
+  - **hyödyt (plussat) ja haitat, riskit ja vaiva (miinukset)** erikseen ja tasapuolisesti (CLAUDE.md kohta 1; ei pelkkiä Patrikin mainitsemia esimerkkejä),
   - mitä tehdään (konkreettisesti, mihin tiedostoon / sivulle),
   - miksi (kenen tuomarin havainto, mikä hyöty euroissa / asiakkaina, jos arvioitavissa),
   - työmäärä (pieni / keskikokoinen / iso) ja riski (mikä voi mennä rikki),
