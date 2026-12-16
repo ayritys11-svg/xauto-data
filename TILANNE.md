@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.10 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 16.12.2026 klo 10.13 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **16.12.2026 klo 10.10** (60b7984).
 
 ## 15 tuoreinta committia
@@ -33,33 +33,25 @@ Viimeisin commit: **16.12.2026 klo 10.10** (60b7984).
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
 
 ## 24/7 Tuomioistuin-raportti (Issue #44)
-Raportti päivitetty: 16.12.2026 klo 08.02. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
-- 0 kriittistä · 12 varoitusta · 5 510 autoa sivulla
+Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
+- 1 kriittistä · 16 varoitusta · 5 671 autoa sivulla
 - A. Sivusto, nopeus ja mobiili: 4 varoitusta
-- B. Autokannan poikkeamavahti: 6 varoitusta
-- C. Viranomais- ja lähdevahti: 2 varoitusta
+- B. Autokannan poikkeamavahti: 10 varoitusta
+- C. Viranomais- ja lähdevahti: 1 kriittistä, 2 varoitusta
 - D. Hakukoneet, luottamus ja laki: kunnossa
-Korjattavat:
-- [VAROITUS] A Autot: sivulta ei löytynyt xauto-data-latausta
-- [VAROITUS] A jsDelivr @julkaisu jäljessä 2/10 tiedostossa (purku: julkaise.yml)
-- [VAROITUS] A Mobiili julkaistu sivu: suorituskyky 38/100, SEO 69, saavutettavuus 97, käytännöt 77 · LCP 9.9 s, CLS 0.46
-- [VAROITUS] A Mobiili esikatselu (main): suorituskyky 29/100, SEO 69, saavutettavuus 97, käytännöt 77 · LCP 12.2 s, CLS 0.411
-- [VAROITUS] B 8 autolla loppuhinta / ostohinta poikkeava (< 1.1 tai > 4)
-- [VAROITUS] B 33 autolla verotusarvon alaraja yli 2.5 × ostohinta (todennäköinen väärä verrokki tai malli)
-- [VAROITUS] B 2 autolla säästö yli 35 % (liian hyvää ollakseen totta? tarkista vertailuhinta)
-- [VAROITUS] B 15 autolta puuttuu pääkuva
+- F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 10.10 AutoVelo 24/7 -syväskanneri: queued (0 s)
-- 16.12.2026 klo 10.10 CodeQL: käynnissä (23 s)
-- 16.12.2026 klo 10.10 Autoilmoitukset: pending (1 s)
-- 16.12.2026 klo 10.10 Tilannekuva: käynnissä (16 s)
-- 16.12.2026 klo 10.10 pages build and deployment: käynnissä (18 s)
-- 16.12.2026 klo 10.10 PR-testit: EPÄONNISTUI (31 s) ← kartta-tarkistus: Onko järjestelmäkartta ajan tasalla
-- 16.12.2026 klo 10.10 CodeQL: käynnissä (15 s)
-- 16.12.2026 klo 10.10 PR-testit: EPÄONNISTUI (26 s) ← kartta-tarkistus: Onko järjestelmäkartta ajan tasalla
-- 16.12.2026 klo 10.10 CodeQL: käynnissä (11 s)
-- 16.12.2026 klo 10.10 PR-testit: EPÄONNISTUI (20 s) ← kartta-tarkistus: Onko järjestelmäkartta ajan tasalla
+- 16.12.2026 klo 10.13 Hintavahti: käynnissä (3 s)
+- 16.12.2026 klo 10.13 Kuvien rajaus: pending (1 s)
+- 16.12.2026 klo 10.13 Tilannekuva: pending (1 s)
+- 16.12.2026 klo 10.13 pages build and deployment: käynnissä (4 s)
+- 16.12.2026 klo 10.13 Tilannekuva: käynnissä (4 s)
+- 16.12.2026 klo 10.12 PR-testit: EPÄONNISTUI (18 s) ← kartta-tarkistus: Onko järjestelmäkartta ajan tasalla
+- 16.12.2026 klo 10.12 CodeQL: onnistui (1 min 12 s)
+- 16.12.2026 klo 10.11 github_actions in / for actions/setup-node - Update #1794453714: onnistui (40 s)
+- 16.12.2026 klo 10.11 pages build and deployment: onnistui (46 s)
+- 16.12.2026 klo 10.10 AutoVelo 24/7 -syväskanneri: onnistui (2 min 24 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
