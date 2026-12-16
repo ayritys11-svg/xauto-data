@@ -37,8 +37,16 @@ export function luettelo(cars) {
   Object.keys(mm).sort().forEach((k) => { out.mm[k] = [...mm[k]].filter(Boolean).sort(); });
   return out;
 }
+// Etusivun hakukortin luvut ilman valintoja (Patrik 16.12.2026): count = "Hae (N autoa)", ng = "Vain Suomen hintaa halvemmat (N)",
+// nr = "Vain harvinaiset mallit Suomessa (N)". Samat säännöt kuin listings.js ok() (saving > 0) ja isRare() (fleet < RARE), joten luku ei vaihdu,
+// kun koko data korvaa kevyen. RARE on sama kuin listings.js:n `var RARE = 1500` (engine-test vertaa).
+export const RARE = 1500;
+export function luvut(cars) {
+  return { ng: cars.filter((c) => c.saving != null && c.saving > 0).length, nr: cars.filter((c) => c.fleet != null && c.fleet < RARE).length };
+}
 export function rakenna(L, limit = LIMIT) {
-  return { updated: L.updated, fx: L.fx, fxT: L.fxT, mock: !!L.mock, count: (L.cars || []).length, slim: true, lite: luettelo(L.cars || []), cars: valitse(L.cars || [], limit) };
+  const cars = L.cars || [];
+  return { updated: L.updated, fx: L.fx, fxT: L.fxT, mock: !!L.mock, count: cars.length, slim: true, lite: { ...luettelo(cars), ...luvut(cars) }, cars: valitse(cars, limit) };
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

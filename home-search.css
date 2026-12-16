@@ -126,3 +126,23 @@ html body .xh .stage-card .xl.xl-hb:not(#xh-feat) .xl-lp > .bar .cb,html body .x
 /* Suodatinvalinnat: kevyempi fontti, luku samalla rivillä tekstin kanssa (7.12.2026) */
 html body .xh .vchk{font-weight:400!important;font-size:clamp(13px,3.8vw,16px)!important;max-width:100%}
 html body .xh .vchk span{font-weight:400!important;white-space:nowrap}
+/* Hakukortin paikka varattu heti ensimmäisessä piirrossa (Patrik 16.12.2026, CLS): ennen kuin listings.js luo hakukortin (.xl-hb),
+   tila on jo varattu samankokoisena, joten hero, otsikko ja autolista eivät hyppää kortin ilmestyessä. Mitattu Chromella 320–1440 px.
+   Tietokone: hero saa heti lopullisen asettelun (640 px, kuva, otsikko keskellä) ja valkoinen paikkakortti (400 x 310 px) näkyy kunnes oikea kortti tulee. */
+@media(min-width:1024px){
+.xh .hero:not(.stage){min-height:640px!important;background:linear-gradient(180deg,rgba(8,20,38,.45) 0%,rgba(8,20,38,.05) 55%,rgba(8,20,38,.25) 100%),url("https://delicious-phantom-amphisbaena.wpcomstaging.com/wp-content/uploads/2026/12/Velo-etusivun-taustakuva.jpg") center 60%/cover no-repeat!important}
+.xh .hero:not(.stage) .in{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:center;align-items:center;gap:26px;padding:40px 56px 44px!important}
+.xh .hero:not(.stage) .in>div{order:-1;text-align:center!important;align-self:center!important;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.xh .hero:not(.stage) .in>div h1{font-size:clamp(36px,3.6vw,50px)!important;max-width:none!important;text-align:center!important;color:#fff!important}
+.xh .hero:not(.stage) .in>div .lead{margin:8px auto 0!important;text-align:center!important;max-width:none!important}
+.xh .hero:not(.stage) .in>.row{display:none!important}
+.xh .hero:not(.stage) .in::after{content:"";display:block;box-sizing:border-box;width:400px;max-width:100%;height:310px;background:#fff;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.xh .stage-card{box-sizing:border-box;min-height:310px}
+}
+/* Puhelin ja tabletti: hakulaatikon paikka (välilehdet + kortti) varattu näkymättömänä, kunnes kortti on rakennettu */
+@media(max-width:1023px){
+.xh .search:not(:has(.xl-hb)){display:block!important;visibility:hidden!important;box-sizing:border-box!important;height:666px!important;margin-top:86px!important;padding:0!important;border:0!important;overflow:hidden!important}
+}
+@media(min-width:768px) and (max-width:1023px){
+.xh .search:not(:has(.xl-hb)){height:634px!important;margin-top:98px!important}
+}

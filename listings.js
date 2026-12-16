@@ -5,7 +5,9 @@ if (!window.veloNoEmoji) {
   window.veloNoEmoji = function (s) { return typeof s === "string" && s ? s.replace(VE, "").replace(/[ \t\u00a0]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").trim() : s; };
   window.veloCleanData = function (j) { if (j && j.cars) j.cars.forEach(function (c) { for (var k in c) if (typeof c[k] === "string") c[k] = window.veloNoEmoji(c[k]); }); return j; };
 }
-/* Kevyt etusivu (16.12.2026): koko data/listings.json (1,15 Mt) ladataan vasta, kun käyttäjä koskee hakuun, suodattimeen, lajitteluun tai korttiin (veloFullGo).
+/* Kevyt etusivu (16.12.2026): ensin piirretään kevyt data/etusivu.json, koko data/listings.json (1,15 Mt) ladataan vasta ensimmäisen piirron jälkeen.
+   Taustalämmitys (Patrik 16.12.2026, iltapäivä): veloWarm() ~400 ms ensimmäisen piirron jälkeen (requestIdleCallback), heti jos käyttäjä vie osoittimen
+   tai sormen hakuun / kortteihin (pointerover, touchstart, focusin), jolloin valikot ja luvut ovat valmiina klikatessa. Säästötila (Save-Data, 2g) lämmittää vasta kosketuksesta.
    Sama lohko on kirjaimellisesti myös home-search.js:ssä (kumpi tahansa ladataan ensin). */
 if (!window.veloWhenFull) { (function () {
   var q = [], on = false, SEL = ".xh .search, .xl-hb, .xl[data-mode='featured'] .car, .xl[data-mode='featured'] .sortbox";
@@ -15,19 +17,26 @@ if (!window.veloWhenFull) { (function () {
   window.veloLite = function (base) { var P = window.__veloLiteP || (window.__veloLiteP = {}); return P[base] || (P[base] = fetch(base + "data/etusivu.json?t=" + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })); };
   window.veloStubs = function (lt) { var o = [], i = 0; if (!lt || !lt.mm) return o; Object.keys(lt.mm).forEach(function (mk) { (lt.mm[mk].length ? lt.mm[mk] : [""]).forEach(function (m) { o.push({ id: "_f" + (i++), make: mk, model: m, stub: 1 }); }); });
     ["fu:fuel", "bo:body", "ge:transmission", "dr:drivetrain"].forEach(function (p) { var k = p.split(":"); (lt[k[0]] || []).forEach(function (v) { var c = { id: "_f" + (i++), make: "", model: "", stub: 1 }; c[k[1]] = v; o.push(c); }); }); return o; };
-  ["pointerdown", "touchstart", "focusin", "input", "change", "keydown"].forEach(function (t) {
+  ["pointerover", "pointerdown", "touchstart", "focusin", "input", "change", "keydown"].forEach(function (t) {
     document.addEventListener(t, function (e) { var el = e.target; if (on || !el || !el.closest) return; if (el.closest(SEL)) window.veloFullGo(); }, { capture: true, passive: true });
   });
+  var wt = false;
+  window.veloWarm = function () {
+    if (on || wt) return; wt = true;
+    var cn = navigator.connection; if (cn && (cn.saveData || /(^|-)2g$/.test(cn.effectiveType || ""))) return; /* säästötila: vasta kosketuksesta */
+    var go = function () { window.veloFullGo(); };
+    requestAnimationFrame(function () { setTimeout(function () { if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 1500 }); else go(); }, 400); });
+  };
 })(); }
 /* Yhteinen datalataus: näytetään heti selaimen muistissa oleva versio, haetaan tuore taustalla (yksi haku per sivu). */
 if (!window.veloLoad) window.veloLoad = function (base, cb) {
-  var K = "velo-data-v1", old = null;
+  var K = "velo-data-v2", old = null; try { localStorage.removeItem("velo-data-v1"); } catch (e) {} /* v1 = vanha muistikopio (esim. 3 204 autoa), ei koskaan enää näytetä */
   try { old = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { old = null; }
   if (old) { window.veloCleanData(old); if (old.cars) cb(old, true); }
   if (!window.__veloP) {
     window.__veloP = fetch(base + "data/listings.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then(function (t) { if (t.length < 4500000) { try { localStorage.setItem(K, t); } catch (e) {} } return window.veloCleanData(JSON.parse(t)); });
+      .then(function (t) { try { if (t.length < 4500000) localStorage.setItem(K, t); else localStorage.removeItem(K); } catch (e) {} /* liian iso: vanha kopio pois, ettei luku hyppää seuraavalla kerralla */ return window.veloCleanData(JSON.parse(t)); });
   }
   window.__veloP.then(function (j) { if (!old || JSON.stringify(old) !== JSON.stringify(j)) cb(window.veloCleanData(j), false); })
     .catch(function (e) { if (!old) cb(null, false, e); });
@@ -295,10 +304,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function words(c, q) { q = String(q || "").trim().toLowerCase(); if (!q) return true; var h = hay(c); return q.split(/\s+/).every(function (w) { return h.indexOf(w) >= 0; }); }
   function inR(v, lo, hi) { lo = num(lo); hi = num(hi); if (lo == null) { if (hi == null) return true; } if (v == null) return true; /* puuttuva tieto ei piilota autoa */ if (lo != null) { if (v < lo) return false; } if (hi != null) { if (v > hi) return false; } return true; }
   function pass(c, skip) {
-    var t = function (k, val) { return k === skip || (!val ? (k !== "make" && k !== "model") || !String(F[k] || "").trim() : match(val, F[k], k)); }; /* puuttuva tieto ei piilota autoa, paitsi valitulla merkillä tai mallilla (Maserati-haku ei saa tuoda merkittömiä Ferrareita, Patrik 16.12.2026) */
-    return words(c, F.q) && t("make", c.make) && t("model", modelName(c)) && t("trim", c.trim) && t("body", bodyOf(c)) && t("fuel", c.fuel) && t("gear", gear(c.transmission)) && t("drive", driveFi(c.drivetrain)) && t("loc", locFi(c)) && t("color", colorFi(c.color)) && t("doors", doorsOf(c)) && t("steer", steerOf(c)) && t("seller", sellerOf(c)) && t("vcl", vclOf(c)) &&
-      inR(c.total && c.total.mid, F.pmin, F.pmax) && inR(c.year, F.ymin, F.ymax) && inR(c.km, F.kmin, F.kmax) && inR(displ(c), F.dmin, F.dmax) &&
-      inR(c.hp ? hvHp(c.hp) : null, F.hpmin, F.hpmax) && inR(sv(c, "CO₂ (EPA)"), null, F.co2max) && inR(sv(c, "Istumapaikat"), F.smin, null) && inR(fuelCons(c), null, F.cmax) && inR(massKg(c), null, F.mmax) && inR(evCons(c), null, F.emax) && inR(sv(c, "Toimintamatka (EPA)"), F.rmin, null) &&
+    /* Laiska laskenta (16.12.2026, nopeus): arvo (esim. tekniset tiedot spec-taulukosta) lasketaan vain, kun sen suodatin on valittu.
+       Tulos on täsmälleen sama kuin ennen: tyhjä tekstisuodatin ja tyhjä vaihteluväli hyväksyvät aina. Koko datan ensimmäinen piirto ~5 s -> alle 1 s hidastetulla puhelimella. */
+    var t = function (k, f) { if (k === skip || !String(F[k] || "").trim()) return true; var val = f(); return !val ? (k !== "make" && k !== "model") : match(val, F[k], k); }; /* puuttuva tieto ei piilota autoa, paitsi valitulla merkillä tai mallilla (Maserati-haku ei saa tuoda merkittömiä Ferrareita, Patrik 16.12.2026) */
+    var r = function (lo, hi, f) { if ((lo == null || lo === "") && (hi == null || hi === "")) return true; return (num(lo) == null && num(hi) == null) || inR(f(), lo, hi); };
+    return words(c, F.q) && t("make", function () { return c.make; }) && t("model", function () { return modelName(c); }) && t("trim", function () { return c.trim; }) && t("body", function () { return bodyOf(c); }) && t("fuel", function () { return c.fuel; }) && t("gear", function () { return gear(c.transmission); }) && t("drive", function () { return driveFi(c.drivetrain); }) && t("loc", function () { return locFi(c); }) && t("color", function () { return colorFi(c.color); }) && t("doors", function () { return doorsOf(c); }) && t("steer", function () { return steerOf(c); }) && t("seller", function () { return sellerOf(c); }) && t("vcl", function () { return vclOf(c); }) &&
+      r(F.pmin, F.pmax, function () { return c.total && c.total.mid; }) && r(F.ymin, F.ymax, function () { return c.year; }) && r(F.kmin, F.kmax, function () { return c.km; }) && r(F.dmin, F.dmax, function () { return displ(c); }) &&
+      r(F.hpmin, F.hpmax, function () { return c.hp ? hvHp(c.hp) : null; }) && r(null, F.co2max, function () { return sv(c, "CO₂ (EPA)"); }) && r(F.smin, null, function () { return sv(c, "Istumapaikat"); }) && r(null, F.cmax, function () { return fuelCons(c); }) && r(null, F.mmax, function () { return massKg(c); }) && r(null, F.emax, function () { return evCons(c); }) && r(F.rmin, null, function () { return sv(c, "Toimintamatka (EPA)"); }) &&
       (skip === "good" || !F.good || ok(c)) && (skip === "rare" || !F.rare || isRare(c)) && (skip === "fav" || !F.fav || isFav(c.id));
   }
   var SV = function (c) { return c.saving == null ? -1e9 : c.saving; };
@@ -432,6 +444,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var w = document.createElement("div"); w.className = "xl xl-hb"; w.innerHTML = '<div class="xl-lp"></div>';
     var ty = box.querySelector(".types"); if (ty) ty.parentNode.insertBefore(w, ty.nextSibling); else box.appendChild(w);
     HB = w.firstChild;
+    if (window.veloStage) window.veloStage(); /* tietokone: kortti heroon samassa ruudussa (ei 150 ms välähdystä hakulaatikossa) */
     box.addEventListener("click", function (e) {
       if (!e.target.closest) return; if (!e.target.closest(".type")) return;
       /* Valinnan reunus piirretään ensin, raskaampi laskenta vasta seuraavassa ruudussa (napautus tuntuu heti) */
@@ -560,6 +573,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (k === "hpmin") { for (x = 50; x <= 800; x += (x < 300 ? 10 : 25)) out.push([x, x + " hv"]); return out; }
     return null;
   }
+  /* Kevyt data: onko yhtään hakuehtoa valittu (järjestys ei ole ehto). Ilman ehtoja luvut tunnetaan jo etusivu.json:sta. */
+  function liteNoF() { return !Object.keys(F).some(function (k) { return k !== "sort" && F[k] && F[k] !== "rec"; }); }
   function list() {
     if (MODE === "featured") { if (!HB) return; }
     if (MODE !== "featured") pane("l");
@@ -600,6 +615,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var HP = st(100, 700, 50), CO = st(100, 400, 50), SE = ["2", "4", "5", "7"], CN = st(6, 16, 1), EN = st(16, 26, 2), RA = st(300, 600, 50);
     // Valintaruutujen luvut lasketaan muiden valittujen ehtojen mukaan (esim. Audi → vain Audien halvemmat)
     var good = LITE ? 0 : cars.filter(function (c) { return pass(c, "good") && ok(c); }).length, rareN = LITE ? 0 : cars.filter(function (c) { return pass(c, "rare") && isRare(c); }).length, favN = LITE ? 0 : cars.filter(function (c) { return pass(c, "fav") && isFav(c.id); }).length;
+    /* Kevyt data ilman valintoja: luvut etusivu.json:sta (count, lite.ng, lite.nr) = samat kuin koko datalla, joten napin teksti ei vaihdu kesken */
+    var LN = LITE && liteNoF() ? { n: DATA.count, g: DATA.lite && DATA.lite.ng, r: DATA.lite && DATA.lite.nr } : null;
+    var tgn = function (n, x) { return LITE ? (LN && x != null ? "(" + x + ")" : "") : "(" + n + ")"; };
     var BARH = '<div class="bar' + (OPEN ? " open" : "") + '">' +
       cb("q", "Hakusana", {}) + cb("make", "Kaikki merkit", O.make) + cb("model", "Kaikki mallit", O.model) + cb("fuel", "Kaikki käyttövoimat", O.fuel) +
       '<div class="sech" data-s="tek">Tekniset tiedot</div><div class="sech" data-s="muut">Muut asetukset</div><div class="sech" data-s="hs">Hakusana</div>' +
@@ -611,12 +629,12 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       rb("hpmin", "hpmax", "Teho", "hv") + nb("co2max", "CO₂-päästöt max g/km", CO) + nb("smin", "Henkilömäärä vähintään", SE) +
       cb("doors", "Ovien lukumäärä", O.doors) + cb("steer", "Ohjauslaite", O.steer) + cb("vcl", "Rekisteröintiluokka", O.vcl) + nb("cmax", "Keskikulutus max l/100 km", CN) + nb("emax", "Sähkö max kWh/100 km", EN) + nb("rmin", "Toimintamatka min km", RA) + nb("mmax", "Omamassa max kg", ["1 500", "1 750", "2 000", "2 250", "2 500", "3 000"]) +
       "</div>" +
-      '<label class="tg"><input type="checkbox" id="xl-good"' + (F.good ? " checked" : "") + '><span class="tgt">Vain Suomen hintaa halvemmat</span> <span class="tgn">' + (LITE ? "" : "(" + good + ")") + "</span></label>" +
-      '<label class="tg"><input type="checkbox" id="xl-rare"' + (F.rare ? " checked" : "") + '><span class="tgt">Vain harvinaiset mallit Suomessa</span> <span class="tgn">' + (LITE ? "" : "(" + rareN + ")") + "</span></label>" +
+      '<label class="tg"><input type="checkbox" id="xl-good"' + (F.good ? " checked" : "") + '><span class="tgt">Vain Suomen hintaa halvemmat</span> <span class="tgn">' + tgn(good, LN && LN.g) + "</span></label>" +
+      '<label class="tg"><input type="checkbox" id="xl-rare"' + (F.rare ? " checked" : "") + '><span class="tgt">Vain harvinaiset mallit Suomessa</span> <span class="tgn">' + tgn(rareN, LN && LN.r) + "</span></label>" +
       '<label class="tg" id="xl-favl"' + (FAV.length || F.fav ? "" : " hidden") + '><input type="checkbox" id="xl-fav"' + (F.fav ? " checked" : "") + '><span id="xl-favn"> Vain suosikit (' + favN + ")</span></label>" +
       '<button type="button" class="moref" id="xl-more" aria-expanded="' + OPEN + '"><span class="mm">' + (OPEN ? "Näytä vähemmän suodattimia" : "Näytä lisää suodattimia") + '</span><span class="md"><span class="mi" aria-hidden="true"></span>' + (OPEN ? "Vähemmän hakuehtoja" : "Kaikki hakuehdot") + '</span><span class="mp">' + (OPEN ? "Vähemmän…" : "Lisää…") + '</span>' + "</button>" +
       '<button type="button" class="pk-clr" id="xl-clr2">Tyhjennä kentät</button>' +
-      '<button type="button" class="hae" id="xl-hae">' + (LITE ? "Hae autoja" : "Hae (" + v.length + (v.length === 1 ? " auto" : " autoa") + ")") + "</button>" +
+      '<button type="button" class="hae" id="xl-hae">' + (LITE ? (LN && LN.n ? "Hae (" + LN.n + " autoa)" : "Hae autoja") : "Hae (" + v.length + (v.length === 1 ? " auto" : " autoa") + ")") + "</button>" +
       "</div>" ;
     RT.innerHTML = MODE === "featured" ? BARH : 
       '<div class="top"><div><h1>Löydä autosi</h1><p>Hinnassa kaikki kulut Suomeen asti. Edullisimmat Suomen hintoihin verrattuna ensin.</p></div></div>' +
@@ -1838,17 +1856,20 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
         if (!j || !j.cars || !j.cars.length) { window.veloFullGo(); return; }
         if (DATA) return;
         if (window.veloCleanData) window.veloCleanData(j);
-        fixCars(j); j.partial = true; DATA = j; featured();
-        /* Hakupalkki ja valikot heti kevyestä luettelosta (merkit, mallit, valikkolistat); oikeat tulokset ja luvut vasta koko datalla */
+        /* Sama paneelirakenne (xl-lp) kuin koko datalla: kortit eivät kapene eivätkä hyppää, kun koko data vaihtuu tilalle (desktop CLS) */
+        fixCars(j); j.partial = true; DATA = j; pane("l"); featured();
+        /* Hakupalkki ja valikot heti kevyestä luettelosta (merkit, mallit, valikkolistat) ja kokonaismäärä napissa; koko data lämmitetään taustalla */
         if (j.lite) { j.fcars = window.veloStubs(j.lite); try { homeBar(); list(); } catch (e) { console.error("lite", e && e.stack); } }
         var cnt = document.querySelector(".xh .count"); if (cnt && j.count) cnt.innerHTML = "<small>Valitse</small><b>" + fmt(j.count) + "</b><small>autosta</small>";
+        if (window.veloWarm) window.veloWarm();
       }).catch(function () { window.veloFullGo(); });
     } catch (e) { window.veloFullGo(); }
   }
   root.innerHTML = '<div class="empty">Ladataan autoja…</div>';
   function startFull() { window.veloLoad(base, FULLCB); }
   var FULLCB = function (j) {
-    if (!j) { root.innerHTML = '<div class="empty">Ilmoitusten lataus epäonnistui. Lataa sivu uudelleen.</div>'; return; }
+    /* Taustalämmitys epäonnistui (esim. yhteys katkesi): kevyt etusivu ja hakukortti jäävät näkyviin, virheilmoitus vain jos mitään ei ole piirretty */
+    if (!j) { if (DATA && DATA.partial) { window.__veloP = null; return; } root.innerHTML = '<div class="empty">Ilmoitusten lataus epäonnistui. Lataa sivu uudelleen.</div>'; return; }
     var had = !!DATA && !DATA.partial, y = window.scrollY;
     /* Polttoaine näkyviin selkeästi: hybridistä aina myös polttomoottorin polttoaine (bensiini/sähkö tai diesel/sähkö), flex-fuel = Bensiini / E85 */
     fixCars(j);

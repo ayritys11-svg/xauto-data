@@ -1,6 +1,8 @@
 var IMGB = (function () { var c = document.currentScript, u = c ? c.src : ""; return (u ? u.replace(/home-search\.js.*$/, "") : "https://cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@main/") + "img/body/"; })();
 /* Yhteinen datalataus: näytetään heti selaimen muistissa oleva versio, haetaan tuore taustalla (yksi haku per sivu). */
-/* Kevyt etusivu (16.12.2026): koko data/listings.json (1,15 Mt) ladataan vasta, kun käyttäjä koskee hakuun, suodattimeen, lajitteluun tai korttiin (veloFullGo).
+/* Kevyt etusivu (16.12.2026): ensin piirretään kevyt data/etusivu.json, koko data/listings.json (1,15 Mt) ladataan vasta ensimmäisen piirron jälkeen.
+   Taustalämmitys (Patrik 16.12.2026, iltapäivä): veloWarm() ~400 ms ensimmäisen piirron jälkeen (requestIdleCallback), heti jos käyttäjä vie osoittimen
+   tai sormen hakuun / kortteihin (pointerover, touchstart, focusin), jolloin valikot ja luvut ovat valmiina klikatessa. Säästötila (Save-Data, 2g) lämmittää vasta kosketuksesta.
    Sama lohko on kirjaimellisesti myös home-search.js:ssä (kumpi tahansa ladataan ensin). */
 if (!window.veloWhenFull) { (function () {
   var q = [], on = false, SEL = ".xh .search, .xl-hb, .xl[data-mode='featured'] .car, .xl[data-mode='featured'] .sortbox";
@@ -10,18 +12,25 @@ if (!window.veloWhenFull) { (function () {
   window.veloLite = function (base) { var P = window.__veloLiteP || (window.__veloLiteP = {}); return P[base] || (P[base] = fetch(base + "data/etusivu.json?t=" + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })); };
   window.veloStubs = function (lt) { var o = [], i = 0; if (!lt || !lt.mm) return o; Object.keys(lt.mm).forEach(function (mk) { (lt.mm[mk].length ? lt.mm[mk] : [""]).forEach(function (m) { o.push({ id: "_f" + (i++), make: mk, model: m, stub: 1 }); }); });
     ["fu:fuel", "bo:body", "ge:transmission", "dr:drivetrain"].forEach(function (p) { var k = p.split(":"); (lt[k[0]] || []).forEach(function (v) { var c = { id: "_f" + (i++), make: "", model: "", stub: 1 }; c[k[1]] = v; o.push(c); }); }); return o; };
-  ["pointerdown", "touchstart", "focusin", "input", "change", "keydown"].forEach(function (t) {
+  ["pointerover", "pointerdown", "touchstart", "focusin", "input", "change", "keydown"].forEach(function (t) {
     document.addEventListener(t, function (e) { var el = e.target; if (on || !el || !el.closest) return; if (el.closest(SEL)) window.veloFullGo(); }, { capture: true, passive: true });
   });
+  var wt = false;
+  window.veloWarm = function () {
+    if (on || wt) return; wt = true;
+    var cn = navigator.connection; if (cn && (cn.saveData || /(^|-)2g$/.test(cn.effectiveType || ""))) return; /* säästötila: vasta kosketuksesta */
+    var go = function () { window.veloFullGo(); };
+    requestAnimationFrame(function () { setTimeout(function () { if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 1500 }); else go(); }, 400); });
+  };
 })(); }
 if (!window.veloLoad) window.veloLoad = function (base, cb) {
-  var K = "velo-data-v1", old = null;
+  var K = "velo-data-v2", old = null; try { localStorage.removeItem("velo-data-v1"); } catch (e) {} /* v1 = vanha muistikopio (esim. 3 204 autoa), ei koskaan enää näytetä */
   try { old = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { old = null; }
   if (old) { if (old.cars) cb(old, true); }
   if (!window.__veloP) {
     window.__veloP = fetch(base + "data/listings.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then(function (t) { if (t.length < 4500000) { try { localStorage.setItem(K, t); } catch (e) {} } return JSON.parse(t); });
+      .then(function (t) { try { if (t.length < 4500000) localStorage.setItem(K, t); else localStorage.removeItem(K); } catch (e) {} /* liian iso: vanha kopio pois, ettei luku hyppää seuraavalla kerralla */ return JSON.parse(t); });
   }
   window.__veloP.then(function (j) { if (!old || JSON.stringify(old) !== JSON.stringify(j)) cb(j, false); })
     .catch(function (e) { if (!old) cb(null, false, e); });
@@ -124,10 +133,13 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     return inR(mid,R.pmin,R.pmax) ? (inR(c.year,R.ymin,R.ymax) ? (inR(c.km,R.kmin,R.kmax) ? inR(c.hp||null,R.hpmin,R.hpmax) : false) : false) : false;
   }
   function state(){ var f={sort:"save"}; f.make=MK.get(); f.model=MD.get(); Object.keys(R).forEach(function(k){ if(R[k]){f[k]=R[k]} }); Object.keys(X).forEach(function(k){ var v=X[k].get(); if(v){ f[k]=(k==="good"||k==="rare") ? true : v; } }); var t=types(); if(t.length){f.body=t.join("|")} return f; }
+  var LITEN=0; /* etusivu.json count */
   var LITE=false; /* kevyt hakuluettelo (etusivu.json): valikot täynnä heti, luvut vasta koko datalla */
   function count(){
     var n=CARS.length && !LITE ? (window.VeloAPI ? window.VeloAPI.count(CARS,state()) : CARS.filter(ok).length) : 0;
-    go.textContent="Hae autoja"+(CARS.length && !LITE ? " ("+n+")" : "");
+    /* kevyt luettelo ilman valintoja: kokonaismäärä etusivu.json:sta (sama kuin koko datassa), ei hyppyä */
+    var st=state(), noF=Object.keys(st).every(function(k){return k==="sort"||!st[k]});
+    go.textContent="Hae autoja"+(CARS.length && !LITE ? " ("+n+")" : (LITE && noF && LITEN ? " ("+LITEN+")" : ""));
     if(window.VeloAPI){ if(CARS.length){ var O=window.VeloAPI.opts(CARS,state()); ["trim","fuel","gear","drive","loc","color","doors","steer"].forEach(function(k){ fill(X[k].d,Object.keys(O[k])); });
       if(!LITE){ X.good.sp.textContent=X.good.lab+" ("+O._good+")"; X.rare.sp.textContent="Vain harvinaiset mallit Suomessa ("+O._rare+")"; } } }
   }
@@ -140,7 +152,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   }); }
   /* Kevyt etusivu: koko data vasta kun käyttäjä koskee hakuun (listings.js käynnistää heti, jos kevyt data puuttuu tai osoitteessa on #VIN) */
   if(FEATP){
-    window.veloLite(BASE).then(function(j){ if(!j||!j.lite||CARS.length){return} LITE=true; CARS=window.veloStubs(j.lite); var m={}; CARS.forEach(function(c){ if(c.make){m[c.make]=1} }); fill(MK.d,Object.keys(m)); models(); count(); });
+    window.veloLite(BASE).then(function(j){ if(!j||!j.lite||CARS.length){return} LITE=true; LITEN=j.count||0; CARS=window.veloStubs(j.lite); var m={}; CARS.forEach(function(c){ if(c.make){m[c.make]=1} }); fill(MK.d,Object.keys(m)); models(); count(); if(window.veloWarm){window.veloWarm()} });
     window.veloWhenFull(startFull);
   } else { startFull(); }
   box.addEventListener("input",function(e){ if(e.target===MK.i){models()} count(); });
@@ -165,13 +177,17 @@ document.documentElement.classList.add("vready");
 (function(){
   if(!window.matchMedia||!window.matchMedia("(min-width:1024px)").matches)return;
   var tries=0;
-  (function go(){
+  /* window.veloStage: listings.js kutsuu tätä heti hakukortin luonnin jälkeen (sama ruutu, ei siirtymää); ajastin jää varalle */
+  function stage(){
     var h=document.querySelector(".xh .hero"),vq=document.querySelector(".xh .vq"),hb=document.querySelector(".xh .xl-hb"),inn=h&&h.querySelector(".in");
-    if(!h||!vq||!hb||!inn){if(tries++<80){setTimeout(go,150)}return}
-    if(h.classList.contains("stage"))return;
+    if(!h||!vq||!hb||!inn){return false}
+    if(h.classList.contains("stage"))return true;
     var card=document.createElement("div");card.className="stage-card";
     card.appendChild(vq);card.appendChild(hb);
     inn.insertBefore(card,inn.firstChild);
     h.classList.add("stage");
-  })();
+    return true;
+  }
+  window.veloStage=stage;
+  (function go(){ if(!stage()){if(tries++<80){setTimeout(go,150)}} })();
 })();
