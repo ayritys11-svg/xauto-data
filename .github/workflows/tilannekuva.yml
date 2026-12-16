@@ -6,17 +6,28 @@ name: Tilannekuva
 # SILMUKKASUOJA: (1) paths-ignore ohittaa pushin, joka koskee vain tilannekuva.html:ää / TILANNE.md:tä (botin oma commit),
 # (2) commit-viesti sisältää [skip ci], (3) skripti jättää botin "Päivitä tilannekuva" -commitit pois commit-listoista, joten
 # tulos on sama eikä uutta committia synny, (4) tallenna.sh ei committaa, jos mikään ei muuttunut.
+# Patrik 16.12.2026: ajo hakee ensin scripts/hae-tilanne.mjs:llä (GITHUB_TOKEN, vain luku, 0 €) Issue #44:n (24/7 Tuomioistuin & Tilanneraportti)
+# rungon ja viimeisimpien Actions-ajojen tilat tiedostoon data/tilanne-live.json, jonka build-tilannekuva.mjs upottaa tilannekuva.html:ään ja
+# TILANNE.md:hen. Rakennus lukee vain tuon vedoksen (ei kelloa, ei verkkoa), joten --check pysyy deterministisenä. Päivitys heti, kun
+# 24/7-skanneri on päivittänyt raportin: workflow_run-triggeri alla (audit-bot.yml ei saa kirjoitusoikeuksia, joten se ei itse käynnistä tätä).
+# Silmukka: tämä työnkulku ei käynnistä audit-bottia, ja oma commit ([skip ci], paths-ignore) ei käynnistä tätä uudelleen.
 on:
   push:
     branches: [main]
     paths-ignore:
       - "tilannekuva.html"
       - "TILANNE.md"
+      - "data/tilanne-live.json"
+  workflow_run:
+    workflows: ["AutoVelo 24/7 -syväskanneri"]
+    types: [completed]
   schedule:
     - cron: "10 19 * * *"
   workflow_dispatch:
 permissions:
   contents: write
+  issues: read
+  actions: read
 concurrency:
   group: tilannekuva
   cancel-in-progress: false
@@ -33,7 +44,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Hae Issue #44 ja viimeisimmät ajot (vain luku)
+        continue-on-error: true   # virhe ei kaada ajoa: edellinen vedos säilyy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/hae-tilanne.mjs
       - name: Rakenna tilannekuva.html ja TILANNE.md
         run: node scripts/build-tilannekuva.mjs
       - name: Tallenna
-        run: bash scripts/tallenna.sh "Päivitä tilannekuva.html ja TILANNE.md [skip ci]" tilannekuva.html TILANNE.md
+        run: bash scripts/tallenna.sh "Päivitä tilannekuva.html ja TILANNE.md [skip ci]" tilannekuva.html TILANNE.md data/tilanne-live.json

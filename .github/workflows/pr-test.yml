@@ -29,6 +29,8 @@ jobs:
       # tilannekuva.html rakentuu (staattinen koontisivu, ei JavaScriptiä); itse tiedoston päivittää tilannekuva.yml mainissa.
       - name: Tilannekuvan rakennustesti
         run: node scripts/build-tilannekuva.mjs --check
+      - name: Tilannehaun itsetesti (ei verkkoa)
+        run: node scripts/hae-tilanne.mjs --selftest
   # Patrik 15.12.2026: järjestelmäkartta (jarjestelmakartta.html) ei saa jäädä jälkeen. Jos PR muuttaa asetuksia, skriptejä,
   # työnkulkuja tai laskentakoodia, mutta ei yhtään karttaan vaikuttavaa tiedostoa (jarjestelmakartta.html, CLAUDE.md, KARTTA.md),
   # tarkistus menee punaiseksi. Ohitus: kirjoita PR:n kuvaukseen "kartta-ei-muutosta" (esim. puhdas korjaus ilman uutta sääntöä).
