@@ -490,7 +490,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (k === "seller") order = ["Autoliike", "Yksityinen myyjä", SELLER_SOON];
     picker({ title: PKL[k], cnt: cnt, order: order, sel: num ? (F[k] ? [String(F[k])] : []) : pkSplit(F[k]), allLabel: "Ei väliä", single: num,
       noCount: num || k === "color" || k === "steer", fmt: num ? function (x) { return PKU[k][0] + x + PKU[k][1]; } : null,
-      onOk: function (sel) { var y = window.scrollY; F[k] = sel.join(", "); list(); window.scrollTo(0, y); } });
+      onOk: function (sel) { var v = sel.join(", "); if (F[k] === v) return; F[k] = v; listSoon(window.scrollY); } });
   }
   function pkMake(cur) {
     var cnt = nobj(); Object.keys((LASTO && LASTO.make) || {}).forEach(function (n) { cnt[n] = LASTO.make[n]; });
@@ -499,7 +499,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       pkModels(sel);
     } });
   }
-  function pkModels(sel, direct) {
+  function pkModels(sel, direct) { afterPaint(function () { pkModels2(sel, direct); }); }
+  function pkModels2(sel, direct) {
     var old = F.make; F.make = sel.join(", ");
     var mc = nobj(); DATA.cars.forEach(function (c) { if (!pass(c, "model")) return; var m = modelName(c); if (m) mc[m] = (mc[m] || 0) + 1; });
     F.make = old;
@@ -507,7 +508,11 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     picker({ title: sel.length === 1 ? sel[0] : "Malli", cnt: mc, sel: keep, flat: true, allLabel: "Kaikki mallit",
       onOk: function (ms) { pkApply(sel.join(", "), ms.join(", ")); }, onBack: direct ? null : function () { pkMake(sel); } });
   }
-  function pkApply(mk, md) { var y = window.scrollY; F.make = mk; F.model = md; list(); window.scrollTo(0, y); }
+  /* OK-napin vaste (16.12.2026): valikko suljetaan DOM:sta heti ja raskas suodatus (koko lista) ajetaan vasta seuraavan ruudunpäivityksen jälkeen. Suodatin (F) asetetaan heti, vain piirto viivästyy. */
+  var LSOON = false;
+  function afterPaint(fn) { requestAnimationFrame(function () { setTimeout(fn, 0); }); }
+  function listSoon(y) { if (LSOON) return; LSOON = true; afterPaint(function () { if (!LSOON) return; list(); window.scrollTo(0, y); }); }
+  function pkApply(mk, md) { if (F.make === mk && F.model === md) return; F.make = mk; F.model = md; listSoon(window.scrollY); }
   function picker(o) {
     var cnt = o.cnt, sel = o.sel.slice();
     sel.forEach(function (x) { if (!(x in cnt)) cnt[x] = 0; });
@@ -576,6 +581,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Kevyt data: onko yhtään hakuehtoa valittu (järjestys ei ole ehto). Ilman ehtoja luvut tunnetaan jo etusivu.json:sta. */
   function liteNoF() { return !Object.keys(F).some(function (k) { return k !== "sort" && F[k] && F[k] !== "rec"; }); }
   function list() {
+    LSOON = false;
     if (MODE === "featured") { if (!HB) return; }
     if (MODE !== "featured") pane("l");
     var RT = MODE === "featured" ? HB : root; CUR_RT = RT;
