@@ -1,9 +1,11 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 19.05 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 19.05** (3bb1127).
+Päivitetty: 16.12.2026 klo 21.16 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 19.42** (1fa7822).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 19.42 1fa7822 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
+- 16.12.2026 klo 19.16 82579bb Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
 - 16.12.2026 klo 19.05 3bb1127 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 19.02 b6f862a Merge pull request #100 from ayritys11-svg/wayke-pois-nakyva-ukk
 - 16.12.2026 klo 19.01 b557087 Kytke Wayke pois päältä ja lisää näkyvä UKK-haitari
@@ -17,8 +19,6 @@ Viimeisin commit: **16.12.2026 klo 19.05** (3bb1127).
 - 16.12.2026 klo 15.44 8c1ffbd Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
 - 16.12.2026 klo 15.20 bff07d5 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 15.17 5064a27 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 15.16 45c36f5 Merge pull request #97 from ayritys11-svg/claude/vanha-autovero-selite
-- 16.12.2026 klo 15.15 c3e6c39 Selkokielinen selite ennen 1.1.2008 autojen korkealle autoveroprosentille
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 15.28. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
+- 16.12.2026 klo 21.15 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 21.14 AutoVelo 24/7 -syväskanneri: onnistui (1 min 30 s)
+- 16.12.2026 klo 19.42 pages build and deployment: onnistui (59 s)
+- 16.12.2026 klo 19.16 pages build and deployment: onnistui (49 s)
+- 16.12.2026 klo 19.05 pages build and deployment: onnistui (1 min 11 s)
 - 16.12.2026 klo 19.05 Hintavahti: onnistui (16 s)
-- 16.12.2026 klo 19.05 Kuvien rajaus: pending (1 s)
-- 16.12.2026 klo 19.05 Tilannekuva: käynnissä (4 s)
-- 16.12.2026 klo 19.05 pages build and deployment: käynnissä (4 s)
+- 16.12.2026 klo 19.05 Kuvien rajaus: onnistui (37 min 2 s)
+- 16.12.2026 klo 19.05 Tilannekuva: onnistui (38 s)
+- 16.12.2026 klo 19.05 pages build and deployment: peruttu (39 s)
 - 16.12.2026 klo 19.02 pages build and deployment: onnistui (55 s)
-- 16.12.2026 klo 19.02 Tilannekuva: onnistui (34 s)
-- 16.12.2026 klo 19.02 jsDelivr @main -päivitys: onnistui (2 min 5 s)
-- 16.12.2026 klo 19.02 CodeQL: onnistui (1 min 51 s)
-- 16.12.2026 klo 19.02 Autoilmoitukset: onnistui (3 min 21 s)
-- 16.12.2026 klo 19.02 Julkaise sivustolle: onnistui (1 min 2 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
