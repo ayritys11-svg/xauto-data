@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Mobiilirenderöinti (Patrik 15.12.2026): ajaa repon oman etusivun, Autot-sivun ja laskurin koodin oikeassa Chromessa
 // puhelimen näkymällä (390 x 844, 2x) paikallista kopiota vasten, koska WordPress.com estää headless-selaimen sivustolta.
-// VAIN LUKU: ei kirjoita repoon eikä sivustolle, vain tuloksen --out-tiedostoon. Käyttö: node scripts/audit-render.mjs --out /tmp/audit-render.json
+// VAIN LUKU: ei kirjoita repoon eikä sivustolle, vain tuloksen --out-tiedostoon. Käyttö: node scripts/audit-render.mjs --out "$RUNNER_TEMP/audit-render.json"
 // Chrome: GitHubin ubuntu-ajoympäristössä asennettu Chrome (channel chrome) tai CHROME_PATH.
-import fs from "node:fs"; import path from "node:path"; import http from "node:http"; import { fileURLToPath } from "node:url";
+import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import http from "node:http"; import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const out = process.argv.includes("--out") ? process.argv[process.argv.indexOf("--out") + 1] : "/tmp/audit-render.json";
+// Oletustulos turvalliseen yksilölliseen tmp-hakemistoon (ei kiinteää /tmp/audit-render.json -polkua)
+const out = process.argv.includes("--out") ? process.argv[process.argv.indexOf("--out") + 1] : path.join(fs.mkdtempSync(path.join(os.tmpdir(), "velo-")), "audit-render.json");
 const PORT = 8123, B = `http://localhost:${PORT}/`;
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".gz": "application/gzip" };
 const SHELL = (head, body) => `<!doctype html><html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}</head><body>${body}</body></html>`;

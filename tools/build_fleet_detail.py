@@ -15,12 +15,13 @@ for row in r:
     y = (row['kayttoonottopvm'] or '')[:4]
     y = int(y) if y.isdigit() else 0
     try: kw = int(round(float(row['suurinNettoteho'] or 0)))
-    except: kw = 0
+    except (ValueError, TypeError): kw = 0
     hy = (2 if row['sahkohybridinluokka'] == '01' else 1) if (row['sahkohybridi'] or '').lower() in ('true', '1', 'k') else 0  # 2 = ladattava hybridi (OVC), 1 = muu hybridi
     agg[(mk, md, y, kw, row['korityyppi'] or '', row['kayttovoima'] or '', hy)] += 1
 out = collections.defaultdict(lambda: collections.defaultdict(list))
 for (mk, md, y, kw, b, fu, hy), n in agg.items():
     out[mk][md].append([y, kw, b, fu, hy, n])
-json.dump({'lahde': 'Traficom avoin data 30.9.2026 (M1, N1, N2), ryhmittely: vuosi, kW, korityyppi, käyttövoima, hybridi (0 ei, 1 hybridi/mild, 2 ladattava)', 'd': out},
-          open(sys.argv[1], 'w'), separators=(',', ':'), ensure_ascii=False)
+with open(sys.argv[1], 'w') as fh:
+  json.dump({'lahde': 'Traficom avoin data 30.9.2026 (M1, N1, N2), ryhmittely: vuosi, kW, korityyppi, käyttövoima, hybridi (0 ei, 1 hybridi/mild, 2 ladattava)', 'd': out},
+          fh, separators=(',', ':'), ensure_ascii=False)
 print(len(agg))

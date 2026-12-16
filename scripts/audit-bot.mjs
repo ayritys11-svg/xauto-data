@@ -12,6 +12,7 @@
 //   --ajastus "<cron>"                         workflow antaa github.event.schedule: ohittaa väärän vuodenajan cronin
 //   --out raportti.md                          kirjoittaa raportin myös tiedostoon
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execSync } from "node:child_process";
@@ -78,7 +79,7 @@ const attr = (tag, n) => { const m = tag.match(new RegExp(`\\b${n}\\s*=\\s*(?:"(
 export function parseHtml(html, base) {
   const tags = (re) => html.match(re) || [];
   // Linkit ja kuvat vain varsinaisesta HTML:stä: skriptien merkkijonot ('+t[1]+') eivät ole oikeita osoitteita
-  const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ");
+  const body = html.replace(/<script\b[\s\S]*?<\/script\s*[^>]*>|<style\b[\s\S]*?<\/style\s*[^>]*>/gi, " ");
   const btags = (re) => body.match(re) || [];
   const okUrl = (u) => !!u && !/^(#|javascript:|mailto:|tel:|data:)/i.test(u) && !/['"]\s*\+|\+\s*['"]|^null$|^undefined$/.test(u.trim());
   const metas = tags(/<meta\b[^>]*>/gi);
@@ -89,7 +90,7 @@ export function parseHtml(html, base) {
   const scripts = tags(/<script\b[^>]*\bsrc\s*=[^>]*>/gi).map((t) => abs(attr(t, "src")));
   const styles = tags(/<link\b[^>]*>/gi).filter((t) => /stylesheet/i.test(attr(t, "rel") || "")).map((t) => abs(attr(t, "href")));
   const bases = tags(/\bdata-base\s*=\s*"[^"]*"/gi).map((t) => t.replace(/^.*?"|"$/g, ""));
-  const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  const text = html.replace(/<script\b[\s\S]*?<\/script\s*[^>]*>|<style\b[\s\S]*?<\/style\s*[^>]*>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
   return {
     title: (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]?.trim() || null,
     desc: meta("description"), robots: meta("robots"), viewport: meta("viewport"), ogTitle: meta("og:title"), ogImage: meta("og:image"),
@@ -102,7 +103,7 @@ export function parseHtml(html, base) {
 
 // jsDelivr-viittausten luokittelu: @main / @<sha> / muu
 export function cdnRefs(urls) {
-  return urls.filter(Boolean).filter((u) => /cdn\.jsdelivr\.net\/gh\/[^/]+\/xauto-data@/i.test(u)).map((u) => {
+  return urls.filter(Boolean).filter((u) => /^https?:\/\/cdn\.jsdelivr\.net\/gh\/[^/]+\/xauto-data@/i.test(u)).map((u) => {
     const ref = u.match(/xauto-data@([^/]+)\//i)?.[1] || "";
     return { url: u, ref, tyyppi: ref === "main" ? "main" : ref === "julkaisu" ? "julkaisu" : /^[0-9a-f]{7,40}$/i.test(ref) ? "sha" : "muu" };
   });
@@ -521,7 +522,7 @@ async function osaC(cfg, f, ctx, L) {
 // ---------- D: SEO, luottamus ja lakivahti ----------
 async function osaD(cfg, f, ctx) {
   const site = cfg.sivusto.replace(/\/$/, ""), host = new URL(site).host;
-  if (/wpcomstaging\.com|\.wordpress\.com$/.test(host)) f.add("D", "D-domain", "kriittinen", `Sivusto pyörii väliaikaisessa osoitteessa ${host}: Google ei luota siihen eikä asiakas muista sitä. Oma .fi-domain ensimmäiseksi.`);
+  if (/(^|\.)wpcomstaging\.com$|(^|\.)wordpress\.com$/.test(host)) f.add("D", "D-domain", "kriittinen", `Sivusto pyörii väliaikaisessa osoitteessa ${host}: Google ei luota siihen eikä asiakas muista sitä. Oma .fi-domain ensimmäiseksi.`);
   const all = ctx.sivut.map((s) => s.p.text).join(" ").toLowerCase();
   const hrefs = ctx.sivut.flatMap((s) => s.p.links).map((l) => `${l.href || ""} ${l.text || ""}`.toLowerCase()).join(" ");
   for (const s of ctx.sivut) {
@@ -559,7 +560,7 @@ async function osaD(cfg, f, ctx) {
     for (const [id, re, taso, nm, hay] of tark) f.add("D", id, re.test(hay) ? "ok" : taso, `${nm}: ${re.test(hay) ? "löytyy" : "EI LÖYDY"}`);
     // Laajempi lakitarkistuslista: selvitetään myös tietosuoja- ja ehtosivut (max 3). EI ole juristin lausunto, vaan lista siitä, mitä sanoja ja asioita ei löydy.
     let lisa = "";
-    if (!OFFLINE) for (const m of [...new Set(ctx.sivut.flatMap((s) => s.p.links).map((l) => l.href).filter((h) => /tietosuoja|ehdot|kayttoehdot|toimitus|privacy|terms/i.test(h || "")))].slice(0, 3)) { const r = await http(new URL(m, site + "/").href, { timeout: 15000 }).catch(() => null); if (r?.ok) lisa += " " + String(r.data).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, " ").toLowerCase(); }
+    if (!OFFLINE) for (const m of [...new Set(ctx.sivut.flatMap((s) => s.p.links).map((l) => l.href).filter((h) => /tietosuoja|ehdot|kayttoehdot|toimitus|privacy|terms/i.test(h || "")))].slice(0, 3)) { const r = await http(new URL(m, site + "/").href, { timeout: 15000 }).catch(() => null); if (r?.ok) lisa += " " + String(r.data).replace(/<script\b[\s\S]*?<\/script\s*[^>]*>|<style\b[\s\S]*?<\/style\s*[^>]*>|<[^>]+>/g, " ").toLowerCase(); }
     const L2 = (all + " " + lisa).toLowerCase();
     const lista = [
       ["yritys- ja Y-tunnustiedot", /y-tunnus|\b\d{7}-\d\b/],
@@ -755,7 +756,7 @@ async function main() {
   try { osaF(cfg, f, ctx); } catch (e) { f.add("F", "F-virhe", "info", `Järjestelmätarkistus keskeytyi: ${e.message}`); }
   await osaC(cfg, f, ctx, L).catch((e) => f.add("C", "C-virhe", "info", `Lähdetarkistus keskeytyi: ${e.message}`));
   await osaD(cfg, f, ctx).catch((e) => f.add("D", "D-virhe", "info", `SEO-tarkistus keskeytyi: ${e.message}`));
-  { let rt = null; try { rt = JSON.parse(fs.readFileSync(opt("--render") || "/tmp/audit-render.json", "utf8")); } catch {} osaR(cfg, f, ctx, rt); }
+  { let rt = null; try { rt = JSON.parse(fs.readFileSync(opt("--render") || path.join(process.env.RUNNER_TEMP || os.tmpdir(), "audit-render.json"), "utf8")); } catch {} osaR(cfg, f, ctx, rt); }
   await osaK(cfg, f, ctx, L, (edellinen.ajo || 0) + 1).catch((e) => f.add("B", "B-kuvat-virhe", "info", `Kuvatarkistus keskeytyi: ${e.message}`));
   ennenJulkaisua(cfg, f);
 

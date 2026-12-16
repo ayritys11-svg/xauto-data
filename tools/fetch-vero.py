@@ -58,7 +58,10 @@ def main():
     if "--all" in sys.argv:
         years = list(range(2016, datetime.date.today().year + 1))
     meta_p = os.path.join(OUT, "meta.json")
-    meta = json.load(open(meta_p)) if os.path.exists(meta_p) else {"files": {}}
+    meta = {"files": {}}
+    if os.path.exists(meta_p):
+        with open(meta_p) as fh:
+            meta = json.load(fh)
     L = links()
     print("Löydetyt tiedostot:", len(L))
     changed = 0
@@ -80,7 +83,8 @@ def main():
         changed += 1
         print(key, "päivitetty:", meta["files"][key]["rows"], "riviä,", len(sheets), "välilehteä")
     meta["checked"] = datetime.datetime.utcnow().isoformat(timespec="seconds") + "Z"
-    json.dump(meta, open(meta_p, "w"), ensure_ascii=False, indent=1)
+    with open(meta_p, "w") as fh:
+        json.dump(meta, fh, ensure_ascii=False, indent=1)
     print("Muuttuneita tiedostoja:", changed)
 
 

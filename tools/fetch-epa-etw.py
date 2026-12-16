@@ -35,7 +35,7 @@ def get(url, timeout=120, tries=4):
             if code is not None and code < 500 and code != 429:
                 break  # 403/404: uusinta ei auta
             time.sleep(5 * (i + 1))
-    raise last
+    raise RuntimeError("lataus epäonnistui: %s" % url) from last
 
 
 def links(html):
@@ -98,10 +98,15 @@ def parse(rows):
     return out
 
 
+def _lue(polku):
+    with open(polku, "rb") as fh:
+        return fh.read()
+
+
 def main():
     local = sys.argv[sys.argv.index("--local") + 1:] if "--local" in sys.argv else None
     if local:
-        files = [(p, open(p, "rb").read()) for p in local]
+        files = [(p, _lue(p)) for p in local]
     else:
         L = links(get(PAGE).decode("utf-8", errors="replace"))
         if not L:
