@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
+- 16.12.2026 klo 10.51 pages build and deployment: käynnissä (10 s)
 - 16.12.2026 klo 10.51 CodeQL: käynnissä (4 s)
-- 16.12.2026 klo 10.51 Tilannekuva: pending (1 s)
-- 16.12.2026 klo 10.51 pages build and deployment: käynnissä (7 s)
-- 16.12.2026 klo 10.50 Hintavahti: käynnissä (4 s)
+- 16.12.2026 klo 10.51 Tilannekuva: käynnissä (25 s)
+- 16.12.2026 klo 10.51 pages build and deployment: peruttu (28 s)
+- 16.12.2026 klo 10.50 Hintavahti: onnistui (19 s)
 - 16.12.2026 klo 10.50 Kuvien rajaus: pending (2 s)
-- 16.12.2026 klo 10.50 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 10.50 Tilannekuva: onnistui (30 s)
 - 16.12.2026 klo 10.50 pages build and deployment: peruttu (12 s)
-- 16.12.2026 klo 10.50 CodeQL: käynnissä (3 s)
+- 16.12.2026 klo 10.50 CodeQL: onnistui (1 min 9 s)
 - 16.12.2026 klo 10.50 PR-testit: onnistui (30 s)
-- 16.12.2026 klo 10.48 pages build and deployment: onnistui (1 min 13 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
