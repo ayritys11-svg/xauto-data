@@ -1,9 +1,11 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 15.14 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 15.14** (fcaa90a).
+Päivitetty: 16.12.2026 klo 15.17 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 15.16** (45c36f5).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 15.16 45c36f5 Merge pull request #97 from ayritys11-svg/claude/vanha-autovero-selite
+- 16.12.2026 klo 15.15 c3e6c39 Selkokielinen selite ennen 1.1.2008 autojen korkealle autoveroprosentille
 - 16.12.2026 klo 15.14 fcaa90a Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 15.11 2797abe Merge pull request #96 from ayritys11-svg/claude/ok-nappi-vaste
 - 16.12.2026 klo 15.11 d8bfa81 Merkki & Malli -valikon OK-nappi sulkeutuu heti, suodatus seuraavassa ruudussa
@@ -17,8 +19,6 @@ Viimeisin commit: **16.12.2026 klo 15.14** (fcaa90a).
 - 16.12.2026 klo 13.53 c3ce16a Merge pull request #94 from ayritys11-svg/hotfix-suodatinpalkki
 - 16.12.2026 klo 13.52 936fbdb Hätäkorjaus: etusivun hakupalkki ja valikot heti kevyestä merkki/malli-luettelosta (PR 93…
 - 16.12.2026 klo 13.35 7cdf29a Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 13.32 96e6c90 Merge pull request #93 from ayritys11-svg/nopeus-kevyt-etusivu-laitemittaus
-- 16.12.2026 klo 13.31 2d95c13 Nopeus: kevyt etusivu (koko data vasta kosketuksesta), s-l500-kuvat, CLS-varaus, PSI + re…
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 15.14 Hintavahti: käynnissä (3 s)
-- 16.12.2026 klo 15.14 Kuvien rajaus: käynnissä (3 s)
-- 16.12.2026 klo 15.14 Tilannekuva: käynnissä (3 s)
-- 16.12.2026 klo 15.14 pages build and deployment: käynnissä (4 s)
-- 16.12.2026 klo 15.12 pages build and deployment: onnistui (50 s)
-- 16.12.2026 klo 15.12 Autoilmoitukset: käynnissä (2 min 32 s)
-- 16.12.2026 klo 15.12 jsDelivr @main -päivitys: onnistui (2 min 4 s)
-- 16.12.2026 klo 15.12 CodeQL: onnistui (1 min 38 s)
-- 16.12.2026 klo 15.12 Julkaise sivustolle: onnistui (2 min 16 s)
-- 16.12.2026 klo 15.12 Tilannekuva: onnistui (29 s)
+- 16.12.2026 klo 15.16 Autoilmoitukset: pending (1 s)
+- 16.12.2026 klo 15.16 CodeQL: käynnissä (4 s)
+- 16.12.2026 klo 15.16 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 15.16 Julkaise sivustolle: käynnissä (4 s)
+- 16.12.2026 klo 15.16 jsDelivr @main -päivitys: käynnissä (8 s)
+- 16.12.2026 klo 15.16 pages build and deployment: käynnissä (5 s)
+- 16.12.2026 klo 15.16 CodeQL: käynnissä (3 s)
+- 16.12.2026 klo 15.16 PR-testit: onnistui (17 s)
+- 16.12.2026 klo 15.14 pages build and deployment: onnistui (55 s)
+- 16.12.2026 klo 15.14 Hintavahti: onnistui (18 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
