@@ -133,14 +133,17 @@ def watchdog(seconds, save):
 
 
 def main():
-    cars = json.load(open(os.path.join(ROOT, "data", "listings.json"), encoding="utf-8")).get("cars", [])
+    with open(os.path.join(ROOT, "data", "listings.json"), encoding="utf-8") as fh:
+        cars = json.load(fh).get("cars", [])
     try:
-        crops = json.load(open(OUT, encoding="utf-8"))
+        with open(OUT, encoding="utf-8") as fh:
+            crops = json.load(fh)
     except Exception:
         crops = {}
     # Rajataan kortin kansikuva: tools/covers.py on voinut vaihtaa sen (1. kuva moottoritila, sisätila tms.)
     try:
-        cov = json.load(open(os.path.join(ROOT, "data", "covers.json"), encoding="utf-8"))
+        with open(os.path.join(ROOT, "data", "covers.json"), encoding="utf-8") as fh:
+            cov = json.load(fh)
     except Exception:
         cov = {}
     for c in cars:
@@ -173,7 +176,8 @@ def main():
     def save():
         out = {u: v for u, v in list(crops.items()) if u in live}  # poistuneet autot pois
         tmp = OUT + ".tmp"
-        json.dump(out, open(tmp, "w", encoding="utf-8"), separators=(",", ":"))
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(out, fh, separators=(",", ":"))
         os.replace(tmp, OUT)
 
     watchdog(budget + 300, save)

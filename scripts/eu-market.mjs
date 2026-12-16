@@ -56,7 +56,8 @@ export function waykePolku(make, model) {
   if (mk === "chevrolet" && /^silverado/.test(md)) return ["chevrolet", "silverado"];
   return [mk, md];
 }
-const txt = (h) => String(h || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const stripTags = (t) => { for (let i = 0; i < 20; i++) { const u = t.replace(/<script\b[\s\S]*?<\/script\s*[^>]*>|<style\b[\s\S]*?<\/style\s*[^>]*>/gi, " ").replace(/<[^>]+>/g, " "); if (u === t) return u; t = u; } return t; };
+const txt = (h) => stripTags(String(h || "")).replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 export function parseWayke(html, { make, model, year, tol = 1, minSek = 20000 }) {
   const mk = nz(make), md = nz(model), items = [], seen = new Set();
   const push = (name, sek, y, id) => {
