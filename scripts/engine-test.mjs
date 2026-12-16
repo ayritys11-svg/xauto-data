@@ -315,6 +315,14 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
     if (/<img[^>]*alt=""/.test(LJ2.replace(/home-search/g, ""))) fail("listings.js: kuva ilman alt-tekstiä (S-19)", 0);
     // Avatun ilmoituksen ja listan tilan säilyminen päivityksessä (16.12.2026)
     for (const k of ["velo_open_vin", "velo_open_page", "velo_list_state", "function openVin(", "function saveList(", "function loadList(", 'history.scrollRestoration = "manual"', "#auto=", "var DEEP =", 'MODE === "featured" && !DEEP', "LRST", "requestAnimationFrame(function () { window.scrollTo(0, ly)", "visibilitychange"]) if (!LJ2.includes(k)) fail("listings.js tilan säilyminen puuttuu: " + k, 0);
+    // Nopeus (16.12.2026): kevyt etusivu (koko data vasta käyttäjän toiminnosta), s-l500-kortit, 4 ensimmäistä kuvaa eager, CLS-varaus
+    { const HS2 = fs.readFileSync(path.join(ROOT, "home-search.js"), "utf8"), LC2 = fs.readFileSync(path.join(ROOT, "listings.css"), "utf8");
+      for (const k of ["window.veloWhenFull", "window.veloFullGo", "veloWhenFull(startFull)", '/s-l500.$1', "i < 4", "fetchpriority", '"decoding", "async"']) if (!LJ2.includes(k)) fail("listings.js nopeus puuttuu: " + k, 0);
+      if (LJ2.includes("/s-l800.$1")) fail("listings.js: kortti käyttää vielä s-l800", 0);
+      if (!/veloWhenFull\(startFull\)/.test(HS2) || !HS2.includes("window.veloFullGo")) fail("home-search.js: koko data ei ole käyttäjän toiminnon takana", 0);
+      const sn = (t) => t.slice(t.indexOf("if (!window.veloWhenFull)"), t.indexOf("})(); }", t.indexOf("if (!window.veloWhenFull)")));
+      if (sn(LJ2).replace(/\s+/g, "") !== sn(HS2).replace(/\s+/g, "")) fail("veloWhenFull-lohko ei ole sama listings.js:ssä ja home-search.js:ssä", 0);
+      if (!/aspect-ratio:16\/10/.test(LC2.slice(LC2.lastIndexOf("CLS-korjaus"))) || !LC2.includes("object-fit:cover")) fail("listings.css: korttikuvan kuvasuhde 16/10 puuttuu", 0); }
     if (/"[^"\n]*(AES-ilmoitus|[Dd]etailing)[^"\n]*"/.test(LJ2)) fail("listings.js: ammattislangia (AES-ilmoitus / detailing) näkyvissä", 0);
   }
   const off = priceBreakdown({ S: { ...S, vienti: { aes: { kaytossa: false } } }, VF: VFd, vin: "1FA6P8CF0J5000002", state: "TX", car: 20000, ship: 1500, year: 2018, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 20, pLo: 20, pHi: 20, V: 40000, VLo: 38000, VHi: 42000, taxLo: 8000, taxHi: 8000, tax: 8000, fxRate: 1.1 });

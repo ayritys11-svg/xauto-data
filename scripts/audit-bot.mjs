@@ -214,21 +214,33 @@ async function osaA(cfg, f, ctx) {
       f.add("A", "A-julkaisu", !sivu.length ? "ok" : pv > 3 ? "varoitus" : "info", !sivu.length ? "Julkaisuhaara ajan tasalla: kaikki sivun tiedostot julkaistu" : `${sivu.length} sivun tiedostoa odottaa julkaisua (julkaisu ${pv} pv vanha). Julkaise sivustolle -ajo käynnistyy itse mainiin mergetyistä sivun tiedostoista; käsiajo: Actions → Julkaise sivustolle`, sivu.slice(0, R.esimerkkeja));
     }
   }
-  // PageSpeed Insights (ilmainen; avain valinnainen PSI_API_KEY)
+  // PageSpeed Insights (ilmainen; avain valinnainen PSI_API_KEY). 16.12.2026: sekä mobiili että tietokone, sivut: Etusivu, Autot, Autoverolaskuri
   if (cfg.pagespeed?.kaytossa && !OFFLINE) {
+    const strategiat = cfg.pagespeed.strategiat || [cfg.pagespeed.strategia || "mobile"];
+    const nimet = cfg.pagespeed.nimet || {};
+    ctx.psi = ctx.psi || {}; ctx.psiKaikki = [];
+    const psiT0 = Date.now(), psiMaxMs = (cfg.pagespeed.maxMinuutit || 8) * 60000; /* ajon 15 min aikaraja: ylimääräiset mittaukset jäävät seuraavaan ajoon */
     for (const pth of cfg.pagespeed.sivut) {
-      const k = process.env.PSI_API_KEY ? `&key=${process.env.PSI_API_KEY}` : "";
-      const psiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(site + pth)}&strategy=${cfg.pagespeed.strategia}&category=performance&category=seo&category=accessibility&category=best-practices${k}`;
-      let r = await http(psiUrl, { timeout: 90000 });
-      if (r.status === 429 || r.status >= 500) { await new Promise((ok) => setTimeout(ok, 30000)); r = await http(psiUrl, { timeout: 90000 }); }
-      if (!r.ok) { f.add("A", `A-psi-${pth}`, "info", `PageSpeed Insights ei vastannut (${r.status || r.err})${k ? "" : ": ilman avainta Googlen kiintiö on jaettu ja usein täynnä. Lisää ilmainen avain GitHubin salaisuudeksi PSI_API_KEY"}`); continue; }
-      try {
-        const j = JSON.parse(r.data), c = j.lighthouseResult.categories, a = j.lighthouseResult.audits;
-        const sc = (x) => Math.round((c[x]?.score || 0) * 100);
-        const perf = sc("performance");
-        f.add("A", `A-psi-${pth}`, perf < 50 ? "varoitus" : "ok", `Mobiili ${pth === "/" ? "julkaistu sivu" : "esikatselu (main)"}: suorituskyky ${perf}/100, SEO ${sc("seo")}, saavutettavuus ${sc("accessibility")}, käytännöt ${sc("best-practices")} · LCP ${a["largest-contentful-paint"]?.displayValue || "-"}, CLS ${a["cumulative-layout-shift"]?.displayValue || "-"}`, pth === "/" ? psiSyyt(j.lighthouseResult) : undefined);
-        ctx.psi = { perf, seo: sc("seo"), lcp: a["largest-contentful-paint"]?.numericValue };
-      } catch { f.add("A", `A-psi-${pth}`, "info", "PageSpeed-vastausta ei voitu lukea"); }
+      for (const str of strategiat) {
+        if (Date.now() - psiT0 > psiMaxMs) { f.add("A", `A-psi-${str}-${pth}`, "info", `PageSpeed (${str}, ${pth}) ohitettu tällä ajolla: mittausten aikaraja ${cfg.pagespeed.maxMinuutit || 8} min täynnä`); continue; }
+        const k = process.env.PSI_API_KEY ? `&key=${process.env.PSI_API_KEY}` : "";
+        const id = `A-psi-${str}-${pth}`;
+        const psiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(site + pth)}&strategy=${str}&category=performance&category=seo&category=accessibility&category=best-practices${k}`;
+        let r = await http(psiUrl, { timeout: 90000 });
+        if (r.status === 429 || r.status >= 500) { await new Promise((ok) => setTimeout(ok, 30000)); r = await http(psiUrl, { timeout: 90000 }); }
+        if (!r.ok) { f.add("A", id, "info", `PageSpeed Insights (${str}) ei vastannut (${r.status || r.err})${k ? "" : ": ilman avainta Googlen kiintiö on jaettu ja usein täynnä. Lisää ilmainen avain GitHubin salaisuudeksi PSI_API_KEY"}`); continue; }
+        try {
+          const j = JSON.parse(r.data), c = j.lighthouseResult.categories, a = j.lighthouseResult.audits;
+          const sc = (x) => Math.round((c[x]?.score || 0) * 100);
+          const perf = sc("performance"), nimi = nimet[pth] || (pth === "/" ? "Etusivu" : pth), laite = str === "desktop" ? "Tietokone" : "Mobiili";
+          const cls = a["cumulative-layout-shift"]?.numericValue;
+          const huono = perf < (str === "desktop" ? 70 : 50) || (typeof cls === "number" && cls > 0.1);
+          f.add("A", id, huono ? "varoitus" : "ok", `${laite} · ${nimi}: suorituskyky ${perf}/100, LCP ${a["largest-contentful-paint"]?.displayValue || "-"}, CLS ${a["cumulative-layout-shift"]?.displayValue || "-"} · SEO ${sc("seo")}, saavutettavuus ${sc("accessibility")}, käytännöt ${sc("best-practices")}`, str === "mobile" && pth === "/" ? psiSyyt(j.lighthouseResult) : undefined);
+          const rec = { sivu: pth, nimi, laite: str, perf, lcp: a["largest-contentful-paint"]?.numericValue, cls, seo: sc("seo") };
+          ctx.psiKaikki.push(rec);
+          if (str === "mobile" && pth === "/") ctx.psi = { perf, seo: sc("seo"), lcp: a["largest-contentful-paint"]?.numericValue };
+        } catch { f.add("A", id, "info", `PageSpeed-vastausta (${str}) ei voitu lukea`); }
+      }
     }
   }
 }
@@ -244,13 +256,16 @@ export function osaR(cfg, f, ctx, tulos) {
     if (s.virheet?.length) ongelmat.push(`JavaScript-virheitä: ${s.virheet.slice(0, 2).join(" | ")}`);
     if (s.kortteja === 0) ongelmat.push("yhtään autokorttia ei piirtynyt");
     if (s.tulosOk === false) ongelmat.push("laskurin Esimerkki-tulos ei piirtynyt");
+    if (s.kokoDataEnnenKosketusta === true) muut.push("etusivu latasi koko data/listings.json -tiedoston ennen käyttäjän kosketusta (kevyt lataus ei toimi)");
     const krit = ongelmat.length > 0;
     const muut = [];
     if (s.ylivuoto > 1) muut.push(`sivu leviää sivusuunnassa ${s.ylivuoto} px (vaakavieritys puhelimella)`);
     if (s.kuviaNakyvissa >= 3 && s.kuviaRikki / s.kuviaNakyvissa > 0.2) muut.push(`${s.kuviaRikki}/${s.kuviaNakyvissa} näkyvää kuvaa ei latautunut`);
-    if (s.ensimmainenMs > R.renderMs) muut.push(`ensimmäinen sisältö vasta ${(s.ensimmainenMs / 1000).toFixed(1)} s (hidastettu puhelin 4x, raja ${R.renderMs / 1000} s)`);
-    const tiedot = `${s.nimi} puhelimella: ${s.kortteja != null ? s.kortteja + " korttia, " : ""}${s.ensimmainenMs != null ? "sisältö " + (s.ensimmainenMs / 1000).toFixed(1) + " s (hidastettu puhelin)" : ""}${s.kuviaNakyvissa != null ? `, kuvia ${s.kuviaNakyvissa - s.kuviaRikki}/${s.kuviaNakyvissa} latautui` : ""}`;
-    f.add("A", `A-render-${s.nimi}`, krit ? "kriittinen" : muut.length ? "varoitus" : "ok", krit || muut.length ? `${s.nimi} puhelimella: ${[...ongelmat, ...muut].join("; ")}` : tiedot);
+    if (s.ensimmainenMs > R.renderMs) muut.push(`ensimmäinen sisältö vasta ${(s.ensimmainenMs / 1000).toFixed(1)} s (${s.laite === "tietokone" ? "tietokone" : "hidastettu puhelin 4x"}, raja ${R.renderMs / 1000} s)`);
+    const tk = s.laite === "tietokone", lait = tk ? "tietokoneella" : "puhelimella";
+    if (typeof s.cls === "number" && s.cls > (R.renderCls ?? 0.1)) muut.push(`asettelu hyppii (CLS ${s.cls}, raja ${R.renderCls ?? 0.1})`);
+    const tiedot = `${s.nimi} ${lait}: ${typeof s.cls === "number" ? "CLS " + s.cls + ", " : ""}${s.lcpMs ? "LCP " + (s.lcpMs / 1000).toFixed(1) + " s, " : ""}${s.siirtoKt ? "siirretty " + s.siirtoKt + " kt, " : ""}${s.kortteja != null ? s.kortteja + " korttia, " : ""}${s.ensimmainenMs != null ? "sisältö " + (s.ensimmainenMs / 1000).toFixed(1) + (tk ? " s" : " s (hidastettu puhelin)") : ""}${s.kuviaNakyvissa != null ? `, kuvia ${s.kuviaNakyvissa - s.kuviaRikki}/${s.kuviaNakyvissa} latautui` : ""}`;
+    f.add("A", tk ? `A-render-tk-${s.nimi}` : `A-render-${s.nimi}`, krit ? "kriittinen" : muut.length ? "varoitus" : "ok", krit || muut.length ? `${s.nimi} ${lait}: ${[...ongelmat, ...muut].join("; ")}` : tiedot);
   }
 }
 
@@ -867,6 +882,11 @@ async function selftest() {
   const rid = (k) => fr.list.find((x) => x.id === k);
   assert(rid("A-render-Etusivu")?.taso === "kriittinen" && rid("A-render-Autot")?.taso === "kriittinen" && rid("A-render-Autoverolaskuri")?.taso === "ok", "osaR tasot");
   assert(/vaakavieritys|sivusuunnassa/.test(rid("A-render-Autot").teksti) && /ei latautunut/.test(rid("A-render-Autot").teksti), "osaR sisältö");
+  { const fr2 = F(); osaR({ rajat: { renderMs: 5000, renderCls: 0.1 } }, fr2, {}, { sivut: [{ nimi: "Etusivu", laite: "tietokone", kortteja: 12, ensimmainenMs: 900, kuviaNakyvissa: 4, kuviaRikki: 0, ylivuoto: 0, virheet: [], cls: 0.02, lcpMs: 1500, siirtoKt: 300 }, { nimi: "Etusivu", laite: "mobiili", kortteja: 12, ensimmainenMs: 900, kuviaNakyvissa: 4, kuviaRikki: 0, ylivuoto: 0, virheet: [], cls: 0.4 }] });
+    const x1 = fr2.list.find((x) => x.id === "A-render-tk-Etusivu"), x2 = fr2.list.find((x) => x.id === "A-render-Etusivu");
+    assert(x1?.taso === "ok" && /tietokoneella/.test(x1.teksti) && /CLS 0\.02/.test(x1.teksti) && x2?.taso === "varoitus" && /CLS 0\.4/.test(x2.teksti), "osaR: tietokone + CLS"); }
+  assert(JSON.stringify(cfg.pagespeed.strategiat) === JSON.stringify(["mobile", "desktop"]) && ["/", "/autot/", "/autoverolaskuri/"].every((x) => cfg.pagespeed.sivut.includes(x)), "PSI: mobiili + tietokone, Etusivu / Autot / Autoverolaskuri");
+  assert(/laite: "tietokone"/.test(fs.readFileSync(path.join(ROOT, "scripts/audit-render.mjs"), "utf8")) && /width: 1280/.test(fs.readFileSync(path.join(ROOT, "scripts/audit-render.mjs"), "utf8")) && /width: 390/.test(fs.readFileSync(path.join(ROOT, "scripts/audit-render.mjs"), "utf8")), "render: 390 px ja 1280 px");
   const rw = fs.readFileSync(path.join(ROOT, "scripts/audit-render.mjs"), "utf8");
   assert(!/writeFileSync\((?!out)/.test(rw) && /continue-on-error: true/.test(wf) && /audit-render\.mjs/.test(wf), "renderöinti vain lukee ja on valinnainen");
   // Laajennetut tarkistukset (16.12.2026): datan laatu, laskurin eheys, järjestelmä

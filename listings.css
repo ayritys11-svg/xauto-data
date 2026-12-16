@@ -1488,3 +1488,9 @@ html body .xl.xl.xl .bar label.tg input{flex:none}
 .xl .vaurio b{display:block;font-weight:700}
 .xl .vaurio small{display:block;margin-top:5px;font-size:12px;color:#7F1D1D}
 .xl .vaurio-d{margin:14px 0;padding:13px 15px;font-size:15px;border-color:#991b1b;background:#FECACA}
+/* CLS-korjaus (16.12.2026): korttikuvan alue varataan kiinteällä kuvasuhteella ja vähimmäiskorkeudella ennen kuin kuva latautuu (tavoite CLS < 0.05).
+   Kuva täyttää alueen (object-fit: cover), joten kuvan latautuminen ei muuta kortin korkeutta. Etusivun korttialue varataan ennen kevyen datan piirtoa. */
+.xl .car .ph{aspect-ratio:16/10;min-height:120px;contain:layout paint}
+.xl .car .ph img{object-fit:cover}
+.xl[data-mode="featured"]{min-height:560px}
+.xl[data-mode="featured"] .empty{min-height:200px}
