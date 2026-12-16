@@ -1,5 +1,5 @@
 {
- "haettu": "2026-12-16T19:16:20.496Z",
+ "haettu": "2026-12-16T19:45:07.336Z",
  "repo": "ayritys11-svg/xauto-data",
  "issue": {
   "numero": 44,
@@ -12,15 +12,43 @@
  },
  "ajot": [
   {
+   "id": 49888162372,
+   "nimi": "Tilannekuva",
+   "tapahtuma": "schedule",
+   "haara": "main",
+   "tila": "in_progress",
+   "tulos": null,
+   "alkoi": "2026-12-16T19:44:42Z",
+   "paivitetty": "2026-12-16T19:44:47Z",
+   "kestoS": 5,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49888162372",
+   "viesti": "Tilannekuva",
+   "vaiheet": []
+  },
+  {
+   "id": 49882268594,
+   "nimi": "pages build and deployment",
+   "tapahtuma": "dynamic",
+   "haara": "main",
+   "tila": "completed",
+   "tulos": "success",
+   "alkoi": "2026-12-16T19:16:27Z",
+   "paivitetty": "2026-12-16T19:17:20Z",
+   "kestoS": 53,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49882268594",
+   "viesti": "pages build and deployment",
+   "vaiheet": []
+  },
+  {
    "id": 49882168980,
    "nimi": "Tilannekuva",
    "tapahtuma": "workflow_run",
    "haara": "main",
-   "tila": "in_progress",
-   "tulos": null,
+   "tila": "completed",
+   "tulos": "success",
    "alkoi": "2026-12-16T19:15:58Z",
-   "paivitetty": "2026-12-16T19:16:01Z",
-   "kestoS": 3,
+   "paivitetty": "2026-12-16T19:16:28Z",
+   "kestoS": 30,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49882168980",
    "viesti": "Tilannekuva",
    "vaiheet": []
@@ -190,34 +218,6 @@
    "paivitetty": "2026-12-16T17:03:55Z",
    "kestoS": 111,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49853734137",
-   "viesti": "Merge pull request #100 from ayritys11-svg/wayke-pois-nakyva-ukk",
-   "vaiheet": []
-  },
-  {
-   "id": 49853734119,
-   "nimi": "Autoilmoitukset",
-   "tapahtuma": "push",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "success",
-   "alkoi": "2026-12-16T17:02:04Z",
-   "paivitetty": "2026-12-16T17:05:25Z",
-   "kestoS": 201,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49853734119",
-   "viesti": "Merge pull request #100 from ayritys11-svg/wayke-pois-nakyva-ukk",
-   "vaiheet": []
-  },
-  {
-   "id": 49853734047,
-   "nimi": "Julkaise sivustolle",
-   "tapahtuma": "push",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "success",
-   "alkoi": "2026-12-16T17:02:04Z",
-   "paivitetty": "2026-12-16T17:03:06Z",
-   "kestoS": 62,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49853734047",
    "viesti": "Merge pull request #100 from ayritys11-svg/wayke-pois-nakyva-ukk",
    "vaiheet": []
   }
