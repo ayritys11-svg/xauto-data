@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 11.09 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 11.09** (88b7986).
+Päivitetty: 16.12.2026 klo 11.12 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 11.12** (97a98ca).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 11.12 97a98ca Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 11.09 88b7986 Merge pull request #81 from ayritys11-svg/dependabot/github_actions/actions/upload-artifa…
 - 16.12.2026 klo 11.08 6b300d4 Merge pull request #89 from ayritys11-svg/wayke-worker
 - 16.12.2026 klo 11.08 7bb57f5 Wayke-haku Cloudflare Workerin /wayke-reitin kautta, suora haku varalla
@@ -18,7 +19,6 @@ Viimeisin commit: **16.12.2026 klo 11.09** (88b7986).
 - 16.12.2026 klo 10.56 dc16802 Traficomin ajoneuvokanta 2026-12-16 [skip ci]
 - 16.12.2026 klo 10.55 a0ba0cd Merge pull request #84 from ayritys11-svg/dependabot/github_actions/actions/checkout-7
 - 16.12.2026 klo 10.53 4dc24c2 deps(actions): bump actions/checkout from 4 to 7
-- 16.12.2026 klo 10.50 eba4d53 Merge pull request #88 from ayritys11-svg/claude/dependabot-kartta-ohitus
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 11.09 pages build and deployment: käynnissä (7 s)
-- 16.12.2026 klo 11.09 CodeQL: käynnissä (17 s)
-- 16.12.2026 klo 11.09 Tilannekuva: käynnissä (9 s)
+- 16.12.2026 klo 11.12 Kuvien rajaus: pending (1 s)
+- 16.12.2026 klo 11.12 Hintavahti: käynnissä (3 s)
+- 16.12.2026 klo 11.12 Tilannekuva: käynnissä (2 s)
+- 16.12.2026 klo 11.12 pages build and deployment: käynnissä (4 s)
+- 16.12.2026 klo 11.09 pages build and deployment: onnistui (49 s)
+- 16.12.2026 klo 11.09 pages build and deployment: peruttu (40 s)
+- 16.12.2026 klo 11.09 CodeQL: onnistui (2 min 3 s)
+- 16.12.2026 klo 11.09 Tilannekuva: onnistui (43 s)
 - 16.12.2026 klo 11.09 pages build and deployment: peruttu (7 s)
 - 16.12.2026 klo 11.08 CodeQL: peruttu (48 s)
-- 16.12.2026 klo 11.08 Autoilmoitukset: käynnissä (4 s)
-- 16.12.2026 klo 11.08 Tilannekuva: onnistui (40 s)
-- 16.12.2026 klo 11.08 pages build and deployment: peruttu (38 s)
-- 16.12.2026 klo 11.08 CodeQL: onnistui (1 min 16 s)
-- 16.12.2026 klo 11.08 PR-testit: onnistui (20 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
