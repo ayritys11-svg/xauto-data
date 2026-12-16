@@ -802,6 +802,21 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function eiRekHtml(c, full) { return c.eiRek ? '<div class="eirek' + (full ? " eirek-d" : "") + '" role="alert"><b>' + esc(EIREK_TXT) + "</b>" + (full ? "<small>Tunnistuksen syy: " + esc(c.eiRek) + "</small>" : "") + "</div>" : ""; }
   /* Hintakaranteeni S-04 (Patrik 15.12.2026): verotusarvo moninkertainen ostohintaan nähden -> huomautus, ei nosteta etusivulle. Merkintä c.hintaTarkistus tulee yöajosta, hintoja ei muuteta. */
   function hintaTarkHtml(c, full) { return c.hintaTarkistus ? '<div class="eirek hintatark' + (full ? " eirek-d" : "") + '" role="note"><b>Hinta tarkistetaan</b>' + (full ? "<small>Verotusarvo poikkeaa tavallista enemmän ostohinnasta. Lopullinen hinta vahvistetaan ennen tarjousta.</small>" : "") + "</div>" : ""; }
+  /* Vaurio- / projekti- / Rebuilt-ajoneuvo (Patrik 16.12.2026): auto pysyy sivulla, mutta kortissa ja avatussa ilmoituksessa on korostettu varoitus. Vain näyttö: hintoja, suodattimia ja julkaisusääntöä ei muuteta. */
+  var VAURIO_TXT = "Huomio: Vaurio- / projekti- / Rebuilt-ajoneuvo \u2013 auton kunto ja rekisteröintikelpoisuus tarkistetaan aina ennen ostoa. Verotusarvo lasketaan ehjän vastaavan auton mukaan.";
+  var VAURIO_TUONTI = "Tämän auton verotusarvo perustuu osin tuontikustannukseen eli auton omaan ostohintaan, ei pelkästään ehjän vastaavan auton hintaan. Tarkista verotusarvo erikseen ennen ostoa.";
+  function vaurio(c) {
+    var t = String(c.titleStatus || (c.fb && c.fb.title) || "");
+    if (t && !/^clean$/i.test(t) && /salvage|rebuil|flood|lemon|junk|parts|non-?repair|reconstruct|brand|total|wreck|damag/i.test(t)) return t;
+    if (c.lowPrice) return "hinta selvästi alle saman mallin";
+    if (/\b(project|salvage|rebuilt|wrecked|damaged|flood(ed)?)\b/i.test(String(c.title || ""))) return "otsikko";
+    return "";
+  }
+  function vaurioHtml(c, full) {
+    if (!vaurio(c)) return "";
+    var tuonti = full && c.autovero && /tuontihinta/.test(String(c.autovero.mKey || ""));
+    return '<div class="vaurio' + (full ? " vaurio-d" : "") + '" role="alert"><b>' + esc(VAURIO_TXT) + "</b>" + (full ? "<small>Tunnistuksen syy: " + esc(vaurio(c)) + (tuonti ? ". " + esc(VAURIO_TUONTI) : "") + "</small>" : "") + "</div>";
+  }
   function card(c) {
     /* Jokaisella kortilla samat neljä tietoa samassa järjestyksessä (Patrik 7.12.2026); puuttuva tieto näkyy viivana */
     var eng = cardEng(c).replace(/[()]/g, "").replace(".", ",");
@@ -811,7 +826,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     return '<a class="car" data-id="' + esc(c.id) + '" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
       '<div class="phw" data-n="' + n + '">' + photo(c, null) + "</div>" +
       '<div class="cmain"><h3><span class="tt">' + esc(cardName(c)) + '</span></h3><dl class="specs">' + sp + "</dl>" +
-      (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + eiRekHtml(c) + hintaTarkHtml(c) + "</div>" +
+      (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + vaurioHtml(c) + eiRekHtml(c) + hintaTarkHtml(c) + "</div>" +
       '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + alkHtml(c) + '</b><small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
       '<div class="row arvo r1"><span>Sama malli Suomessa</span> <b' + (isRare(c) ? ' class="rc"' : "") + ">" + (fleetTxt(c) || "–") + "</b></div>" +
       conf(c) +
@@ -1360,7 +1375,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<div class="hd">' + gallery(c) + '<div class="info"><div class="ttl"><h1>' + esc(cardName(c)) + '</h1>' + favBtn(c) + "</div>" + '<p class="spec dsp">' + [kmTxt(c), c.fuel, (cardEng(c) ? cardEng(c).replace(/[()]/g, "").replace(".", ",") + " l" : ""), tehoTxt(c, A, 0)].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" +
       '<div><small style="color:var(--muted)">Hinta Suomessa rekisteröitynä</small><div class="big"><span class="xmid" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</span>' + alkHtml(c, 1) + '</div><div class="bigr"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>" + saveBadge(c, 1) + conf(c) +
       '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title) + "&" + utmQ("tarjouspyynto", c)) + '">Kysy lisätietoa</a>' + shareHtml() + ebayBox(c) + tarkBox(c) +
-      "</div></div>" + eiRekHtml(c, 1) + hintaTarkHtml(c, 1) +
+      "</div></div>" + vaurioHtml(c, 1) + eiRekHtml(c, 1) + hintaTarkHtml(c, 1) +
       '<section class="sec"><h2><b>1</b>Mistä hinta koostuu</h2>' + s1 + "</section>" +
       (EVC ? "" : '<section class="sec sec2" id="xl-sec2"><h2><span>Mistä autoveroarvio koostuu</span><button type="button" class="qh qr" aria-label="Näytä selitys" aria-expanded="false">?</button></h2><p class="lead qht" hidden>Autovero = auton arvo Suomessa × veroprosentti. Auton arvo Suomessa on arvioitu Verohallinnon omista päätöksistä, veroprosentti CO₂-taulukosta ja valmiista päätöksistä.</p>' + s2 +
       ('<ul class="warn"><li>Tarkka autovero lasketaan tarjousvaiheessa auton VIN-numeron ja tarkkojen tietojen perusteella. Lopullisen autoveron määrää Verohallinto.</li>' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>") + "</section>") +

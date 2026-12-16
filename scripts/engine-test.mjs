@@ -768,5 +768,14 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (!/data\/epa_live_cache\.json/.test(wf) || !/data\/uudet_mallit\.json/.test(wf)) fail("listings.yml: tallennuspolut", 0);
   console.log("OK: uuden mallin tiedonhakija (uusi malli, tietolähteet, EPA live mock, valot vPIC:stä, CoC valmistusmaasta)");
 }
+// Vaurio- / projekti- / Rebuilt-varoitus (Patrik 16.12.2026): korostettu laatikko kortissa ja avatussa ilmoituksessa, vain näyttöä
+{
+  const LJ2 = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), CSS2 = fs.readFileSync(path.join(ROOT, "listings.css"), "utf8");
+  const TXT = "Huomio: Vaurio- / projekti- / Rebuilt-ajoneuvo \u2013 auton kunto ja rekisteröintikelpoisuus tarkistetaan aina ennen ostoa. Verotusarvo lasketaan ehjän vastaavan auton mukaan.";
+  if (!LJ2.includes(TXT.replace("\u2013", "\\u2013")) && !LJ2.includes(TXT)) fail("listings.js: vaurio-varoituksen teksti puuttuu tai on muuttunut", 0);
+  if (!/vaurioHtml\(c\) \+ eiRekHtml/.test(LJ2) || !/vaurioHtml\(c, 1\)/.test(LJ2) || !/\.xl \.vaurio\{/.test(CSS2) || !/\.xl \.vaurio-d\{/.test(CSS2)) fail("listings.js / css: vaurio-varoitus kortilla ja avatussa ilmoituksessa", 0);
+  if (/vaurio/i.test(fs.readFileSync(path.join(ROOT, "scripts/price.mjs"), "utf8"))) fail("price.mjs ei saa käyttää vaurio-tunnistusta (vain näyttö)", 0);
+  console.log("OK: vaurio- / projekti- / Rebuilt-varoitus (kortti + avattu ilmoitus)");
+}
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");

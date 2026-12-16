@@ -43,7 +43,7 @@ const DEF = {
   hintaRajat: [0, 5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000],
   muistiPaivaa: 30,
   yksittaisetMaxAjo: 1500,
-  taydennysMaxAjo: 300, // 15.12.2026: muistissa olevien ilmoitusten kuvaus / varusteet / mittarilukema täydennetään getItem-kutsulla (kiintiö yhteinen yksittaisetMaxAjo)
+  taydennysMaxAjo: 800, // 15.12.2026: muistissa olevien ilmoitusten kuvaus / varusteet / mittarilukema täydennetään getItem-kutsulla (kiintiö yhteinen yksittaisetMaxAjo)
 };
 export const MUISTI_VERSIO = 2; // d.k: 2 = sisältää kuvauksen (desc), varusteet (ft/fv) ja otsikon (ot)
 const CAP = 9800; // Browse API palauttaa enintään 10 000 tulosta yhdelle haulle (offset 0–9 999)
