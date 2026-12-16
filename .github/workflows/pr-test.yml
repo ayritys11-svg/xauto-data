@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       # Vertaa tests/engine-golden.json- ja tests/price-golden.json-tiedostoihin (päivä kiinnitetty testissä).

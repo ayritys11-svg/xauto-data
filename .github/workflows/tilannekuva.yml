@@ -41,7 +41,7 @@ jobs:
           ssh-key: ${{ secrets.DEPLOY_KEY }}   # deploy key ohittaa mainin rulesetin (tyhjä → tavallinen GITHUB_TOKEN)
           ref: main
           fetch-depth: 100   # commit-lista (15 + 25) ohittaa botin omat commitit
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Hae Issue #44 ja viimeisimmät ajot (vain luku)
