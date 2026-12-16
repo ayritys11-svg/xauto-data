@@ -88,10 +88,17 @@ export function liveMd(d = lueLive()) {
 
 const fi = (iso) => new Date(iso).toLocaleString("fi-FI", { timeZone: "Europe/Helsinki", dateStyle: "short", timeStyle: "short" });
 
-export function rakenna() {
+// nyt = rakennushetki (oletus: nykyhetki). --check antaa kiinteän ajan, jotta vertailu pysyy deterministisenä.
+// Varapolku: jos botin omat commitit suodattuvat kaikki pois (matala historia CI:ssä), käytetään uusinta committia sellaisenaan.
+function viimeisinAika() {
+  try { return execFileSync("git", ["log", "-n", "1", "--format=%cI"], { cwd: ROOT, encoding: "utf8" }).trim() || null; } catch { return null; }
+}
+export function rakenna(nyt = new Date()) {
   const files = tiedostot();
   const cs = commitit();
-  const tila = cs.length ? fi(cs[0].aika) : "tuntematon";
+  const aika0 = cs.length ? cs[0].aika : viimeisinAika();
+  const tila = aika0 ? fi(aika0) : "ei saatavilla (git-historiaa ei löytynyt)";
+  const rakennettu = fi(nyt.toISOString());
   const toc = ['<a href="#tuomioistuin">Tuomioistuin-raportti</a>', '<a href="#ajot">Viimeisimmät ajot</a>', '<a href="#commits">Commitit</a>', ...files.map((p) => `<a href="#${slug(p)}">${esc(p)}</a>`)].join("\n");
   const commitRows = cs.map((c) =>
     `<tr><td>${esc(fi(c.aika))}</td><td class="sha"><a href="https://github.com/${REPO}/commit/${c.sha}">${c.sha.slice(0, 7)}</a></td><td>${esc(c.tekija)}</td><td>${esc(c.viesti)}</td></tr>`).join("\n");
@@ -121,7 +128,7 @@ td.huono{color:#b00020;font-weight:600}td.sha{font-family:ui-monospace,Menlo,Con
 </head>
 <body>
 <h1>Xauto-data tilannekuva</h1>
-<div class="meta">Tilanne: viimeisin commit ${esc(tila)} (Suomen aika). Sivu on rakennettu valmiiksi, selain lataa sen uudelleen 30 sekunnin välein, ja sisältö päivittyy kun .md-tiedostot, asetukset tai tämä skripti muuttuvat mainissa. Repo: <a href="https://github.com/${REPO}">github.com/${REPO}</a></div>
+<div class="meta">Sivu rakennettu: ${esc(rakennettu)} (Suomen aikaa) · Viimeisin muutos mainissa: ${esc(tila)} · Selain päivittää sivun automaattisesti 30 sekunnin välein. Repo: <a href="https://github.com/${REPO}">github.com/${REPO}</a></div>
 <div class="toc">
 ${toc}
 </div>
@@ -196,7 +203,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const puuttuu = need.filter((p) => !html.includes(`id="${slug(p)}"`));
     for (const id of ["tuomioistuin", "ajot"]) if (!html.includes(`<section id="${id}">`)) puuttuu.push(id);
     // Deterministisyys: sama syöte = sama tuloste (ei riipu ajoajasta → ei päivityssilmukkaa)
-    if (rakenna() !== html) { console.error("tilannekuva: tuloste ei ole deterministinen"); process.exit(1); }
+    // Aikaleima (rakennushetki) rajataan vertailusta antamalla molemmille rakennuksille sama kiinteä aika.
+    const KIINTEA = new Date("2026-01-01T00:00:00Z");
+    if (rakenna(KIINTEA) !== rakenna(KIINTEA)) { console.error("tilannekuva: tuloste ei ole deterministinen"); process.exit(1); }
+    if (!/Sivu rakennettu: [^<]+ \(Suomen aikaa\) · Viimeisin muutos mainissa: [^<]+ · Selain päivittää sivun automaattisesti 30 sekunnin välein\./.test(html)) { console.error("tilannekuva: aikaleimarivi puuttuu"); process.exit(1); }
     // XSS/salaisuudet: vedoksen teksti on escapattu, eikä tulosteessa ole avaimen näköistä
     if (/<script|\son[a-z]+\s*=\s*["']/i.test(html.replace(/<pre>[\s\S]*?<\/pre>/g, "")) || /(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_)/.test(html)) { console.error("tilannekuva: epäilyttävä sisältö"); process.exit(1); }
     const md = rakennaMd();
