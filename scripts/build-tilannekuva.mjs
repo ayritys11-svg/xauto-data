@@ -1,7 +1,7 @@
 // Rakentaa tilannekuva.html:n staattisesti: kaikki sisältö on valmiina HTML:ssä (ei JavaScriptiä, ei "Ladataan..."-tekstiä),
 // jotta ihmiset ja ulkoiset lukijat/agentit näkevät sen heti. Ajo: node scripts/build-tilannekuva.mjs  (tai --check)
-// Kirjoittaa myös kevyen TILANNE.md:n repon juureen (max ~5 000 merkkiä; neuvonantaja lukee sen raw.githubusercontent.com-osoitteesta).
-// Lukee vain: repon juuren .md-tiedostot, config/settings.json, config/rates.json, data/report-config.json ja `git log -n 25`.
+// Kirjoittaa myös kevyen TILANNE.md:n repon juureen (max 7 000 merkkiä; neuvonantaja lukee sen raw.githubusercontent.com-osoitteesta).
+// Lukee vain: data/tilanne-live.json (scripts/hae-tilanne.mjs: Issue #44 + Actions-ajot), repon juuren .md-tiedostot, config/settings.json, config/rates.json, data/report-config.json ja `git log -n 25`.
 // Ei salaisuuksia eikä isoja data/-tiedostoja. Uusi julkinen asetustiedosto lisätään ASETUKSET-listaan.
 import fs from "node:fs";
 import path from "node:path";
@@ -11,7 +11,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "tilannekuva.html");
 const OUT_MD = path.join(ROOT, "TILANNE.md");
-const MD_MAX = 5000; // TILANNE.md:n merkkiraja
+const MD_MAX = 7000; // TILANNE.md:n merkkiraja (16.12.2026: 5 000 → 7 000, kun Tuomioistuin-tiivistelmä ja ajot tulivat mukaan)
+const LIVE = path.join(ROOT, "data", "tilanne-live.json"); // scripts/hae-tilanne.mjs kirjoittaa (Issue #44 + Actions-ajot); build ei hae verkosta
+const LIVE_MD_RUNKO = 1800; // Tuomioistuin-tiivistelmän enimmäispituus TILANNE.md:ssä
 const BOTTI = /^Päivitä tilannekuva/; // botin oma commit: ei näy commit-listoissa (muuten lista muuttuisi jokaisella ajolla)
 const REPO = "ayritys11-svg/xauto-data";
 const ENSIN = ["CLAUDE.md", "KARTTA.md", "TUOMIOISTUIN.md", "README.md"]; // järjestys; muut juuren .md-tiedostot perään aakkosjärjestyksessä
@@ -35,13 +37,62 @@ export function commitit() {
   } catch { return []; }
 }
 
+// Tuomioistuin-raportti (Issue #44) ja viimeisimmät ajot: luetaan repon tilannevedoksesta data/tilanne-live.json (EI nykyhetkestä eikä verkosta),
+// joten sama syöte antaa aina saman tulosteen: --check ja pr-test eivät riipu ajoajasta eikä synny päivityssilmukkaa (PR 75).
+export function lueLive() {
+  try { const d = JSON.parse(fs.readFileSync(LIVE, "utf8")); return d && typeof d === "object" ? d : null; } catch { return null; }
+}
+const tulosTxt = (a) => (a.tila === "completed" ? ({ success: "onnistui", failure: "EPÄONNISTUI", cancelled: "peruttu", skipped: "ohitettu", timed_out: "AIKAKATKAISU" }[a.tulos] || a.tulos || "?") : (a.tila === "in_progress" ? "käynnissä" : a.tila || "?"));
+const kestoTxt = (s) => (s == null ? "–" : s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`);
+const turvallinenUrl = (u) => (/^https:\/\/github\.com\//.test(u || "") ? u : "");
+
+export function liveHtml(d = lueLive()) {
+  if (!d) return `<section id="tuomioistuin">\n<h2>24/7 Tuomioistuin-raportti (Issue #44)</h2>\n<p>Tilannevedosta ei ole vielä (data/tilanne-live.json puuttuu). Se haetaan automaattisesti seuraavassa tilannekuva-ajossa.</p>\n</section>\n<section id="ajot">\n<h2>Viimeisimmät ajot</h2>\n<p>Ei tietoa vielä.</p>\n</section>`;
+  const i = d.issue;
+  const u = i && turvallinenUrl(i.url);
+  const issue = i
+    ? `<div class="src">Lähde: ${u ? `<a href="${esc(u)}">Issue #${esc(i.numero)}</a>` : `Issue #${esc(i.numero)}`} (${esc(i.tila)}), päivitetty ${esc(fi(i.paivitetty))}, ${esc(i.kommentteja)} kommenttia. Vedos haettu ${esc(fi(d.haettu))} (Suomen aika).</div>\n<pre>${esc(i.runko)}</pre>`
+    : `<p>Issue #44:n runkoa ei saatu haettua. ${esc((d.virheet || []).join("; "))}</p>`;
+  const rivit = (d.ajot || []).map((a) => {
+    const url = turvallinenUrl(a.url);
+    const nimi = url ? `<a href="${esc(url)}">${esc(a.nimi)}</a>` : esc(a.nimi);
+    const huonot = a.vaiheet && a.vaiheet.length ? `<br>Epäonnistunut vaihe: ${esc(a.vaiheet.join("; "))}` : "";
+    return `<tr><td>${esc(fi(a.alkoi))}</td><td>${nimi}</td><td class="${/EPÄ|AIKA|peruttu/.test(tulosTxt(a)) ? "huono" : ""}">${esc(tulosTxt(a))}</td><td>${esc(kestoTxt(a.kestoS))}</td><td>${esc(a.tapahtuma)}</td><td>${esc(a.viesti)}${huonot}</td></tr>`;
+  }).join("\n");
+  const virh = d.virheet && d.virheet.length ? `<p class="src">Haun huomautukset: ${esc(d.virheet.join("; "))}</p>` : "";
+  return `<section id="tuomioistuin">\n<h2>24/7 Tuomioistuin-raportti (Issue #44)</h2>\n${issue}\n</section>\n<section id="ajot">\n<h2>Viimeisimmät ajot</h2>\n<table>\n<tr><th>Alkoi</th><th>Työnkulku</th><th>Tulos</th><th>Kesto</th><th>Tapahtuma</th><th>Otsikko</th></tr>\n${rivit}\n</table>\n${virh}\n</section>`;
+}
+
+// TILANNE.md: tiivistelmä Issue #44:stä (tilannerivi + kriittiset/korjattavat otsikot) ja ajojen tilat
+export function liveMd(d = lueLive()) {
+  const L = [];
+  if (!d) return ["## 24/7 Tuomioistuin-raportti (Issue #44)", "- Tilannevedosta ei vielä (data/tilanne-live.json).", "", "## Viimeisimmät ajot", "- Ei tietoa vielä."];
+  L.push("## 24/7 Tuomioistuin-raportti (Issue #44)");
+  const rk = d.issue?.runko || "";
+  if (!d.issue) L.push("- Runkoa ei saatu haettua.");
+  else {
+    const paiv = (rk.match(/Päivitetty \*\*([^*]+)\*\*/) || [])[1];
+    L.push(`Raportti päivitetty: ${paiv || fi(d.issue.paivitetty)}. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja ${d.issue.url}`);
+    const osa = (otsikko) => { const m = rk.match(new RegExp("## " + otsikko + "[^\\n]*\\n([\\s\\S]*?)(?=\\n## |$)")); return m ? m[1].trim() : ""; };
+    const tilanne = osa("Tilanne yhdellä silmäyksellä").split("\n").filter(Boolean).map((l) => l.replace(/\*\*/g, "")).slice(0, 8);
+    const korjaa = osa("Korjattavat nyt").split("\n").filter((l) => /^- \[/.test(l)).map((l) => l.replace(/\*\*/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")).slice(0, 8);
+    let t = [...tilanne, ...(korjaa.length ? ["Korjattavat:", ...korjaa.map((l) => lyhyt(l, 150))] : [])].join("\n");
+    if (t.length > LIVE_MD_RUNKO) t = lyhyt(t, LIVE_MD_RUNKO);
+    if (t) L.push(t.split("\n").map((l) => (l.startsWith("- ") || l.endsWith(":") ? l : `- ${l}`)).join("\n"));
+  }
+  L.push("", "## Viimeisimmät ajot");
+  for (const a of (d.ajot || []).slice(0, 10)) L.push(`- ${fi(a.alkoi)} ${a.nimi}: ${tulosTxt(a)} (${kestoTxt(a.kestoS)})${a.vaiheet?.length ? ` ← ${lyhyt(a.vaiheet.join("; "), 120)}` : ""}`);
+  if (!(d.ajot || []).length) L.push("- Ei tietoa.");
+  return L;
+}
+
 const fi = (iso) => new Date(iso).toLocaleString("fi-FI", { timeZone: "Europe/Helsinki", dateStyle: "short", timeStyle: "short" });
 
 export function rakenna() {
   const files = tiedostot();
   const cs = commitit();
   const tila = cs.length ? fi(cs[0].aika) : "tuntematon";
-  const toc = ['<a href="#commits">Commitit</a>', ...files.map((p) => `<a href="#${slug(p)}">${esc(p)}</a>`)].join("\n");
+  const toc = ['<a href="#tuomioistuin">Tuomioistuin-raportti</a>', '<a href="#ajot">Viimeisimmät ajot</a>', '<a href="#commits">Commitit</a>', ...files.map((p) => `<a href="#${slug(p)}">${esc(p)}</a>`)].join("\n");
   const commitRows = cs.map((c) =>
     `<tr><td>${esc(fi(c.aika))}</td><td class="sha"><a href="https://github.com/${REPO}/commit/${c.sha}">${c.sha.slice(0, 7)}</a></td><td>${esc(c.tekija)}</td><td>${esc(c.viesti)}</td></tr>`).join("\n");
   const osiot = files.map((p) => {
@@ -65,7 +116,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 6px;padding-top
 .meta{color:#555;font-size:13px;margin-bottom:12px}.toc a{margin-right:10px;white-space:nowrap}
 pre{white-space:pre-wrap;word-wrap:break-word;background:#f5f5f5;border:1px solid #ddd;border-radius:6px;padding:10px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:0}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}
-td.sha{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}.src{font-size:12px;color:#666;margin-bottom:4px}
+td.huono{color:#b00020;font-weight:600}td.sha{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}.src{font-size:12px;color:#666;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -74,6 +125,7 @@ td.sha{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}.src
 <div class="toc">
 ${toc}
 </div>
+${liveHtml()}
 <section id="commits">
 <h2>Viimeiset ${cs.length} committia</h2>
 <table>
@@ -122,6 +174,7 @@ export function rakennaMd(nyt = new Date()) {
   for (const v of Object.values(km.lahteet || {})) tilat[v.tila] = (tilat[v.tila] || 0) + 1;
   L.push(`- Kokonaismassataulukko (config/kokonaismassa.json): ${Object.keys(km.mallit || {}).length} riviä; ${Object.entries(tilat).map(([t, n]) => `${t} ${n}`).join(", ") || "ei lähdetietoja"}`);
   L.push(`- RoRo-mitat (config/roro-mitat.json): ${Array.isArray(ro.rivit) ? ro.rivit.length : Object.keys(ro.rivit || {}).length} riviä, tarkistettu: ${ro.tarkistettu ? "kyllä" : "ei"}`);
+  L.push("", ...liveMd());
   L.push("", "## Avoimet asiat");
   const ev = Object.entries(km.lahteet || {}).filter(([, v]) => v.tila === "ei-vahvistettu").map(([k]) => k);
   L.push(ev.length ? `- Kokonaismassa: ${ev.length} riviä on Clauden arvio ilman vahvistusta: ${lyhyt(ev.join(", "), 400)}` : "- Kokonaismassa: kaikki rivit vahvistettu.");
@@ -141,6 +194,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     // Tarkistaa vain rakenteen (commit-loki muuttuu jokaisella commitilla, joten sitä ei verrata).
     const need = ["CLAUDE.md", "KARTTA.md", "README.md", "config/settings.json"];
     const puuttuu = need.filter((p) => !html.includes(`id="${slug(p)}"`));
+    for (const id of ["tuomioistuin", "ajot"]) if (!html.includes(`<section id="${id}">`)) puuttuu.push(id);
+    // Deterministisyys: sama syöte = sama tuloste (ei riipu ajoajasta → ei päivityssilmukkaa)
+    if (rakenna() !== html) { console.error("tilannekuva: tuloste ei ole deterministinen"); process.exit(1); }
+    // XSS/salaisuudet: vedoksen teksti on escapattu, eikä tulosteessa ole avaimen näköistä
+    if (/<script|\son[a-z]+\s*=\s*["']/i.test(html.replace(/<pre>[\s\S]*?<\/pre>/g, "")) || /(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_)/.test(html)) { console.error("tilannekuva: epäilyttävä sisältö"); process.exit(1); }
     const md = rakennaMd();
     if (md.length > MD_MAX || !/Viimeisin commit/.test(md) || /(api[_-]?key|secret|token|password)\s*[:=]/i.test(md)) { console.error("tilannekuva: TILANNE.md virheellinen"); process.exit(1); }
     if (puuttuu.length || html.includes("<script") || !html.includes('<meta http-equiv="refresh" content="30">')) { console.error("tilannekuva: rakenne virheellinen", puuttuu); process.exit(1); }
