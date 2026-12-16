@@ -1,9 +1,11 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.51 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.50** (eba4d53).
+Päivitetty: 16.12.2026 klo 10.55 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.55** (a0ba0cd).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 10.55 a0ba0cd Merge pull request #84 from ayritys11-svg/dependabot/github_actions/actions/checkout-7
+- 16.12.2026 klo 10.53 4dc24c2 deps(actions): bump actions/checkout from 4 to 7
 - 16.12.2026 klo 10.50 eba4d53 Merge pull request #88 from ayritys11-svg/claude/dependabot-kartta-ohitus
 - 16.12.2026 klo 10.50 faf546c Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.50 5d809dc Yhdistä main
@@ -17,8 +19,6 @@ Viimeisin commit: **16.12.2026 klo 10.50** (eba4d53).
 - 16.12.2026 klo 10.39 64ccd35 Merge pull request #86 from ayritys11-svg/fb-rebuilt-ebay-kiintio
 - 16.12.2026 klo 10.39 35fd532 FB: Rebuilt/Salvage sallittu, eBay: uudet ilmoitukset ennen täydennystä
 - 16.12.2026 klo 10.35 7d7e771 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 10.33 bf7d177 Merge pull request #85 from ayritys11-svg/viisi-parannusta-autot-botti
-- 16.12.2026 klo 10.32 7c0e377 Autot-sivun purge, eBay-täydennys 800, vauriovaroitus ja audit-botin N2/Dependabot-tarken…
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 10.51 pages build and deployment: käynnissä (10 s)
-- 16.12.2026 klo 10.51 CodeQL: käynnissä (4 s)
-- 16.12.2026 klo 10.51 Tilannekuva: käynnissä (25 s)
-- 16.12.2026 klo 10.51 pages build and deployment: peruttu (28 s)
-- 16.12.2026 klo 10.50 Hintavahti: onnistui (19 s)
-- 16.12.2026 klo 10.50 Kuvien rajaus: pending (2 s)
-- 16.12.2026 klo 10.50 Tilannekuva: onnistui (30 s)
-- 16.12.2026 klo 10.50 pages build and deployment: peruttu (12 s)
-- 16.12.2026 klo 10.50 CodeQL: onnistui (1 min 9 s)
-- 16.12.2026 klo 10.50 PR-testit: onnistui (30 s)
+- 16.12.2026 klo 10.55 CodeQL: käynnissä (4 s)
+- 16.12.2026 klo 10.55 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 10.55 eBay-testihaku: käynnissä (3 s)
+- 16.12.2026 klo 10.55 Traficom ajoneuvokanta: käynnissä (3 s)
+- 16.12.2026 klo 10.55 Veron verotusarvot: käynnissä (3 s)
+- 16.12.2026 klo 10.55 Kuvien rajaus: pending (0 s)
+- 16.12.2026 klo 10.55 pages build and deployment: käynnissä (4 s)
+- 16.12.2026 klo 10.53 PR-testit: onnistui (20 s)
+- 16.12.2026 klo 10.53 CodeQL: onnistui (1 min 12 s)
+- 16.12.2026 klo 10.52 github_actions in / for actions/checkout - Update #1794531589: onnistui (49 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
