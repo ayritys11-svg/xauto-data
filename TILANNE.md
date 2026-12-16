@@ -1,9 +1,11 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.38 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.35** (7d7e771).
+Päivitetty: 16.12.2026 klo 10.39 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.39** (64ccd35).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 10.39 64ccd35 Merge pull request #86 from ayritys11-svg/fb-rebuilt-ebay-kiintio
+- 16.12.2026 klo 10.39 35fd532 FB: Rebuilt/Salvage sallittu, eBay: uudet ilmoitukset ennen täydennystä
 - 16.12.2026 klo 10.35 7d7e771 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.33 bf7d177 Merge pull request #85 from ayritys11-svg/viisi-parannusta-autot-botti
 - 16.12.2026 klo 10.32 7c0e377 Autot-sivun purge, eBay-täydennys 800, vauriovaroitus ja audit-botin N2/Dependabot-tarken…
@@ -17,8 +19,6 @@ Viimeisin commit: **16.12.2026 klo 10.35** (7d7e771).
 - 16.12.2026 klo 10.08 5e8364b Yhdistä main ja luo tilannekuva uudelleen
 - 16.12.2026 klo 10.07 6af4526 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.07 5a02aa0 Yhdistä main
-- 16.12.2026 klo 10.05 5ec19e4 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 10.05 e3644bd Tilannekuvaan Tuomioistuin-raportti (Issue #44) ja viimeisimmät ajot
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 10.35 Hintavahti: käynnissä (3 s)
+- 16.12.2026 klo 10.39 Facebook Marketplace -autot: käynnissä (3 s)
+- 16.12.2026 klo 10.39 Autoilmoitukset: käynnissä (3 s)
+- 16.12.2026 klo 10.39 CodeQL: käynnissä (10 s)
+- 16.12.2026 klo 10.39 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 10.39 pages build and deployment: käynnissä (4 s)
+- 16.12.2026 klo 10.39 CodeQL: käynnissä (4 s)
+- 16.12.2026 klo 10.39 PR-testit: onnistui (18 s)
+- 16.12.2026 klo 10.36 pages build and deployment: onnistui (50 s)
+- 16.12.2026 klo 10.35 Hintavahti: onnistui (16 s)
 - 16.12.2026 klo 10.35 Kuvien rajaus: pending (1 s)
-- 16.12.2026 klo 10.35 Tilannekuva: käynnissä (3 s)
-- 16.12.2026 klo 10.35 pages build and deployment: käynnissä (4 s)
-- 16.12.2026 klo 10.33 pages build and deployment: onnistui (58 s)
-- 16.12.2026 klo 10.33 Tilannekuva: onnistui (26 s)
-- 16.12.2026 klo 10.33 jsDelivr @main -päivitys: onnistui (1 min 55 s)
-- 16.12.2026 klo 10.33 Julkaise sivustolle: onnistui (2 min 6 s)
-- 16.12.2026 klo 10.33 Autoilmoitukset: onnistui (2 min 43 s)
-- 16.12.2026 klo 10.33 CodeQL: onnistui (1 min 26 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
