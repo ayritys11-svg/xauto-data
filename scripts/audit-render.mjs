@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Mobiilirenderöinti (Patrik 15.12.2026): ajaa repon oman etusivun, Autot-sivun ja laskurin koodin oikeassa Chromessa
-// puhelimen näkymällä (390 x 844, 2x) paikallista kopiota vasten, koska WordPress.com estää headless-selaimen sivustolta.
+// Mobiili- ja tietokonerenderöinti (Patrik 15.12.2026, laajennus 16.12.2026): ajaa repon oman etusivun, Autot-sivun ja laskurin koodin oikeassa Chromessa
+// puhelimen näkymällä (390 x 844, 2x, suoritin 4x hitaammaksi) ja tietokoneen näkymällä (1280 x 800, 1x) sekä mittaa asettelun hypyn (CLS), LCP:n ja siirretyn datan koon paikallista kopiota vasten, koska WordPress.com estää headless-selaimen sivustolta.
 // VAIN LUKU: ei kirjoita repoon eikä sivustolle, vain tuloksen --out-tiedostoon. Käyttö: node scripts/audit-render.mjs --out "$RUNNER_TEMP/audit-render.json"
 // Chrome: GitHubin ubuntu-ajoympäristössä asennettu Chrome (channel chrome) tai CHROME_PATH.
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import http from "node:http"; import { fileURLToPath } from "node:url";
@@ -20,21 +20,30 @@ const srv = http.createServer((req, res) => {
   const pg = PAGES.find((p) => u === `/_p/${p.nimi}.html`);
   if (pg) { res.writeHead(200, { "content-type": MIME[".html"] }); return res.end(pg.html); }
   const f = path.join(ROOT, u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream", "access-control-allow-origin": "*" }); fs.createReadStream(f).pipe(res);
+  res.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream", "access-control-allow-origin": "*", "content-length": fs.statSync(f).size }); fs.createReadStream(f).pipe(res);
 }).listen(PORT);
 let pw; try { pw = await import("playwright"); } catch { pw = null; }
 const res = { at: new Date().toISOString(), sivut: [], virhe: null };
 if (!pw) { res.virhe = "playwright puuttuu"; }
 else {
   const browser = await pw.chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" }).catch(async () => pw.chromium.launch());
-  for (const pg of PAGES) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    const p = await ctx.newPage(), errs = [], failed = [];
+  const LAITTEET = [
+    { laite: "mobiili", ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, cpu: 4 },
+    { laite: "tietokone", ctx: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }, cpu: 1 },
+  ];
+  const MITTARI = `window.__m = { cls: 0, lcp: 0 };
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__m.cls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch (e) {}
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__m.lcp = e.startTime; }).observe({ type: "largest-contentful-paint", buffered: true }); } catch (e) {}`;
+  for (const lt of LAITTEET) for (const pg of PAGES) {
+    const ctx = await browser.newContext(lt.ctx);
+    await ctx.addInitScript(MITTARI);
+    const p = await ctx.newPage(), errs = [], failed = []; let tavut = 0;
+    p.on("response", async (r) => { try { const h = r.headers()["content-length"]; if (h) tavut += +h; } catch {} });
     p.on("pageerror", (e) => errs.push(String(e.message).slice(0, 160)));
     p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 160)); });
-    p.on("requestfailed", (r) => failed.push(r.url()));
-    const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    const r = { nimi: pg.nimi, virheet: [...new Set(errs)].slice(0, 5) };
+    p.on("requestfailed", (r) => failed.push(r.url())); let kokoData = false; p.on("request", (r) => { if (/data\/listings\.json/.test(r.url())) kokoData = true; });
+    const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: lt.cpu });
+    const r = { nimi: pg.nimi, laite: lt.laite, virheet: [...new Set(errs)].slice(0, 5) };
     try {
       const t0 = Date.now(); await p.goto(`${B}_p/${pg.nimi}.html`);
       if (pg.laskuri) {
@@ -48,6 +57,8 @@ else {
         const nak = im.filter((x) => x.vis); r.kuviaNakyvissa = nak.length; r.kuviaRikki = nak.filter((x) => !x.ok).length;
       }
       r.ylivuoto = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const m = await p.evaluate(() => window.__m || {}); r.cls = Math.round((m.cls || 0) * 1000) / 1000; r.lcpMs = Math.round(m.lcp || 0); r.siirtoKt = Math.round(tavut / 1024);
+      if (pg.nimi === "Etusivu") r.kokoDataEnnenKosketusta = kokoData; /* kevyt etusivu: koko listings.json ei saa latautua ennen kuin käyttäjä koskee hakuun */
     } catch (e) { r.virhe = String(e.message).slice(0, 160); }
     res.sivut.push(r); await ctx.close();
   }
