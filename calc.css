@@ -60,3 +60,5 @@
 .xac .l1{background:var(--warn-bg);color:var(--warn-fg)}
 .xac .l0{background:var(--bad-bg);color:var(--bad-fg)}
 .xac .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.xac .ukk-link{margin:14px 0 0;font-size:15px;line-height:1.45}
+.xac .ukk-link a{font-weight:600}

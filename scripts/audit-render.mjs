@@ -69,6 +69,9 @@ else {
           if (await p.locator(".vpk").count()) { await p.locator(".vpk-ok").click(); await p.waitForTimeout(500); }
         } catch (e) { r.okVasteVirhe = String(e.message).slice(0, 100); }
       }
+      /* FAQPage-skeema (16.12.2026): script#velo-faq-ld on validia JSON-LD:tä, FAQPage + vähintään 3 kysymystä ja vastausta; JS-virheet lasketaan jo virheet-listaan */
+      await p.waitForFunction(() => document.getElementById("velo-faq-ld"), null, { timeout: 8000 }).catch(() => {});
+      r.faqOk = await p.evaluate(() => { try { const e = document.getElementById("velo-faq-ld"); if (!e || e.type !== "application/ld+json") return false; const j = JSON.parse(e.text); return j["@type"] === "FAQPage" && Array.isArray(j.mainEntity) && j.mainEntity.length >= 3 && j.mainEntity.every((q) => q["@type"] === "Question" && q.name && q.acceptedAnswer && q.acceptedAnswer["@type"] === "Answer" && q.acceptedAnswer.text); } catch (e) { return false; } });
       r.ylivuoto = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       const m = await p.evaluate(() => window.__m || {}); r.cls = Math.round((m.cls || 0) * 1000) / 1000; r.lcpMs = Math.round(m.lcp || 0); r.siirtoKt = Math.round(tavut / 1024);
       /* Kevyt etusivu + taustalämmitys (Patrik 16.12.2026): koko data/listings.json ei saa alkaa latautua ennen ensimmäistä piirtoa

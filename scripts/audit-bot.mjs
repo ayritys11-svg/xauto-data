@@ -256,6 +256,7 @@ export function osaR(cfg, f, ctx, tulos) {
     if (s.virheet?.length) ongelmat.push(`JavaScript-virheitä: ${s.virheet.slice(0, 2).join(" | ")}`);
     if (s.kortteja === 0) ongelmat.push("yhtään autokorttia ei piirtynyt");
     if (s.suodatinNakyy === false) ongelmat.push("suodatinpalkki ei ole näkyvissä tai merkkivalikko on tyhjä");
+    if (s.faqOk === false) ongelmat.push("FAQPage-skeema (script#velo-faq-ld) puuttuu tai ei ole validia JSON-LD:tä");
     if (s.tulosOk === false) ongelmat.push("laskurin Esimerkki-tulos ei piirtynyt");
     const krit = ongelmat.length > 0;
     const muut = [];
@@ -887,6 +888,7 @@ async function selftest() {
   assert(/vaakavieritys|sivusuunnassa/.test(rid("A-render-Autot").teksti) && /ei latautunut/.test(rid("A-render-Autot").teksti), "osaR sisältö");
   { const fr2 = F(); osaR({ rajat: { renderMs: 5000, renderCls: 0.1 } }, fr2, {}, { sivut: [{ nimi: "Etusivu", laite: "tietokone", suodatinNakyy: true, kortteja: 12, ensimmainenMs: 900, kuviaNakyvissa: 4, kuviaRikki: 0, ylivuoto: 0, virheet: [], cls: 0.02, lcpMs: 1500, siirtoKt: 300 }, { nimi: "Etusivu", laite: "mobiili", kortteja: 12, ensimmainenMs: 900, kuviaNakyvissa: 4, kuviaRikki: 0, ylivuoto: 0, virheet: [], cls: 0.4 }] });
     const x1 = fr2.list.find((x) => x.id === "A-render-tk-Etusivu"), x2 = fr2.list.find((x) => x.id === "A-render-Etusivu");
+    { const fr4 = F(); osaR({ rajat: { renderMs: 5000 } }, fr4, {}, { sivut: [{ nimi: "Autot", kortteja: 48, suodatinNakyy: true, faqOk: false, ensimmainenMs: 900, virheet: [] }] }); assert(fr4.list.find((x) => x.id === "A-render-Autot")?.taso === "kriittinen" && /FAQPage/.test(fr4.list.find((x) => x.id === "A-render-Autot").teksti), "osaR: FAQPage puuttuu = kriittinen"); }
     { const fr3 = F(); osaR({ rajat: { renderMs: 5000 } }, fr3, {}, { sivut: [{ nimi: "Autot", kortteja: 48, suodatinNakyy: false, ensimmainenMs: 900, virheet: [] }] }); assert(fr3.list.find((x) => x.id === "A-render-Autot")?.taso === "kriittinen", "osaR: suodatinpalkki puuttuu = kriittinen"); }
     assert(x1?.taso === "ok" && /tietokoneella/.test(x1.teksti) && /CLS 0\.02/.test(x1.teksti) && x2?.taso === "varoitus" && /CLS 0\.4/.test(x2.teksti), "osaR: tietokone + CLS"); }
   assert(JSON.stringify(cfg.pagespeed.strategiat) === JSON.stringify(["mobile", "desktop"]) && ["/", "/autot/", "/autoverolaskuri/"].every((x) => cfg.pagespeed.sivut.includes(x)), "PSI: mobiili + tietokone, Etusivu / Autot / Autoverolaskuri");

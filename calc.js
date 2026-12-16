@@ -132,6 +132,8 @@ function reportHtml(R){
   h+='<details class="json"><summary>Koneluettava raportti (JSON)</summary><pre id="repjson"></pre></details></details>';
   return h;
 }
+/* UKK-linkki (16.12.2026): sama teksti kuin listings.js:n UKK_HTML (engine-test vertaa) */
+var UKK_HTML='<p class="ukk-link">Jäikö jokin mietityttämään kaupasta, tullista tai rekisteröinnistä? <a href="/usein-kysyttya/">Lue Usein kysytyt kysymykset (UKK) \u2192</a></p>';
 function show(r,inp){
   var o=$("out");
   if(r.error){o.innerHTML='<h2>Tulos</h2><div class="note b">'+esc(r.error)+'</div>'+(r.p!==null&&r.p!==undefined?'<p>Veroprosentti: <strong>'+fmtp(r.p)+' %</strong> ('+esc(r.pSource)+')</p>':'');lastText="";return;}
@@ -173,7 +175,7 @@ function show(r,inp){
      +'<p class="m3">Takaisintestissä (noin 12 500 päätöstä 8/2025 – 10/2026, verotusarvo arvioitu vain aiemmista päätöksistä): rivi 1 oikealla CO2:lla heitti 3,9 %, rivi 2 4,6 % ja keskiarvo 4,3 % (mediaani). Saman auton päätösten prosentti osui täsmälleen oikeaan 60 %:ssa tapauksista.</p>';}
   if(!head)head=r.tax===0?'<div class="big">0 €</div><div class="range">Autovero on 0 %.</div>':'<div class="big">'+fmt(r.tax)+' €</div><div class="range">'+(r.given&&!r.co2range?'Laskettu annetusta hinnasta. Verohallinto voi päätöksessään käyttää eri verotusarvoa.':(r.given?'Laskettu annetusta hinnasta, vaihteluväli veroprosentin epävarmuuden mukaan ':'Arvio, vaihteluväli ')+fmt(r.taxLow)+ ' – ' +fmt(r.taxHigh)+' €')+'</div>';
   var RP=buildReport(r,inp||{});window.xautoReport=RP;
-  o.innerHTML='<h2>Autovero</h2>'+head+'<table>'+rows+'</table>'+warn+'<div id="xmuutos"></div>'+reportHtml(RP)+'<div class="actions"><button class="btn" type="button" id="copy">Kopioi erittely</button></div><p class="status" id="cs" role="status"></p>';
+  o.innerHTML='<h2>Autovero</h2>'+head+'<table>'+rows+'</table>'+warn+'<div id="xmuutos"></div>'+reportHtml(RP)+UKK_HTML+'<div class="actions"><button class="btn" type="button" id="copy">Kopioi erittely</button></div><p class="status" id="cs" role="status"></p>';
   try{var pj=$("repjson");if(pj)pj.textContent=JSON.stringify(RP,function(k,v){return typeof v==="number"?Math.round(v*1000)/1000:v},1);}catch(x){}
   lastText=(inp&&inp.co2src?"CO2: "+inp.co2src.v+" g/km ("+(inp.co2src.est?"ARVIO "+inp.co2src.lo+ " – " +inp.co2src.hi+", vahvistettava":"Traficom, "+inp.co2src.n+" autoa")+")\n":"")+"Autovero"+(r.given&&!r.co2range?"": " (arvio)")+": "+(r.tax===0?"0 €":fmt(r.tax)+" €"+(r.given&&!r.co2range?"":" (vaihteluväli "+fmt(r.taxLow)+ " – " +fmt(r.taxHigh)+" €)"))+"\nVeroprosentti: "+fmtp(r.p)+" % ("+r.pSource+")"+(r.given?"\nYleinen myyntihinta: "+fmt(r.V)+" €":r.V!=null?"\nVerotusarvo (arvio): "+fmt(r.V)+" €":"");
   if(r.tri)lastText="Verotusarvo (arvio): "+fmt(r.tri.V)+" €\n1. CO2-taulukon prosentti "+fmtp(r.tri.p1)+" %: "+fmt(r.tri.r1)+" € (heitto ±"+r.tri.r1e[0]+" %, 80 %: ±"+r.tri.r1e[1]+" %)\n2. Saman auton päätösten prosentti: "+(r.tri.r2!=null?fmtp(r.tri.p2)+" %: "+fmt(r.tri.r2)+" € ("+r.tri.r2n+" päätöstä, heitto ±"+r.tri.r2e[0]+" %)":"ei päätöksiä")+"\n3. "+(r.tri.r2!=null?"Keskiarvo":"Lopullinen arvio")+": "+fmt(r.tri.r3)+" € (heitto ±"+r.tri.r3e[0]+" %, 80 %: ±"+r.tri.r3e[1]+" %)\n"+lastText;
@@ -335,3 +337,26 @@ XD.load(XAB,{same:function(j){VERO.set({same:j});},epa:function(j){CO2.set({epa:
   core:init,fail:function(){$("load").className="note b";$("load").textContent="Aineiston lataus epäonnistui. Lataa sivu uudelleen.";}});
 }
 })();
+/*FAQ-START*/
+(function () {
+  /* FAQPage-skeema (16.12.2026): kevyt JSON-LD hakukoneille (0 EUR, ei hidasta piirtoa: lisätään vasta sivun latauduttua). Vastaukset kuvaavat sivun omaa sisältöä; sama lohko on listings.js:ssä ja calc.js:ssä (engine-test vertaa). */
+  try {
+    if (typeof document === "undefined" || document.getElementById("velo-faq-ld")) return;
+    var Q = [
+      ["Saako USA:sta tuodulla autolla ajaa Suomessa?", "Kyllä, kun auto on tuotu Suomeen, verotettu ja rekisteröity. USA-autolla ei yleensä ole EU-tyyppihyväksyntää, joten se tarvitsee vaatimustenmukaisuus- ja vastaavuustodistuksen, tarvittavat EU-muutostyöt (esimerkiksi valot) ja rekisteröintikatsastuksen. Katsastaja ja Traficom päättävät lopulta rekisteröinnistä, eikä kaikkia autoja voi rekisteröidä tieliikennekäyttöön. Sivulla tällaisista autoista näytetään varoitus."],
+      ["Mitä kokonaishinta sisältää?", "Hinta on arvio Suomessa rekisteröitynä. Se sisältää auton hinnan, merirahdin, huolinnan, palvelumaksun, tullin, arvonlisäveron 25,5 %, autoveron, vaatimustenmukaisuus- ja vastaavuustodistuksen, EU-muutostyöt, USA-vientiselvityksen, myyjän käsittelymaksun (Doc Fee) sekä katsastuksen ja rekisteröinnin. Jokainen erä näkyy hintaerittelyssä omalla rivillään. Viranomais- ja korjaamokulut ovat arvioita ja veloitetaan toteutuneen mukaan."],
+      ["Miten 0 % USA-tulli toimii?", "USA:ssa valmistetun auton tulli on hinnassa 0 %, kun autolle saadaan valmistajan EU 2026/1455 -alkuperätodistus ja auto kuljetetaan suoraan USA:sta Suomeen. Ilman todistusta tulli on 10 tai 22 % ja sen lisäksi maksetaan ALV. Muissa maissa valmistetuille autoille käytetään normaalia tullia. Todistus kannattaa tarkistaa ennen ostoa."],
+      ["Miten kaupan vastuunjako toimii?", "Velo tarkistaa auton historian, kunnon ja kulut etukäteen. Kauppasopimus tehdään suoraan USA-myyjän ja ostajan välillä, ja Velo toimii asiantuntijana ja välittäjänä. Vakuutettu merikonttikuljetus, tullaus ja rekisteröintikatsastus Suomeen hoidetaan avaimet käteen -periaatteella."]
+    ];
+    var run = function () {
+      try {
+        if (document.getElementById("velo-faq-ld")) return;
+        var s = document.createElement("script"); s.type = "application/ld+json"; s.id = "velo-faq-ld";
+        s.text = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: Q.map(function (x) { return { "@type": "Question", name: x[0], acceptedAnswer: { "@type": "Answer", text: x[1] } }; }) });
+        (document.head || document.documentElement).appendChild(s);
+      } catch (e) {}
+    };
+    if (document.readyState === "complete") run(); else window.addEventListener("load", run);
+  } catch (e) {}
+})();
+/*FAQ-END*/

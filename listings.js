@@ -267,6 +267,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   function origin(c) { return (c.country === "CA" || /^(ON|QC|BC|AB)$/.test(c.state || "") ? "KANADA" : "USA") + (c.state ? " · " + c.state : ""); }
 
+  var QCAN = false; /* true = merkki/malli tuli osoitteesta: kirjainkoko korjataan datan mukaiseksi kerran (valitsimen korostus) */
   var TXT = ["q", "make", "model", "trim", "body", "fuel", "gear", "drive", "loc", "color", "doors", "steer", "vcl", "seller"], NUM = ["pmin", "pmax", "ymin", "ymax", "kmin", "kmax", "dmin", "dmax", "hpmin", "hpmax", "co2max", "smin", "cmax", "emax", "rmin", "mmax"], EXTRA = ["trim", "body", "gear", "drive", "loc", "color", "seller", "pmin", "pmax", "ymin", "ymax", "kmin", "kmax", "dmin", "dmax"], TECH = ["vcl", "steer", "hpmin", "hpmax", "co2max", "smin", "doors", "cmax", "emax", "rmin", "mmax"], OPEN = false;
   // tekninen arvo ilmoituksen teknisistä tiedoista; vaihteluvälistä keskiarvo
   function massKg(c) { var s = (c.spec || []).filter(function (x) { return x[0] === "Omamassa (valmistaja)"; })[0]; if (!s) return null; var n = parseInt(String(s[1]).replace(/[\s\u00a0]/g, ""), 10); return isNaN(n) ? null : n; }
@@ -743,6 +744,11 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Merkki ja malli: listasta valittu nimi osuu vain täsmälleen samaan (Cherokee ei tuo Grand Cherokeeta);
      kirjoitettu osa nimestä haetaan edelleen osumana mihin tahansa kohtaan. */
   var EXACT = {};
+  /* Osoitteen merkki/malli (esim. ford, f-150) -> datan kirjoitusasu (Ford, F-150); tuntematon arvo jää ennalleen. Ei muuta suodatuksen tulosta, vain valitsimen näkymän. */
+  function canonQ() {
+    if (!QCAN) return; QCAN = false;
+    try { ["make", "model"].forEach(function (k) { if (!F[k]) return; var ex = exactSet(k); if (!ex) return; var names = {}; DATA.cars.forEach(function (c) { var x = k === "make" ? c.make : modelName(c); if (x) names[String(x).toLowerCase()] = x; }); F[k] = pkSplit(F[k]).map(function (x) { return names[x.toLowerCase()] || x; }).join(", "); }); } catch (e) {}
+  }
   function exactSet(k) {
     if (EXACT[k]) return EXACT[k];
     var VF = { make: function (c) { return c.make; }, model: modelName, trim: function (c) { return c.trim; }, body: bodyOf, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf, seller: sellerOf };
@@ -1281,11 +1287,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     });
   }
   /* "Näin kauppa ja vastuunjako toimivat" (Patrik 15.12.2026): selkokielinen tietolaatikko avatun ilmoituksen alaosaan */
+  /* UKK-linkki (16.12.2026): rauhoittava linkki Usein kysytyt kysymykset -sivulle; hintaerittelyn ja vastuunjako-laatikon yhteydessä */
+  var UKK_HTML = '<p class="ukk-link">Jäikö jokin mietityttämään kaupasta, tullista tai rekisteröinnistä? <a href="/usein-kysyttya/">Lue Usein kysytyt kysymykset (UKK) \u2192</a></p>';
   function vastuuHtml() {
     return '<section class="sec sec-vastuu"><h2>Näin kauppa ja vastuunjako toimivat</h2><ol class="vastuu">' +
       "<li><b>Velo tarkistaa etukäteen.</b> Tarkistamme auton historian, kunnon ja kulut ennen kuin mitään ostetaan.</li>" +
       "<li><b>Kauppa tehdään suoraan myyjän kanssa.</b> Kauppasopimus tehdään suoraan USA-myyjän ja sinun välillesi. Velo toimii asiantuntijana ja välittäjänä.</li>" +
-      "<li><b>Loput hoidetaan puolestasi.</b> Vakuutettu merikonttikuljetus, tullaus ja rekisteröintikatsastus Suomeen hoidetaan avaimet käteen -periaatteella.</li></ol></section>";
+      "<li><b>Loput hoidetaan puolestasi.</b> Vakuutettu merikonttikuljetus, tullaus ja rekisteröintikatsastus Suomeen hoidetaan avaimet käteen -periaatteella.</li></ol>" + UKK_HTML + "</section>";
   }
   function rahoHtml(c) {
     var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
@@ -1691,6 +1699,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     try {
       var u = new URLSearchParams(location.search);
       TXT.concat(NUM).forEach(function (k) { var x = u.get(k); if (x) F[k] = x; });
+      /* UKK-/SEO-laskeutumissivut (16.12.2026): suomenkieliset osoiteparametrit /autot/?merkki=Ford&malli=F-150; ?make= ja ?model= toimivat edelleen ja voittavat */
+      if (!u.get("make") && u.get("merkki")) F.make = u.get("merkki"); if (!u.get("model") && u.get("malli")) F.model = u.get("malli");
+      if (F.make || F.model) QCAN = true;
       if (u.get("open") === "1") OPEN = true;
       if (u.get("fav") === "1") F.fav = true;
       if (u.get("good") === "1") F.good = true; if (u.get("rare") === "1") F.rare = true; /* etusivun valintaruudut */ /* valikon Suosikit-linkki: /autot/?fav=1 */
@@ -1907,7 +1918,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     }
     if (MODE !== "featured" && !location.hash) { try { var qa = new URLSearchParams(location.search).get("auto"); if (qa) { var u2 = new URL(location.href); u2.searchParams.delete("auto"); history.replaceState(null, "", u2.pathname + u2.search + "#" + encodeURIComponent(qa)); } } catch (e) {} }
     var fa = document.activeElement, fid = fa && fa.id && fa.tagName === "INPUT" ? fa.id : "", fs0 = 0, fe0 = 0; try { fs0 = fa.selectionStart; fe0 = fa.selectionEnd; } catch (e) {}
-    DATA = j; route();
+    DATA = j; canonQ(); route();
     if (fid) { var fn = document.getElementById(fid); if (fn && fn !== document.activeElement) { try { fn.focus(); fn.setSelectionRange(fs0, fe0); } catch (e) {} } } /* kevyt -> koko data: kenttä ei menetä kohdistusta */
     if (LST) {
       /* kortit on piirretty: vieritys vasta sen jälkeen, uudelleen kunnes sivun korkeus riittää tai käyttäjä itse vierittää */
@@ -2117,3 +2128,26 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     requestAnimationFrame(function () { w.classList.add("in"); vp(); });
   };
 })();
+/*FAQ-START*/
+(function () {
+  /* FAQPage-skeema (16.12.2026): kevyt JSON-LD hakukoneille (0 EUR, ei hidasta piirtoa: lisätään vasta sivun latauduttua). Vastaukset kuvaavat sivun omaa sisältöä; sama lohko on listings.js:ssä ja calc.js:ssä (engine-test vertaa). */
+  try {
+    if (typeof document === "undefined" || document.getElementById("velo-faq-ld")) return;
+    var Q = [
+      ["Saako USA:sta tuodulla autolla ajaa Suomessa?", "Kyllä, kun auto on tuotu Suomeen, verotettu ja rekisteröity. USA-autolla ei yleensä ole EU-tyyppihyväksyntää, joten se tarvitsee vaatimustenmukaisuus- ja vastaavuustodistuksen, tarvittavat EU-muutostyöt (esimerkiksi valot) ja rekisteröintikatsastuksen. Katsastaja ja Traficom päättävät lopulta rekisteröinnistä, eikä kaikkia autoja voi rekisteröidä tieliikennekäyttöön. Sivulla tällaisista autoista näytetään varoitus."],
+      ["Mitä kokonaishinta sisältää?", "Hinta on arvio Suomessa rekisteröitynä. Se sisältää auton hinnan, merirahdin, huolinnan, palvelumaksun, tullin, arvonlisäveron 25,5 %, autoveron, vaatimustenmukaisuus- ja vastaavuustodistuksen, EU-muutostyöt, USA-vientiselvityksen, myyjän käsittelymaksun (Doc Fee) sekä katsastuksen ja rekisteröinnin. Jokainen erä näkyy hintaerittelyssä omalla rivillään. Viranomais- ja korjaamokulut ovat arvioita ja veloitetaan toteutuneen mukaan."],
+      ["Miten 0 % USA-tulli toimii?", "USA:ssa valmistetun auton tulli on hinnassa 0 %, kun autolle saadaan valmistajan EU 2026/1455 -alkuperätodistus ja auto kuljetetaan suoraan USA:sta Suomeen. Ilman todistusta tulli on 10 tai 22 % ja sen lisäksi maksetaan ALV. Muissa maissa valmistetuille autoille käytetään normaalia tullia. Todistus kannattaa tarkistaa ennen ostoa."],
+      ["Miten kaupan vastuunjako toimii?", "Velo tarkistaa auton historian, kunnon ja kulut etukäteen. Kauppasopimus tehdään suoraan USA-myyjän ja ostajan välillä, ja Velo toimii asiantuntijana ja välittäjänä. Vakuutettu merikonttikuljetus, tullaus ja rekisteröintikatsastus Suomeen hoidetaan avaimet käteen -periaatteella."]
+    ];
+    var run = function () {
+      try {
+        if (document.getElementById("velo-faq-ld")) return;
+        var s = document.createElement("script"); s.type = "application/ld+json"; s.id = "velo-faq-ld";
+        s.text = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: Q.map(function (x) { return { "@type": "Question", name: x[0], acceptedAnswer: { "@type": "Answer", text: x[1] } }; }) });
+        (document.head || document.documentElement).appendChild(s);
+      } catch (e) {}
+    };
+    if (document.readyState === "complete") run(); else window.addEventListener("load", run);
+  } catch (e) {}
+})();
+/*FAQ-END*/
