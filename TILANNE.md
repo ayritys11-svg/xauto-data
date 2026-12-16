@@ -1,24 +1,9 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.18 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.18** (19c7304).
+Päivitetty: 16.12.2026 klo 10.31 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: tuntematon.
 
 ## 15 tuoreinta committia
-- 16.12.2026 klo 10.18 19c7304 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 10.18 74495e3 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
-- 16.12.2026 klo 10.13 7443625 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 10.10 60b7984 Merge pull request #79 from ayritys11-svg/tuomioistuin-tilannekuvaan
-- 16.12.2026 klo 10.09 95b5150 Yhdistä main (generoidut tiedostot mainin versiolla, tilannekuva.yml rakentaa ne)
-- 16.12.2026 klo 10.09 b485c68 Merge pull request #78 from ayritys11-svg/claude/audit-laajennus-codeql
-- 16.12.2026 klo 10.08 6e25b80 Yhdistä main
-- 16.12.2026 klo 10.08 5e8364b Yhdistä main ja luo tilannekuva uudelleen
-- 16.12.2026 klo 10.07 6af4526 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 10.07 5a02aa0 Yhdistä main
-- 16.12.2026 klo 10.05 5ec19e4 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 10.05 e3644bd Tilannekuvaan Tuomioistuin-raportti (Issue #44) ja viimeisimmät ajot
-- 16.12.2026 klo 10.04 108d1db Laajenna audit-botti (datan laatu, järjestelmä, kaikki ideat) ja kytke CodeQL + Dependabot
-- 16.12.2026 klo 10.02 28206b7 Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta
-- 16.12.2026 klo 10.02 442b812 Yhdistä main
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %

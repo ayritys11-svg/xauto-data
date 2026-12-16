@@ -1482,3 +1482,9 @@ html body .xl.xl.xl .bar label.tg input{flex:none}
 .xl .tarina{margin:0;padding:14px;border:1px solid var(--line,#d5d9de);border-radius:12px;display:grid;gap:4px}
 .xl .tarina .ts{font-weight:700;color:var(--good,#1a7f37);font-size:18px}
 .xl .tarina blockquote{margin:6px 0 0;font-style:italic}
+
+/* Vaurio- / projekti- / Rebuilt-ajoneuvon korostettu varoitus (Patrik 16.12.2026): kortti ja avattu ilmoitus */
+.xl .vaurio{margin:8px 0 0;padding:9px 11px;border-radius:10px;border:2px solid #b91c1c;border-left-width:6px;background:#FEE2E2;color:#7F1D1D;font-size:12.5px;line-height:1.4}
+.xl .vaurio b{display:block;font-weight:700}
+.xl .vaurio small{display:block;margin-top:5px;font-size:12px;color:#7F1D1D}
+.xl .vaurio-d{margin:14px 0;padding:13px 15px;font-size:15px;border-color:#991b1b;background:#FECACA}

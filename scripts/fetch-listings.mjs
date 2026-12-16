@@ -885,6 +885,9 @@ if (!MOCK && !DISCOVER && !EBAY_SAMPLE) {
   try {
     const prev = JSON.parse(fs.readFileSync(path.join(ROOT, "data/listings.json"), "utf8")).cars || [];
     const have = new Set(raw.map((L) => (L.vehicle && L.vehicle.vin) || L.vin));
+    // Säilytys (Patrik 16.12.2026): auto pysyy sivulla niin kauan kuin lähde vahvistaa sen yhä myynnissä. Ilmoituksen ikä (listedAt / createdAt) ei koskaan poista autoa.
+    // Vahvistettu = lähde palautti auton tässä ajossa (have.has → tuore rivi, seen = tänään). Vain vahvistamatta jäänyt auto (haku ei tehty tai epäonnistui) vanhenee
+    // maxIkaPaivaa päivässä viimeisestä vahvistuksesta (c.seen); onnistunut haku, joka ei löydä autoa, poistaa sen heti (myyty).
     const maxAge = (S.maxIkaPaivaa || 14) * 864e5;
     let dropped = 0, gone = 0;
     for (const c of prev) {
@@ -1211,7 +1214,7 @@ if (!DISCOVER) {
     if (kuv) x.d = kuv; if (VL.t.length) x.t = VL.t; if (VL.v.length) x.v = VL.v;
     RIK.n++; if (!c.kmPuuttuu) RIK.km++; if (c.kmTeksti) RIK.kmTeksti++; if (kuv) RIK.kuvaus++; if (VL.t.length) RIK.turva++; if (VL.v.length) RIK.varuste++; if (kuv || VL.t.length || VL.v.length) RIK.jokin++;
     delete c._kuv; delete c._var;
-    if (c.vc) { x.vc = c.vc; delete c.vc; }
+    if (c.vc) { if (c.vc.def === "N2" || (c.vc.duty && c.vc.duty.n2)) c.n2 = 1; x.vc = c.vc; delete c.vc; } // n2 = rekisteröintiluokka N2 (autovero 0 €): audit-botti ei varoita 0 % verosta (16.12.2026)
     if (c.photoList && c.photoList.length) x.p = c.photoList;
     if (EX[c.vin]) x.e = EX[c.vin];
     if (FBX[c.vin]) { if (FBX[c.vin].f.length) x.e = { f: FBX[c.vin].f }; }

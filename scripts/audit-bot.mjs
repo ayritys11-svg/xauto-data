@@ -108,12 +108,17 @@ export function cdnRefs(urls) {
   });
 }
 
-// VELO-lataajan haara: julkaisu (normaali), main (esikatselu/vanha) tai sha (hätäpaluu)
+// VELO-lataajan haara: julkaisu (normaali), main (vanha) tai sha (hätäpaluu). 16.12.2026: tunnistaa myös Autot-sivun muodon,
+// jossa B on alias (B=J / B=M) ja F on varaversion kiinteä sha; varaversion sha ei ole hätäpaluu eikä aiheuta varoitusta.
 export function lataaja(html) {
   if (!/VeloLoad/.test(html || "")) return null;
-  const B = (html.match(/var B="([^"]+)"/) || [])[1] || "";
-  const url = /xauto-data@julkaisu\//.test(html) ? "@julkaisu" : B;
-  return { url, haara: /@julkaisu/.test(url) ? "julkaisu" : /@main\//.test(url) ? "main" : "sha" };
+  const v = {}; for (const m of html.matchAll(/\b([MJFB])\s*=\s*["']([^"']+)["']/g)) if (!(m[1] in v)) v[m[1]] = m[2];
+  const alias = (html.match(/\bB\s*=\s*([MJF])\b(?!\s*=\s*["'])/) || [])[1];
+  const B = v.B || (alias && v[alias]) || "";
+  const vara = (v.F || "").match(/xauto-data@([0-9a-f]{7,40})\b/i)?.[1] || null;
+  const url = B || (/xauto-data@julkaisu\//.test(html) ? v.J || "@julkaisu" : "");
+  const haara = /@julkaisu/.test(url) ? "julkaisu" : /@main\//.test(url) ? "main" : /@[0-9a-f]{7,40}\b/i.test(url) ? "sha" : /xauto-data@julkaisu\//.test(html) ? "julkaisu" : "sha";
+  return { url, haara, vara };
 }
 
 // PageSpeedin tarkat syyt (Lighthouse-raportista): mittarit, LCP-elementti, suurimmat säästöt, raskaimmat tiedostot
@@ -161,8 +166,9 @@ async function osaA(cfg, f, ctx) {
     // Myös VELO @main -lataajan inline-skriptin osoitteet (B = @main, F = varaversio ei ole käytössä normaalisti)
     const lat = lataaja(r.data), inl = lat?.url || null;
     const refs = cdnRefs([...p.scripts, ...p.styles, ...p.bases, inl]);
-    if (lat) { ctx.lataaja = ctx.lataaja || lat.haara; f.add("A", `A-lataaja-${s.polku}`, lat.haara === "sha" ? "varoitus" : "ok", `${s.nimi}: VELO-lataaja ${lat.haara === "julkaisu" ? "käyttää julkaisuhaaraa (esikatselu ?esikatselu → main)" : lat.haara === "main" ? "käyttää @main-haaraa (jokainen merge näkyy heti)" : `osoittaa lukittuun versioon (${inl}): hätäpaluu päällä?`}`); }
-    const shat = [...new Set(refs.filter((x) => x.tyyppi === "sha").map((x) => x.ref))];
+    if (lat) { ctx.lataaja = ctx.lataaja || lat.haara; f.add("A", `A-lataaja-${s.polku}`, lat.haara === "sha" ? "varoitus" : "ok", `${s.nimi}: VELO-lataaja ${lat.haara === "julkaisu" ? "käyttää julkaisuhaaraa (@julkaisu, julkaise.yml siirtää sen mainiin automaattisesti)" : lat.haara === "main" ? "käyttää @main-haaraa (vanha tapa: odotettu on @julkaisu)" : `osoittaa lukittuun versioon (${inl}): hätäpaluu päällä?`}`); }
+    // Julkaisu-/main-lataajan varaversion (F) sha on odotettu viite, ei hätäpaluu: ei varoitusta
+    const shat = [...new Set(refs.filter((x) => x.tyyppi === "sha").map((x) => x.ref))].filter((x) => !(lat && lat.haara !== "sha" && lat.vara && (lat.vara.startsWith(x) || x.startsWith(lat.vara))));
     const main = refs.filter((x) => x.tyyppi === "main").length;
     if (shat.length) {
       const vanha = shat.filter((x) => !ctx.head.startsWith(x.slice(0, 7)) && !x.startsWith(ctx.head.slice(0, 7)));
@@ -170,7 +176,7 @@ async function osaA(cfg, f, ctx) {
         ? `${s.nimi}: lataa lukitun version @${vanha.map((x) => x.slice(0, 7)).join(", @")}, main on @${ctx.head.slice(0, 7)} → uusimmat muutokset eivät näy`
         : `${s.nimi}: lataa lukitun version @${shat[0].slice(0, 7)} (= main nyt)`);
     } else if (main) f.add("A", `A-main-${s.polku}`, "ok", `${s.nimi}: lataa ${main} tiedostoa @main-haarasta`);
-    else if (refs.some((x) => x.tyyppi === "julkaisu")) f.add("A", `A-main-${s.polku}`, "ok", `${s.nimi}: lataa tiedostot julkaisuhaarasta`);
+    else if (refs.some((x) => x.tyyppi === "julkaisu") || lat?.haara === "julkaisu") f.add("A", `A-main-${s.polku}`, "ok", `${s.nimi}: lataa tiedostot julkaisuhaarasta`);
     else if (!refs.length && s.polku !== "/") f.add("A", `A-noref-${s.polku}`, "varoitus", `${s.nimi}: sivulta ei löytynyt xauto-data-latausta`);
   }
   // Rikkinäiset kuvat ja sisäiset linkit (staattinen HTML; JS:n piirtämät autokortit eivät näy tässä)
@@ -204,7 +210,7 @@ async function osaA(cfg, f, ctx) {
     if (c) {
       const sivu = (c.files || []).map((x) => x.filename).filter((x) => cfg.cdnTiedostot.includes(x) || /^(scripts\/(verotusarvo|mods)\.mjs|config\/(settings|kokonaismassa|epa-phev)\.json|img\/)/.test(x));
       const pv = c.merge_base_commit ? Math.floor((ctx.now - new Date(c.merge_base_commit.commit.committer.date)) / 864e5) : 0;
-      f.add("A", "A-julkaisu", !sivu.length ? "ok" : pv > 3 ? "varoitus" : "info", !sivu.length ? "Julkaisuhaara ajan tasalla: kaikki sivun tiedostot julkaistu" : `${sivu.length} sivun tiedostoa odottaa julkaisua (julkaisu ${pv} pv vanha). Esikatselu: lisää osoitteeseen ?esikatselu. Julkaisu: Actions → Julkaise sivustolle`, sivu.slice(0, R.esimerkkeja));
+      f.add("A", "A-julkaisu", !sivu.length ? "ok" : pv > 3 ? "varoitus" : "info", !sivu.length ? "Julkaisuhaara ajan tasalla: kaikki sivun tiedostot julkaistu" : `${sivu.length} sivun tiedostoa odottaa julkaisua (julkaisu ${pv} pv vanha). Julkaise sivustolle -ajo käynnistyy itse mainiin mergetyistä sivun tiedostoista; käsiajo: Actions → Julkaise sivustolle`, sivu.slice(0, R.esimerkkeja));
     }
   }
   // PageSpeed Insights (ilmainen; avain valinnainen PSI_API_KEY)
@@ -343,6 +349,15 @@ export function osaB(cfg, f, ctx, L) {
 
 // ---------- B2: Laajennettu datan laatu ja laskurin eheys (Patrik 16.12.2026, 0 €, vain lukee) ----------
 // Kaikki raja-arvot ovat hälytysrajoja (config/audit-bot.json → rajat), eivät vaikuta hintoihin.
+// N2-rekisteröintiluokka (GVWR > 3 500 kg): listan `n2`-merkintä (yöajo 16.12.2026 alkaen), muuten valitun luokan merkintä tai raskaan sarjan malli
+// (F-250/350/450, RAM/Dodge 2500–5500, Silverado/Sierra 2500/3500) kunnes yöajo on päivittänyt listan.
+export function onN2(c) {
+  if (!c) return false;
+  if (c.n2 || c.vc?.def === "N2" || c.vc?.duty?.n2 || (c.vc?.facts?.gvwr_kg_lo ?? 0) > 3500) return true;
+  const t = `${c.make || ""} ${c.model || ""} ${c.title || ""}`.toUpperCase();
+  return /\bF[- ]?(250|350|450|550)\b/.test(t) || /\b(RAM|DODGE)\b.*\b(2500|3500|4500|5500)\b/.test(t) || /\b(SILVERADO|SIERRA)\b.*\b(2500|3500)\b/.test(t);
+}
+
 export function osaB2(cfg, f, ctx, L) {
   const R = cfg.rajat, cars = (L && L.cars) || [], n = cars.length, now = ctx.now;
   if (!n) return;
@@ -368,15 +383,18 @@ export function osaB2(cfg, f, ctx, L) {
   const vp = cars.filter((c) => Array.isArray(c.rows?.tax) && c.autovero?.VLo && c.autovero?.VHi).map((c) => ({ c, p: ((c.rows.tax[0] + c.rows.tax[1]) / 2) / ((c.autovero.VLo + c.autovero.VHi) / 2) * 100 }));
   const isoVero = vp.filter((x) => x.p > R.veroPctVaroitus && x.p <= 50.5);
   yhteensa("B-vero-iso", isoVero.map((x) => x.c), `autovero yli ${R.veroPctVaroitus} % verotusarvosta (tarkista CO₂ / massa)`, "info", (c) => `${nimi(c)}: ${vp.find((x) => x.c === c).p.toFixed(1)} %`);
-  const nolla = vp.filter((x) => x.p <= 0.05 && !/sähkö/i.test(x.c.fuel || "") && x.c.year >= 1958);
-  yhteensa("B-vero-nolla", nolla.map((x) => x.c), "autovero 0 % ilman selvää syytä (ei sähköauto, vm 1958+)");
+  // N2 (GVWR > 3 500 kg, esim. F-250/350, RAM 2500/3500, Silverado 2500/3500): autovero on Suomessa laillisesti 0 € → ei varoitusta (Patrik 16.12.2026)
+  const nolla = vp.filter((x) => x.p <= 0.05 && !/sähkö/i.test(x.c.fuel || "") && x.c.year >= 1958 && !onN2(x.c));
+  yhteensa("B-vero-nolla", nolla.map((x) => x.c), "autovero 0 % ilman selvää syytä (ei sähköauto, ei N2-kuorma-auto, vm 1958+)");
   // Poikkeava rahti/tulli/Doc Fee: kokonaishinnan ja ostohinnan + veron erotus = muut kulut
   const muut = cars.filter((c) => c.priceUsd > 0 && c.fx && c.total?.mid > 0 && Array.isArray(c.rows?.tax)).map((c) => ({ c, e: c.total.mid - c.priceUsd * c.fx - (c.rows.tax[0] + c.rows.tax[1]) / 2 }));
   const kulutPois = muut.filter((x) => x.e < R.muutKulutMin || x.e > R.muutKulutMax);
   yhteensa("B-muut-kulut", kulutPois.map((x) => x.c), `muut kulut (rahti, tulli, ALV, Doc Fee, työt) ostohinnan ja veron jälkeen alle ${fmt(R.muutKulutMin)} tai yli ${fmt(R.muutKulutMax)} €`, "varoitus", (c) => `${nimi(c)}: ${fmt(kulutPois.find((x) => x.c === c).e)} €`);
   // Vanhentuneet ilmoitukset
-  const vanha = cars.filter((c) => c.listedAt && (now - new Date(c.listedAt)) / 864e5 > R.ilmoitusMaxIkaPv);
-  yhteensa("B-vanha", vanha, `ilmoitus yli ${R.ilmoitusMaxIkaPv} pv vanha (voi olla jo myyty)`, pct(vanha.length, n) > R.vanhaMaxPct ? "varoitus" : "info", (c) => `${nimi(c)}: ${Math.round((now - new Date(c.listedAt)) / 864e5)} pv (${c.src || "?"})`);
+  // Vahvistetusti aktiivinen = lähde palautti auton viimeisen `vahvistettuPv` päivän aikana (`seen`, yöajo): ikä ei ole syy varoittaa (16.12.2026)
+  const vahvistettu = (c) => c.seen && (now - new Date(c.seen)) / 864e5 <= (R.vahvistettuPv ?? 2);
+  const vanha = cars.filter((c) => c.listedAt && (now - new Date(c.listedAt)) / 864e5 > R.ilmoitusMaxIkaPv && !vahvistettu(c));
+  yhteensa("B-vanha", vanha, `ilmoitus yli ${R.ilmoitusMaxIkaPv} pv vanha eikä lähde ole vahvistanut sitä myynnissä ${R.vahvistettuPv ?? 2} pv aikana (voi olla jo myyty)`, pct(vanha.length, n) > R.vanhaMaxPct ? "varoitus" : "info", (c) => `${nimi(c)}: ${Math.round((now - new Date(c.listedAt)) / 864e5)} pv (${c.src || "?"})`);
   // Puuttuvat perustiedot
   const puute = cars.map((c) => ({ c, p: [!c.year && "vuosimalli", !(c.hp > 0 || c.kw > 0 || c.power > 0) && "teho", !c.fuel && "käyttövoima"].filter(Boolean) })).filter((x) => x.p.length);
   const tehoPuute = puute.filter((x) => x.p.includes("teho")).length;
@@ -442,6 +460,13 @@ export function osaF(cfg, f, ctx, tiedostot = {}) {
 }
 
 // ---------- C: Viranomais- ja lähdevahti ----------
+// Epäonnistunut PR-testit-ajo, jonka avasi Dependabot (dependabot[bot]): odottaa dokumentaatiokuittausta, ei kriittinen hälytys
+export function dependabotOdottaa(r) {
+  if (!r || r.conclusion !== "failure" || !/PR-testit/i.test(r.name || "")) return false;
+  const k = (x) => String(x || "").toLowerCase();
+  return k(r.actor?.login) === "dependabot[bot]" || k(r.triggering_actor?.login) === "dependabot[bot]" || /^dependabot\//.test(r.head_branch || "");
+}
+
 async function osaC(cfg, f, ctx, L) {
   const now = ctx.now, R = cfg.rajat;
   const fxIka = L?.fx?.date ? (now - new Date(L.fx.date)) / 864e5 : Infinity;
@@ -480,8 +505,14 @@ async function osaC(cfg, f, ctx, L) {
   const since = new Date(now - 48 * 36e5).toISOString().slice(0, 19) + "Z";
   const runs = await gh(`repos/${REPO}/actions/runs?per_page=100&created=%3E%3D${since}`);
   if (runs?.workflow_runs) {
-    const per = {};
-    for (const r of runs.workflow_runs) { if (r.status !== "completed") continue; (per[r.name] ||= []).push(r); }
+    const per = {}, dep = [];
+    for (const r of runs.workflow_runs) {
+      if (r.status !== "completed") continue;
+      // Dependabotin PR, jonka PR-testit odottaa dokumentaatiokuittausta (kartta-tarkistus: PR ei päivitä CLAUDE.md / KARTTA.md / jarjestelmakartta.html): ei kriittinen (16.12.2026)
+      if (dependabotOdottaa(r)) { dep.push(r); continue; }
+      (per[r.name] ||= []).push(r);
+    }
+    if (dep.length) f.add("C", "C-dependabot-pr", "info", `${dep.length} Dependabotin PR:n PR-testit odottaa dokumentaatiokuittausta (ei kriittinen; Patrik tai Claude kuittaa)`, dep.map((r) => r.html_url).slice(0, R.esimerkkeja));
     const huono = Object.entries(per).filter(([, rs]) => rs[0].conclusion === "failure");
     f.add("C", "C-actions", huono.length ? "kriittinen" : "ok", huono.length ? `${huono.length} automaattiajoa epäonnistui viimeksi: ${huono.map(([nm]) => nm).join(", ")}` : `Kaikki ${Object.keys(per).length} automaattiajoa onnistuivat viimeisen 48 h aikana`, huono.map(([nm, rs]) => `${nm}: ${rs[0].html_url}`).slice(0, R.esimerkkeja));
   }
@@ -817,6 +848,12 @@ async function selftest() {
   // Lataajan haara
   assert(lataaja('VeloLoad var M="x@main/",J="https://cdn.jsdelivr.net/gh/a/xauto-data@julkaisu/",B=J').haara === "julkaisu", "lataaja julkaisu");
   assert(lataaja('VeloLoad var B="https://cdn.jsdelivr.net/gh/a/xauto-data@main/"').haara === "main" && lataaja('VeloLoad var B="https://cdn.jsdelivr.net/gh/a/xauto-data@e673fee/"').haara === "sha" && !lataaja("x"), "lataaja main/sha");
+  // Autot-sivun muoto: B = alias J, F = varaversio (sha) → julkaisu, ei hätäpaluuta
+  const la = lataaja('<script>VeloLoad var M="https://cdn.jsdelivr.net/gh/a/xauto-data@main/",J="https://cdn.jsdelivr.net/gh/a/xauto-data@julkaisu/",F="https://cdn.jsdelivr.net/gh/a/xauto-data@52abd0dd/",B=J;</script>');
+  assert(la.haara === "julkaisu" && la.vara === "52abd0dd", "lataaja: B=J ja varaversio F ei ole hätäpaluu");
+  assert(lataaja('VeloLoad var J="https://cdn.jsdelivr.net/gh/a/xauto-data@julkaisu/",B=location.search.indexOf("x")>0?M:J').haara === "julkaisu", "lataaja: ehdollinen B");
+  const cp = fs.readFileSync(path.join(ROOT, "scripts/cdn-purge.sh"), "utf8");
+  assert(/listings\.js listings\.css/.test(cp) && /for round in 1 2 3/.test(cp) && /cdn-purge\.sh julkaisu/.test(fs.readFileSync(path.join(ROOT, ".github/workflows/julkaise.yml"), "utf8")), "cdn-purge: listings.js/css + uusintakierrokset, julkaise.yml kutsuu sitä");
   const jw = fs.readFileSync(path.join(ROOT, ".github/workflows/julkaise.yml"), "utf8");
   assert(jw.includes("workflow_dispatch") && jw.includes("engine-test.mjs") && jw.includes("refs/heads/julkaisu") && !/refs\/heads\/main/.test(jw), "julkaise.yml: testi ennen julkaisua, ei koske mainiin");
   // PageSpeedin syyt
@@ -842,6 +879,18 @@ async function selftest() {
   assert(bid("B-fx")?.taso === "kriittinen", "epäuskottava kurssi");
   assert(bid("B-vero-nolla")?.taso === "varoitus", "autovero 0 % ilman syytä");
   assert(bid("B-saasto-neg")?.taso === "info", "negatiivinen säästö");
+  // N2: autovero 0 % ei varoitusta, tavallinen 0 % varoittaa; vahvistetusti aktiivinen vanha ilmoitus ei varoita
+  const cn2 = [car({ make: "Ford", model: "F-350 Super Duty", rows: { tax: [0, 0] }, autovero: { VLo: 50000, VHi: 60000 }, fuel: "Diesel" }), car({ model: "Silverado 2500HD", rows: { tax: [0, 0] }, autovero: { VLo: 50000, VHi: 60000 }, fuel: "Diesel", n2: 1 }), car({ rows: { tax: [0, 0] }, autovero: { VLo: 50000, VHi: 60000 }, fuel: "Bensiini" })];
+  const fn2 = F(); osaB2({ ...cfg, rajat: { ...cfg.rajat, minAutot: 1 } }, fn2, { now: new Date(), head: "abc" }, { cars: cn2 });
+  const nz = fn2.list.find((x) => x.id === "B-vero-nolla");
+  assert(nz?.taso === "varoitus" && /^1 autoa/.test(nz.teksti) && onN2(cn2[0]) && onN2(cn2[1]) && !onN2(cn2[2]) && !onN2({ make: "Ford", model: "F-150" }) && !onN2({ make: "Ford", model: "Mustang" }), "N2-autoilla 0 % autovero ei varoitusta");
+  const pv = (n) => new Date(Date.now() - n * 864e5).toISOString();
+  const cv = [car({ listedAt: pv(40), seen: pv(0) }), car({ listedAt: pv(40), seen: pv(9) }), car({ listedAt: pv(40) })];
+  const fv = F(); osaB2({ ...cfg, rajat: { ...cfg.rajat, minAutot: 1 } }, fv, { now: new Date(), head: "abc" }, { cars: cv });
+  assert(/^2 autoa/.test(fv.list.find((x) => x.id === "B-vanha").teksti), "vahvistetusti aktiivinen vanha ilmoitus ei varoita");
+  // Dependabot: PR-testit-epäonnistuminen ei nosta kriittistä
+  assert(dependabotOdottaa({ name: "PR-testit", conclusion: "failure", actor: { login: "dependabot[bot]" } }) && dependabotOdottaa({ name: "PR-testit", conclusion: "failure", head_branch: "dependabot/npm_and_yarn/x" }) && !dependabotOdottaa({ name: "PR-testit", conclusion: "failure", actor: { login: "ayritys11-svg" }, head_branch: "x" }) && !dependabotOdottaa({ name: "Autoilmoitukset", conclusion: "failure", actor: { login: "dependabot[bot]" } }) && !dependabotOdottaa({ name: "PR-testit", conclusion: "success", actor: { login: "dependabot[bot]" } }), "dependabotOdottaa");
+  assert(/dependabotOdottaa\(r\)\) \{ dep\.push/.test(fs.readFileSync(new URL(import.meta.url), "utf8")), "osaC käyttää dependabot-suodatinta");
   const ff = F(); osaF(cfg, ff, { now: new Date("2026-12-16T08:00:00Z"), head: "abc" }, { "config/rates.json": { kuukaudet: {}, kasin: {} } });
   assert(ff.list.find((x) => x.id === "F-kurssi-kk")?.taso === "varoitus" && ff.list.some((x) => x.id === "F-valimuisti"), "järjestelmätarkistukset");
   assert(ehdotus("B-nolla") && ehdotus("F-valimuisti") && ehdotus("A-ms-/"), "korjausehdotukset");
