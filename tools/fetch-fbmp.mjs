@@ -158,10 +158,14 @@ function norm(x) {
   };
 }
 
+// Romutettavat / korjauskelvottomat (ei rekisteröitävissä): hylätään aina, vrt. ebay-fetcher.mjs SCRAP_TITLE
+const SCRAP_FB = /\b(junk|parts only|certificate of destruction|non-?repairable|not repairable|dismantl\w*)\b/i;
 function reason(c) {
   if (c.sold) return "myyty";
   // Clean title ensisijainen, mutta myös autot, joiden title-tietoa myyjä ei kertonut, otetaan mukaan (merkitään sivulla).
-  if (c.titleStatus && c.titleStatus !== "CLEAN") return "title";
+  // Rebuilt- ja Salvage-autot sallitaan kuten eBayssä (Patrik 16.12.2026: moni asiakas etsii kunnostettavaa autoa); sivulla korostettu vauriovaroitus + noCompare (fetch-listings.mjs).
+  // Täysin romutetut ja ajokelvottomat (Junk, Parts Only, Certificate of Destruction, Non-Repairable) pysyvät poissa; muut ei-CLEAN-tilat (esim. flood, lemon) hylätään kuten ennen.
+  if (c.titleStatus && !/^clean$/i.test(c.titleStatus) && (SCRAP_FB.test(c.titleStatus) || !/rebuil|salvage|reconstruct/i.test(c.titleStatus))) return "title";
   if (!C.states.includes(c.state)) return "osavaltio";
   if (c.dist == null || c.dist > C.radiusMiles) return "etäisyys";
   if (!c.year || c.year < C.minYear) return "vuosi";
@@ -169,8 +173,8 @@ function reason(c) {
   if (c.miles != null && c.miles > C.maxMiles) return "mailit"; // puuttuva (null) ja vahvistettu 0 sallittu (Patrik 14.12.2026)
   if (!c.make || !c.model) return "malli";
   if (onMopo({ make: c.make, model: c.model, trim: c.trim, title: c.titleRaw })) return "mopo"; // mopot, skootterit, moottoripyörät, mönkijät pois (Patrik 15.12.2026)
-  if (/\b(lease|takeover|down ?payment|parts|part out|salvage|rebuilt)\b/i.test(c.titleRaw)) return "teksti";
-  if (/\b(part out|for parts|salvage title|rebuilt title|flood|not running|doesn'?t run|does not run|mechanic special|lease (takeover|transfer))\b/i.test(c.description)) return "teksti";
+  if (/\b(lease|takeover|down ?payment|parts|part out)\b/i.test(c.titleRaw) || SCRAP_FB.test(c.titleRaw)) return "teksti";
+  if (/\b(part out|for parts|flood|not running|doesn'?t run|does not run|mechanic special|lease (takeover|transfer))\b/i.test(c.description) || SCRAP_FB.test(c.description)) return "teksti";
   return null;
 }
 

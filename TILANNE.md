@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.36 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 16.12.2026 klo 10.38 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **16.12.2026 klo 10.35** (7d7e771).
 
 ## 15 tuoreinta committia
