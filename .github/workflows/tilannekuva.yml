@@ -1,16 +1,17 @@
 name: Tilannekuva
 # Patrik 15.12.2026: tilannekuva.html on staattinen (kaikki teksti valmiina HTML:ssä). Tämä työnkulku rakentaa sen uudelleen
 # (scripts/build-tilannekuva.mjs), kun .md-tiedostot, asetukset tai skripti muuttuvat mainissa, sekä kerran päivässä (commit-loki).
-# Polkurajaus ei sisällä tilannekuva.html:ää, joten oma commit ei käynnistä työnkulkua uudelleen.
+# Patrik 16.12.2026: sama ajo kirjoittaa myös kevyen TILANNE.md:n (raw.githubusercontent.com/ayritys11-svg/xauto-data/main/TILANNE.md)
+# ja tilannekuva.html lataa itsensä 30 s välein (meta refresh), joten ajo käynnistyy KAIKISTA mainin pushista.
+# SILMUKKASUOJA: (1) paths-ignore ohittaa pushin, joka koskee vain tilannekuva.html:ää / TILANNE.md:tä (botin oma commit),
+# (2) commit-viesti sisältää [skip ci], (3) skripti jättää botin "Päivitä tilannekuva" -commitit pois commit-listoista, joten
+# tulos on sama eikä uutta committia synny, (4) tallenna.sh ei committaa, jos mikään ei muuttunut.
 on:
   push:
     branches: [main]
-    paths:
-      - "*.md"
-      - "config/settings.json"
-      - "config/rates.json"
-      - "data/report-config.json"
-      - "scripts/build-tilannekuva.mjs"
+    paths-ignore:
+      - "tilannekuva.html"
+      - "TILANNE.md"
   schedule:
     - cron: "10 19 * * *"
   workflow_dispatch:
@@ -28,11 +29,11 @@ jobs:
         with:
           ssh-key: ${{ secrets.DEPLOY_KEY }}   # deploy key ohittaa mainin rulesetin (tyhjä → tavallinen GITHUB_TOKEN)
           ref: main
-          fetch-depth: 30
+          fetch-depth: 100   # commit-lista (15 + 25) ohittaa botin omat commitit
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Rakenna tilannekuva.html
+      - name: Rakenna tilannekuva.html ja TILANNE.md
         run: node scripts/build-tilannekuva.mjs
       - name: Tallenna
-        run: bash scripts/tallenna.sh "Päivitä tilannekuva.html [skip ci]" tilannekuva.html
+        run: bash scripts/tallenna.sh "Päivitä tilannekuva.html ja TILANNE.md [skip ci]" tilannekuva.html TILANNE.md
