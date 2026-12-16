@@ -1,9 +1,13 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.08 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.04** (108d1db).
+Päivitetty: 16.12.2026 klo 10.09 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.09** (b485c68).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 10.09 b485c68 Merge pull request #78 from ayritys11-svg/claude/audit-laajennus-codeql
+- 16.12.2026 klo 10.08 5e8364b Yhdistä main ja luo tilannekuva uudelleen
+- 16.12.2026 klo 10.07 6af4526 Ilmoitukset päivitetty 2026-12-16
+- 16.12.2026 klo 10.05 5ec19e4 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.04 108d1db Laajenna audit-botti (datan laatu, järjestelmä, kaikki ideat) ja kytke CodeQL + Dependabot
 - 16.12.2026 klo 10.02 28206b7 Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta
 - 16.12.2026 klo 10.02 442b812 Yhdistä main
@@ -15,10 +19,6 @@ Viimeisin commit: **16.12.2026 klo 10.04** (108d1db).
 - 16.12.2026 klo 9.57 980498e Säilytä avattu ilmoitus, listan sivu, suodattimet ja vierityskohta päivityksessä
 - 16.12.2026 klo 9.56 c0aedbd Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 9.54 f715b94 Merge pull request #75 from ayritys11-svg/tilannekuva-tilanne-md
-- 16.12.2026 klo 9.53 5e42e97 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 9.52 0ef370f Tilannekuva: 30 s meta refresh ja TILANNE.md
-- 16.12.2026 klo 9.50 d51458e Merge pull request #73 from ayritys11-svg/claude/s13-s19
-- 16.12.2026 klo 9.49 79c357f Yhdistä main PR 73:een
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
