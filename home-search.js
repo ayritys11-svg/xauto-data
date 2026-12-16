@@ -6,6 +6,10 @@ if (!window.veloWhenFull) { (function () {
   var q = [], on = false, SEL = ".xh .search, .xl-hb, .xl[data-mode='featured'] .car, .xl[data-mode='featured'] .sortbox";
   window.veloFullGo = function () { if (on) return; on = true; q.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); };
   window.veloWhenFull = function (f) { if (on) f(); else q.push(f); };
+  /* Kevyt hakuluettelo (etusivu.json -> lite): merkit ja mallit heti. veloStubs tekee siitä pelkkiä valikkoautoja (ei oikeita ilmoituksia). */
+  window.veloLite = function (base) { var P = window.__veloLiteP || (window.__veloLiteP = {}); return P[base] || (P[base] = fetch(base + "data/etusivu.json?t=" + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })); };
+  window.veloStubs = function (lt) { var o = [], i = 0; if (!lt || !lt.mm) return o; Object.keys(lt.mm).forEach(function (mk) { (lt.mm[mk].length ? lt.mm[mk] : [""]).forEach(function (m) { o.push({ id: "_f" + (i++), make: mk, model: m, stub: 1 }); }); });
+    ["fu:fuel", "bo:body", "ge:transmission", "dr:drivetrain"].forEach(function (p) { var k = p.split(":"); (lt[k[0]] || []).forEach(function (v) { var c = { id: "_f" + (i++), make: "", model: "", stub: 1 }; c[k[1]] = v; o.push(c); }); }); return o; };
   ["pointerdown", "touchstart", "focusin", "input", "change", "keydown"].forEach(function (t) {
     document.addEventListener(t, function (e) { var el = e.target; if (on || !el || !el.closest) return; if (el.closest(SEL)) window.veloFullGo(); }, { capture: true, passive: true });
   });
@@ -120,21 +124,25 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
     return inR(mid,R.pmin,R.pmax) ? (inR(c.year,R.ymin,R.ymax) ? (inR(c.km,R.kmin,R.kmax) ? inR(c.hp||null,R.hpmin,R.hpmax) : false) : false) : false;
   }
   function state(){ var f={sort:"save"}; f.make=MK.get(); f.model=MD.get(); Object.keys(R).forEach(function(k){ if(R[k]){f[k]=R[k]} }); Object.keys(X).forEach(function(k){ var v=X[k].get(); if(v){ f[k]=(k==="good"||k==="rare") ? true : v; } }); var t=types(); if(t.length){f.body=t.join("|")} return f; }
+  var LITE=false; /* kevyt hakuluettelo (etusivu.json): valikot täynnä heti, luvut vasta koko datalla */
   function count(){
-    var n=CARS.length ? (window.VeloAPI ? window.VeloAPI.count(CARS,state()) : CARS.filter(ok).length) : 0;
-    go.textContent="Hae autoja"+(CARS.length ? " ("+n+")" : "");
+    var n=CARS.length && !LITE ? (window.VeloAPI ? window.VeloAPI.count(CARS,state()) : CARS.filter(ok).length) : 0;
+    go.textContent="Hae autoja"+(CARS.length && !LITE ? " ("+n+")" : "");
     if(window.VeloAPI){ if(CARS.length){ var O=window.VeloAPI.opts(CARS,state()); ["trim","fuel","gear","drive","loc","color","doors","steer"].forEach(function(k){ fill(X[k].d,Object.keys(O[k])); });
-      X.good.sp.textContent=X.good.lab+" ("+O._good+")"; X.rare.sp.textContent="Vain harvinaiset mallit Suomessa ("+O._rare+")"; } }
+      if(!LITE){ X.good.sp.textContent=X.good.lab+" ("+O._good+")"; X.rare.sp.textContent="Vain harvinaiset mallit Suomessa ("+O._rare+")"; } } }
   }
   function models(){ var o={}; CARS.forEach(function(c){ if(hasStrict(c.make,MK.get())){ o[mn(c)]=1; } }); fill(MD.d,Object.keys(o)); }
   var FEATP = !!document.querySelector(".xl[data-mode='featured']") && !(location.hash.length > 1) && !new URLSearchParams(location.search).get("auto");
   function startFull(){ window.veloLoad(BASE,function(j){ if(!j){return}
-    CARS=j.cars||[]; var m={};
+    LITE=false; CARS=j.cars||[]; var m={};
     CARS.forEach(function(c){ m[c.make]=1; });
     fill(MK.d,Object.keys(m)); models(); count();
   }); }
   /* Kevyt etusivu: koko data vasta kun käyttäjä koskee hakuun (listings.js käynnistää heti, jos kevyt data puuttuu tai osoitteessa on #VIN) */
-  if(FEATP){ window.veloWhenFull(startFull); } else { startFull(); }
+  if(FEATP){
+    window.veloLite(BASE).then(function(j){ if(!j||!j.lite||CARS.length){return} LITE=true; CARS=window.veloStubs(j.lite); var m={}; CARS.forEach(function(c){ if(c.make){m[c.make]=1} }); fill(MK.d,Object.keys(m)); models(); count(); });
+    window.veloWhenFull(startFull);
+  } else { startFull(); }
   box.addEventListener("input",function(e){ if(e.target===MK.i){models()} count(); });
   box.addEventListener("change",count);
   box.addEventListener("click",function(e){ if(e.target.closest(".type")){ requestAnimationFrame(function(){ setTimeout(count,0); }); } });
