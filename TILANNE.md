@@ -1,9 +1,11 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 13.16 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 13.15** (7a88572).
+Päivitetty: 16.12.2026 klo 13.24 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 13.23** (eb95a28).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 13.23 eb95a28 Merge pull request #92 from ayritys11-svg/claude/hyodyt-haitat-saanto
+- 16.12.2026 klo 13.23 76f0c6a Kirjaa hyödyt ja haitat -sääntö pysyviin ohjeisiin ja idearaporttiin
 - 16.12.2026 klo 13.15 7a88572 Merge pull request #91 from ayritys11-svg/claude/worker-secrets-fix
 - 16.12.2026 klo 13.15 1485330 Raporttipalvelin: vie vain asetetut salaisuudet erillisessä vaiheessa
 - 16.12.2026 klo 13.04 4fb8deb Merge pull request #90 from ayritys11-svg/claude/wrangler-kiinnitys
@@ -17,8 +19,6 @@ Viimeisin commit: **16.12.2026 klo 13.15** (7a88572).
 - 16.12.2026 klo 11.06 1bcbbb6 Merge branch 'main' into dependabot/github_actions/actions/upload-artifact-7
 - 16.12.2026 klo 11.02 34029ce eBay-testihaku 2026-12-16 [skip ci]
 - 16.12.2026 klo 11.01 1be9639 Veron verotusarvot 2026-12-16 [skip ci]
-- 16.12.2026 klo 11.01 3dc553d Merge pull request #83 from ayritys11-svg/dependabot/github_actions/actions/setup-python-7
-- 16.12.2026 klo 11.01 aff153c Merge pull request #80 from ayritys11-svg/dependabot/github_actions/actions/setup-node-7
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 13.15 CodeQL: käynnissä (4 s)
-- 16.12.2026 klo 13.15 Tilannekuva: käynnissä (4 s)
-- 16.12.2026 klo 13.15 pages build and deployment: käynnissä (4 s)
-- 16.12.2026 klo 13.15 PR-testit: onnistui (23 s)
-- 16.12.2026 klo 13.15 CodeQL: käynnissä (11 s)
-- 16.12.2026 klo 13.11 Raporttipalvelin: EPÄONNISTUI (25 s) ← deploy: Run cloudflare/wrangler-action@v4
-- 16.12.2026 klo 13.10 Raporttipalvelin: EPÄONNISTUI (22 s) ← deploy: Run cloudflare/wrangler-action@v4
-- 16.12.2026 klo 13.05 pages build and deployment: onnistui (1 min 2 s)
-- 16.12.2026 klo 13.04 Tilannekuva: onnistui (26 s)
-- 16.12.2026 klo 13.04 CodeQL: onnistui (1 min 25 s)
+- 16.12.2026 klo 13.23 CodeQL: käynnissä (4 s)
+- 16.12.2026 klo 13.23 Autoilmoitukset: käynnissä (3 s)
+- 16.12.2026 klo 13.23 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 13.23 pages build and deployment: käynnissä (5 s)
+- 16.12.2026 klo 13.23 CodeQL: käynnissä (3 s)
+- 16.12.2026 klo 13.23 PR-testit: onnistui (16 s)
+- 16.12.2026 klo 13.17 Raporttipalvelin: onnistui (28 s)
+- 16.12.2026 klo 13.16 pages build and deployment: onnistui (57 s)
+- 16.12.2026 klo 13.15 CodeQL: onnistui (1 min 27 s)
+- 16.12.2026 klo 13.15 Tilannekuva: onnistui (23 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
