@@ -768,5 +768,25 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (!/data\/epa_live_cache\.json/.test(wf) || !/data\/uudet_mallit\.json/.test(wf)) fail("listings.yml: tallennuspolut", 0);
   console.log("OK: uuden mallin tiedonhakija (uusi malli, tietolähteet, EPA live mock, valot vPIC:stä, CoC valmistusmaasta)");
 }
+// Vaurio- / projekti- / Rebuilt-varoitus (Patrik 16.12.2026): korostettu laatikko kortissa ja avatussa ilmoituksessa, vain näyttöä
+{
+  const LJ2 = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), CSS2 = fs.readFileSync(path.join(ROOT, "listings.css"), "utf8");
+  const TXT = "Huomio: Vaurio- / projekti- / Rebuilt-ajoneuvo \u2013 auton kunto ja rekisteröintikelpoisuus tarkistetaan aina ennen ostoa. Verotusarvo lasketaan ehjän vastaavan auton mukaan.";
+  if (!LJ2.includes(TXT.replace("\u2013", "\\u2013")) && !LJ2.includes(TXT)) fail("listings.js: vaurio-varoituksen teksti puuttuu tai on muuttunut", 0);
+  if (!/vaurioHtml\(c\) \+ eiRekHtml/.test(LJ2) || !/vaurioHtml\(c, 1\)/.test(LJ2) || !/\.xl \.vaurio\{/.test(CSS2) || !/\.xl \.vaurio-d\{/.test(CSS2)) fail("listings.js / css: vaurio-varoitus kortilla ja avatussa ilmoituksessa", 0);
+  if (/vaurio/i.test(fs.readFileSync(path.join(ROOT, "scripts/price.mjs"), "utf8"))) fail("price.mjs ei saa käyttää vaurio-tunnistusta (vain näyttö)", 0);
+  console.log("OK: vaurio- / projekti- / Rebuilt-varoitus (kortti + avattu ilmoitus)");
+}
+// Facebook: Rebuilt / Salvage sallittu, romut pois; eBay: uudet ilmoitukset ennen täydennystä (Patrik 16.12.2026)
+{
+  const FBJ = fs.readFileSync(path.join(ROOT, "tools/fetch-fbmp.mjs"), "utf8"), EBJ = fs.readFileSync(path.join(ROOT, "scripts/ebay-fetcher.mjs"), "utf8"), FLJ = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8");
+  const rs = FBJ.slice(FBJ.indexOf("function reason(c)"), FBJ.indexOf("// Haut"));
+  if (/salvage\|rebuilt|salvage title|rebuilt title/.test(rs.replace(/rebuil\|salvage\|reconstruct/, ""))) fail("fetch-fbmp.mjs: Rebuilt / Salvage ei saa hylätä", 0);
+  if (!/SCRAP_FB\s*=\s*\/.*junk.*parts only.*certificate of destruction.*non-\?repairable/.test(FBJ) || !/SCRAP_FB\.test\(c\.titleStatus\)/.test(rs)) fail("fetch-fbmp.mjs: romut (junk, parts only, certificate of destruction, non-repairable) pitää hylätä", 0);
+  if (!/c\.src === "fb"[\s\S]{0,400}c\.titleStatus = /.test(FLJ)) fail("fetch-listings.mjs: FB-auton titleStatus puuttuu (vauriovaroitus + noCompare)", 0);
+  const tiIx = EBJ.indexOf("for (let i = 0; i < todo.length; i += 20)"), tdIx = EBJ.indexOf("for (const { iid, idx } of taydenna)");
+  if (tiIx < 0 || tdIx < 0 || tdIx < tiIx) fail("ebay-fetcher.mjs: uusien ilmoitusten haku pitää ajaa ennen täydennystä", [tiIx, tdIx]);
+  console.log("OK: FB Rebuilt / Salvage sallittu, romut pois; eBay uudet ennen täydennystä");
+}
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");

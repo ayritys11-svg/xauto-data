@@ -36,6 +36,7 @@
     "muutKulutMin": 1500,
     "muutKulutMax": 25000,
     "ilmoitusMaxIkaPv": 14,
+    "vahvistettuPv": 2,
     "vanhaMaxPct": 20,
     "tehoPuuttuuMaxPct": 30,
     "jsonMaxKb": 12000,

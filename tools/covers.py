@@ -127,9 +127,11 @@ def watchdog(seconds, save):
 
 
 def main():
-    cars = json.load(open(os.path.join(ROOT, "data", "listings.json"), encoding="utf-8")).get("cars", [])
+    with open(os.path.join(ROOT, "data", "listings.json"), encoding="utf-8") as fh:
+        cars = json.load(fh).get("cars", [])
     try:
-        cov = json.load(open(OUT, encoding="utf-8"))
+        with open(OUT, encoding="utf-8") as fh:
+            cov = json.load(fh)
     except Exception:
         cov = {}
     todo, seen = [], set()
@@ -149,7 +151,8 @@ def main():
     def save():
         out = {u: v for u, v in list(cov.items()) if u in live}
         tmp = OUT + ".tmp"
-        json.dump(out, open(tmp, "w", encoding="utf-8"), separators=(",", ":"))
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(out, fh, separators=(",", ":"))
         os.replace(tmp, OUT)
 
     t0 = time.time()

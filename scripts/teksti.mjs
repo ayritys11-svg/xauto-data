@@ -33,9 +33,12 @@ function pura(s) {
 export function htmlTeksti(raw, max = 30000) {
   let s = String(raw == null ? "" : raw).slice(0, max * 4);
   if (!s) return "";
-  s = s.replace(/<(script|style|head|noscript|iframe|svg|object|form)\b[\s\S]*?<\/\1\s*>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<br\s*\/?>|<\/(p|div|li|tr|h[1-6]|ul|ol|table|section|article)\s*>/gi, "\n").replace(/<li\b[^>]*>/gi, "\n- ").replace(/<\/?(?:b|i|u|em|strong|span|a|font|small|big|sup|sub|mark|abbr)\b[^>]*>/gi, "").replace(/<[^>]*>/g, " ");
-  s = pura(s).replace(/<[^>]*>/g, " ");
+  // Toistuva siivous kunnes teksti ei enää muutu: sisäkkäiset muodot (esim. "<scr<script>ipt>") eivät pääse läpi (CodeQL: incomplete multi-character sanitization)
+  const siivoa = (t, fn) => { for (let i = 0; i < 20; i++) { const u = fn(t); if (u === t) return u; t = u; } return t; };
+  s = siivoa(s, (t) => t.replace(/<(script|style|head|noscript|iframe|svg|object|form)\b[\s\S]*?<\/\1\s*>/gi, " ").replace(/<!--[\s\S]*?-->/g, " "));
+  s = s.replace(/<br\s*\/?>|<\/(p|div|li|tr|h[1-6]|ul|ol|table|section|article)\s*>/gi, "\n").replace(/<li\b[^>]*>/gi, "\n- ");
+  s = siivoa(s, (t) => t.replace(/<\/?(?:b|i|u|em|strong|span|a|font|small|big|sup|sub|mark|abbr)\b[^>]*>/gi, "").replace(/<[^>]*>/g, " "));
+  s = siivoa(pura(s), (t) => t.replace(/<[^>]*>/g, " "));
   return poistaEmojit(s.replace(/\r/g, "\n").replace(/[\t  -​ ]+/g, " ")).slice(0, max);
 }
 const URL_RE = /\b(?:https?:\/\/|www\.)\S+/gi;

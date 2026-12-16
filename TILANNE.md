@@ -1,24 +1,24 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.09 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.09** (b485c68).
+Päivitetty: 16.12.2026 klo 11.02 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 11.01** (1be9639).
 
 ## 15 tuoreinta committia
-- 16.12.2026 klo 10.09 b485c68 Merge pull request #78 from ayritys11-svg/claude/audit-laajennus-codeql
-- 16.12.2026 klo 10.08 5e8364b Yhdistä main ja luo tilannekuva uudelleen
-- 16.12.2026 klo 10.07 6af4526 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 10.05 5ec19e4 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 10.04 108d1db Laajenna audit-botti (datan laatu, järjestelmä, kaikki ideat) ja kytke CodeQL + Dependabot
-- 16.12.2026 klo 10.02 28206b7 Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta
-- 16.12.2026 klo 10.02 442b812 Yhdistä main
-- 16.12.2026 klo 10.00 3562e31 Yhdistä main tilan säilymisen haaraan
-- 16.12.2026 klo 10.00 2794c93 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 10.00 2647438 Merge pull request #77 from ayritys11-svg/kokonaismassa-viimeiset-9
-- 16.12.2026 klo 9.59 7ae88c4 Merge remote-tracking branch 'origin/main' into kokonaismassa-viimeiset-9
-- 16.12.2026 klo 9.58 b05708a Kokonaismassa: viimeiset 9 Clauden arviota Patrikin antamilla GVWR-haarukoilla
-- 16.12.2026 klo 9.57 980498e Säilytä avattu ilmoitus, listan sivu, suodattimet ja vierityskohta päivityksessä
-- 16.12.2026 klo 9.56 c0aedbd Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 9.54 f715b94 Merge pull request #75 from ayritys11-svg/tilannekuva-tilanne-md
+- 16.12.2026 klo 11.01 1be9639 Veron verotusarvot 2026-12-16 [skip ci]
+- 16.12.2026 klo 11.01 3dc553d Merge pull request #83 from ayritys11-svg/dependabot/github_actions/actions/setup-python-7
+- 16.12.2026 klo 11.01 aff153c Merge pull request #80 from ayritys11-svg/dependabot/github_actions/actions/setup-node-7
+- 16.12.2026 klo 10.57 53bd314 deps(actions): bump actions/setup-python from 5 to 7
+- 16.12.2026 klo 10.57 2471b69 deps(actions): bump actions/setup-node from 4 to 7
+- 16.12.2026 klo 10.56 a483baf eBay-testihaku 2026-12-16 [skip ci]
+- 16.12.2026 klo 10.56 dc16802 Traficomin ajoneuvokanta 2026-12-16 [skip ci]
+- 16.12.2026 klo 10.55 a0ba0cd Merge pull request #84 from ayritys11-svg/dependabot/github_actions/actions/checkout-7
+- 16.12.2026 klo 10.53 4dc24c2 deps(actions): bump actions/checkout from 4 to 7
+- 16.12.2026 klo 10.50 eba4d53 Merge pull request #88 from ayritys11-svg/claude/dependabot-kartta-ohitus
+- 16.12.2026 klo 10.50 faf546c Ilmoitukset päivitetty 2026-12-16
+- 16.12.2026 klo 10.50 5d809dc Yhdistä main
+- 16.12.2026 klo 10.48 fcdfc85 Veron verotusarvot 2026-12-16 [skip ci]
+- 16.12.2026 klo 10.48 2a108c0 pr-test: ohita kartta-tarkistus Dependabotin PR:illä
+- 16.12.2026 klo 10.48 7c74e9b Merge pull request #87 from ayritys11-svg/claude/codeql-high-korjaukset
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -31,6 +31,27 @@ Viimeisin commit: **16.12.2026 klo 10.09** (b485c68).
 ## Taulukot
 - Kokonaismassataulukko (config/kokonaismassa.json): 106 riviä; vahvistettu-luokka 85, vahvistettu-patrik 21
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
+
+## 24/7 Tuomioistuin-raportti (Issue #44)
+Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
+- 1 kriittistä · 16 varoitusta · 5 671 autoa sivulla
+- A. Sivusto, nopeus ja mobiili: 4 varoitusta
+- B. Autokannan poikkeamavahti: 10 varoitusta
+- C. Viranomais- ja lähdevahti: 1 kriittistä, 2 varoitusta
+- D. Hakukoneet, luottamus ja laki: kunnossa
+- F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
+
+## Viimeisimmät ajot
+- 16.12.2026 klo 11.02 pages build and deployment: käynnissä (6 s)
+- 16.12.2026 klo 11.01 pages build and deployment: peruttu (8 s)
+- 16.12.2026 klo 11.01 CodeQL: käynnissä (7 s)
+- 16.12.2026 klo 11.01 Tilannekuva: käynnissä (33 s)
+- 16.12.2026 klo 11.01 Veron verotusarvot: onnistui (25 s)
+- 16.12.2026 klo 11.01 pages build and deployment: peruttu (29 s)
+- 16.12.2026 klo 11.01 eBay-testihaku: käynnissä (3 s)
+- 16.12.2026 klo 11.01 CodeQL: peruttu (12 s)
+- 16.12.2026 klo 11.01 Tilannekuva: onnistui (39 s)
+- 16.12.2026 klo 11.01 pages build and deployment: peruttu (14 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.

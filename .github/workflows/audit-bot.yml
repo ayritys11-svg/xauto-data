@@ -6,6 +6,8 @@ name: AutoVelo 24/7 -syväskanneri
 # Ajat Suomen aikaa 07:30, 14:30 ja 21:30. GitHubin cron on UTC:ssä eikä tunne kesäaikaa, joten mukana on kaksi cronia:
 #   talviaika (UTC+2): 05:30, 12:30, 19:30 UTC     kesäaika (UTC+3): 04:30, 11:30, 18:30 UTC
 # Skripti (--ajastus) ohittaa sen cronin, joka ei vastaa tämän päivän Suomen aikaa (kesto ~5 s). GitHub voi viivästää ajastettuja ajoja 5–30 min.
+# 16.12.2026: tilannekuva.html ja TILANNE.md päivittyvät heti tämän ajon jälkeen: tilannekuva.yml kuuntelee tämän työnkulun päättymistä
+# (workflow_run), hakee Issue #44:n tuoreen rungon ja rakentaa sivun. Botti ei itse käynnistä mitään eikä saa kirjoitusoikeuksia.
 on:
   schedule:
     - cron: "30 5,12,19 * * *"
@@ -23,17 +25,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Mobiilirenderöinti (oikea Chrome, paikallinen kopio, vain luku)
         continue-on-error: true
         run: |
           npm i --no-save --no-audit --no-fund playwright@1
-          node scripts/audit-render.mjs --out /tmp/audit-render.json
+          node scripts/audit-render.mjs --out "$RUNNER_TEMP/audit-render.json"
       - name: Syväskannaus ja raportti
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

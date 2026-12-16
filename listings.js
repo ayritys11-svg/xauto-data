@@ -47,6 +47,10 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function rng(a, b) { return Math.round(a) === Math.round(b) ? eur(a) : fmt(a) + " – " + fmt(b) + " €"; }
   function pc(n) { return String(n).replace(".", ",") + " %"; }
   function esc(s) { return window.veloNoEmoji(String(s == null ? "" : s)).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  /* Turvallinen osoite (CodeQL): vain http/https, isäntä tarkistetaan new URL():lla eikä merkkijonohaulla; palauttaa URL-olion tai null */
+  function safeUrl(u) { try { var x = new URL(String(u), location.href); return x.protocol === "https:" || x.protocol === "http:" ? x : null; } catch (e) { return null; } }
+  function hostIs(u, host) { var x = safeUrl(u); return !!x && x.hostname.toLowerCase() === host; }
+  function nobj() { return Object.create(null); } /* avaimet datasta: ei prototyyppiä (remote property injection) */
   var CAR = '<svg viewBox="0 0 120 50" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 36v-7l10-3 14-14h44l16 14 18 2 6 8"/><path d="M6 36h108"/><circle cx="32" cy="38" r="7" fill="#EEF0F3"/><circle cx="90" cy="38" r="7" fill="#EEF0F3"/></svg>';
   try { ["https://retail.photos.vin"].forEach(function (h) { var l = document.createElement("link"); l.rel = "preconnect"; l.href = h; l.crossOrigin = ""; document.head.appendChild(l); }); } catch (e) {}
   function photo(c, tag) {
@@ -111,7 +115,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (t.length > 90) t = t.slice(0, 87).replace(/\s\S*$/, "") + "…";
     return t.replace(/\.$/, "");
   }
-  function uniq(a) { var seen = {}, out = []; a.forEach(function (t) { var k = t.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(t); } }); return out; }
+  function uniq(a) { var seen = nobj(), out = []; a.forEach(function (t) { var k = t.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(t); } }); return out; }
   function extraHtml(c) {
     var e = c.extra; if (!e) return "";
     /* tehtaan lyhyet optiokoodit (esim. GM:n "J6N") eivät kerro asiakkaalle mitään: näytetään vain tunnetut */
@@ -137,7 +141,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   };
   /* Nopeus (15.12.2026): kortin kuva haetaan pienempänä samalla näytetyllä koolla (eBay s-l1600 -> s-l800, riittää 2x-näytölle). Rajattu kuva pidetään alkuperäisenä, koska rajaus on laskettu sen pikseleistä. Virheessä xlImgErr palaa alkuperäiseen. Avattu ilmoitus ja galleria käyttävät edelleen täyttä kuvaa. */
   function cardImg(u, cr) {
-    if (typeof u === "string" && u.indexOf("i.ebayimg.com/") > -1 && !Array.isArray(cropOf(u))) return u.replace(/\/s-l1600\.(jpg|jpeg|png|webp)/i, "/s-l800.$1");
+    if (typeof u === "string" && hostIs(u, "i.ebayimg.com") && !Array.isArray(cropOf(u))) return u.replace(/\/s-l1600\.(jpg|jpeg|png|webp)/i, "/s-l800.$1");
     return u;
   }
   function cardImgOld(u, cr) {
@@ -271,7 +275,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   var VCLF = { M1: "Henkilöauto (M1)", N1_REDUCED: "Pakettiauto (N1 alennettu vero)", N2: "Kuorma-auto (N2 autovero 0 €)" };
   function vclList(c) { return (c.vcl || ["M1"]).map(function (k) { return VCLF[k] || k; }); }
   function vclOf(c) { return vclList(c).join(" / "); }
-  function vclCount(O, cars) { O.vcl = {}; cars.forEach(function (c) { if (pass(c, "vcl")) vclList(c).forEach(function (x) { O.vcl[x] = (O.vcl[x] || 0) + 1; }); }); }
+  function vclCount(O, cars) { O.vcl = nobj(); cars.forEach(function (c) { if (pass(c, "vcl")) vclList(c).forEach(function (x) { O.vcl[x] = (O.vcl[x] || 0) + 1; }); }); }
   function bodyOf(c) { return c.body === "Avoauto" ? "Sedan" : c.body; }
   function hay(c) { return [c.title, c.make, c.model, c.trim, c.body, c.fuel, c.engine, c.color, colorFi(c.color), c.city, locFi(c), driveFi(c.drivetrain), gear(c.transmission)].concat((c.spec || []).map(function (x) { return x[1]; })).join(" ").toLowerCase(); }
   function words(c, q) { q = String(q || "").trim().toLowerCase(); if (!q) return true; var h = hay(c); return q.split(/\s+/).every(function (w) { return h.indexOf(w) >= 0; }); }
@@ -453,7 +457,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     }
   }
   function pkField(k, num) {
-    var cnt = {}, order = null;
+    var cnt = nobj(), order = null;
     if (num) { var d = document.getElementById("xl-" + k + "s"); order = d ? Array.prototype.map.call(d.options, function (x) { return x.value; }) : []; order.forEach(function (x) { cnt[x] = 0; }); }
     else { var src = (LASTO && LASTO[k]) || {}; Object.keys(src).forEach(function (n) { cnt[n] = src[n]; }); }
     if (k === "seller") order = ["Autoliike", "Yksityinen myyjä", SELLER_SOON];
@@ -462,7 +466,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       onOk: function (sel) { var y = window.scrollY; F[k] = sel.join(", "); list(); window.scrollTo(0, y); } });
   }
   function pkMake(cur) {
-    var cnt = {}; Object.keys((LASTO && LASTO.make) || {}).forEach(function (n) { cnt[n] = LASTO.make[n]; });
+    var cnt = nobj(); Object.keys((LASTO && LASTO.make) || {}).forEach(function (n) { cnt[n] = LASTO.make[n]; });
     picker({ title: "Merkki", cnt: cnt, sel: cur || pkSplit(F.make), top: true, search: true, onPick: function (sel) { pkModels(sel); }, onOk: function (sel) {
       if (!sel.length) { pkApply("", ""); return; }
       pkModels(sel);
@@ -470,7 +474,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   function pkModels(sel, direct) {
     var old = F.make; F.make = sel.join(", ");
-    var mc = {}; DATA.cars.forEach(function (c) { if (!pass(c, "model")) return; var m = modelName(c); if (m) mc[m] = (mc[m] || 0) + 1; });
+    var mc = nobj(); DATA.cars.forEach(function (c) { if (!pass(c, "model")) return; var m = modelName(c); if (m) mc[m] = (mc[m] || 0) + 1; });
     F.make = old;
     var keep = pkSplit(F.model).filter(function (m) { return m in mc; });
     picker({ title: sel.length === 1 ? sel[0] : "Malli", cnt: mc, sel: keep, flat: true, allLabel: "Kaikki mallit",
@@ -485,7 +489,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var top = names.slice().sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 10).sort(function (a, b) { return a.localeCompare(b, "fi"); });
     function isSel(n) { return sel.some(function (x) { return x.toLowerCase() === n.toLowerCase(); }); }
     function row(n) { return '<div class="vpk-r' + (isSel(n) ? " on" : "") + '" data-n="' + esc(n.toLowerCase()) + '"><button type="button" class="vpk-n" data-v="' + esc(n) + '">' + esc(o.fmt ? o.fmt(n) : n) + (cnt[n] && !o.noCount ? ' <small>(' + cnt[n] + ')</small>' : "") + '</button><input type="checkbox" class="vpk-sw" value="' + esc(n) + '" aria-label="' + esc(n) + '"' + (isSel(n) ? " checked" : "") + '></div>'; }
-    var groups = {}, letters = [];
+    var groups = nobj(), letters = [];
     if (!flat) names.forEach(function (n) { var L = n.charAt(0).toUpperCase(); if (!/[A-ZÅÄÖ]/.test(L)) L = "#"; if (!groups[L]) { groups[L] = []; letters.push(L); } groups[L].push(n); });
     var ck = '<svg class="vpk-ck" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     var html = '<div class="vpk' + (o.single ? " single" : "") + '" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '">' +
@@ -550,7 +554,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var cars = DATA.cars.slice();
     var sig = JSON.stringify(F); if (lastSig) { if (sig !== lastSig) { PG = 1; try { sessionStorage.setItem(SHK, "1"); } catch (e) {} } } lastSig = sig; saveList();
     // vaihtoehdot rajautuvat muiden valintojen mukaan (esim. merkki → mallit)
-    var O = {}; ["make", "model", "trim", "body", "fuel", "gear", "drive", "loc", "color", "doors", "steer", "seller"].forEach(function (k) { O[k] = {}; });
+    var O = {}; ["make", "model", "trim", "body", "fuel", "gear", "drive", "loc", "color", "doors", "steer", "seller"].forEach(function (k) { O[k] = nobj(); });
     var val = { make: function (c) { return c.make; }, model: modelName, trim: function (c) { return c.trim; }, body: bodyOf, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf, seller: sellerOf };
     Object.keys(O).forEach(function (k) { cars.forEach(function (c) { var x = val[k](c); if (x) { if (pass(c, k)) O[k][x] = (O[k][x] || 0) + 1; } }); });
     ["Musta", "Valkoinen", "Harmaa", "Hopea", "Sininen", "Punainen", "Vihreä", "Ruskea", "Beige", "Keltainen", "Oranssi"].forEach(function (k) { O.color[k] = 1; }); /* värit aina valittavissa */
@@ -667,7 +671,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       var save = F; F = Object.assign({}, f);
       try {
         var O = {}, val = { trim: function (c) { return c.trim; }, fuel: function (c) { return c.fuel; }, gear: function (c) { return gear(c.transmission); }, drive: function (c) { return driveFi(c.drivetrain); }, loc: locFi, color: function (c) { return colorFi(c.color); }, doors: doorsOf, steer: steerOf, seller: sellerOf };
-        Object.keys(val).forEach(function (k) { O[k] = {}; cars.forEach(function (c) { var x = val[k](c); if (x) { if (pass(c, k)) O[k][x] = (O[k][x] || 0) + 1; } }); });
+        Object.keys(val).forEach(function (k) { O[k] = nobj(); cars.forEach(function (c) { var x = val[k](c); if (x) { if (pass(c, k)) O[k][x] = (O[k][x] || 0) + 1; } }); });
         ["Musta", "Valkoinen", "Harmaa", "Hopea", "Sininen", "Punainen", "Vihreä", "Ruskea", "Beige", "Keltainen", "Oranssi"].forEach(function (k) { O.color[k] = 1; });
         O.steer["Vasemmalta ohjattava"] = 1; O.steer["Oikealta ohjattava"] = 1; ["Autoliike", "Yksityinen myyjä", SELLER_SOON].forEach(function (k) { if (O.seller && !O.seller[k]) O.seller[k] = 0; });
         vclCount(O, cars);
@@ -802,6 +806,21 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function eiRekHtml(c, full) { return c.eiRek ? '<div class="eirek' + (full ? " eirek-d" : "") + '" role="alert"><b>' + esc(EIREK_TXT) + "</b>" + (full ? "<small>Tunnistuksen syy: " + esc(c.eiRek) + "</small>" : "") + "</div>" : ""; }
   /* Hintakaranteeni S-04 (Patrik 15.12.2026): verotusarvo moninkertainen ostohintaan nähden -> huomautus, ei nosteta etusivulle. Merkintä c.hintaTarkistus tulee yöajosta, hintoja ei muuteta. */
   function hintaTarkHtml(c, full) { return c.hintaTarkistus ? '<div class="eirek hintatark' + (full ? " eirek-d" : "") + '" role="note"><b>Hinta tarkistetaan</b>' + (full ? "<small>Verotusarvo poikkeaa tavallista enemmän ostohinnasta. Lopullinen hinta vahvistetaan ennen tarjousta.</small>" : "") + "</div>" : ""; }
+  /* Vaurio- / projekti- / Rebuilt-ajoneuvo (Patrik 16.12.2026): auto pysyy sivulla, mutta kortissa ja avatussa ilmoituksessa on korostettu varoitus. Vain näyttö: hintoja, suodattimia ja julkaisusääntöä ei muuteta. */
+  var VAURIO_TXT = "Huomio: Vaurio- / projekti- / Rebuilt-ajoneuvo \u2013 auton kunto ja rekisteröintikelpoisuus tarkistetaan aina ennen ostoa. Verotusarvo lasketaan ehjän vastaavan auton mukaan.";
+  var VAURIO_TUONTI = "Tämän auton verotusarvo perustuu osin tuontikustannukseen eli auton omaan ostohintaan, ei pelkästään ehjän vastaavan auton hintaan. Tarkista verotusarvo erikseen ennen ostoa.";
+  function vaurio(c) {
+    var t = String(c.titleStatus || (c.fb && c.fb.title) || "");
+    if (t && !/^clean$/i.test(t) && /salvage|rebuil|flood|lemon|junk|parts|non-?repair|reconstruct|brand|total|wreck|damag/i.test(t)) return t;
+    if (c.lowPrice) return "hinta selvästi alle saman mallin";
+    if (/\b(project|salvage|rebuilt|wrecked|damaged|flood(ed)?)\b/i.test(String(c.title || ""))) return "otsikko";
+    return "";
+  }
+  function vaurioHtml(c, full) {
+    if (!vaurio(c)) return "";
+    var tuonti = full && c.autovero && /tuontihinta/.test(String(c.autovero.mKey || ""));
+    return '<div class="vaurio' + (full ? " vaurio-d" : "") + '" role="alert"><b>' + esc(VAURIO_TXT) + "</b>" + (full ? "<small>Tunnistuksen syy: " + esc(vaurio(c)) + (tuonti ? ". " + esc(VAURIO_TUONTI) : "") + "</small>" : "") + "</div>";
+  }
   function card(c) {
     /* Jokaisella kortilla samat neljä tietoa samassa järjestyksessä (Patrik 7.12.2026); puuttuva tieto näkyy viivana */
     var eng = cardEng(c).replace(/[()]/g, "").replace(".", ",");
@@ -811,7 +830,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     return '<a class="car" data-id="' + esc(c.id) + '" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
       '<div class="phw" data-n="' + n + '">' + photo(c, null) + "</div>" +
       '<div class="cmain"><h3><span class="tt">' + esc(cardName(c)) + '</span></h3><dl class="specs">' + sp + "</dl>" +
-      (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + eiRekHtml(c) + hintaTarkHtml(c) + "</div>" +
+      (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + vaurioHtml(c) + eiRekHtml(c) + hintaTarkHtml(c) + "</div>" +
       '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + alkHtml(c) + '</b><small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
       '<div class="row arvo r1"><span>Sama malli Suomessa</span> <b' + (isRare(c) ? ' class="rc"' : "") + ">" + (fleetTxt(c) || "–") + "</b></div>" +
       conf(c) +
@@ -985,7 +1004,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     return out.length ? '<p class="tark" style="margin:8px 0 0"><small style="color:var(--muted)">' + esc(out.join(" · ")) + ". USA-ilmoitukset myydään nopeasti: vahvistamme saatavuuden ja hinnan ennen tarjousta.</small></p>" : "";
   }
   function ebayBox(c) {
-    if (c.src !== "ebay" || !/^https:\/\/www\.ebay\.com\/itm\/\d+$/.test(c.ebayUrl || "")) return "";
+    if (c.src !== "ebay" || !/^https:\/\/www\.ebay\.com\/itm\/\d+$/.test(c.ebayUrl || "") || !hostIs(c.ebayUrl, "www.ebay.com")) return "";
     var t = c.priceAt ? new Date(c.priceAt) : null;
     return '<p class="ebl" style="margin:10px 0 0"><a href="' + esc(c.ebayUrl) + '" target="_blank" rel="noopener nofollow">Näytä ilmoitus eBayssa</a>' +
       (t && !isNaN(t) ? '<br><small style="color:var(--muted)">Hinta päivitetty eBaysta ' + t.toLocaleDateString("fi-FI") + " klo " + t.toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" }) + "</small>" : "") + "</p>";
@@ -1124,8 +1143,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       var go = sec.querySelector(".rep-go"), pr = sec.querySelector(".rep-p");
       if (!go) return;
       pr.textContent = (C.hinta || 4.9).toLocaleString("fi-FI", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-      if (C.paalla && C.api) { go.href = C.api.replace(/\/$/, "") + "/checkout?vin=" + encodeURIComponent(c.vin); go.removeAttribute("aria-disabled"); go.textContent = "Osta historiaraportti"; }
-      else if (C.paalla && C.ulkoinenUrl) { go.href = C.ulkoinenUrl.replace("{VIN}", encodeURIComponent(c.vin)); go.target = "_blank"; go.rel = "noopener"; go.removeAttribute("aria-disabled"); go.textContent = "Osta historiaraportti"; }
+      if (C.paalla && C.api && safeUrl(C.api)) { go.href = C.api.replace(/\/$/, "") + "/checkout?vin=" + encodeURIComponent(c.vin); go.removeAttribute("aria-disabled"); go.textContent = "Osta historiaraportti"; }
+      else if (C.paalla && C.ulkoinenUrl && safeUrl(C.ulkoinenUrl)) { go.href = C.ulkoinenUrl.replace("{VIN}", encodeURIComponent(c.vin)); go.target = "_blank"; go.rel = "noopener"; go.removeAttribute("aria-disabled"); go.textContent = "Osta historiaraportti"; }
       else go.addEventListener("click", function (e) { e.preventDefault(); });
     });
   }
@@ -1360,7 +1379,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<div class="hd">' + gallery(c) + '<div class="info"><div class="ttl"><h1>' + esc(cardName(c)) + '</h1>' + favBtn(c) + "</div>" + '<p class="spec dsp">' + [kmTxt(c), c.fuel, (cardEng(c) ? cardEng(c).replace(/[()]/g, "").replace(".", ",") + " l" : ""), tehoTxt(c, A, 0)].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" +
       '<div><small style="color:var(--muted)">Hinta Suomessa rekisteröitynä</small><div class="big"><span class="xmid" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</span>' + alkHtml(c, 1) + '</div><div class="bigr"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>" + saveBadge(c, 1) + conf(c) +
       '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title) + "&" + utmQ("tarjouspyynto", c)) + '">Kysy lisätietoa</a>' + shareHtml() + ebayBox(c) + tarkBox(c) +
-      "</div></div>" + eiRekHtml(c, 1) + hintaTarkHtml(c, 1) +
+      "</div></div>" + vaurioHtml(c, 1) + eiRekHtml(c, 1) + hintaTarkHtml(c, 1) +
       '<section class="sec"><h2><b>1</b>Mistä hinta koostuu</h2>' + s1 + "</section>" +
       (EVC ? "" : '<section class="sec sec2" id="xl-sec2"><h2><span>Mistä autoveroarvio koostuu</span><button type="button" class="qh qr" aria-label="Näytä selitys" aria-expanded="false">?</button></h2><p class="lead qht" hidden>Autovero = auton arvo Suomessa × veroprosentti. Auton arvo Suomessa on arvioitu Verohallinnon omista päätöksistä, veroprosentti CO₂-taulukosta ja valmiista päätöksistä.</p>' + s2 +
       ('<ul class="warn"><li>Tarkka autovero lasketaan tarjousvaiheessa auton VIN-numeron ja tarkkojen tietojen perusteella. Lopullisen autoveron määrää Verohallinto.</li>' + plainWarn(c.warnings, c.fuel === "Sähkö").map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>") + "</section>") +
@@ -1600,7 +1619,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var good = withImg.filter(function (c) { return c.saving > 0; }).sort(function (a, b) { return b.saving - a.saving; });
     var rest = withImg.filter(function (c) { return !(c.saving > 0); }).sort(function (a, b) { return (a.fleet || 0) - (b.fleet || 0); });
     function rounds(list, max) {
-      var g = {}, order = [], out = [];
+      var g = nobj(), order = [], out = [];
       list.forEach(function (c) { var k = c.make + "|" + c.model; if (!g[k]) { g[k] = []; order.push(k); } g[k].push(c); });
       for (var r = 0; r < 60 && out.length < max; r++) { var added = false; order.forEach(function (k) { if (out.length < max && g[k][r]) { out.push(g[k][r]); added = true; } }); if (!added) break; }
       return out;
@@ -1983,12 +2002,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function fmt(n) { return new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 }).format(n); }
   function clean(v, dec) { v = String(v || "").replace(/\s/g, ""); if (dec) { v = v.replace(".", ",").replace(/[^0-9,]/g, ""); var i = v.indexOf(","); if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/,/g, "").slice(0, 1); return v; } return v.replace(/[^0-9]/g, ""); }
   function show(v, dec) { v = clean(v, dec); if (!v) return ""; if (dec) return v; return fmt(+v); }
+  function escT(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   window.VeloRange = function (o) {
     var old = document.querySelector(".vrs"); if (old) old.remove();
     /* Puhelimella rullat (kuten Nettiautossa), jos kentälle on annettu askelet */
     var wheel = !!(o.steps && o.steps.length && window.innerWidth < 700), IH = 40;
     var w = document.createElement("div"); w.className = "vrs";
-    w.innerHTML = '<div class="vrs-bg"></div><div class="vrs-sh" role="dialog" aria-label="' + o.title + '"><div class="vrs-hd"><b>' + o.title + '</b><button type="button" class="vrs-ok">OK</button></div>' +
+    w.innerHTML = '<div class="vrs-bg"></div><div class="vrs-sh" role="dialog" aria-label="' + escT(o.title) + '"><div class="vrs-hd"><b>' + escT(o.title) + '</b><button type="button" class="vrs-ok">OK</button></div>' +
       '<div class="vrs-row"><input class="vrs-a" inputmode="' + (o.dec ? "decimal" : "numeric") + '" ' + (o.dec ? "" : 'pattern="[0-9]*" ') + 'placeholder="Minimi" aria-label="Minimi" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"><span class="vrs-d">–</span><input class="vrs-b" inputmode="' + (o.dec ? "decimal" : "numeric") + '" ' + (o.dec ? "" : 'pattern="[0-9]*" ') + 'placeholder="Maksimi" aria-label="Maksimi" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"><span class="vrs-u">' + (o.unit || "") + '</span></div>' +
       (wheel ? '<div class="vrs-wh"><div class="vrs-wc"><span class="vrs-wl">Minimi</span><div class="vw vw-a"></div></div><div class="vrs-wc"><span class="vrs-wl">Maksimi</span><div class="vw vw-b"></div></div></div>' : "") +
       '<button type="button" class="vrs-clr">Tyhjennä</button></div>';
@@ -2003,7 +2023,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var WA = null, WB = null;
     function mkWheel(el, ph, cur) {
       var items = [[null, ph]].concat(o.steps);
-      el.innerHTML = items.map(function (it) { return '<div class="vw-i">' + it[1] + "</div>"; }).join("");
+      el.innerHTML = items.map(function (it) { return '<div class="vw-i">' + escT(it[1]) + "</div>"; }).join("");
       var idx = 0, c = cur === "" || cur == null ? null : +String(cur).replace(",", ".");
       if (c != null) { if (!isNaN(c)) { var best = 1e18; items.forEach(function (it, i) { if (it[0] == null) return; var d = Math.abs(it[0] - c); if (d < best) { best = d; idx = i; } }); } }
       function mark() { var i = Math.round(el.scrollTop / IH); Array.prototype.forEach.call(el.children, function (n, j) { n.classList.toggle("on", j === i); }); }

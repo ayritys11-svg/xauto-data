@@ -15,8 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       # Vertaa tests/engine-golden.json- ja tests/price-golden.json-tiedostoihin (päivä kiinnitetty testissä).
@@ -29,15 +29,20 @@ jobs:
       # tilannekuva.html rakentuu (staattinen koontisivu, ei JavaScriptiä); itse tiedoston päivittää tilannekuva.yml mainissa.
       - name: Tilannekuvan rakennustesti
         run: node scripts/build-tilannekuva.mjs --check
+      - name: Tilannehaun itsetesti (ei verkkoa)
+        run: node scripts/hae-tilanne.mjs --selftest
   # Patrik 15.12.2026: järjestelmäkartta (jarjestelmakartta.html) ei saa jäädä jälkeen. Jos PR muuttaa asetuksia, skriptejä,
   # työnkulkuja tai laskentakoodia, mutta ei yhtään karttaan vaikuttavaa tiedostoa (jarjestelmakartta.html, CLAUDE.md, KARTTA.md),
   # tarkistus menee punaiseksi. Ohitus: kirjoita PR:n kuvaukseen "kartta-ei-muutosta" (esim. puhdas korjaus ilman uutta sääntöä).
   # Sivun haara 7 lukee CLAUDE.md:n, työnkulut ja config-tiedostot itse, joten sääntö riittää kirjata CLAUDE.md:hen.
+  # Dependabot (16.12.2026): päivittää vain työnkulkujen toimintoversioita (esim. actions/checkout), ei laskentaa eikä asetuksia,
+  # joten tarkistus ohitetaan, kun PR:n tekijä on dependabot[bot]. Ohitettu työ lasketaan GitHubissa läpäistyksi; engine-test ajetaan aina.
   kartta-tarkistus:
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Onko järjestelmäkartta ajan tasalla

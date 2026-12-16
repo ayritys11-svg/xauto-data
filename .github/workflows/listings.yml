@@ -15,11 +15,11 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ssh-key: ${{ secrets.DEPLOY_KEY }}   # deploy key ohittaa mainin rulesetin (tyhjä → tavallinen GITHUB_TOKEN)
           ref: ${{ github.ref }}   # jonossa ollut push-ajo checkoutaa muuten vanhan commitin (github.sha) ja laskee tuloksen vanhan datan päälle
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Uusien mallien Nettiauto-pikahaku (tiukka budjetti, ks. config/nettiauto.json → uudetMallit)
