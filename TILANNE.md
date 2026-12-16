@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 11.01 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 11.01** (3dc553d).
+Päivitetty: 16.12.2026 klo 11.02 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 11.01** (1be9639).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 11.01 1be9639 Veron verotusarvot 2026-12-16 [skip ci]
 - 16.12.2026 klo 11.01 3dc553d Merge pull request #83 from ayritys11-svg/dependabot/github_actions/actions/setup-python-7
 - 16.12.2026 klo 11.01 aff153c Merge pull request #80 from ayritys11-svg/dependabot/github_actions/actions/setup-node-7
 - 16.12.2026 klo 10.57 53bd314 deps(actions): bump actions/setup-python from 5 to 7
@@ -18,7 +19,6 @@ Viimeisin commit: **16.12.2026 klo 11.01** (3dc553d).
 - 16.12.2026 klo 10.48 fcdfc85 Veron verotusarvot 2026-12-16 [skip ci]
 - 16.12.2026 klo 10.48 2a108c0 pr-test: ohita kartta-tarkistus Dependabotin PR:illä
 - 16.12.2026 klo 10.48 7c74e9b Merge pull request #87 from ayritys11-svg/claude/codeql-high-korjaukset
-- 16.12.2026 klo 10.47 2452214 Korjaa CodeQL High -löydökset (URL-tarkistus, HTML-siivous, tmp-hakemisto, Python-tiedost…
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
+- 16.12.2026 klo 11.02 pages build and deployment: käynnissä (6 s)
+- 16.12.2026 klo 11.01 pages build and deployment: peruttu (8 s)
 - 16.12.2026 klo 11.01 CodeQL: käynnissä (7 s)
-- 16.12.2026 klo 11.01 Tilannekuva: pending (1 s)
-- 16.12.2026 klo 11.01 Veron verotusarvot: käynnissä (3 s)
-- 16.12.2026 klo 11.01 pages build and deployment: käynnissä (7 s)
+- 16.12.2026 klo 11.01 Tilannekuva: käynnissä (33 s)
+- 16.12.2026 klo 11.01 Veron verotusarvot: onnistui (25 s)
+- 16.12.2026 klo 11.01 pages build and deployment: peruttu (29 s)
 - 16.12.2026 klo 11.01 eBay-testihaku: käynnissä (3 s)
 - 16.12.2026 klo 11.01 CodeQL: peruttu (12 s)
-- 16.12.2026 klo 11.01 Tilannekuva: käynnissä (4 s)
+- 16.12.2026 klo 11.01 Tilannekuva: onnistui (39 s)
 - 16.12.2026 klo 11.01 pages build and deployment: peruttu (14 s)
-- 16.12.2026 klo 10.58 PR-testit: onnistui (20 s)
-- 16.12.2026 klo 10.58 CodeQL: onnistui (1 min 21 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
