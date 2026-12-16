@@ -1,5 +1,5 @@
 {
- "haettu": "2026-12-16T08:13:39.749Z",
+ "haettu": "2026-12-16T08:14:10.921Z",
  "repo": "ayritys11-svg/xauto-data",
  "issue": {
   "numero": 44,
@@ -12,15 +12,29 @@
  },
  "ajot": [
   {
+   "id": 49751143070,
+   "nimi": "pages build and deployment",
+   "tapahtuma": "dynamic",
+   "haara": "main",
+   "tila": "in_progress",
+   "tulos": null,
+   "alkoi": "2026-12-16T08:13:47Z",
+   "paivitetty": "2026-12-16T08:13:55Z",
+   "kestoS": 8,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49751143070",
+   "viesti": "pages build and deployment",
+   "vaiheet": []
+  },
+  {
    "id": 49751109506,
    "nimi": "Hintavahti",
    "tapahtuma": "workflow_run",
    "haara": "main",
-   "tila": "in_progress",
-   "tulos": null,
+   "tila": "completed",
+   "tulos": "success",
    "alkoi": "2026-12-16T08:13:35Z",
-   "paivitetty": "2026-12-16T08:13:38Z",
-   "kestoS": 3,
+   "paivitetty": "2026-12-16T08:13:52Z",
+   "kestoS": 17,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49751109506",
    "viesti": "Hintavahti",
    "vaiheet": []
@@ -44,11 +58,11 @@
    "nimi": "Tilannekuva",
    "tapahtuma": "push",
    "haara": "main",
-   "tila": "pending",
+   "tila": "in_progress",
    "tulos": null,
    "alkoi": "2026-12-16T08:13:31Z",
-   "paivitetty": "2026-12-16T08:13:32Z",
-   "kestoS": 1,
+   "paivitetty": "2026-12-16T08:13:52Z",
+   "kestoS": 21,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49751098298",
    "viesti": "Ilmoitukset päivitetty 2026-12-16",
    "vaiheet": []
@@ -58,11 +72,11 @@
    "nimi": "pages build and deployment",
    "tapahtuma": "dynamic",
    "haara": "main",
-   "tila": "in_progress",
-   "tulos": null,
+   "tila": "completed",
+   "tulos": "cancelled",
    "alkoi": "2026-12-16T08:13:30Z",
-   "paivitetty": "2026-12-16T08:13:34Z",
-   "kestoS": 4,
+   "paivitetty": "2026-12-16T08:13:52Z",
+   "kestoS": 22,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49751095464",
    "viesti": "pages build and deployment",
    "vaiheet": []
@@ -72,11 +86,11 @@
    "nimi": "Tilannekuva",
    "tapahtuma": "workflow_run",
    "haara": "main",
-   "tila": "in_progress",
-   "tulos": null,
+   "tila": "completed",
+   "tulos": "success",
    "alkoi": "2026-12-16T08:13:17Z",
-   "paivitetty": "2026-12-16T08:13:21Z",
-   "kestoS": 4,
+   "paivitetty": "2026-12-16T08:13:50Z",
+   "kestoS": 33,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49751061555",
    "viesti": "Tilannekuva",
    "vaiheet": []
@@ -208,22 +222,6 @@
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49750553997",
    "viesti": "pages build and deployment",
    "vaiheet": []
-  },
-  {
-   "id": 49750549209,
-   "nimi": "PR-testit",
-   "tapahtuma": "pull_request",
-   "haara": "dependabot/github_actions/actions/checkout-7",
-   "tila": "completed",
-   "tulos": "failure",
-   "alkoi": "2026-12-16T08:10:10Z",
-   "paivitetty": "2026-12-16T08:10:41Z",
-   "kestoS": 31,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/49750549209",
-   "viesti": "deps(actions): bump actions/checkout from 4 to 7",
-   "vaiheet": [
-    "kartta-tarkistus: Onko järjestelmäkartta ajan tasalla"
-   ]
   }
  ],
  "virheet": []
