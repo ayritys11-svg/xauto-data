@@ -1,6 +1,6 @@
 {
- "at": "2026-12-15",
- "verkko": false,
+ "at": "2026-12-16",
+ "verkko": true,
  "rivit": [
   {
    "avain": "FORD|MUSTANG",
@@ -13,8 +13,8 @@
     2250
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 89,
-   "luokkia": 89,
+   "vin": 92,
+   "luokkia": 92,
    "luokat": [
     "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
     "1: 6,000 lb or less (2,722 kg or less)",
@@ -59,8 +59,8 @@
     1950
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 1,
-   "luokkia": 1,
+   "vin": 3,
+   "luokkia": 3,
    "luokat": [
     "1: 6,000 lb or less (2,722 kg or less)"
    ],
@@ -101,8 +101,8 @@
     2450
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 317,
-   "luokkia": 317,
+   "vin": 316,
+   "luokkia": 316,
    "luokat": [
     "1: 6,000 lb or less (2,722 kg or less)"
    ],
@@ -123,8 +123,8 @@
     2500
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 321,
-   "luokkia": 321,
+   "vin": 320,
+   "luokkia": 320,
    "luokat": [
     "1: 6,000 lb or less (2,722 kg or less)"
    ],
@@ -145,8 +145,8 @@
     2050
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 295,
-   "luokkia": 293,
+   "vin": 297,
+   "luokkia": 295,
    "luokat": [
     "1: 6,000 lb or less (2,722 kg or less)"
    ],
@@ -167,8 +167,8 @@
     2850
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 44,
-   "luokkia": 44,
+   "vin": 32,
+   "luokkia": 32,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)",
@@ -192,8 +192,8 @@
     2900
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 220,
-   "luokkia": 220,
+   "vin": 245,
+   "luokkia": 245,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
@@ -216,8 +216,8 @@
     3050
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 319,
-   "luokkia": 319,
+   "vin": 323,
+   "luokkia": 323,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
    ],
@@ -261,8 +261,8 @@
     2900
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 296,
-   "luokkia": 296,
+   "vin": 297,
+   "luokkia": 297,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
@@ -284,8 +284,8 @@
     3450
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 8,
-   "luokkia": 8,
+   "vin": 9,
+   "luokkia": 9,
    "luokat": [
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
    ],
@@ -306,8 +306,8 @@
     3450
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 9,
-   "luokkia": 9,
+   "vin": 5,
+   "luokkia": 5,
    "luokat": [
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
    ],
@@ -351,8 +351,8 @@
     3250
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 115,
-   "luokkia": 115,
+   "vin": 110,
+   "luokkia": 110,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
@@ -374,8 +374,8 @@
     3250
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 115,
-   "luokkia": 115,
+   "vin": 110,
+   "luokkia": 110,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
@@ -397,8 +397,8 @@
     3220
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 99,
-   "luokkia": 99,
+   "vin": 96,
+   "luokkia": 96,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
@@ -417,8 +417,8 @@
     3220
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 100,
-   "luokkia": 100,
+   "vin": 98,
+   "luokkia": 98,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "2H: 9,001 - 10,000 lb (4,082 - 4,536 kg)",
@@ -442,8 +442,8 @@
     3220
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 13,
-   "luokkia": 13,
+   "vin": 11,
+   "luokkia": 11,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)",
@@ -467,8 +467,8 @@
     3250
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 84,
-   "luokkia": 84,
+   "vin": 86,
+   "luokkia": 86,
    "luokat": [
     "2: 6,001 - 10,000 lb (2,722 - 4,536 kg)",
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
@@ -492,12 +492,13 @@
     2720
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 10,
-   "luokkia": 10,
+   "vin": 11,
+   "luokkia": 11,
    "luokat": [
     "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
     "1: 6,000 lb or less (2,722 kg or less)",
-    "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+    "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
    ],
    "epaAjopaino": {
     "lo": 1508,
@@ -538,8 +539,8 @@
     2650
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 2,
-   "luokkia": 2,
+   "vin": 5,
+   "luokkia": 5,
    "luokat": [
     "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
    ],
@@ -625,8 +626,8 @@
     1850
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 28,
-   "luokkia": 28,
+   "vin": 31,
+   "luokkia": 31,
    "luokat": [
     "1: 6,000 lb or less (2,722 kg or less)"
    ],
@@ -647,8 +648,8 @@
     2130
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 2,
-   "luokkia": 2,
+   "vin": 3,
+   "luokkia": 3,
    "luokat": [
     "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
    ],
@@ -669,8 +670,8 @@
     1810
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 3,
-   "luokkia": 3,
+   "vin": 5,
+   "luokkia": 5,
    "luokat": [
     "1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)",
     "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
@@ -713,10 +714,12 @@
     1750,
     1850
    ],
-   "tila": "ei-vahvistettu",
-   "vin": 0,
-   "luokkia": 0,
-   "luokat": [],
+   "tila": "vahvistettu-luokka",
+   "vin": 1,
+   "luokkia": 1,
+   "luokat": [
+    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+   ],
    "epaAjopaino": {
     "lo": 1111,
     "hi": 1622
@@ -734,8 +737,8 @@
     2050
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 5,
-   "luokkia": 5,
+   "vin": 6,
+   "luokkia": 6,
    "luokat": [
     "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
    ],
@@ -756,10 +759,11 @@
     1860
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 1,
-   "luokkia": 1,
+   "vin": 4,
+   "luokkia": 4,
    "luokat": [
-    "1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)"
+    "1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)",
+    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
    ],
    "epaAjopaino": {
     "lo": 1225,
@@ -778,11 +782,11 @@
     2050
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 8,
-   "luokkia": 8,
+   "vin": 9,
+   "luokkia": 9,
    "luokat": [
-    "1: 6,000 lb or less (2,722 kg or less)",
-    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)",
+    "1: 6,000 lb or less (2,722 kg or less)"
    ],
    "epaAjopaino": {
     "lo": 1451,
@@ -824,8 +828,8 @@
     2050
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 8,
-   "luokkia": 8,
+   "vin": 7,
+   "luokkia": 7,
    "luokat": [
     "1: 6,000 lb or less (2,722 kg or less)",
     "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
@@ -847,10 +851,11 @@
     1850
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 1,
-   "luokkia": 1,
+   "vin": 2,
+   "luokkia": 2,
    "luokat": [
-    "1: 6,000 lb or less (2,722 kg or less)"
+    "1: 6,000 lb or less (2,722 kg or less)",
+    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
    ],
    "epaAjopaino": {
     "lo": 1225,
@@ -930,8 +935,8 @@
     2350
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 2,
-   "luokkia": 2,
+   "vin": 3,
+   "luokkia": 3,
    "luokat": [
     "1: 6,000 lb or less (2,722 kg or less)"
    ],
@@ -1033,8 +1038,8 @@
     1950
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 3,
-   "luokkia": 2,
+   "vin": 4,
+   "luokkia": 3,
    "luokat": [
     "1: 6,000 lb or less (2,722 kg or less)"
    ],
@@ -1092,10 +1097,12 @@
     2450,
     2650
    ],
-   "tila": "ei-vahvistettu",
-   "vin": 0,
-   "luokkia": 0,
-   "luokat": [],
+   "tila": "vahvistettu-luokka",
+   "vin": 1,
+   "luokkia": 1,
+   "luokat": [
+    "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+   ],
    "epaAjopaino": {
     "lo": 2018,
     "hi": 2245
@@ -1155,8 +1162,8 @@
     2860
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 192,
-   "luokkia": 192,
+   "vin": 191,
+   "luokkia": 191,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
@@ -1178,11 +1185,11 @@
     2950
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 5,
-   "luokkia": 5,
+   "vin": 6,
+   "luokkia": 6,
    "luokat": [
-    "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
-    "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
+    "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
+    "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
    ],
    "epaAjopaino": {
     "lo": 1905,
@@ -1194,13 +1201,13 @@
    "avain": "TOYOTA|SEQUOIA",
    "vanha": [
     3200,
-    3450
+    3275
    ],
    "uusi": [
     3200,
     3275
    ],
-   "tila": "rajattu",
+   "tila": "vahvistettu-luokka",
    "vin": 3,
    "luokkia": 3,
    "luokat": [
@@ -1267,10 +1274,11 @@
     2090,
     2220
    ],
-   "tila": "ristiriita-ei-muutettu",
-   "vin": 1,
-   "luokkia": 1,
+   "tila": "vahvistettu-luokka",
+   "vin": 4,
+   "luokkia": 4,
    "luokat": [
+    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)",
     "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
    ],
    "epaAjopaino": {
@@ -1313,8 +1321,8 @@
     2800
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 8,
-   "luokkia": 8,
+   "vin": 7,
+   "luokkia": 7,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
@@ -1336,8 +1344,8 @@
     2180
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 20,
-   "luokkia": 20,
+   "vin": 21,
+   "luokkia": 21,
    "luokat": [
     "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
    ],
@@ -1403,8 +1411,8 @@
     2220
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 12,
-   "luokkia": 12,
+   "vin": 13,
+   "luokkia": 13,
    "luokat": [
     "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
    ],
@@ -1469,8 +1477,8 @@
     3490
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 3,
-   "luokkia": 3,
+   "vin": 4,
+   "luokkia": 4,
    "luokat": [
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
    ],
@@ -1491,8 +1499,8 @@
     3540
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 12,
-   "luokkia": 12,
+   "vin": 11,
+   "luokkia": 11,
    "luokat": [
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
    ],
@@ -1513,8 +1521,8 @@
     3050
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 4,
-   "luokkia": 4,
+   "vin": 6,
+   "luokkia": 6,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
    ],
@@ -1580,8 +1588,8 @@
     3540
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 1,
-   "luokkia": 1,
+   "vin": 2,
+   "luokkia": 2,
    "luokat": [
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
    ],
@@ -1611,14 +1619,14 @@
   {
    "avain": "GMC|ACADIA",
    "vanha": [
-    2600,
+    2722,
     2750
    ],
    "uusi": [
     2722,
     2750
    ],
-   "tila": "rajattu",
+   "tila": "vahvistettu-luokka",
    "vin": 6,
    "luokkia": 6,
    "luokat": [
@@ -1664,8 +1672,8 @@
     2220
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 13,
-   "luokkia": 13,
+   "vin": 14,
+   "luokkia": 14,
    "luokat": [
     "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
    ],
@@ -1723,8 +1731,8 @@
     2130
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 1,
-   "luokkia": 1,
+   "vin": 2,
+   "luokkia": 2,
    "luokat": [
     "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
    ],
@@ -1742,11 +1750,11 @@
     2630
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 8,
-   "luokkia": 8,
+   "vin": 11,
+   "luokkia": 11,
    "luokat": [
-    "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
-    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)",
+    "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
    ],
    "epaAjopaino": {
     "lo": 1792,
@@ -1765,8 +1773,8 @@
     2800
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 19,
-   "luokkia": 19,
+   "vin": 20,
+   "luokkia": 20,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
    ],
@@ -1787,11 +1795,11 @@
     2800
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 11,
-   "luokkia": 11,
+   "vin": 10,
+   "luokkia": 10,
    "luokat": [
-    "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
-    "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+    "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+    "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
    ],
    "epaAjopaino": null,
    "epa": null
@@ -1807,8 +1815,8 @@
     2840
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 23,
-   "luokkia": 23,
+   "vin": 43,
+   "luokkia": 43,
    "luokat": [
     "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)"
@@ -1917,12 +1925,12 @@
     2720
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 12,
-   "luokkia": 12,
+   "vin": 11,
+   "luokkia": 11,
    "luokat": [
-    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)",
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
-    "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)"
+    "1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
    ],
    "epaAjopaino": {
     "lo": 1678,
@@ -2006,8 +2014,8 @@
     3200
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 7,
-   "luokkia": 7,
+   "vin": 8,
+   "luokkia": 8,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
@@ -2026,8 +2034,8 @@
     3200
    ],
    "tila": "vahvistettu-luokka",
-   "vin": 7,
-   "luokkia": 7,
+   "vin": 8,
+   "luokkia": 8,
    "luokat": [
     "2E: 6,001 - 7,000 lb (2,722 - 3,175 kg)",
     "2F: 7,001 - 8,000 lb (3,175 - 3,629 kg)"
@@ -2139,18 +2147,19 @@
     2100,
     2400
    ],
-   "tila": "ei-vahvistettu",
-   "vin": 0,
-   "luokkia": 0,
-   "luokat": [],
+   "tila": "ristiriita-ei-muutettu",
+   "vin": 1,
+   "luokkia": 1,
+   "luokat": [
+    "1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)"
+   ],
    "epaAjopaino": null,
    "epa": null
   }
  ],
  "yhteenveto": {
-  "vahvistettu-luokka": 81,
-  "ei-vahvistettu": 13,
-  "rajattu": 2,
+  "vahvistettu-luokka": 86,
+  "ei-vahvistettu": 10,
   "ristiriita-ei-muutettu": 3,
   "epaRistiriita": 1
  }
