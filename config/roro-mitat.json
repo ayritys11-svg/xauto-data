@@ -1,6 +1,6 @@
 {
- "_ohje": "Valmistajan ulkomitat (metreinä) RoRo-tilavuuteen: cbm = pituus x leveys x korkeus (suorakulmainen laatikko, leveys ilman peilejä). Käyttö scripts/roro.mjs roroMitat(). Ohjaamo reg/ext/crew/van, lava short (alle 7,5 ft) / long (8 ft; vanit: lyhyt/pitkä akseliväli), drw = paripyörät. Jos ohjaamo tai lava ei selviä, käytetään suurinta vaihtoehtoa (varovainen suunta, katteen suojaus). Lähteiden etusijajärjestys: MarketCheck-mitat > NHTSA vPIC -mitat (OverallLengthIN ym., jos vastauksessa) > tämä taulukko > luokan arvio (merkitty arvioksi).",
- "lahde": "Patrik (valmistajan julkaisemat mitat), 15.12.2026: Ford Super Duty 2017-2026, RAM HD 2019-2026, Chevrolet/GMC HD 2020-2026, high roof -vanit. Pituus x leveys (ilman peilejä) x korkeus metreinä, laivayhtiöiden CBM-tapa (4WD-korkeus). Claude ei ole itse tarkistanut lukuja valmistajan sivuilta; tuumaluvut ja metrit on ristiintarkistettu keskenään (ristiriitoja ei löytynyt). RAM 4500 -rivit ovat edelleen arvioita.",
+ "_ohje": "Valmistajan ulkomitat (metreinä) RoRo-tilavuuteen: cbm = pituus x leveys x korkeus (suorakulmainen laatikko, leveys ilman peilejä). Käyttö scripts/roro.mjs roroMitat(). Ohjaamo reg/ext/crew/van, lava short (alle 7,5 ft) / long (8 ft; vanit: lyhyt/pitkä akseliväli), drw = paripyörät. Alustamalleilla (RAM 4500 Chassis Cab) lava = ohjaamo-akseliväli (CA): short 60\", long 84\", xl 108\"-120\". Jos ohjaamo tai lava ei selviä, käytetään suurinta vaihtoehtoa (varovainen suunta, katteen suojaus). Lähteiden etusijajärjestys: MarketCheck-mitat > NHTSA vPIC -mitat (OverallLengthIN ym., jos vastauksessa) > tämä taulukko > luokan arvio (merkitty arvioksi).",
+ "lahde": "Patrik (valmistajan julkaisemat mitat), 15.12.2026: Ford Super Duty 2017-2026, RAM HD 2019-2026, Chevrolet/GMC HD 2020-2026, high roof -vanit. Pituus x leveys (ilman peilejä) x korkeus metreinä, laivayhtiöiden CBM-tapa (4WD-korkeus). Claude ei ole itse tarkistanut lukuja valmistajan sivuilta; tuumaluvut ja metrit on ristiintarkistettu keskenään (ristiriitoja ei löytynyt). RAM 4500 Chassis Cab -rivit: Patrikin antamat valmistajan mitat 16.12.2026 (korvasivat aiemmat arviot); koko taulukko on nyt Patrikin vahvistama.",
  "tarkistettu": true,
  "huom": "Luvut ovat Patrikin antamia valmistajan mittoja. Rivit ilman omaa huom-kenttää kuuluvat siihen. Jos valmistaja päivittää mitat, korvaa rivi ja pidä cbm = L x W x H (engine-test tarkistaa).",
  "rivit": [
@@ -830,6 +830,60 @@
    "cbm": 33.8
   },
   {
+   "id": "ram4500-reg-short-drw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "4500"
+   ],
+   "ohjaamo": "reg",
+   "lava": "short",
+   "drw": true,
+   "pituusM": 5.97,
+   "leveysM": 2.45,
+   "korkeusM": 2.06,
+   "huom": "Regular Cab, lyhyt (60\" CA); Patrikin antama 16.12.2026 (valmistajan mitat RAM 4500 Chassis Cab; leveys 2,45 m paripyörillä / 2,13 m alusta, korkeus 2,06 m 4WD; Claude ei tarkistanut valmistajalta)",
+   "cbm": 30.1
+  },
+  {
+   "id": "ram4500-reg-long-drw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "4500"
+   ],
+   "ohjaamo": "reg",
+   "lava": "long",
+   "drw": true,
+   "pituusM": 6.58,
+   "leveysM": 2.45,
+   "korkeusM": 2.06,
+   "huom": "Regular Cab, keskipitkä (84\" CA); Patrikin antama 16.12.2026 (valmistajan mitat RAM 4500 Chassis Cab; leveys 2,45 m paripyörillä / 2,13 m alusta, korkeus 2,06 m 4WD; Claude ei tarkistanut valmistajalta)",
+   "cbm": 33.2
+  },
+  {
+   "id": "ram4500-reg-xl-drw",
+   "merkit": [
+    "RAM",
+    "DODGE"
+   ],
+   "mallit": [
+    "4500"
+   ],
+   "ohjaamo": "reg",
+   "lava": "xl",
+   "drw": true,
+   "pituusM": 7.5,
+   "leveysM": 2.45,
+   "korkeusM": 2.06,
+   "huom": "Regular Cab, pitkä (108\"–120\" CA); Patrikin antama 16.12.2026 (valmistajan mitat RAM 4500 Chassis Cab; leveys 2,45 m paripyörillä / 2,13 m alusta, korkeus 2,06 m 4WD; Claude ei tarkistanut valmistajalta)",
+   "cbm": 37.9
+  },
+  {
    "id": "ram4500-crew-short-drw",
    "merkit": [
     "RAM",
@@ -841,12 +895,11 @@
    "ohjaamo": "crew",
    "lava": "short",
    "drw": true,
-   "pituusM": 6.6,
+   "pituusM": 6.71,
    "leveysM": 2.45,
-   "korkeusM": 2.2,
-   "akselivaliM": 4.4,
-   "huom": "yleisalusta (chassis cab), kori vaihtelee; EI Patrikin 15.12. luettelossa, arvio",
-   "cbm": 35.6
+   "korkeusM": 2.06,
+   "huom": "Crew Cab (60\" CA); Patrikin antama 16.12.2026 (valmistajan mitat RAM 4500 Chassis Cab; leveys 2,45 m paripyörillä / 2,13 m alusta, korkeus 2,06 m 4WD; Claude ei tarkistanut valmistajalta)",
+   "cbm": 33.9
   },
   {
    "id": "ram4500-crew-long-drw",
@@ -860,12 +913,11 @@
    "ohjaamo": "crew",
    "lava": "long",
    "drw": true,
-   "pituusM": 7.1,
+   "pituusM": 7.32,
    "leveysM": 2.45,
-   "korkeusM": 2.2,
-   "akselivaliM": 4.7,
-   "huom": "yleisalusta (chassis cab), kori vaihtelee; EI Patrikin 15.12. luettelossa, arvio",
-   "cbm": 38.3
+   "korkeusM": 2.06,
+   "huom": "Crew Cab, pitkä (84\" CA); Patrikin antama 16.12.2026 (valmistajan mitat RAM 4500 Chassis Cab; leveys 2,45 m paripyörillä / 2,13 m alusta, korkeus 2,06 m 4WD; Claude ei tarkistanut valmistajalta)",
+   "cbm": 36.9
   }
  ]
 }

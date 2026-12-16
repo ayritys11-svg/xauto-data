@@ -671,6 +671,13 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   const TT = (o) => rT({ K: K.konttiMax, VF: {}, TBL: TB, ...o });
   const dr = TT({ make: "FORD", model: "F-350 Super Duty", trim: "Lariat Crew Cab 8 ft dually", VF: { pickup: true, cab: "crew", bed_length_mm: 2440 } });
   if (!dr || dr.dimSrc !== "valmistaja" || dr.cbm !== TB.rivit.find((x) => x.id === "f350-crew-long-drw").cbm) fail("F-350 DRW Crew 8 ft: taulukon rivi", dr);
+  // RAM 4500 Chassis Cab (Patrikin antamat mitat 16.12.2026): ei arvioita, CA 60/84/108" valitsee rivin, tuntematon = suurin
+  const r45 = TB.rivit.filter((x) => x.mallit.includes("4500"));
+  if (r45.length !== 5 || r45.some((x) => /arvio/i.test(x.huom || "") || x.leveysM !== 2.45 || x.korkeusM !== 2.06 || !x.drw) || /edelleen arvio/i.test(TB.lahde) || TB.tarkistettu !== true) fail("roro-mitat.json: RAM 4500 Patrikin mitat", r45);
+  for (const [t, id] of [["Tradesman Regular Cab 60\" CA", "ram4500-reg-short-drw"], ["SLT Regular Cab 84 CA", "ram4500-reg-long-drw"], ["Regular Cab 108\" CA", "ram4500-reg-xl-drw"], ["Crew Cab 60\" CA", "ram4500-crew-short-drw"], ["Laramie Crew Cab 84 inch cab to axle", "ram4500-crew-long-drw"], ["Chassis Cab", "ram4500-reg-xl-drw"]]) {
+    const q = TT({ make: "RAM", model: "4500", trim: t, U: ("RAM 4500 " + t).toUpperCase() });
+    if (!q || q.dimSrc !== "valmistaja" || q.cbm !== TB.rivit.find((x) => x.id === id).cbm) fail("RAM 4500 " + t + " -> " + id, q);
+  }
   const unk = TT({ make: "FORD", model: "F-350 Super Duty", text: "dually" });
   if (!unk || unk.cbm < dr.cbm - 0.01) fail("tuntematon ohjaamo/lava: suurin vaihtoehto", [unk, dr]);
   const hs = TT({ make: "FORD", model: "Transit", text: "high roof" });
