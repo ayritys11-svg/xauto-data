@@ -35,7 +35,10 @@ jobs:
   # työnkulkuja tai laskentakoodia, mutta ei yhtään karttaan vaikuttavaa tiedostoa (jarjestelmakartta.html, CLAUDE.md, KARTTA.md),
   # tarkistus menee punaiseksi. Ohitus: kirjoita PR:n kuvaukseen "kartta-ei-muutosta" (esim. puhdas korjaus ilman uutta sääntöä).
   # Sivun haara 7 lukee CLAUDE.md:n, työnkulut ja config-tiedostot itse, joten sääntö riittää kirjata CLAUDE.md:hen.
+  # Dependabot (16.12.2026): päivittää vain työnkulkujen toimintoversioita (esim. actions/checkout), ei laskentaa eikä asetuksia,
+  # joten tarkistus ohitetaan, kun PR:n tekijä on dependabot[bot]. Ohitettu työ lasketaan GitHubissa läpäistyksi; engine-test ajetaan aina.
   kartta-tarkistus:
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
