@@ -1,12 +1,14 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.08 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.07** (5a02aa0).
+Päivitetty: 16.12.2026 klo 10.09 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.09** (b485c68).
 
 ## 15 tuoreinta committia
-- 16.12.2026 klo 10.07 5a02aa0 Yhdistä main
+- 16.12.2026 klo 10.09 b485c68 Merge pull request #78 from ayritys11-svg/claude/audit-laajennus-codeql
+- 16.12.2026 klo 10.08 5e8364b Yhdistä main ja luo tilannekuva uudelleen
+- 16.12.2026 klo 10.07 6af4526 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.05 5ec19e4 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 10.05 e3644bd Tilannekuvaan Tuomioistuin-raportti (Issue #44) ja viimeisimmät ajot
+- 16.12.2026 klo 10.04 108d1db Laajenna audit-botti (datan laatu, järjestelmä, kaikki ideat) ja kytke CodeQL + Dependabot
 - 16.12.2026 klo 10.02 28206b7 Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta
 - 16.12.2026 klo 10.02 442b812 Yhdistä main
 - 16.12.2026 klo 10.00 3562e31 Yhdistä main tilan säilymisen haaraan
@@ -17,8 +19,6 @@ Viimeisin commit: **16.12.2026 klo 10.07** (5a02aa0).
 - 16.12.2026 klo 9.57 980498e Säilytä avattu ilmoitus, listan sivu, suodattimet ja vierityskohta päivityksessä
 - 16.12.2026 klo 9.56 c0aedbd Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 9.54 f715b94 Merge pull request #75 from ayritys11-svg/tilannekuva-tilanne-md
-- 16.12.2026 klo 9.53 5e42e97 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 9.52 0ef370f Tilannekuva: 30 s meta refresh ja TILANNE.md
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -31,35 +31,6 @@ Viimeisin commit: **16.12.2026 klo 10.07** (5a02aa0).
 ## Taulukot
 - Kokonaismassataulukko (config/kokonaismassa.json): 106 riviä; vahvistettu-luokka 85, vahvistettu-patrik 21
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
-
-## 24/7 Tuomioistuin-raportti (Issue #44)
-Raportti päivitetty: 16.12.2026 klo 08.02. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
-- 0 kriittistä · 12 varoitusta · 5 510 autoa sivulla
-- A. Sivusto, nopeus ja mobiili: 4 varoitusta
-- B. Autokannan poikkeamavahti: 6 varoitusta
-- C. Viranomais- ja lähdevahti: 2 varoitusta
-- D. Hakukoneet, luottamus ja laki: kunnossa
-Korjattavat:
-- [VAROITUS] A Autot: sivulta ei löytynyt xauto-data-latausta
-- [VAROITUS] A jsDelivr @julkaisu jäljessä 2/10 tiedostossa (purku: julkaise.yml)
-- [VAROITUS] A Mobiili julkaistu sivu: suorituskyky 38/100, SEO 69, saavutettavuus 97, käytännöt 77 · LCP 9.9 s, CLS 0.46
-- [VAROITUS] A Mobiili esikatselu (main): suorituskyky 29/100, SEO 69, saavutettavuus 97, käytännöt 77 · LCP 12.2 s, CLS 0.411
-- [VAROITUS] B 8 autolla loppuhinta / ostohinta poikkeava (< 1.1 tai > 4)
-- [VAROITUS] B 33 autolla verotusarvon alaraja yli 2.5 × ostohinta (todennäköinen väärä verrokki tai malli)
-- [VAROITUS] B 2 autolla säästö yli 35 % (liian hyvää ollakseen totta? tarkista vertailuhinta)
-- [VAROITUS] B 15 autolta puuttuu pääkuva
-
-## Viimeisimmät ajot
-- 16.12.2026 klo 10.03 pages build and deployment: onnistui (48 s)
-- 16.12.2026 klo 10.02 jsDelivr @main -päivitys: onnistui (42 s)
-- 16.12.2026 klo 10.02 Autoilmoitukset: pending (1 s)
-- 16.12.2026 klo 10.02 Tilannekuva: onnistui (30 s)
-- 16.12.2026 klo 10.02 Julkaise sivustolle: onnistui (1 min 0 s)
-- 16.12.2026 klo 10.02 pages build and deployment: peruttu (34 s)
-- 16.12.2026 klo 10.02 PR-testit: onnistui (20 s)
-- 16.12.2026 klo 10.01 pages build and deployment: onnistui (53 s)
-- 16.12.2026 klo 10.00 Hintavahti: onnistui (28 s)
-- 16.12.2026 klo 10.00 Kuvien rajaus: pending (1 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.

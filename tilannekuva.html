@@ -13,15 +13,13 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 6px;padding-top
 .meta{color:#555;font-size:13px;margin-bottom:12px}.toc a{margin-right:10px;white-space:nowrap}
 pre{white-space:pre-wrap;word-wrap:break-word;background:#f5f5f5;border:1px solid #ddd;border-radius:6px;padding:10px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:0}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}
-td.huono{color:#b00020;font-weight:600}td.sha{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}.src{font-size:12px;color:#666;margin-bottom:4px}
+td.sha{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}.src{font-size:12px;color:#666;margin-bottom:4px}
 </style>
 </head>
 <body>
 <h1>Xauto-data tilannekuva</h1>
-<div class="meta">Tilanne: viimeisin commit 16.12.2026 klo 10.07 (Suomen aika). Sivu on rakennettu valmiiksi, selain lataa sen uudelleen 30 sekunnin välein, ja sisältö päivittyy kun .md-tiedostot, asetukset tai tämä skripti muuttuvat mainissa. Repo: <a href="https://github.com/ayritys11-svg/xauto-data">github.com/ayritys11-svg/xauto-data</a></div>
+<div class="meta">Tilanne: viimeisin commit 16.12.2026 klo 10.09 (Suomen aika). Sivu on rakennettu valmiiksi, selain lataa sen uudelleen 30 sekunnin välein, ja sisältö päivittyy kun .md-tiedostot, asetukset tai tämä skripti muuttuvat mainissa. Repo: <a href="https://github.com/ayritys11-svg/xauto-data">github.com/ayritys11-svg/xauto-data</a></div>
 <div class="toc">
-<a href="#tuomioistuin">Tuomioistuin-raportti</a>
-<a href="#ajot">Viimeisimmät ajot</a>
 <a href="#commits">Commitit</a>
 <a href="#f-CLAUDE-md">CLAUDE.md</a>
 <a href="#f-KARTTA-md">KARTTA.md</a>
@@ -31,266 +29,15 @@ td.huono{color:#b00020;font-weight:600}td.sha{font-family:ui-monospace,Menlo,Con
 <a href="#f-config-rates-json">config/rates.json</a>
 <a href="#f-data-report-config-json">data/report-config.json</a>
 </div>
-<section id="tuomioistuin">
-<h2>24/7 Tuomioistuin-raportti (Issue #44)</h2>
-<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/issues/44">Issue #44</a> (open), päivitetty 16.12.2026 klo 9.39, 0 kommenttia. Vedos haettu 16.12.2026 klo 10.03 (Suomen aika).</div>
-<pre># AutoVelo 24/7 Tuomioistuin &amp; Tilanneraportti
-
-Päivitetty **16.12.2026 klo 08.02** (Suomen aikaa) · ajo nro 13 · main @a3d8b82 · ajot 07:30, 14:30, 21:30 · [ajon loki](https://github.com/ayritys11-svg/xauto-data/actions/runs/49731306111)
-
-&gt; Botti vain lukee ja raportoi. Se ei muuta koodia, dataa, asetuksia eikä sivustoa. Ideaan vastaat rastimalla ruudun &quot;Kyllä&quot; tai &quot;Ei&quot; (tai sanot Claudelle &quot;kyllä S-05&quot;). Toteutus tehdään vasta, kun pyydät Claudea.
-
-## Tilanne yhdellä silmäyksellä
-
-**0 kriittistä · 12 varoitusta** · 5 510 autoa sivulla
-
-- **A. Sivusto, nopeus ja mobiili:** 4 varoitusta
-- **B. Autokannan poikkeamavahti:** 6 varoitusta
-- **C. Viranomais- ja lähdevahti:** 2 varoitusta
-- **D. Hakukoneet, luottamus ja laki:** kunnossa
-
-## Muuttui edellisestä ajosta
-
-Ei muutoksia edelliseen ajoon.
-
-## Korjattavat nyt (kriittiset ensin)
-
-- [VAROITUS] **A** Autot: sivulta ei löytynyt xauto-data-latausta
-- [VAROITUS] **A** jsDelivr @julkaisu jäljessä 2/10 tiedostossa (purku: julkaise.yml)
-  - listings.js: CDN:n @julkaisu-kopio eri kuin GitHubin julkaisu (age 33396 s)
-  - listings.css: CDN:n @julkaisu-kopio eri kuin GitHubin julkaisu (age 33061 s)
-  - listings.js: cache-control &quot;public, max-age=604800, s-maxage=43200&quot;, age 33396 s, x-cache MISS, MISS
-  - listings.css: cache-control &quot;public, max-age=604800, s-maxage=43200&quot;, age 33061 s, x-cache HIT, MISS
-- [VAROITUS] **A** Mobiili julkaistu sivu: suorituskyky 38/100, SEO 69, saavutettavuus 97, käytännöt 77 · LCP 9.9 s, CLS 0.46
-  - Mittarit: First Contentful Paint: 2.3 s · Largest Contentful Paint: 9.9 s · Total Blocking Time: 440 ms · Speed Index: 4.9 s · Initial server response time was short: Root document took 40 ms
-  - Säästö 450 ms: Reduce unused CSS (delicious-phantom-amphisbaena.wpcomstaging.com/_static/ 84 kt, cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@julkaisu/listings.css 19 kt)
-  - Sivun koko yhteensä 4804 kt. Raskaimmat: raw.githubusercontent.com/ayritys11-svg/xauto-data/main/data/listings.json 1127 kt, i.ebayimg.com/images/g/bVYAAeSwMtBqLhyc/s-l1600.jpg 550 kt, i.ebayimg.com/images/g/GPwAAeSwqV1qLhyz/s-l1600.jpg 465 kt, i.ebayimg.com/images/g/PNsAAeSw2hxqLhyS/s-l1600.jpg 450 kt, i.ebayimg.com/images/g/4x8AAeSwL6tq4Uq0/s-l1600.jpg 214 kt, retail.photos.vin/1G1YB2D40R5100744-1.jpg 167 kt
-  - JavaScriptin suoritus: cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@julkaisu/listings.js 2009 ms, delicious-phantom-amphisbaena.wpcomstaging.com/ 676 ms, Unattributable 358 ms, s0.wp.com/_static/ 95 ms, delicious-phantom-amphisbaena.wpcomstaging.com/wp-includes/js/jquery/jquery.min.js 75 ms
-  - Pääsäie: Script Evaluation 2092 ms, Other 634 ms, Style &amp; Layout 324 ms, Garbage Collection 167 ms
-  - Hitaimmat pyynnöt (valmistuu ms): widgets.wp.com/languages/fi-v1.1.json 3886 (1 kt), widgets.wp.com/likes/style.css 3841 (2 kt), widgets.wp.com/likes/index.html 3782 (1 kt), raw.githubusercontent.com/ayritys11-svg/xauto-data/main/data/x/SALLDHMV7BA309571.json 3762 (3 kt), data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='non 3705 (0 kt), data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='non 3696 (0 kt)
-  - Pyyntöjä 84, joista kolmannen osapuolen: 30
-- [VAROITUS] **A** Mobiili esikatselu (main): suorituskyky 29/100, SEO 69, saavutettavuus 97, käytännöt 77 · LCP 12.2 s, CLS 0.411
-- [VAROITUS] **B** 8 autolla loppuhinta / ostohinta poikkeava (&lt; 1.1 tai &gt; 4)
-  - 2019 Infiniti Q50 LUXE~$40K+ NEW! AWESOME PROJECT! - AWD - LEATHER + MORE! (JN1EV7AR5KM554811): 2 200 $ → 16 300 € (×6.9)
-  - 1983 Chevrolet C/K Pickup 1500 K10 (1G8EK18H1DF159414): 1 900 $ → 10 800 € (×5.3)
-  - 1993 Dodge D-Series D200 (1B7JE26Y9PS118707): 2 050 $ → 10 700 € (×4.9)
-  - 2016 Dodge Journey Crossroad Sport Utility 4D (3C4PDCGG9GT112400): 3 995 $ → 19 400 € (×4.5)
-  - 2001 Chevrolet Silverado 1500 Short Bed (2GCEC19W311268914): 2 995 $ → 13 700 € (×4.3)
-- [VAROITUS] **B** 33 autolla verotusarvon alaraja yli 2.5 × ostohinta (todennäköinen väärä verrokki tai malli)
-  - 2019 Infiniti Q50 LUXE~$40K+ NEW! AWESOME PROJECT! - AWD - LEATHER + MORE! (JN1EV7AR5KM554811): ostohinta 2 361 €, verotusarvo 10 280–17 430 € (×4.4), Suomen vertailuhinta – €
-  - 2020 BMW X5 (5UXCR4C0XL9B89392): ostohinta 24 579 €, verotusarvo 88 490–121 830 € (×3.6), Suomen vertailuhinta 103 800 €
-  - 2023 Dodge Challenger SXT (2C3CDZAGXPH601976): ostohinta 12 745 €, verotusarvo 44 320–58 820 € (×3.5), Suomen vertailuhinta – €
-  - 2020 BMW X5 sDrive40i Sport Utility 4D (5UXCR4C02LLE30364): ostohinta 22 523 €, verotusarvo 77 500–106 690 € (×3.4), Suomen vertailuhinta 90 900 €
-  - 2024 Toyota Land Cruiser 1958 Sport Utility 4D (JTEABFAJ2RK015234): ostohinta 32 178 €, verotusarvo 106 510–141 340 € (×3.3), Suomen vertailuhinta 122 700 €
-- [VAROITUS] **B** 2 autolla säästö yli 35 % (liian hyvää ollakseen totta? tarkista vertailuhinta)
-  - 2023 Tesla Model 3 RWD (5YJ3E1EA1PF455067): säästö 38.8 % (12 000 €)
-  - 2022 Tesla Model 3 RWD (5YJ3E1EA4NF289494): säästö 36.4 % (10 100 €)
-- [VAROITUS] **B** 15 autolta puuttuu pääkuva
-  - 2019 Dodge Challenger R/T Plus (2C3CDZBT7KH571243)
-  - 2024 Ford Mustang EcoBoost (1FA6P8TH6R5118100)
-  - 2020 Jeep Cherokee Limited (1C4PJMDX9LD567170)
-  - 2019 Jeep Cherokee Latitude (1C4PJLCB4KD474409)
-  - 2022 Ford Explorer TIMBERLINE (1FMSK8JHXNGB68048)
-- [VAROITUS] **B** Julkaisusyyt: halvempi 91, max +15 % 418, harvinainen &lt; 2 000 kpl 4 931, ei Suomen vertailuhintaa 70. Rajalla: 80 autoa 13–15 % kalliimpia, 3 autoa 1 900–1 999 kpl. 89.5 % pääsee sivulle pelkän harvinaisuuden perusteella: hintaehto ei käytännössä suodata
-- [VAROITUS] **B** Myyjän kuvaus 12.6 %, varusteet 88.1 %, turvallisuusvarusteet 97.5 % autoista
-- [VAROITUS] **C** EU-verrokit: eBay.de 17 mallivuodella, Wayke.se 0 osumaa / 0 yritystä (Wayke ei tuota hintoja, ks. CLAUDE.md 3c)
-- [VAROITUS] **C** EPA fueleconomy.gov: 503 (444 ms)
-
-## Sokeat pisteet: 2 ideaa tälle kerralle
-
-Botti nostaa joka ajolla enintään 3 ideaa (tärkeimmät ja tähän tilanteeseen liittyvät ensin, sama idea uudelleen aikaisintaan 7 pv päästä). Mitään ei toteuteta ilman lupaasi.
-
-- **S-13 Kävijäanalytiikka ja tarjouspyyntöjen mittaus** (työmäärä: pieni (Jetpack Stats on jo WP:ssä))  
-  Miksi: Ilman mittausta ei tiedetä, mikä sivu tai auto tuo tarjouspyynnöt.  
-  Hyöty: Päätökset dataan, ei arvauksiin
-  - [x] Kyllä, tee tämä (S-13)
-  - [ ] Ei kiitos (S-13)
-- **S-19 Kuvien alt-tekstit** (työmäärä: pieni)  
-  Miksi: Saavutettavuusdirektiivi ja Googlen kuvahaku.  
-  Hyöty: SEO + saavutettavuus
-  - [x] Kyllä, tee tämä (S-19)
-  - [ ] Ei kiitos (S-19)
-
-**Päätöksesi:**
-- S-15 Kuvien optimointi ja lazy-load: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-16 Varausmaksu (esim. 200 €) Stripellä auton pitämiseksi: hylätty, ei ehdoteta uudelleen
-- S-17 UKK-sivu + FAQ-merkintä Googleen: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-18 'Hinta tarkistettu' -leima ja ilmoituksen ikä näkyviin: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-20 Google-yritysprofiili: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-14 Epäonnistuneiden automaattiajojen hälytys puhelimeen: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-02 Rahoituslaskurin 0 % -korko-oletus lainmukaiseksi: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-04 Poikkeavien verotusarvojen karanteeni ennen julkaisua: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-05 Julkaisusäännön harvinaisuusehto liian löysä: hylätty, ei ehdoteta uudelleen
-- S-07 Laskeutumissivut Google-hauille: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-08 Hintavahti sähköpostilla ('ilmoita kun F-150 alle 40 000 €'): KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-09 Meta-kuvaukset ja Open Graph -kuvat kaikille sivuille: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-10 Autokohtaiset jaettavat osoitteet + schema.org Vehicle -merkintä: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-11 'Näin tuonti etenee' -aikajana ja toimitusaika: KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-- S-12 Toteutuneet tuonnit -tarinat ('säästi 11 400 €'): KYLLÄ → sano Claudelle &quot;tee hyväksytyt ideat&quot;
-
-## Kaikki tarkistukset
-
-&lt;details&gt;&lt;summary&gt;A. Sivusto, nopeus ja mobiili (17)&lt;/summary&gt;
-
-- [OK] Etusivu: HTML 1320 ms, 164 kt
-- [OK] Etusivu: VELO-lataaja käyttää julkaisuhaaraa (esikatselu ?esikatselu → main)
-- [OK] Autot: HTML 649 ms, 130 kt
-- [OK] Autot: VELO-lataaja käyttää julkaisuhaaraa (esikatselu ?esikatselu → main)
-- [VAROITUS] Autot: sivulta ei löytynyt xauto-data-latausta
-- [OK] Autoverolaskuri: HTML 565 ms, 130 kt
-- [OK] Autoverolaskuri: VELO-lataaja käyttää julkaisuhaaraa (esikatselu ?esikatselu → main)
-- [OK] Autoverolaskuri: lataa tiedostot julkaisuhaarasta
-- [OK] 0 kuvaa tarkistettu, kaikki latautuvat
-- [OK] 14 sisäistä linkkiä tarkistettu, kaikki toimivat
-- [VAROITUS] jsDelivr @julkaisu jäljessä 2/10 tiedostossa (purku: julkaise.yml)
-  - listings.js: CDN:n @julkaisu-kopio eri kuin GitHubin julkaisu (age 33396 s)
-  - listings.css: CDN:n @julkaisu-kopio eri kuin GitHubin julkaisu (age 33061 s)
-  - listings.js: cache-control &quot;public, max-age=604800, s-maxage=43200&quot;, age 33396 s, x-cache MISS, MISS
-  - listings.css: cache-control &quot;public, max-age=604800, s-maxage=43200&quot;, age 33061 s, x-cache HIT, MISS
-- [INFO] 1 sivun tiedostoa odottaa julkaisua (julkaisu 0 pv vanha). Esikatselu: lisää osoitteeseen ?esikatselu. Julkaisu: Actions → Julkaise sivustolle
-  - config/kokonaismassa.json
-- [VAROITUS] Mobiili julkaistu sivu: suorituskyky 38/100, SEO 69, saavutettavuus 97, käytännöt 77 · LCP 9.9 s, CLS 0.46
-  - Mittarit: First Contentful Paint: 2.3 s · Largest Contentful Paint: 9.9 s · Total Blocking Time: 440 ms · Speed Index: 4.9 s · Initial server response time was short: Root document took 40 ms
-  - Säästö 450 ms: Reduce unused CSS (delicious-phantom-amphisbaena.wpcomstaging.com/_static/ 84 kt, cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@julkaisu/listings.css 19 kt)
-  - Sivun koko yhteensä 4804 kt. Raskaimmat: raw.githubusercontent.com/ayritys11-svg/xauto-data/main/data/listings.json 1127 kt, i.ebayimg.com/images/g/bVYAAeSwMtBqLhyc/s-l1600.jpg 550 kt, i.ebayimg.com/images/g/GPwAAeSwqV1qLhyz/s-l1600.jpg 465 kt, i.ebayimg.com/images/g/PNsAAeSw2hxqLhyS/s-l1600.jpg 450 kt, i.ebayimg.com/images/g/4x8AAeSwL6tq4Uq0/s-l1600.jpg 214 kt, retail.photos.vin/1G1YB2D40R5100744-1.jpg 167 kt
-  - JavaScriptin suoritus: cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@julkaisu/listings.js 2009 ms, delicious-phantom-amphisbaena.wpcomstaging.com/ 676 ms, Unattributable 358 ms, s0.wp.com/_static/ 95 ms, delicious-phantom-amphisbaena.wpcomstaging.com/wp-includes/js/jquery/jquery.min.js 75 ms
-  - Pääsäie: Script Evaluation 2092 ms, Other 634 ms, Style &amp; Layout 324 ms, Garbage Collection 167 ms
-  - Hitaimmat pyynnöt (valmistuu ms): widgets.wp.com/languages/fi-v1.1.json 3886 (1 kt), widgets.wp.com/likes/style.css 3841 (2 kt), widgets.wp.com/likes/index.html 3782 (1 kt), raw.githubusercontent.com/ayritys11-svg/xauto-data/main/data/x/SALLDHMV7BA309571.json 3762 (3 kt), data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='non 3705 (0 kt), data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='non 3696 (0 kt)
-  - Pyyntöjä 84, joista kolmannen osapuolen: 30
-- [VAROITUS] Mobiili esikatselu (main): suorituskyky 29/100, SEO 69, saavutettavuus 97, käytännöt 77 · LCP 12.2 s, CLS 0.411
-- [OK] Etusivu puhelimella: 12 korttia, sisältö 1.8 s (hidastettu puhelin), kuvia 11/11 latautui
-- [OK] Autot puhelimella: 48 korttia, sisältö 3.6 s (hidastettu puhelin), kuvia 4/4 latautui
-- [OK] Autoverolaskuri puhelimella: sisältö 0.8 s (hidastettu puhelin)
-
-&lt;/details&gt;
-
-&lt;details&gt;&lt;summary&gt;B. Autokannan poikkeamavahti (14)&lt;/summary&gt;
-
-- [OK] 5 510 autoa sivulla
-- [OK] Autolista päivitetty 0 h sitten
-- [VAROITUS] 8 autolla loppuhinta / ostohinta poikkeava (&lt; 1.1 tai &gt; 4)
-  - 2019 Infiniti Q50 LUXE~$40K+ NEW! AWESOME PROJECT! - AWD - LEATHER + MORE! (JN1EV7AR5KM554811): 2 200 $ → 16 300 € (×6.9)
-  - 1983 Chevrolet C/K Pickup 1500 K10 (1G8EK18H1DF159414): 1 900 $ → 10 800 € (×5.3)
-  - 1993 Dodge D-Series D200 (1B7JE26Y9PS118707): 2 050 $ → 10 700 € (×4.9)
-  - 2016 Dodge Journey Crossroad Sport Utility 4D (3C4PDCGG9GT112400): 3 995 $ → 19 400 € (×4.5)
-  - 2001 Chevrolet Silverado 1500 Short Bed (2GCEC19W311268914): 2 995 $ → 13 700 € (×4.3)
-- [VAROITUS] 33 autolla verotusarvon alaraja yli 2.5 × ostohinta (todennäköinen väärä verrokki tai malli)
-  - 2019 Infiniti Q50 LUXE~$40K+ NEW! AWESOME PROJECT! - AWD - LEATHER + MORE! (JN1EV7AR5KM554811): ostohinta 2 361 €, verotusarvo 10 280–17 430 € (×4.4), Suomen vertailuhinta – €
-  - 2020 BMW X5 (5UXCR4C0XL9B89392): ostohinta 24 579 €, verotusarvo 88 490–121 830 € (×3.6), Suomen vertailuhinta 103 800 €
-  - 2023 Dodge Challenger SXT (2C3CDZAGXPH601976): ostohinta 12 745 €, verotusarvo 44 320–58 820 € (×3.5), Suomen vertailuhinta – €
-  - 2020 BMW X5 sDrive40i Sport Utility 4D (5UXCR4C02LLE30364): ostohinta 22 523 €, verotusarvo 77 500–106 690 € (×3.4), Suomen vertailuhinta 90 900 €
-  - 2024 Toyota Land Cruiser 1958 Sport Utility 4D (JTEABFAJ2RK015234): ostohinta 32 178 €, verotusarvo 106 510–141 340 € (×3.3), Suomen vertailuhinta 122 700 €
-- [OK] Veroprosentit 0–50 % välillä (5510 autoa)
-- [VAROITUS] 2 autolla säästö yli 35 % (liian hyvää ollakseen totta? tarkista vertailuhinta)
-  - 2023 Tesla Model 3 RWD (5YJ3E1EA1PF455067): säästö 38.8 % (12 000 €)
-  - 2022 Tesla Model 3 RWD (5YJ3E1EA4NF289494): säästö 36.4 % (10 100 €)
-- [OK] Mittarilukema puuttuu 23 autolta (0.4 %)
-- [VAROITUS] 15 autolta puuttuu pääkuva
-  - 2019 Dodge Challenger R/T Plus (2C3CDZBT7KH571243)
-  - 2024 Ford Mustang EcoBoost (1FA6P8TH6R5118100)
-  - 2020 Jeep Cherokee Limited (1C4PJMDX9LD567170)
-  - 2019 Jeep Cherokee Latitude (1C4PJLCB4KD474409)
-  - 2022 Ford Explorer TIMBERLINE (1FMSK8JHXNGB68048)
-- [OK] Ei tuplailmoituksia
-- [VAROITUS] Julkaisusyyt: halvempi 91, max +15 % 418, harvinainen &lt; 2 000 kpl 4 931, ei Suomen vertailuhintaa 70. Rajalla: 80 autoa 13–15 % kalliimpia, 3 autoa 1 900–1 999 kpl. 89.5 % pääsee sivulle pelkän harvinaisuuden perusteella: hintaehto ei käytännössä suodata
-- [VAROITUS] Myyjän kuvaus 12.6 %, varusteet 88.1 %, turvallisuusvarusteet 97.5 % autoista
-- [INFO] 148 autolla massa, mitat, valot tai todistus perustuu oletukseen (ei viranomaislähteeseen): 42 mallia. Uusia malleja ilman taulukkoriviä: 538 autoa
-  - Jeep Gladiator: 37 autoa (mitat)
-  - Jeep Wrangler: 33 autoa (mitat)
-  - Mercedes-Benz S-Class: 7 autoa (massa)
-  - Mercedes-Benz SL-Class: 7 autoa (massa)
-  - BMW 3-Series: 5 autoa (massa)
-- [INFO] 547 hakua epäonnistui viime yöajossa: Ford|Explorer, Land Rover|Defender, Mercedes-Benz|GLE350, BMW|X5, Chevrolet|Corvette, Land Rover|Range Rover, Jeep|Wrangler, Polestar|2
-- [OK] 300 autokuvaa tarkistettu tällä ajolla (kaikki 0 Facebook-autoa + kiertävä otos), kaikki latautuvat (muu kanta 5495 kuvaa kiertää ~19 ajossa)
-
-&lt;/details&gt;
-
-&lt;details&gt;&lt;summary&gt;C. Viranomais- ja lähdevahti (18)&lt;/summary&gt;
-
-- [OK] EKP:n päiväkurssi 1.0733 (2026-12-15, 1 pv vanha)
-- [OK] Tullin kuukausikurssi 2026-12 tallessa (EKP 2026-11-18 (Tullin laskusääntö))
-- [OK] Vero.fi verotusarvot: päivitetty 11 pv sitten
-- [OK] Nettiauto-hinnat: päivitetty 11 pv sitten
-- [OK] EPA-testipainot: päivitetty 2 pv sitten
-- [OK] EU-verrokit (eBay.de / Wayke): päivitetty 0 pv sitten
-- [OK] Traficom-kanta: päivitetty 22 pv sitten
-- [OK] eBay-muisti: päivitetty 0 pv sitten
-- [VAROITUS] EU-verrokit: eBay.de 17 mallivuodella, Wayke.se 0 osumaa / 0 yritystä (Wayke ei tuota hintoja, ks. CLAUDE.md 3c)
-- [INFO] eBay-kiintiö 2026-12-16: 863 hakua, 3 000 ilmoitushakua
-- [OK] Vero.fi: 200 (1116 ms)
-- [OK] Tulli.fi: 403 (883 ms)
-- [OK] EKP (kurssit): 200 (586 ms)
-- [VAROITUS] EPA fueleconomy.gov: 503 (444 ms)
-- [OK] NHTSA vPIC: 200 (510 ms)
-- [OK] eBay API: 404 (344 ms)
-- [OK] Wayke.se: 403 (52 ms)
-- [OK] Kaikki 12 automaattiajoa onnistuivat viimeisen 48 h aikana
-
-&lt;/details&gt;
-
-&lt;details&gt;&lt;summary&gt;D. Hakukoneet, luottamus ja laki (15)&lt;/summary&gt;
-
-- [INFO] (ennen julkaisua) Sivusto pyörii väliaikaisessa osoitteessa delicious-phantom-amphisbaena.wpcomstaging.com: Google ei luota siihen eikä asiakas muista sitä. Oma .fi-domain ensimmäiseksi.
-- [OK] Etusivu: perus-SEO kunnossa (title, kuvaus, canonical, OG, yksi h1)
-- [INFO] Autot: puuttuu h1-otsikoita 0
-- [INFO] Autoverolaskuri: puuttuu h1-otsikoita 0
-- [OK] Tietosuojaselosteen linkki: löytyy
-- [OK] Käyttö-/toimitusehtojen linkki (Stripe ja kuluttajansuoja vaativat): löytyy
-- [INFO] (ennen julkaisua) Yhteystiedot (sähköposti tai puhelin): EI LÖYDY
-- [OK] Y-tunnus ja yrityksen nimi: löytyy
-- [OK] Selkeä toimintakehote (Pyydä tarjous / Ota yhteyttä): löytyy
-- [INFO] Luottamustekijät (arvostelut, takuu, referenssit): EI LÖYDY
-- [OK] Evästeilmoitus / evästekäytäntö: löytyy
-- [OK] Lakitarkistuslista: kaikki 8 asiaa löytyy sanahaulla (ei juristin lausunto)
-- [INFO] (ennen julkaisua) Sivulla on keskeneräisiä tekstejä (2)
-  - &quot;…) mastodon loading… yhteystiedot osoite lisätään sähköposti lisätään y-tunnus lisätään p…&quot;
-  - &quot;…uhelin lisätään maanantai – perjantai 9…&quot;
-- [INFO] (ennen julkaisua) robots.txt estää koko sivuston
-- [OK] sitemap.xml löytyy
-
-&lt;/details&gt;
-
-## Tuomioistuin
-
-Haluatko 6 asiantuntijan väittelyn näistä havainnoista? Avaa Claude ja kirjoita: *&quot;Aja TUOMIOISTUIN.md tämän raportin pohjalta&quot;* ja liitä tämän Issuen linkki. Päätuomari tiivistää 3–5 toimenpidettä ja kysyy luvan ennen kuin mitään muutetaan.
-
-## Mitä botti ei näe
-
-- Autokorttien kuvat: kaikki Facebook Marketplace -autojen kuvat joka ajolla (vanhenevat nopeimmin), muut kiertävällä otoksella (300 kuvaa / ajo, koko kanta muutamassa päivässä). Kuvan ulkonäköä (rajaus, laatu) botti ei arvioi.
-- Mobiili: oikea Chrome puhelimen näkymällä ja hidastetulla suorittimella ajaa repon koodin paikallista kopiota vasten, koska WordPress.com estää headless-selaimen itse sivustolta. Tuotantosivun nopeus tulee Googlen PageSpeedistä. Oikeaa puhelinta se ei korvaa.
-- Lakitarkistus on sanahakulista (8 asiaa) etusivulta, Autot-sivulta ja ehtosivuilta. Se ei ole juristin lausunto: Tuomioistuinta ajettaessa juristi-ääni arvioi sisällön, ja varsinainen tarkistus kuuluu ihmisjuristille ennen myyntiä.
-
-&lt;!-- audit-tila:eyJ2IjoxLCJham8iOjEzLCJhdCI6IjIwMjYtMTItMTZUMDY6MDI6NDcuMzgwWiIsImF1dG90Ijo1NTEwLCJoYXZhaW5ub3QiOnsiQS1ub3JlZi0vYXV0b3QvIjoidmFyb2l0dXMiLCJBLWNkbiI6InZhcm9pdHVzIiwiQS1wc2ktLyI6InZhcm9pdHVzIiwiQS1wc2ktLz9lc2lrYXRzZWx1IjoidmFyb2l0dXMiLCJCLWtlcnJvaW4iOiJ2YXJvaXR1cyIsIkItdmVyb3R1c2Fydm8iOiJ2YXJvaXR1cyIsIkItc2Fhc3RvIjoidmFyb2l0dXMiLCJCLWt1dmEiOiJ2YXJvaXR1cyIsIkItanVsa2Fpc3UiOiJ2YXJvaXR1cyIsIkIta3V2YXVzIjoidmFyb2l0dXMiLCJDLWV1IjoidmFyb2l0dXMiLCJDLWxpdmUtRVBBIGZ1ZWxlY29ub215LmdvdiI6InZhcm9pdHVzIn0sInRla3N0aXQiOnsiQS1ub3JlZi0vYXV0b3QvIjoiQXV0b3Q6IHNpdnVsdGEgZWkgbMO2eXR5bnl0IHhhdXRvLWRhdGEtbGF0YXVzdGEiLCJBLWNkbiI6ImpzRGVsaXZyIEBqdWxrYWlzdSBqw6RsamVzc8OkIDIvMTAgdGllZG9zdG9zc2EgKHB1cmt1OiBqdWxrYWlzZS55bWwpIiwiQS1wc2ktLyI6Ik1vYmlpbGkganVsa2Fpc3R1IHNpdnU6IHN1b3JpdHVza3lreSAzOC8xMDAsIFNFTyA2OSwgc2FhdnV0ZXR0YXZ1dXMgOTcsIGvDpHl0w6RubsO2dCA3NyDCtyBMQ1AgOS45wqBzLCBDTFMgMC40NiIsIkEtcHNpLS8/ZXNpa2F0c2VsdSI6Ik1vYmlpbGkgZXNpa2F0c2VsdSAobWFpbik6IHN1b3JpdHVza3lreSAyOS8xMDAsIFNFTyA2OSwgc2FhdnV0ZXR0YXZ1dXMgOTcsIGvDpHl0w6RubsO2dCA3NyDCtyBMQ1AgMTIuMsKgcywgQ0xTIDAuNDExIiwiQi1rZXJyb2luIjoiOCBhdXRvbGxhIGxvcHB1aGludGEgLyBvc3RvaGludGEgcG9pa2tlYXZhICg8IDEuMSB0YWkgPiA0KSIsIkItdmVyb3R1c2Fydm8iOiIzMyBhdXRvbGxhIHZlcm90dXNhcnZvbiBhbGFyYWphIHlsaSAyLjUgw5cgb3N0b2hpbnRhICh0b2Rlbm7DpGvDtmluZW4gdsOkw6Ryw6QgdmVycm9ra2kgdGFpIG1hbGxpKSIsIkItc2Fhc3RvIjoiMiBhdXRvbGxhIHPDpMOkc3TDtiB5bGkgMzUgJSAobGlpYW4gaHl2w6TDpCBvbGxha3NlZW4gdG90dGE/IHRhcmtpc3RhIHZlcnRhaWx1aGludGEpIiwiQi1rdXZhIjoiMTUgYXV0b2x0YSBwdXV0dHV1IHDDpMOka3V2YSIsIkItanVsa2Fpc3UiOiJKdWxrYWlzdXN5eXQ6IGhhbHZlbXBpIDkxLCBtYXggKzE1ICUgNDE4LCBoYXJ2aW5haW5lbiA8IDIgMDAwIGtwbCA0IDkzMSwgZWkgU3VvbWVuIHZlcnRhaWx1aGludGFhIDcwLiBSYWphbGxhOiA4MCBhdXRvYSAxM+KAkzE1ICUga2FsbGlpbXBpYSwgMyBhdXRvYSAxIDkwMOKAkzEgOTk5ICIsIkIta3V2YXVzIjoiTXl5asOkbiBrdXZhdXMgMTIuNiAlLCB2YXJ1c3RlZXQgODguMSAlLCB0dXJ2YWxsaXN1dXN2YXJ1c3RlZXQgOTcuNSAlIGF1dG9pc3RhIiwiQy1ldSI6IkVVLXZlcnJva2l0OiBlQmF5LmRlIDE3IG1hbGxpdnVvZGVsbGEsIFdheWtlLnNlIDAgb3N1bWFhIC8gMCB5cml0eXN0w6QgKFdheWtlIGVpIHR1b3RhIGhpbnRvamEsIGtzLiBDTEFVREUubWQgM2MpIiwiQy1saXZlLUVQQSBmdWVsZWNvbm9teS5nb3YiOiJFUEEgZnVlbGVjb25vbXkuZ292OiA1MDMgKDQ0NCBtcykifSwiaWRlYXQiOnsiUy0wMSI6IjIwMjYtMTItMTVUMDg6NDg6NDIuNDY0WiIsIlMtMDIiOiIyMDI2LTEyLTE1VDExOjE3OjUzLjc0MFoiLCJTLTA0IjoiMjAyNi0xMi0xNVQxMToxNzo1My43NDBaIiwiUy0wNSI6IjIwMjYtMTItMTVUMTE6MTc6NTMuNzQwWiIsIlMtMDYiOiIyMDI2LTEyLTE1VDA4OjU2OjM1LjIyM1oiLCJTLTA3IjoiMjAyNi0xMi0xNVQxNDoxNDoyNS4zMTFaIiwiUy0wOCI6IjIwMjYtMTItMTVUMTQ6MTQ6MjUuMzExWiIsIlMtMDkiOiIyMDI2LTEyLTE1VDE0OjE0OjI1LjMxMVoiLCJTLTEwIjoiMjAyNi0xMi0xNVQyMDo0MToxOS43OTZaIiwiUy0xMSI6IjIwMjYtMTItMTVUMjA6NDE6MTkuNzk2WiIsIlMtMTIiOiIyMDI2LTEyLTE1VDIwOjQxOjE5Ljc5NloiLCJTLTEzIjoiMjAyNi0xMi0xNlQwNjowMjo0Ny4zODBaIiwiUy0xNSI6IjIwMjYtMTItMTVUMTA6MzI6NTkuMjI5WiIsIlMtMTYiOiIyMDI2LTEyLTE1VDEwOjMyOjU5LjIyOVoiLCJTLTE3IjoiMjAyNi0xMi0xNVQxMDozMjo1OS4yMjlaIiwiUy0xOCI6IjIwMjYtMTItMTVUMTA6Mzc6MzcuNzE5WiIsIlMtMjAiOiIyMDI2LTEyLTE1VDEwOjM3OjM3LjcxOVoiLCJTLTE0IjoiMjAyNi0xMi0xNVQxMDozNzozNy43MTlaIiwiUy0xOSI6IjIwMjYtMTItMTZUMDY6MDI6NDcuMzgwWiJ9LCJwYWF0b2tzZXQiOnsiUy0xNSI6eyJwIjoibHVwYSIsImF0IjoiMjAyNi0xMi0xNVQxMDozODoxMS4wMDBaIiwidGFwYSI6InJhc3RpIn0sIlMtMTYiOnsicCI6ImVpIiwiYXQiOiIyMDI2LTEyLTE1VDEwOjM4OjExLjAwMFoiLCJ0YXBhIjoicmFzdGkifSwiUy0xNyI6eyJwIjoibHVwYSIsImF0IjoiMjAyNi0xMi0xNVQxMDozODoxMS4wMDBaIiwidGFwYSI6InJhc3RpIn0sIlMtMTgiOnsicCI6Imx1cGEiLCJhdCI6IjIwMjYtMTItMTVUMTA6NTQ6MzEuOTQ1WiIsInRhcGEiOiJyYXN0aSJ9LCJTLTIwIjp7InAiOiJsdXBhIiwiYXQiOiIyMDI2LTEyLTE1VDEwOjU0OjMxLjk0NVoiLCJ0YXBhIjoicmFzdGkifSwiUy0xNCI6eyJwIjoibHVwYSIsImF0IjoiMjAyNi0xMi0xNVQxMDo1NDozMS45NDVaIiwidGFwYSI6InJhc3RpIn0sIlMtMDIiOnsicCI6Imx1cGEiLCJhdCI6IjIwMjYtMTItMTVUMTQ6MTU6MzcuOTM2WiIsInRhcGEiOiJyYXN0aSJ9LCJTLTA0Ijp7InAiOiJsdXBhIiwiYXQiOiIyMDI2LTEyLTE1VDE0OjE1OjM3LjkzNloiLCJ0YXBhIjoicmFzdGkifSwiUy0wNSI6eyJwIjoiZWkiLCJhdCI6IjIwMjYtMTItMTVUMTQ6MTU6MzcuOTM2WiIsInRhcGEiOiJyYXN0aSJ9LCJTLTA3Ijp7InAiOiJsdXBhIiwiYXQiOiIyMDI2LTEyLTE1VDIwOjQyOjM1LjY5MVoiLCJ0YXBhIjoicmFzdGkifSwiUy0wOCI6eyJwIjoibHVwYSIsImF0IjoiMjAyNi0xMi0xNVQyMDo0MjozNS42OTFaIiwidGFwYSI6InJhc3RpIn0sIlMtMDkiOnsicCI6Imx1cGEiLCJhdCI6IjIwMjYtMTItMTVUMjA6NDI6MzUuNjkxWiIsInRhcGEiOiJyYXN0aSJ9LCJTLTEwIjp7InAiOiJsdXBhIiwiYXQiOiIyMDI2LTEyLTE2VDA2OjAzOjU4Ljk1NFoiLCJ0YXBhIjoicmFzdGkifSwiUy0xMSI6eyJwIjoibHVwYSIsImF0IjoiMjAyNi0xMi0xNlQwNjowMzo1OC45NTRaIiwidGFwYSI6InJhc3RpIn0sIlMtMTIiOnsicCI6Imx1cGEiLCJhdCI6IjIwMjYtMTItMTZUMDY6MDM6NTguOTU0WiIsInRhcGEiOiJyYXN0aSJ9fSwiZW5uZW5KdWxrYWlzdWEiOnRydWV9 --&gt;</pre>
-</section>
-<section id="ajot">
-<h2>Viimeisimmät ajot</h2>
-<table>
-<tr><th>Alkoi</th><th>Työnkulku</th><th>Tulos</th><th>Kesto</th><th>Tapahtuma</th><th>Otsikko</th></tr>
-<tr><td>16.12.2026 klo 10.03</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49749413071">pages build and deployment</a></td><td class="">onnistui</td><td>48 s</td><td>dynamic</td><td>pages build and deployment</td></tr>
-<tr><td>16.12.2026 klo 10.02</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49749335445">jsDelivr @main -päivitys</a></td><td class="">onnistui</td><td>42 s</td><td>push</td><td>Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta</td></tr>
-<tr><td>16.12.2026 klo 10.02</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49749335264">Autoilmoitukset</a></td><td class="">pending</td><td>1 s</td><td>push</td><td>Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta</td></tr>
-<tr><td>16.12.2026 klo 10.02</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49749335238">Tilannekuva</a></td><td class="">onnistui</td><td>30 s</td><td>push</td><td>Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta</td></tr>
-<tr><td>16.12.2026 klo 10.02</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49749335125">Julkaise sivustolle</a></td><td class="">onnistui</td><td>1 min 0 s</td><td>push</td><td>Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta</td></tr>
-<tr><td>16.12.2026 klo 10.02</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49749333133">pages build and deployment</a></td><td class="huono">peruttu</td><td>34 s</td><td>dynamic</td><td>pages build and deployment</td></tr>
-<tr><td>16.12.2026 klo 10.02</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49749272923">PR-testit</a></td><td class="">onnistui</td><td>20 s</td><td>pull_request</td><td>Säilytä avattu ilmoitus ja listan vierityskohta päivityksessä</td></tr>
-<tr><td>16.12.2026 klo 10.01</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49749072556">pages build and deployment</a></td><td class="">onnistui</td><td>53 s</td><td>dynamic</td><td>pages build and deployment</td></tr>
-<tr><td>16.12.2026 klo 10.00</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49749009559">Hintavahti</a></td><td class="">onnistui</td><td>28 s</td><td>workflow_run</td><td>Hintavahti</td></tr>
-<tr><td>16.12.2026 klo 10.00</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49749009328">Kuvien rajaus</a></td><td class="">pending</td><td>1 s</td><td>workflow_run</td><td>Kuvien rajaus</td></tr>
-<tr><td>16.12.2026 klo 10.00</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49748998514">Tilannekuva</a></td><td class="">onnistui</td><td>27 s</td><td>push</td><td>Ilmoitukset päivitetty 2026-12-16</td></tr>
-<tr><td>16.12.2026 klo 10.00</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49748996976">pages build and deployment</a></td><td class="huono">peruttu</td><td>33 s</td><td>dynamic</td><td>pages build and deployment</td></tr>
-<tr><td>16.12.2026 klo 10.00</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49748983913">pages build and deployment</a></td><td class="huono">peruttu</td><td>6 s</td><td>dynamic</td><td>pages build and deployment</td></tr>
-<tr><td>16.12.2026 klo 10.00</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49748902231">jsDelivr @main -päivitys</a></td><td class="">onnistui</td><td>47 s</td><td>push</td><td>Merge pull request #77 from ayritys11-svg/kokonaismassa-viimeiset-9</td></tr>
-<tr><td>16.12.2026 klo 10.00</td><td><a href="https://github.com/ayritys11-svg/xauto-data/actions/runs/49748902182">Julkaise sivustolle</a></td><td class="">onnistui</td><td>59 s</td><td>push</td><td>Merge pull request #77 from ayritys11-svg/kokonaismassa-viimeiset-9</td></tr>
-</table>
-
-</section>
 <section id="commits">
 <h2>Viimeiset 25 committia</h2>
 <table>
 <tr><th>Aika</th><th>Sha</th><th>Tekijä</th><th>Viesti</th></tr>
-<tr><td>16.12.2026 klo 10.07</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/5a02aa051bb50c77d56217f2cef2a477aac177a1">5a02aa0</a></td><td>Claude</td><td>Yhdistä main</td></tr>
+<tr><td>16.12.2026 klo 10.09</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/b485c68c4d1d81228004c23ac32146dec6c3715a">b485c68</a></td><td>ayritys11-svg</td><td>Merge pull request #78 from ayritys11-svg/claude/audit-laajennus-codeql</td></tr>
+<tr><td>16.12.2026 klo 10.08</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/5e8364b5947b49f8a02b6c63a0df6d4c8a7b3846">5e8364b</a></td><td>Claude</td><td>Yhdistä main ja luo tilannekuva uudelleen</td></tr>
+<tr><td>16.12.2026 klo 10.07</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/6af452683411f799ab385770d15d584e173fbde1">6af4526</a></td><td>xauto-bot</td><td>Ilmoitukset päivitetty 2026-12-16</td></tr>
 <tr><td>16.12.2026 klo 10.05</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/5ec19e4f9f5f3d6be5bc138c5fde638b3cb3ffe8">5ec19e4</a></td><td>xauto-bot</td><td>Ilmoitukset päivitetty 2026-12-16</td></tr>
-<tr><td>16.12.2026 klo 10.05</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/e3644bd10656811f9df7a5c95e5e9a4695c15313">e3644bd</a></td><td>Claude</td><td>Tilannekuvaan Tuomioistuin-raportti (Issue #44) ja viimeisimmät ajot</td></tr>
+<tr><td>16.12.2026 klo 10.04</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/108d1dbb38bd848e0f5b89f21e67ee519e0e7102">108d1db</a></td><td>Claude</td><td>Laajenna audit-botti (datan laatu, järjestelmä, kaikki ideat) ja kytke CodeQL + Dependabot</td></tr>
 <tr><td>16.12.2026 klo 10.02</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/28206b7fae3c163f17e25054ca9d20527e2f066b">28206b7</a></td><td>ayritys11-svg</td><td>Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta</td></tr>
 <tr><td>16.12.2026 klo 10.02</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/442b81257cea90789464c816c3aca6aacbef1012">442b812</a></td><td>Claude</td><td>Yhdistä main</td></tr>
 <tr><td>16.12.2026 klo 10.00</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/3562e31ced01813cd807e02923a616e91ad22bcf">3562e31</a></td><td>Claude</td><td>Yhdistä main tilan säilymisen haaraan</td></tr>
@@ -311,13 +58,11 @@ Haluatko 6 asiantuntijan väittelyn näistä havainnoista? Avaa Claude ja kirjoi
 <tr><td>16.12.2026 klo 9.47</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/babc1910acb7b0922679ae2928330caf36bd362a">babc191</a></td><td>Claude</td><td>Yhdistä main PR 73:een</td></tr>
 <tr><td>16.12.2026 klo 9.46</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/1229262be2a5a31d0e6ebbee7f915df47ddfc9ff">1229262</a></td><td>Claude</td><td>S-13 UTM-mittaus ja S-19 kuvien alt-tekstit</td></tr>
 <tr><td>16.12.2026 klo 9.43</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/3976ff71ad32c48064ff5b91285273c1eb3b5bf3">3976ff7</a></td><td>ayritys11-svg</td><td>Merge pull request #72 from ayritys11-svg/kokonaismassa-4-rivia</td></tr>
-<tr><td>16.12.2026 klo 9.43</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/0b61b1095a2fdcfaaf6bb9e0d7362d793ec50537">0b61b10</a></td><td>Claude</td><td>Kokonaismassataulukko: 4 riviä Patrikin antamilla GVWR-haarukoilla</td></tr>
-<tr><td>16.12.2026 klo 9.38</td><td class="sha"><a href="https://github.com/ayritys11-svg/xauto-data/commit/8e1b45009175dcda6b7517fa5b8bea4caed48bca">8e1b450</a></td><td>ayritys11-svg</td><td>Merge pull request #71 from ayritys11-svg/data/merkit-vin</td></tr>
 </table>
 </section>
 <section id="f-CLAUDE-md">
 <h2>CLAUDE.md</h2>
-<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/CLAUDE.md">CLAUDE.md</a>, 90693 merkkiä</div>
+<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/CLAUDE.md">CLAUDE.md</a>, 91074 merkkiä</div>
 <pre># XAUTO-DATA – PROJEKTIN PYSYVÄT SÄÄNNÖT (CLAUDE.md)
 
 ## 1. EHDOTTOMAT KIELLOT JA KIINTIÖN SÄÄSTÖ
@@ -469,12 +214,13 @@ Haluatko 6 asiantuntijan väittelyn näistä havainnoista? Avaa Claude ja kirjoi
 - **Mikä päivittyy itsestään (Patrik 15.12.2026):** haara 7 &quot;Koodista automaattisesti&quot; lukee sivun avautuessa ja 30 min välein suoraan repon tiedostoista (a) CLAUDE.md:n kaikki säännöt, (b) kaikki `.github/workflows/*.yml` (nimi, cron + selitys, käynnistystavat) ja (c) kaikki `config/*.json` ja `data/*config.json` selityksineen ja arvoineen (GitHub API + raw, ei salaisuuksia). Uusi sääntö, työnkulku tai asetustiedosto näkyy siellä ilman muutoksia HTML:ään. **Siksi jokainen uusi sääntö kirjataan CLAUDE.md:hen.** Käsin kirjoitetut selitykset haaroissa 1–6 ja `{{...}}`-luvut päivitetään edelleen tämän kohdan mukaan.
 - **Tarkistus (`pr-test.yml` → `kartta-tarkistus`):** PR menee punaiseksi, jos se muuttaa `config/`, `scripts/`, `.github/workflows/`, `calc*.js`, `listings.js` tai `report-worker/` mutta ei `jarjestelmakartta.html`:ää, `CLAUDE.md`:tä eikä `KARTTA.md`:tä. Ohitus vain perustellusti: PR:n kuvaukseen `kartta-ei-muutosta`.
 - Luvut (prosentit, euromäärät, rajat, kurssit, päällä/pois-tilat) haetaan sivulle `fetch`-kutsulla asetustiedostoista (`LAHTEET`-lista sivun skriptissä: `config/settings.json`, `config/rates.json`, `data/report-config.json`, `config/nettiauto.json`, `config/carspecs.json`, `config/eu-verrokit.json`, `config/epa-phev.json`, `config/kokonaismassa.json`). **Älä kovakoodaa lukuja tekstiin**: käytä merkintää `{{tiedosto.polku|muoto}}` (esim. `{{s.palvelumaksu|eur}}`). Kovakoodattua tekstiä on vain selitys. Uusi asetustiedosto lisätään `LAHTEET`-listaan, ja vain julkisesti haettavia, salaisuuksista vapaita tiedostoja saa lisätä (repo on julkinen).
+- **CodeQL, Dependabot ja audit-botin laajennus (16.12.2026):** uusi työnkulku (`codeql.yml`), `dependabot.yml` ja uudet audit-botin tarkistukset kirjataan kohtaan 8; `jarjestelmakartta.html` haara &quot;24/7-syväskanneri&quot; ja `KARTTA.md` on päivitetty samassa PR:ssä.
 - **Dokumentaatio ja `tilannekuva.html` (Patrik 16.12.2026):** jokainen uusi projektin `.md`-tiedosto tallennetaan repon juureen, jotta `node scripts/build-tilannekuva.mjs` lisää sen `tilannekuva.html`:n lukulistalle; aja skripti jokaisen `.md`-, asetus- tai taulukkomuutoksen jälkeen ja commitoi `tilannekuva.html` samassa PR:ssä (ks. Tilannekuva alla).
 - **Taulukkomuutokset ja `tilannekuva.html` (Patrik 16.12.2026):** kun `config/kokonaismassa.json` tai muu taulukko muuttuu, aja `node scripts/build-tilannekuva.mjs`; `TILANNE.md` ja `tilannekuva.html` näyttävät taulukon tilan (rivit tiloittain ja jäljellä olevat arviot). Uudet projektin `.md`-tiedostot juureen, jotta ne tulevat `tilannekuva.html`:n lukulistalle.
 - **Avatun ilmoituksen ja listan tila säilyvät päivityksessä (Patrik 16.12.2026, 0 €):** `listings.js` tallentaa `sessionStorage`en (vain tämä välilehti): `velo_open_vin` (+ `velo_open_page`) = avatun auton VIN heti avattaessa (`route()` → `openVin()`, osoitteessa on samalla `#&lt;VIN&gt;`; tyhjennys vasta kun käyttäjä sulkee ilmoituksen), `velo_list_state` = {sivu (48 auton sivutus), suodattimet ja lajittelu `F`, `window.scrollY`} (`saveList()`: debounced scroll 150 ms, `pagehide`, `visibilitychange`, ennen `a.car`-klikkausta ja joka `list()`-piirrolla). Latauksessa (`reload` / `back_forward`, esim. puhelimen lepotilan jälkeen) koko data ladataan ensin (`DATA.partial` ei avaa mitään), sitten `#auto=&lt;VIN&gt;` → `#&lt;VIN&gt;`, `?auto=&lt;VIN&gt;` → `#&lt;VIN&gt;` (S-10) tai `velo_open_vin` avaa ilmoituksen ja sen sisäinen `scrollY` palautuu (`velo-scroll:`-avaimet, `restoreScroll`); muuten suodattimet + sivunumero palautetaan ensin, kortit piirretään ja vieritys tehdään vasta sen jälkeen (`requestAnimationFrame` + uusinnat kunnes sivun korkeus riittää; käyttäjän oma vieritys keskeyttää). `history.scrollRestoration = &quot;manual&quot;`. Etusivulla (`MODE === &quot;featured&quot;`) `etusivu.json`-pikapiirto ohitetaan, kun osoitteessa on `#…` tai `?auto=` (`DEEP`), ettei lista välähdä. Uusi navigointi (valikosta) ei palauta vanhaa tilaa. Älä poista suodattimia; testi `engine-test.mjs` tarkistaa avaimet.
 - Älä kirjoita sivulle salaisuuksia, avaimia tai sisäisiä osoitteita. Kerro sivulla &quot;Huom:&quot;-huomautuksella, jos jokin asia on ristiriidassa koodin kanssa tai sitä ei löydy koodista.
 - Tarkista muutoksen jälkeen, että kaikki `{{...}}`-polut löytyvät asetustiedostoista (sivu näyttää puuttuvan luvun punaisena &quot;ei saatu&quot;) ja päivitä tämän tiedoston ja `KARTTA.md`:n maininnat tarvittaessa.
-- **Tilannekuva (`tilannekuva.html`, Patrik 15.12.2026, STAATTINEN 15.12.2026 iltapäivä):** yksi koontisivu neuvonantajalle (https://ayritys11-svg.github.io/xauto-data/tilannekuva.html). **Sivu on generoitu, älä muokkaa käsin:** `node scripts/build-tilannekuva.mjs` upottaa valmiiksi HTML:ään (ei JavaScriptiä, ei &quot;Ladataan...&quot;-tekstiä) kaikki juuren `.md`-tiedostot (CLAUDE.md, KARTTA.md, TUOMIOISTUIN.md, README.md ensin, uudet `.md`-tiedostot löytyvät itsestään), `config/settings.json`, `config/rates.json`, `data/report-config.json` ja 25 uusinta committia (`git log`). **Pakollinen:** aina kun muutat jotain näistä tiedostoista, aja skripti ja commitoi `tilannekuva.html` samassa PR:ssä. **Uudet projektin `.md`-tiedostot tallennetaan suoraan repon juureen (ja aja `node scripts/build-tilannekuva.mjs`, niin ne ilmestyvät `tilannekuva.html`:n lukulistalle; sama pätee jokaiseen CLAUDE.md-, KARTTA.md- ja asetusmuutokseen)** (`build-tilannekuva.mjs` poimii kaikki juuren `.md`-tiedostot lukulistalle itsestään; muualle tallennettu `.md` lisätään skriptin listaan käsin). Varmistus: `.github/workflows/tilannekuva.yml` rakentaa sivun uudelleen mainissa, kun `*.md`, nämä asetukset tai skripti muuttuvat, sekä kerran päivässä (commit-loki; push deploy keyllä, `[skip ci]`), ja `pr-test.yml` ajaa `build-tilannekuva.mjs --check` (rakenne, ei JS). Uusi julkinen asetustiedosto lisätään skriptin `ASETUKSET`-listaan. Älä lisää sinne salaisuuksia äläkä isoja `data/`-tiedostoja. **TILANNE.md ja automaattinen päivitys (Patrik 16.12.2026):** `build-tilannekuva.mjs` lisää `tilannekuva.html`:n `&lt;head&gt;`-osioon puhtaan HTML-tunnisteen `&lt;meta http-equiv=&quot;refresh&quot; content=&quot;30&quot;&gt;` (ei JavaScriptiä; auki oleva välilehti latautuu uudelleen 30 s välein, `--check` varmistaa tunnisteen ja ettei `&lt;script&gt;`:iä ole) ja kirjoittaa repon juureen kevyen selkokielisen `TILANNE.md`:n (enintään 5 000 merkkiä: viimeisimmän commitin aika, 15 tuoreinta committia, asetusten ja taulukoiden tila, avoimet asiat). Neuvonantaja lukee sen osoitteesta https://raw.githubusercontent.com/ayritys11-svg/xauto-data/main/TILANNE.md. **`TILANNE.md` on generoitu: älä muokkaa käsin äläkä lisää sitä lukulistalle** (skripti jättää sen pois `tilannekuva.html`:n `.md`-listasta). Mukaan tulee vain nimetyt julkiset asetukset (ei salaisuuksia, ei `data/`-tiedostoja); uusi asetus lisätään `rakennaMd()`-funktioon. `tilannekuva.yml` ajetaan nyt KAIKISTA mainin pushista (jotta tuore tila näkyy heti) ja tallentaa sekä `tilannekuva.html`:n että `TILANNE.md`:n. **Silmukkasuoja:** `paths-ignore` (`tilannekuva.html`, `TILANNE.md`), `[skip ci]` commit-viestissä ja botin `Päivitä tilannekuva` -commitit suodatetaan pois commit-listoista. Aja PR:ssä `node scripts/build-tilannekuva.mjs` ja commitoi molemmat tiedostot. **Tuomioistuin-raportti ja ajot tilannekuvassa (Patrik 16.12.2026, 0 €):** `scripts/hae-tilanne.mjs` (vain luku, `GITHUB_TOKEN`: `issues: read`, `actions: read`) hakee Issue #44:n (24/7 Tuomioistuin &amp; Tilanneraportti) tuoreimman rungon ja 15 viimeisintä Actions-ajoa (tila, tulos, kesto, epäonnistuneiden ajojen vaiheet) tiedostoon `data/tilanne-live.json` (vedos, ~30 kt, salaisuudet siivotaan). `build-tilannekuva.mjs` lukee vain tuon vedoksen (ei kelloa eikä verkkoa, joten `--check` on deterministinen ja päivityssilmukkaa ei synny, vrt. PR 75) ja upottaa `tilannekuva.html`:n alkuun osiot &quot;24/7 Tuomioistuin-raportti (Issue #44)&quot; ja &quot;Viimeisimmät ajot&quot; (issue-teksti HTML-escapattuna `&lt;pre&gt;`-lohkossa, ei JavaScriptiä) sekä tiivistettynä `TILANNE.md`:hen (raja nyt 7 000 merkkiä). `tilannekuva.yml` hakee vedoksen joka ajolla (virhe ei kaada: vanha vedos säilyy) ja ajetaan myös heti, kun 24/7-skanneri (`audit-bot.yml`) on päättynyt (`workflow_run`; audit-botti ei saa kirjoitusoikeuksia eikä käynnistä mitään). `data/tilanne-live.json` on `paths-ignore`ssa. Aja PR:ssä `node scripts/build-tilannekuva.mjs` ja commitoi `tilannekuva.html`, `TILANNE.md` ja `data/tilanne-live.json`; paikallisesti vedoksen voi päivittää `GITHUB_TOKEN=... node scripts/hae-tilanne.mjs`. Itsetesti `node scripts/hae-tilanne.mjs --selftest` (`pr-test.yml`).
+- **Tilannekuva (`tilannekuva.html`, Patrik 15.12.2026, STAATTINEN 15.12.2026 iltapäivä):** yksi koontisivu neuvonantajalle (https://ayritys11-svg.github.io/xauto-data/tilannekuva.html). **Sivu on generoitu, älä muokkaa käsin:** `node scripts/build-tilannekuva.mjs` upottaa valmiiksi HTML:ään (ei JavaScriptiä, ei &quot;Ladataan...&quot;-tekstiä) kaikki juuren `.md`-tiedostot (CLAUDE.md, KARTTA.md, TUOMIOISTUIN.md, README.md ensin, uudet `.md`-tiedostot löytyvät itsestään), `config/settings.json`, `config/rates.json`, `data/report-config.json` ja 25 uusinta committia (`git log`). **Pakollinen:** aina kun muutat jotain näistä tiedostoista, aja skripti ja commitoi `tilannekuva.html` samassa PR:ssä. **Uudet projektin `.md`-tiedostot tallennetaan suoraan repon juureen (ja aja `node scripts/build-tilannekuva.mjs`, niin ne ilmestyvät `tilannekuva.html`:n lukulistalle; sama pätee jokaiseen CLAUDE.md-, KARTTA.md- ja asetusmuutokseen)** (`build-tilannekuva.mjs` poimii kaikki juuren `.md`-tiedostot lukulistalle itsestään; muualle tallennettu `.md` lisätään skriptin listaan käsin). Varmistus: `.github/workflows/tilannekuva.yml` rakentaa sivun uudelleen mainissa, kun `*.md`, nämä asetukset tai skripti muuttuvat, sekä kerran päivässä (commit-loki; push deploy keyllä, `[skip ci]`), ja `pr-test.yml` ajaa `build-tilannekuva.mjs --check` (rakenne, ei JS). Uusi julkinen asetustiedosto lisätään skriptin `ASETUKSET`-listaan. Älä lisää sinne salaisuuksia äläkä isoja `data/`-tiedostoja. **TILANNE.md ja automaattinen päivitys (Patrik 16.12.2026):** `build-tilannekuva.mjs` lisää `tilannekuva.html`:n `&lt;head&gt;`-osioon puhtaan HTML-tunnisteen `&lt;meta http-equiv=&quot;refresh&quot; content=&quot;30&quot;&gt;` (ei JavaScriptiä; auki oleva välilehti latautuu uudelleen 30 s välein, `--check` varmistaa tunnisteen ja ettei `&lt;script&gt;`:iä ole) ja kirjoittaa repon juureen kevyen selkokielisen `TILANNE.md`:n (enintään 5 000 merkkiä: viimeisimmän commitin aika, 15 tuoreinta committia, asetusten ja taulukoiden tila, avoimet asiat). Neuvonantaja lukee sen osoitteesta https://raw.githubusercontent.com/ayritys11-svg/xauto-data/main/TILANNE.md. **`TILANNE.md` on generoitu: älä muokkaa käsin äläkä lisää sitä lukulistalle** (skripti jättää sen pois `tilannekuva.html`:n `.md`-listasta). Mukaan tulee vain nimetyt julkiset asetukset (ei salaisuuksia, ei `data/`-tiedostoja); uusi asetus lisätään `rakennaMd()`-funktioon. `tilannekuva.yml` ajetaan nyt KAIKISTA mainin pushista (jotta tuore tila näkyy heti) ja tallentaa sekä `tilannekuva.html`:n että `TILANNE.md`:n. **Silmukkasuoja:** `paths-ignore` (`tilannekuva.html`, `TILANNE.md`), `[skip ci]` commit-viestissä ja botin `Päivitä tilannekuva` -commitit suodatetaan pois commit-listoista. Aja PR:ssä `node scripts/build-tilannekuva.mjs` ja commitoi molemmat tiedostot.
 
 ## 8. 24/7-SYVÄSKANNERI, TUOMIOISTUIN JA JULKAISU (Patrik 15.12.2026)
 - **Botti ei koskaan muuta mitään:** `scripts/audit-bot.mjs` + `.github/workflows/audit-bot.yml` (oikeudet `contents: read`, `issues: write`, `actions: read`; ei deploy keytä, ei pushia). Ainoa kirjoitus: Issue **&quot;AutoVelo 24/7 Tuomioistuin &amp; Tilanneraportti&quot;** (runko korvataan joka ajolla; kommentti vain, kun ilmestyy **uusi kriittinen** havainto). Älä koskaan lisää botille koodin, datan, asetusten, WordPressin tai GitHubin asetusten muutoksia, automaattista korjausta tai PR:ien avaamista. Itsetesti tarkistaa tämän.
@@ -484,6 +230,7 @@ Haluatko 6 asiantuntijan väittelyn näistä havainnoista? Avaa Claude ja kirjoi
 - **Ennen julkaisua (Patrik 15.12.2026):** sivustolla ei vielä ole asiakkaita eikä myyntiä; domain, yhteystiedot ja ehdot tehdään myöhemmin. `config/audit-bot.json` `sivustoJulkaistu: false` → `ennenJulkaisua`-listan havainnot (domain, noindex, robots, tietosuoja, ehdot, yhteystiedot, Y-tunnus, keskeneräiset tekstit) näytetään vain tiedoksi &quot;(ennen julkaisua)&quot;, ja ideat S-01/S-03/S-06 (`julk: true`) eivät nouse. Vaihda `true` julkaisupäivänä.
 - **Tuomioistuin Clauden harkinnalla (Patrik 15.12.2026):** Claude saa ajaa `TUOMIOISTUIN.md`:n itsenäisesti, kun näkee sen tarpeelliseksi (iso muutos, ristiriita, uusi kriittinen löydös), mutta säästää tokeneita: lyhyt muoto, ei rutiinina. Ei lupaa = ei muutoksia pätee edelleen.
 - **Botin silmät (Patrik 15.12.2026):** (1) `osaK`: **kaikkien Facebook Marketplace -autojen (`src: &quot;fb&quot;`) kuvat tarkistetaan joka ajolla** (ne vanhenevat nopeimmin), muut (eBay ym.) kiertävällä otoksella kuten ennen (`rajat.kuviaAjo` 300 / ajo, GET `Range: bytes=0-0`; muu kanta kiertää ~6 pv). Selaimessa `listings.js` `xlImgErr`: jos pääkuva palauttaa 403/404, kokeillaan ensin kuvapalvelun kautta, sitten auton seuraavia kuvaosoitteita (`photoList`, enintään 4), ja jos mikään ei toimi, kortissa näytetään paikkakortti &quot;Kuva vanhentunut – katso alkuperäinen ilmoitus&quot; (`xlImgGone`, `.xl-exp`) rikkinäisen kuvakkeen sijaan (15.12.2026). (2) `scripts/audit-render.mjs` (Playwright, GitHub-ajon Chrome, `audit-bot.yml`-vaihe `continue-on-error`): ajaa repon etusivun, Autot-sivun ja laskurin puhelimen näkymällä (390 px, 2x, suoritin hidastettu 4x) paikallista kopiota vasten, koska WP.com estää headless-selaimen itse sivustolta; mittaa korttimäärän, JS-virheet, vaakaylivuodon, kuvien latautumisen ja ensimmäisen sisällön ajan (`rajat.renderMs`). Tulos `/tmp/audit-render.json` → `osaR`. Ei kirjoita repoon. (3) Lakitarkistuslista `D-laki-lista`: 8 asiaa sanahaulla sivuilta ja ehtosivuilta; EI ole juristin lausunto. (4) PageSpeed mitataan sekä julkaistulle sivulle että `/?esikatselu`-osoitteelle (mainin koodi) ennen julkaisua.
+- **Laajennus (Patrik 16.12.2026, ei keinotekoisia rajoja):** `config/audit-bot.json` `ideoitaPerRaportti` 99 ja `ideaToistoPv` 1 → Issue näyttää joka ajolla kaikki avoimet ideat. Raportin omat osiot: **Välittömät korjausehdotukset** (kriittiset ja varoitukset, `EHDOTUKSET` → rivi &quot;Ehdotus: …&quot;), **Ennen julkaisua tehtävät asiat** (`ennenJulkaisua`-lista, `x.ennen`, vain tiedoksi kun `sivustoJulkaistu` false) ja **Kehitysideat**. Uudet tarkistukset: `osaB2` (yksi kuva, kuvaus / varusteet puuttuvat, autovero &gt; 45 % tai 0 % ilman syytä, poikkeavat muut kulut, ilmoitus &gt; 14 pv, puuttuva vuosi / käyttövoima / teho, haarukka- ja kurssieheys, julkaisusäännön rajatapaukset), `osaF` (selaimeen ladattavien JSON-tiedostojen koko, välimuistit vs. GitHubin 100 Mt, Tullin kurssi kuluvalle kuulle, Vero/Traficom-taulukot, Apify- ja eBay-kiintiö) ja `osaD` (otsikkorakenne, schema.org, canonical, kuluttajansuojasanat). Kommentti edelleen vain uusista kriittisistä (enintään 8 / kommentti). Botti vain lukee. **CodeQL ja Dependabot (0 €):** `.github/workflows/codeql.yml` (JavaScript/TypeScript + Python, PR, push mainiin, viikoittain, `security-events: write`) ja `.github/dependabot.yml` (GitHub Actions + npm, viikoittain); ne eivät muuta koodia. Tulokset näkyvät GitHubin Security-välilehdellä vasta ensimmäisen onnistuneen ajon jälkeen; reposta ei löydy `package.json`:ia, joten npm-ehdotuksia ei synny ennen sellaista. Itsetesti tarkistaa molemmat tiedostot.
 - **Kulut 0 €:** vain ilmaiset julkiset osoitteet; PageSpeed Insights ilman avainta tai valinnaisella ilmaisella `PSI_API_KEY`-salaisuudella. Älä lisää maksullisia API-kutsuja (Apify, eBay-kiintiö, MarketCheck, auto.dev) botille.
 - **Testit:** `node scripts/audit-bot.mjs --selftest` (myös `pr-test.yml`), `node scripts/audit-bot.mjs --offline --dry` (raportti repon tiedostoista ilman verkkoa ja Issueta). Uusi tarkistus tai idea lisätään itsetestiin.
 - **Tuomioistuin (`TUOMIOISTUIN.md`):** 6-ääninen tarkastusprotokolla (ensiostaja, vero/tulli/katsastus, konversio, SEO, juristi, päätuomari). **Ei lupaa = ei muutoksia:** päätuomari kysyy luvan ennen toteutusta. Ajetaan pyynnöstä Claudessa (&quot;Aja TUOMIOISTUIN.md …&quot;).
@@ -499,7 +246,7 @@ Haluatko 6 asiantuntijan väittelyn näistä havainnoista? Avaa Claude ja kirjoi
 </section>
 <section id="f-KARTTA-md">
 <h2>KARTTA.md</h2>
-<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/KARTTA.md">KARTTA.md</a>, 40357 merkkiä</div>
+<div class="src">Lähde: <a href="https://github.com/ayritys11-svg/xauto-data/blob/main/KARTTA.md">KARTTA.md</a>, 40799 merkkiä</div>
 <pre># KARTTA.md – Xauto-data-projektin arkkitehtuuri ja tiedostokartta
 
 ## 1. Yleiskuva ja laskentamoottori
@@ -545,7 +292,6 @@ Haluatko 6 asiantuntijan väittelyn näistä havainnoista? Avaa Claude ja kirjoi
 - **eBay yöajossa (`scripts/fetch-listings.mjs`):** eBay-rivit lisätään auto.devin ja MarketCheckin jälkeen (sama VIN näytetään kerran), VIN-dekoodaus (NHTSA vPIC: teho, vetotapa, GVWR → N1/N2) ja `calc()` + `scripts/price.mjs` ovat samat kuin muilla. Poistuneet: jos auton osa (`es`) on `done`-joukossa eikä ilmoitusta löytynyt, auto poistuu heti; muuten säilyy `maxIkaPaivaa`. Kaikilla autoilla on nyt `origin_country`. Liputukset: `--mock --ebay-mock` (testiaineisto mukaan), `--ebay-sample 20` (pieni oikea erä → vain `data/ebay-test.json`). `listings.json` → `ebay`-kenttä kertoo ajon kutsut ja keskeneräisyyden.
 - **`jarjestelmakartta.html` (11.12.2026):** Patrikin interaktiivinen Mind Map (6 päähaaraa + hakukenttä + avattavat kortit, toimii tietokoneella ja puhelimella). Ei oman palvelimen riippuvuuksia: sivu hakee luvut `fetch`-kutsulla asetustiedostoista (`LAHTEET`: settings, rates, report-config, nettiauto, carspecs, eu-verrokit, epa-phev, kokonaismassa), päivittää ne 5 min välein, ja teksti viittaa lukuihin merkinnällä `{{tiedosto.polku|muoto}}`. Sisältö on `MAP`-taulukossa sivun skriptissä. **Haara 7 (15.12.2026) lukee CLAUDE.md:n, työnkulut ja config-tiedostot itse (GitHub API), ja `pr-test.yml` `kartta-tarkistus` vahtii, ettei kartta jää jälkeen.** **Päivityssääntö: CLAUDE.md kohta 7.** Ei kosketa laskentamoottoria.
 - **`tilannekuva.html` (15.12.2026, staattinen):** koontisivu neuvonantajalle (GitHub Pages: ayritys11-svg.github.io/xauto-data/tilannekuva.html). **Generoitu** `scripts/build-tilannekuva.mjs`:llä: kaikki juuren `.md`-tiedostot, `config/settings.json`, `config/rates.json`, `data/report-config.json` ja 25 uusinta committia ovat valmiina HTML:ssä (ei JavaScriptiä). Päivitys: `.github/workflows/tilannekuva.yml` (push mainiin kun `*.md` / asetukset / skripti muuttuvat + päivittäin) ja PR:ssä aja skripti käsin (CLAUDE.md kohta 7); `pr-test.yml` tarkistaa rakenteen (`--check`). Ei kosketa laskentamoottoria. **Uudet projektin `.md`-tiedostot** tallennetaan suoraan repon juureen: `build-tilannekuva.mjs` poimii kaikki juuren `.md`-tiedostot lukulistalle itsestään (README.md, CLAUDE.md, KARTTA.md ja TUOMIOISTUIN.md ensin); muualle tallennetun `.md`:n pitää lisätä skriptin listaan. Aja skripti aina, kun `.md`-tiedosto, asetus tai committi muuttuu, ja commitoi `tilannekuva.html` samassa PR:ssä.
-- **Tuomioistuin-raportti ja ajot tilannekuvassa (16.12.2026):** `scripts/hae-tilanne.mjs` (Issue #44 + 15 viimeisintä Actions-ajoa → `data/tilanne-live.json`), `scripts/build-tilannekuva.mjs` (`lueLive`, `liveHtml`, `liveMd`; lukee vain vedoksen, deterministinen), `.github/workflows/tilannekuva.yml` (hakuvaihe + `workflow_run` audit-bot.yml:n jälkeen, `issues: read`, `actions: read`), `pr-test.yml` (`hae-tilanne.mjs --selftest`). Katso CLAUDE.md kohta 7. Uudet `.md`-tiedostot juureen → lukulista.
 - **`TILANNE.md` + 30 s päivitys (16.12.2026):** `scripts/build-tilannekuva.mjs` lisää `tilannekuva.html`:n headiin `&lt;meta http-equiv=&quot;refresh&quot; content=&quot;30&quot;&gt;` (ei JS) ja kirjoittaa juureen `TILANNE.md`:n (`rakennaMd()`, max 5 000 merkkiä: viimeisin commit, 15 committia, asetukset, taulukot, avoimet asiat; luettavissa raw.githubusercontent.com/ayritys11-svg/xauto-data/main/TILANNE.md). Generoitu, ei lukulistalla. `.github/workflows/tilannekuva.yml` ajetaan kaikista mainin pushista (`paths-ignore` tilannekuva.html + TILANNE.md, `[skip ci]`, botin commitit pois listoista = ei silmukkaa).
 - **`.github/workflows/pr-test.yml` (11.12.2026):** PR-turvaverkko. Ajetaan jokaisesta Pull Requestista (`on: pull_request`, ei polkurajausta), työ `engine-test` = `node scripts/engine-test.mjs` (Node 22, &lt; 1 s, ei salaisuuksia eikä verkkoa, `contents: read`). Tarkistuksen nimi `engine-test` asetetaan `main`-haaran Branch protection -sääntöön pakolliseksi, jolloin auto-merge odottaa sitä. Moottorin aineisto (`data/same.json`, `analog.json`, `p_table.json`, `co2_*.json`, `epa_co2.json`, `autovero_core.json`) päivitetään vain käsin, ei yöajoissa, joten golden ei hajoa CI:ssä itsestään.
 - **`.github/workflows/ebay-test.yml`:** käsin ajettava eBay-testierä (`--ebay-sample 20`). **`scripts/ebay-test.mjs`:** vanha token-testi, ei enää workflow'ssa.
@@ -565,7 +311,8 @@ Haluatko 6 asiantuntijan väittelyn näistä havainnoista? Avaa Claude ja kirjoi
 Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-listings.mjs --mock` + laskurisivun kokeilu selaimessa.
 
 ## 24/7-syväskanneri, Tuomioistuin ja @main-julkaisu (15.12.2026)
-- **`scripts/audit-bot.mjs` + `.github/workflows/audit-bot.yml` + `config/audit-bot.json`:** lukeva valvontabotti 3 × vrk (07:30 / 14:30 / 21:30 Suomen aikaa, kaksi UTC-cronia + `ajastusOK`). Osat: `osaA` (sivusto, PageSpeed, kuvat, linkit, `cdnRefs` @main/@sha, jsDelivr-sisältö vs. repo), `osaB` (autokannan poikkeamat `data/listings.json` + `data/x`), `osaC` (kurssit, aineistojen ikä GitHub API:sta, viranomaissivut, Actions-ajojen tila), `osaD` (SEO, luottamus, laki), `IDEAT` + `valitseIdeat` (sokeat pisteet S-xx), `lueLuvat` (LUPA / EI -kommentit), `raportti` (Issuen markdown), tila Issuen piilokommentissa (`lueTila` / `tilaTxt`). Kirjoittaa vain Issueen &quot;AutoVelo 24/7 Tuomioistuin &amp; Tilanneraportti&quot;. Itsetesti `--selftest` (ajetaan `pr-test.yml`:ssä), paikallinen `--offline --dry`. `osaK` tarkistaa kaikki Facebook-autojen kuvat joka ajolla ja muut kiertävällä otoksella (15.12.2026).
+- **`scripts/audit-bot.mjs` + `.github/workflows/audit-bot.yml` + `config/audit-bot.json`:** lukeva valvontabotti 3 × vrk (07:30 / 14:30 / 21:30 Suomen aikaa, kaksi UTC-cronia + `ajastusOK`). Osat: `osaA` (sivusto, PageSpeed, kuvat, linkit, `cdnRefs` @main/@sha, jsDelivr-sisältö vs. repo), `osaB` (autokannan poikkeamat `data/listings.json` + `data/x`), `osaC` (kurssit, aineistojen ikä GitHub API:sta, viranomaissivut, Actions-ajojen tila), `osaD` (SEO, luottamus, laki), `IDEAT` + `valitseIdeat` (sokeat pisteet S-xx), `lueLuvat` (LUPA / EI -kommentit), `raportti` (Issuen markdown), tila Issuen piilokommentissa (`lueTila` / `tilaTxt`). Kirjoittaa vain Issueen &quot;AutoVelo 24/7 Tuomioistuin &amp; Tilanneraportti&quot;. Itsetesti `--selftest` (ajetaan `pr-test.yml`:ssä), paikallinen `--offline --dry`. `osaK` tarkistaa kaikki Facebook-autojen kuvat joka ajolla ja muut kiertävällä otoksella (15.12.2026). **16.12.2026:** `osaB2` (datan laatu: yksi kuva, kuvaus/varusteet puuttuu, autovero &gt; 45 % / 0 %, poikkeavat muut kulut, ilmoitus &gt; 14 pv, puuttuva vuosi/käyttövoima/teho, haarukan ja kurssin eheys), `osaF` (järjestelmä: JSON-koko, välimuistit, Tullin kurssi, taulukot, Apify/eBay-kiintiö), `EHDOTUKSET` / `ehdotus()`; raportissa omat osiot &quot;Välittömät korjausehdotukset&quot;, &quot;Ennen julkaisua tehtävät asiat&quot; ja &quot;Kehitysideat&quot; (`ideoitaPerRaportti` 99, `ideaToistoPv` 1). Botti vain lukee (0 €).
+- **`.github/workflows/codeql.yml` + `.github/dependabot.yml` (16.12.2026):** GitHubin CodeQL (JavaScript/TypeScript + Python, PR / push mainiin / viikoittain) ja Dependabot (GitHub Actions + npm, viikoittain). Eivät muuta koodia; tulokset GitHubin Security-välilehdellä. Reposta ei löydy `package.json`:ia, joten npm-päivityksiä ei synny ennen sellaista. `tilannekuva.html` lukee uudet `.md`-tiedostot juuresta (`node scripts/build-tilannekuva.mjs`).
 - **`scripts/audit-render.mjs`:** puhelinrenderöinti Playwrightilla paikallista kopiota vasten (audit-bot.yml), tulos `osaR`. Botin muut uudet osat: `osaK` (kuvaotos), `D-laki-lista`, `psiSyyt`.
 - **`TUOMIOISTUIN.md`:** 6-ääninen tarkastusprotokolla Claudelle; päätuomari kysyy luvan ennen muutoksia.
 - **Julkaisuhaara:** `.github/workflows/julkaise.yml` (testit → `julkaisu`-haara mainiin tai annettuun sha:han → `scripts/cdn-purge.sh julkaisu`). Sivut: `@julkaisu`, `?esikatselu` → `@main`. `calc.js` `XBASE` (koodi/config, `data-base`) ja `XAB` (data, `data-data`). Audit-botti: `lataaja()`, `A-julkaisu`, `lueRastit` (rastit), `ennenJulkaisua` (`sivustoJulkaistu`).

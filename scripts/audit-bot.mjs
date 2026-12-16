@@ -154,7 +154,7 @@ async function osaA(cfg, f, ctx) {
     const r = await http(url, { timeout: R.aikakatkaisuMs });
     if (!r.ok) { f.add("A", `A-down-${s.polku}`, "kriittinen", `${s.nimi} (${url}) ei vastaa: ${r.status || r.err}`); continue; }
     const p = parseHtml(r.data, url);
-    ctx.sivut.push({ ...s, url, ms: r.ms, kb: Math.round(r.data.length / 1024), p, xrobots: r.headers["x-robots-tag"] || "" });
+    ctx.sivut.push({ ...s, url, ms: r.ms, html: r.data, kb: Math.round(r.data.length / 1024), p, xrobots: r.headers["x-robots-tag"] || "" });
     f.add("A", `A-ms-${s.polku}`, r.ms > R.hidasSivuMs ? "varoitus" : "ok", `${s.nimi}: HTML ${r.ms} ms, ${Math.round(r.data.length / 1024)} kt${r.ms > R.hidasSivuMs ? ` (yli ${R.hidasSivuMs} ms)` : ""}`);
     if (!p.viewport) f.add("A", `A-viewport-${s.polku}`, "kriittinen", `${s.nimi}: mobiilin viewport-meta puuttuu`);
     // jsDelivr: @main vai lukittu sha
@@ -341,6 +341,106 @@ export function osaB(cfg, f, ctx, L) {
   ctx.harvOsuus = pct(harv, n); ctx.vaOutliers = va.length;
 }
 
+// ---------- B2: Laajennettu datan laatu ja laskurin eheys (Patrik 16.12.2026, 0 €, vain lukee) ----------
+// Kaikki raja-arvot ovat hälytysrajoja (config/audit-bot.json → rajat), eivät vaikuta hintoihin.
+export function osaB2(cfg, f, ctx, L) {
+  const R = cfg.rajat, cars = (L && L.cars) || [], n = cars.length, now = ctx.now;
+  if (!n) return;
+  const ex = (arr, fn) => arr.slice(0, R.esimerkkeja).map(fn);
+  const nimi = (c) => `${c.title || [c.year, c.make, c.model].join(" ")} (${c.vin || c.id})`;
+  const yhteensa = (id, arr, teksti, taso = "varoitus", fn = nimi) => f.add("B", id, arr.length ? taso : "ok", arr.length ? `${arr.length} autoa (${pct(arr.length, n)} %): ${teksti}` : `Ei löydöksiä: ${teksti}`, ex(arr, fn));
+  // Kuvat
+  const ei1 = cars.filter((c) => (c.photos ?? 0) <= 1 && c.img);
+  yhteensa("B-kuvat-yksi", ei1, "vain yksi kuva (1 kuva myy huonosti, tavoite 5+)", pct(ei1.length, n) > R.yksiKuvaMaxPct ? "varoitus" : "info");
+  // Myyjän kuvaus ja varustelista (data/x/VIN.json)
+  const xdir = path.join(ROOT, "data/x");
+  if (fs.existsSync(xdir)) {
+    const eiKuv = [], eiVar = [];
+    for (const c of cars) {
+      let x = null; try { x = JSON.parse(fs.readFileSync(path.join(xdir, `${c.vin || c.id}.json`), "utf8")); } catch {}
+      if (!x?.d) eiKuv.push(c);
+      if (!x?.v?.length) eiVar.push(c);
+    }
+    yhteensa("B-kuvaus-puuttuu", eiKuv, "myyjän kuvaus puuttuu", pct(eiKuv.length, n) > R.kuvausPuuttuuMaxPct ? "varoitus" : "info");
+    yhteensa("B-varusteet-puuttuu", eiVar, "varustelista puuttuu", pct(eiVar.length, n) > R.varusteetPuuttuuMaxPct ? "varoitus" : "info");
+  }
+  // Autovero: poikkeavan suuri (> 45 %) tai 0 % ilman syytä (muu kuin sähköauto tai ennen 1958 rekisteröity)
+  const vp = cars.filter((c) => Array.isArray(c.rows?.tax) && c.autovero?.VLo && c.autovero?.VHi).map((c) => ({ c, p: ((c.rows.tax[0] + c.rows.tax[1]) / 2) / ((c.autovero.VLo + c.autovero.VHi) / 2) * 100 }));
+  const isoVero = vp.filter((x) => x.p > R.veroPctVaroitus && x.p <= 50.5);
+  yhteensa("B-vero-iso", isoVero.map((x) => x.c), `autovero yli ${R.veroPctVaroitus} % verotusarvosta (tarkista CO₂ / massa)`, "info", (c) => `${nimi(c)}: ${vp.find((x) => x.c === c).p.toFixed(1)} %`);
+  const nolla = vp.filter((x) => x.p <= 0.05 && !/sähkö/i.test(x.c.fuel || "") && x.c.year >= 1958);
+  yhteensa("B-vero-nolla", nolla.map((x) => x.c), "autovero 0 % ilman selvää syytä (ei sähköauto, vm 1958+)");
+  // Poikkeava rahti/tulli/Doc Fee: kokonaishinnan ja ostohinnan + veron erotus = muut kulut
+  const muut = cars.filter((c) => c.priceUsd > 0 && c.fx && c.total?.mid > 0 && Array.isArray(c.rows?.tax)).map((c) => ({ c, e: c.total.mid - c.priceUsd * c.fx - (c.rows.tax[0] + c.rows.tax[1]) / 2 }));
+  const kulutPois = muut.filter((x) => x.e < R.muutKulutMin || x.e > R.muutKulutMax);
+  yhteensa("B-muut-kulut", kulutPois.map((x) => x.c), `muut kulut (rahti, tulli, ALV, Doc Fee, työt) ostohinnan ja veron jälkeen alle ${fmt(R.muutKulutMin)} tai yli ${fmt(R.muutKulutMax)} €`, "varoitus", (c) => `${nimi(c)}: ${fmt(kulutPois.find((x) => x.c === c).e)} €`);
+  // Vanhentuneet ilmoitukset
+  const vanha = cars.filter((c) => c.listedAt && (now - new Date(c.listedAt)) / 864e5 > R.ilmoitusMaxIkaPv);
+  yhteensa("B-vanha", vanha, `ilmoitus yli ${R.ilmoitusMaxIkaPv} pv vanha (voi olla jo myyty)`, pct(vanha.length, n) > R.vanhaMaxPct ? "varoitus" : "info", (c) => `${nimi(c)}: ${Math.round((now - new Date(c.listedAt)) / 864e5)} pv (${c.src || "?"})`);
+  // Puuttuvat perustiedot
+  const puute = cars.map((c) => ({ c, p: [!c.year && "vuosimalli", !(c.hp > 0 || c.kw > 0 || c.power > 0) && "teho", !c.fuel && "käyttövoima"].filter(Boolean) })).filter((x) => x.p.length);
+  const tehoPuute = puute.filter((x) => x.p.includes("teho")).length;
+  const kriit = puute.filter((x) => x.p.some((k) => k !== "teho"));
+  yhteensa("B-perustiedot", kriit.map((x) => x.c), "vuosimalli tai käyttövoima puuttuu", "varoitus", (c) => `${nimi(c)}: puuttuu ${puute.find((x) => x.c === c).p.join(", ")}`);
+  f.add("B", "B-teho", pct(tehoPuute, n) > R.tehoPuuttuuMaxPct ? "info" : "ok", `Teho (hp/kW) puuttuu ${tehoPuute} autolta (${pct(tehoPuute, n)} %)`);
+  // Laskurin ja hintojen eheys
+  const neg = cars.filter((c) => c.saving < 0 || c.savingPct < 0);
+  yhteensa("B-saasto-neg", neg, "negatiivinen säästö (loppuhinta yli Suomen vertailuhinnan)", "info", (c) => `${nimi(c)}: ${fmt(c.saving)} € (${c.savingPct} %)`);
+  const hh = cars.filter((c) => c.total && (c.total.lo > c.total.mid || c.total.mid > c.total.hi || !(c.total.lo > 0)));
+  yhteensa("B-haarukka", hh, "hintahaarukka epäjohdonmukainen (lo > mid > hi tai nolla) – CLAUDE.md: näytä aina haarukka", "kriittinen", (c) => `${nimi(c)}: ${fmt(c.total.lo)}–${fmt(c.total.hi)} (keski ${fmt(c.total.mid)})`);
+  const va = cars.filter((c) => c.autovero && c.autovero.VLo > c.autovero.VHi);
+  yhteensa("B-verotusarvo-haarukka", va, "verotusarvon alaraja yli ylärajan", "kriittinen");
+  const fxP = cars.filter((c) => !(c.fx > 0.7 && c.fx < 1.6) || (c.fxT && !(c.fxT.rate > 0.7 && c.fxT.rate < 1.6)));
+  yhteensa("B-fx", fxP, "valuuttakurssi epäuskottava (EKP/Tulli, odotettu 0,7–1,6)", "kriittinen");
+  const raja = cars.filter((c) => c.fiPrice && c.total?.mid && Math.abs(c.total.mid / c.fiPrice - (cfg._julk?.hintaKerroin || 1.15)) < 0.005);
+  f.add("B", "B-julkaisu-raja", raja.length ? "info" : "ok", `Julkaisusäännön rajatapaus (±0,5 % kohdassa ×${cfg._julk?.hintaKerroin || 1.15}): ${raja.length} autoa`, ex(raja, nimi));
+  const ilmanSyyta = cars.filter((c) => !c.julkaisusyy);
+  yhteensa("B-julkaisusyy", ilmanSyyta, "julkaisusyy puuttuu (sääntö ei ole päättänyt näkyvyydestä)");
+}
+
+// ---------- F: Järjestelmä, kiintiöt ja välimuistit (repon tiedostot, 0 €, vain lukee) ----------
+export function osaF(cfg, f, ctx, tiedostot = {}) {
+  const R = cfg.rajat, now = ctx.now, kb = (b) => Math.round(b / 1024), mb = (b) => (b / 1048576).toFixed(1);
+  const rd = (p, d = null) => (tiedostot[p] !== undefined ? tiedostot[p] : readJson(p, d));
+  const koko = (p) => { try { return fs.statSync(path.join(ROOT, p)).size; } catch { return 0; } };
+  // Suurikokoiset JSON-tiedostot (selaimeen ladattavat vs. vain yöajon käyttämät)
+  const selain = ["data/listings.json", "data/etusivu.json", "data/fleet.json", "data/covers.json"];
+  const isot = selain.map((p) => [p, koko(p)]).filter(([, b]) => b > R.jsonMaxKb * 1024);
+  f.add("F", "F-json-koko", isot.length ? "varoitus" : "ok", isot.length ? `${isot.length} selaimeen ladattavaa JSON-tiedostoa yli ${fmt(R.jsonMaxKb)} kt: ${isot.map(([p, b]) => `${p} ${mb(b)} Mt`).join(", ")}` : `Selaimeen ladattavat JSON-tiedostot alle ${fmt(R.jsonMaxKb)} kt`);
+  // Välimuistien koko (git-repon turvaraja: GitHub varoittaa 50 Mt, estää 100 Mt)
+  const valim = ["data/vin_cache.json", "data/ebay_items.json", "data/mc_extra.json", "data/fleet_detail.json", "data/listings.json", "data/analog.json", "data/same.json"].map((p) => [p, koko(p)]).filter(([, b]) => b);
+  const iso = valim.filter(([, b]) => b > R.valimuistiMaxMb * 1048576), kriit = valim.filter(([, b]) => b > 90 * 1048576);
+  f.add("F", "F-valimuisti", kriit.length ? "kriittinen" : iso.length ? "varoitus" : "ok", kriit.length ? `Tiedosto lähellä GitHubin 100 Mt:n estorajaa: ${kriit.map(([p, b]) => `${p} ${mb(b)} Mt`).join(", ")}` : iso.length ? `Välimuisti kasvanut yli ${R.valimuistiMaxMb} Mt: ${iso.map(([p, b]) => `${p} ${mb(b)} Mt`).join(", ")}` : `Välimuistit kunnossa (suurin ${valim.length ? mb(Math.max(...valim.map(([, b]) => b))) : "0"} Mt)`);
+  // Kurssit: Tullin kuukausikurssi kuluvalle kuulle, arvon uskottavuus
+  const rates = rd("config/rates.json", {}), kk = helsinki(now).kk, kt = rates.kuukaudet || {}, kasin = rates.kasin || {};
+  const nyt = kasin[kk] || kt[kk]?.usd;
+  const viim = Object.keys(kt).sort().pop();
+  f.add("F", "F-kurssi-kk", nyt ? "ok" : "varoitus", nyt ? `Tullin kuukausikurssi ${kk}: ${nyt}` : `Tullin kuukausikurssia kuluvalle kuulle (${kk}) ei ole tallennettu; viimeisin tallennettu ${viim || "ei yhtään"}`);
+  const vaara = Object.entries(kt).filter(([, v]) => !(v?.usd > 0.7 && v.usd < 1.6));
+  if (vaara.length) f.add("F", "F-kurssi-arvo", "kriittinen", `Epäuskottava Tullin kurssi: ${vaara.map(([k, v]) => `${k} ${v?.usd}`).join(", ")}`);
+  // Taulukoiden ikä ja eheys (Vero.fi, Nettiauto, Traficom, EPA): tiedostojen sisäiset aikaleimat ja koko
+  const rajaTaul = [["data/vero", "Vero.fi-taulukot"], ["data/traficom", "Traficom-luvut"]];
+  for (const [d, nm] of rajaTaul) {
+    let tied = []; try { tied = fs.readdirSync(path.join(ROOT, d)); } catch {}
+    const tyhjat = tied.filter((x) => koko(`${d}/${x}`) < 200);
+    f.add("F", `F-taulukko-${d.split("/")[1]}`, !tied.length || tyhjat.length ? "kriittinen" : "ok", !tied.length ? `${nm}: kansio ${d} on tyhjä tai puuttuu` : tyhjat.length ? `${nm}: ${tyhjat.length} tyhjää tiedostoa (${tyhjat.slice(0, 3).join(", ")})` : `${nm}: ${tied.length} tiedostoa, kaikilla sisältöä`);
+  }
+  for (const p of ["data/same.json", "data/p_table.json", "data/autovero_core.json", "data/co2_table.json", "data/epa_co2.json"]) {
+    if (!koko(p)) f.add("F", `F-moottori-${path.basename(p, ".json")}`, "kriittinen", `Laskentamoottorin aineisto ${p} puuttuu tai on tyhjä`);
+  }
+  // Apify-kiintiö (Nettiauto + Facebook): ei kutsuja, vain Nettiauton oma laskuri
+  const na = rd("data/nettiauto_state.json", {}), nac = rd("config/nettiauto.json", {}), usd = na.usd?.[kk] || {};
+  const kaytetty = (usd.pika || 0) + (usd.taysi || 0), katto = nac.budjetti?.kkMaxUsd || 2.65;
+  f.add("F", "F-apify", kaytetty > katto * 0.9 ? "varoitus" : "ok", `Nettiauton Apify-kulu ${kk}: ${kaytetty.toFixed(2)} $ / ${katto} $ (koko Apify-tilin ilmaiskiintiö 5 $ / kk jaetaan Facebookin kanssa; tilin todellinen käyttö nähdään Apifysta, bottia ei kytketä Apifyyn)`);
+  // eBay- ja MarketCheck-kiintiöt (vuorokausi)
+  const eu = rd("data/ebay_usage.json", {}), em = rd("config/settings.json", {})?.ebay || {};
+  const paiva = now.toISOString().slice(0, 10), tuore = eu.day === paiva || eu.day === new Date(now - 864e5).toISOString().slice(0, 10);
+  const ebayKatto = em.hakuKiintio || 5000, ebayKaytetty = (eu.search || 0) + (eu.item || 0);
+  f.add("F", "F-ebay-kiintio", tuore && ebayKaytetty > ebayKatto * 0.9 ? "varoitus" : "ok", tuore ? `eBay-kiintiö ${eu.day}: haut ${fmt(eu.search)} + yksittäiset ${fmt(eu.item)} = ${fmt(ebayKaytetty)} / ${fmt(ebayKatto)} (hakuja, getItem erikseen 5 000)` : `eBay-käyttölaskuri on vanha (${eu.day || "puuttuu"}): ei ajoja viime vuorokaudessa`);
+  const mc = rd("data/mc_usage.json", {});
+  if (mc && Object.keys(mc).length) f.add("F", "F-marketcheck", "info", `MarketCheck-käyttö: ${JSON.stringify(mc).slice(0, 120)}`);
+}
+
 // ---------- C: Viranomais- ja lähdevahti ----------
 async function osaC(cfg, f, ctx, L) {
   const now = ctx.now, R = cfg.rajat;
@@ -406,6 +506,14 @@ async function osaD(cfg, f, ctx) {
     if (noindex) f.add("D", `D-noindex-${s.polku}`, "kriittinen", `${s.nimi}: sivu on piilotettu hakukoneilta (noindex)`);
     f.add("D", `D-meta-${s.polku}`, puute.includes("meta-kuvaus") || puute.includes("title") ? "varoitus" : puute.length ? "info" : "ok",
       puute.length ? `${s.nimi}: puuttuu ${puute.join(", ")}` : `${s.nimi}: perus-SEO kunnossa (title, kuvaus, canonical, OG, yksi h1)`);
+    // Laajennus 16.12.2026: otsikkorakenne, schema.org, canonical, pituudet
+    const huom = [];
+    if (p.title && (p.title.length < 15 || p.title.length > 65)) huom.push(`title ${p.title.length} merkkiä (sopiva 15–65)`);
+    if (p.desc && (p.desc.length < 70 || p.desc.length > 170)) huom.push(`meta-kuvaus ${p.desc.length} merkkiä (sopiva 70–170)`);
+    if (p.canonical) { try { if (new URL(p.canonical, s.url).pathname.replace(/\/$/, "") !== new URL(s.url).pathname.replace(/\/$/, "")) huom.push(`canonical osoittaa toiseen sivuun (${p.canonical})`); } catch {} }
+    if (!p.jsonld) huom.push("schema.org-merkintä (JSON-LD) puuttuu");
+    if ((s.html || "").length && !/<h2\b/i.test(s.html)) huom.push("ei yhtään h2-väliotsikkoa");
+    f.add("D", `D-seo-${s.polku}`, huom.length ? "info" : "ok", huom.length ? `${s.nimi}: ${huom.join("; ")}` : `${s.nimi}: otsikkorakenne, schema.org ja canonical kunnossa`);
   }
   if (ctx.sivut.length) {
     const tark = [
@@ -431,9 +539,12 @@ async function osaD(cfg, f, ctx) {
       ["välittäjä vai myyjä: kuka on sopimuspuoli", /välittäjä|myyjä|sopimuspuoli|toimeksianto/],
       ["hinnan sitovuus ja arvioiden selitys (verot, tulli)", /arvio|sitova|toteutuneen mukaan/],
       ["evästeet", /eväste|cookie/],
+      ["hinnat sisältävät ALV:n / hintojen verotieto (kuluttajansuoja)", /alv|arvonlisävero|sis\. ?alv/],
+      ["toimitusaika ja maksuehdot", /toimitusaika|toimitus|maksuehto|maksutapa|varausmaksu/],
+      ["vastuunjako: tuonti, kuljetusvakuutus ja takuu", /vakuutu|vastuunjako|kuljetusvakuutus|takuu/],
     ];
     const puuttuu = lista.filter(([, re]) => !re.test(L2)).map(([t]) => t);
-    f.add("D", "D-laki-lista", puuttuu.length ? "varoitus" : "ok", puuttuu.length ? `Lakitarkistuslista: ${lista.length - puuttuu.length}/${lista.length} asiaa löytyy sivuilta tai ehtosivuilta (sanahaku, ei juristin lausunto)` : "Lakitarkistuslista: kaikki 8 asiaa löytyy sanahaulla (ei juristin lausunto)", puuttuu.map((t) => `Puuttuu: ${t}`));
+    f.add("D", "D-laki-lista", puuttuu.length ? "varoitus" : "ok", puuttuu.length ? `Lakitarkistuslista: ${lista.length - puuttuu.length}/${lista.length} asiaa löytyy sivuilta tai ehtosivuilta (sanahaku, ei juristin lausunto)` : `Lakitarkistuslista: kaikki ${lista.length} asiaa löytyy sanahaulla (ei juristin lausunto)`, puuttuu.map((t) => `Puuttuu: ${t}`));
     const ph = [...new Set(all.match(/[^.]{0,40}\b(lisätään|tulossa pian|lorem ipsum|todo|placeholder)\b[^.]{0,40}/g) || [])].slice(0, 5);
     if (ph.length) f.add("D", "D-placeholder", "kriittinen", `Sivulla on keskeneräisiä tekstejä (${ph.length})`, ph.map((x) => `"…${x.trim()}…"`));
     if (/0\s*%\s*(korko|korolla)|korko\s*0\s*%/.test(all)) f.add("D", "D-korko", "varoitus", "Sivulla mainitaan 0 % korko: luoton markkinoinnissa pitää näyttää todellinen vuosikorko ja esimerkkilaskelma (KSL 7 luku)");
@@ -502,12 +613,34 @@ export function lueRastit(body, at) {
 export function ennenJulkaisua(cfg, f) {
   if (cfg.sivustoJulkaistu !== false) return;
   const ids = cfg.ennenJulkaisua || [];
-  for (const x of f.list) if (ids.some((p) => x.id === p || x.id.startsWith(p + "-")) && (x.taso === "kriittinen" || x.taso === "varoitus")) { x.taso = "info"; x.teksti = `(ennen julkaisua) ${x.teksti}`; }
+  for (const x of f.list) if (ids.some((p) => x.id === p || x.id.startsWith(p + "-")) && (x.taso === "kriittinen" || x.taso === "varoitus")) { x.taso = "info"; x.ennen = true; x.teksti = `(ennen julkaisua) ${x.teksti}`; }
 }
+
+// Korjausehdotukset havainnon tunnuksen mukaan (vain teksti, botti ei koskaan korjaa itse)
+const EHDOTUKSET = [
+  [/^B-nolla/, "Tarkista lähde (eBay/MarketCheck/Facebook) ja hinnan muunnos; auto pitäisi piilottaa, kunnes hinta on kunnossa."],
+  [/^B-haarukka|^B-verotusarvo-haarukka/, "Kaava tuottaa epäjohdonmukaisen haarukan: aja `node scripts/engine-test.mjs` ja tutki `scripts/price.mjs`."],
+  [/^B-verotusarvo$|^B-kerroin/, "Tarkista verrokki ja mallin nimi (`scripts/verotusarvo.mjs`, `config/model_alias`), harkitse S-04 karanteenia."],
+  [/^B-vero-nolla|^B-vero-iso|^B-veropct/, "Tarkista CO₂ / kokonaismassa ja ikäluokka (`scripts/verotusarvo.mjs`, `calc-vero.js`)."],
+  [/^B-muut-kulut/, "Tarkista rahti, Doc Fee ja muutostyöt (`config/settings.json`: kuljetus, vienti, muutoskulut)."],
+  [/^B-vanha/, "Vanhat ilmoitukset poistuvat seuraavassa yöajossa, jos lähde ei enää palauta niitä; tarkista `keepDays`-asetukset."],
+  [/^B-kuvat-yksi|^B-kuva$/, "Haetaan lisäkuvia lähteestä (eBay getItem, MarketCheck) tai piilotetaan yhden kuvan autot."],
+  [/^B-kuvaus-puuttuu|^B-varusteet-puuttuu/, "Täydennä kuvaus ja varusteet (`data/x/VIN.json`, `scripts/teksti.mjs`): eBay-täydennys `taydennysMaxAjo`."],
+  [/^B-julkaisu/, "Tarkista julkaisusääntö (`scripts/julkaisu.mjs`, `config/settings.json` → julkaisu); älä muuta rajoja ilman Patrikin lupaa."],
+  [/^B-fx|^F-kurssi/, "Tarkista `config/rates.json` ja `scripts/customs-rate.mjs`; käsin vahvistettu kurssi kohtaan `kasin`."],
+  [/^F-json-koko|^F-valimuisti/, "Pienennä tiedostoa (karsi vanhat rivit, pakkaa .gz) ennen kuin GitHubin 100 Mt:n raja tulee vastaan."],
+  [/^F-apify|^F-ebay/, "Hidasta tai karsi hakuja; älä nosta kiintiörajoja ilman lupaa."],
+  [/^C-actions/, "Avaa epäonnistunut ajo (linkki yllä) ja korjaa syy; sama työnkulku voi kaatua yöllä uudelleen."],
+  [/^A-ms|^A-psi/, "Kevennä sivua (kuvat, skriptit): PageSpeedin syyt löytyvät tarkistuksista alla."],
+  [/^D-meta|^D-seo/, "Lisää puuttuvat meta-kuvaukset, canonical ja schema.org WordPressin SEO-asetuksista."],
+  [/^D-laki-lista|^D-tietosuoja|^D-ehdot|^D-yhteys|^D-ytunnus/, "Teksti tehdään ennen julkaisua; lakilista ei ole juristin lausunto."],
+  [/^D-domain|^D-noindex|^D-robots/, "Oma .fi-domain ja indeksointi päälle vasta julkaisupäivänä."],
+];
+export const ehdotus = (id) => (EHDOTUKSET.find(([re]) => re.test(id)) || [])[1] || "";
 
 // ---------- Raportti ----------
 const MERKKI = { kriittinen: "[KRIITTINEN]", varoitus: "[VAROITUS]", ok: "[OK]", info: "[INFO]" };
-const ALUEET = { A: "A. Sivusto, nopeus ja mobiili", B: "B. Autokannan poikkeamavahti", C: "C. Viranomais- ja lähdevahti", D: "D. Hakukoneet, luottamus ja laki" };
+const ALUEET = { A: "A. Sivusto, nopeus ja mobiili", B: "B. Autokannan poikkeamavahti", C: "C. Viranomais- ja lähdevahti", D: "D. Hakukoneet, luottamus ja laki", F: "F. Järjestelmä, kiintiöt ja välimuistit" };
 export function raportti(cfg, f, ctx, ideat, tila, muutos) {
   const h = helsinki(ctx.now), L = [];
   const krit = f.list.filter((x) => x.taso === "kriittinen"), var_ = f.list.filter((x) => x.taso === "varoitus");
@@ -525,14 +658,20 @@ export function raportti(cfg, f, ctx, ideat, tila, muutos) {
   if (!muutos.uudet.length && !muutos.korjatut.length) L.push("Ei muutoksia edelliseen ajoon.");
   for (const x of muutos.uudet) L.push(`- UUSI ${MERKKI[x.taso]} ${x.teksti}`);
   for (const x of muutos.korjatut) L.push(`- KORJAANTUI: ${x}`);
-  L.push("", `## Korjattavat nyt (kriittiset ensin)`, "");
-  if (!krit.length && !var_.length) L.push("Ei korjattavaa.");
-  for (const x of [...krit, ...var_]) {
+  const heti = [...krit, ...var_].filter((x) => !x.ennen), ennen = f.list.filter((x) => x.ennen);
+  L.push("", `## Välittömät korjausehdotukset (${heti.length}, kriittiset ensin)`, "");
+  if (!heti.length) L.push("Ei korjattavaa.");
+  for (const x of heti) {
     L.push(`- ${MERKKI[x.taso]} **${x.alue}** ${x.teksti}`);
     for (const e of x.lisa || []) L.push(`  - ${e}`);
+    const eh = ehdotus(x.id); if (eh) L.push(`  - Ehdotus: ${eh}`);
   }
-  L.push("", `## Sokeat pisteet: ${ideat.length} ideaa tälle kerralle`, "");
-  L.push("Botti nostaa joka ajolla enintään " + cfg.ideoitaPerRaportti + " ideaa (tärkeimmät ja tähän tilanteeseen liittyvät ensin, sama idea uudelleen aikaisintaan " + cfg.ideaToistoPv + " pv päästä). Mitään ei toteuteta ilman lupaasi.", "");
+  L.push("", `## Ennen julkaisua tehtävät asiat (${ennen.length})`, "");
+  L.push(cfg.sivustoJulkaistu === false ? "Sivusto ei ole vielä julkaistu asiakkaille, joten nämä ovat vain tiedoksi eivätkä ilmoita kommentilla. Kun julkaisupäivä on lähellä, vaihda `sivustoJulkaistu` arvoon true: silloin ne nousevat korjattaviin." : "Sivusto on merkitty julkaistuksi: nämä näkyvät korjattavissa.", "");
+  if (!ennen.length) L.push("Ei avoimia julkaisua edeltäviä asioita.");
+  for (const x of ennen) { L.push(`- **${x.alue}** ${x.teksti.replace(/^\(ennen julkaisua\) /, "")}`); const eh = ehdotus(x.id); if (eh) L.push(`  - Ehdotus: ${eh}`); }
+  L.push("", `## Kehitysideat (${ideat.length}, kaikki kerralla)`, "");
+  L.push(`Kaikki avoimet ideat näytetään joka ajolla (raja ${cfg.ideoitaPerRaportti}, sama idea uudelleen aikaisintaan ${cfg.ideaToistoPv} pv päästä, eli käytännössä aina). Tärkeimmät ja tähän tilanteeseen liittyvät ensin. Mitään ei toteuteta ilman lupaasi.`, "");
   for (const i of ideat) L.push(`- **${i.id} ${i.t}** (työmäärä: ${i.tyo})  \n  Miksi: ${i.miksi}  \n  Hyöty: ${i.hyoty}\n  - [ ] Kyllä, tee tämä (${i.id})\n  - [ ] Ei kiitos (${i.id})`);
   const luvat = Object.entries(tila.paatokset || {});
   if (luvat.length) {
@@ -581,6 +720,8 @@ async function main() {
   const L = readJson("data/listings.json", {});
   await osaA(cfg, f, ctx).catch((e) => f.add("A", "A-virhe", "info", `Sivustotarkistus keskeytyi: ${e.message}`));
   try { osaB(cfg, f, ctx, L); } catch (e) { f.add("B", "B-virhe", "info", `Datatarkistus keskeytyi: ${e.message}`); }
+  try { osaB2(cfg, f, ctx, L); } catch (e) { f.add("B", "B-virhe2", "info", `Laajennettu datatarkistus keskeytyi: ${e.message}`); }
+  try { osaF(cfg, f, ctx); } catch (e) { f.add("F", "F-virhe", "info", `Järjestelmätarkistus keskeytyi: ${e.message}`); }
   await osaC(cfg, f, ctx, L).catch((e) => f.add("C", "C-virhe", "info", `Lähdetarkistus keskeytyi: ${e.message}`));
   await osaD(cfg, f, ctx).catch((e) => f.add("D", "D-virhe", "info", `SEO-tarkistus keskeytyi: ${e.message}`));
   { let rt = null; try { rt = JSON.parse(fs.readFileSync(opt("--render") || "/tmp/audit-render.json", "utf8")); } catch {} osaR(cfg, f, ctx, rt); }
@@ -613,7 +754,7 @@ async function main() {
   }
   // Ilmoitus (kommentti = sähköposti/puhelinilmoitus) VAIN uusista kriittisistä: ei kohinaa joka ajolla
   const uudetKrit = muutos.uudet.filter((x) => x.taso === "kriittinen");
-  if (issue && uudetKrit.length && edellinen.ajo) await gh(`repos/${REPO}/issues/${issue.number}/comments`, { method: "POST", body: { body: `Uusi kriittinen havainto (${helsinki(ctx.now).txt}):\n\n${uudetKrit.map((x) => `- ${x.teksti}`).join("\n")}\n\nKoko raportti ylhäällä.` } });
+  if (issue && uudetKrit.length && edellinen.ajo) await gh(`repos/${REPO}/issues/${issue.number}/comments`, { method: "POST", body: { body: `Uusi kriittinen havainto (${helsinki(ctx.now).txt}):\n\n${uudetKrit.slice(0, 8).map((x) => `- ${x.teksti}`).join("\n")}${uudetKrit.length > 8 ? `\n- ... ja ${uudetKrit.length - 8} muuta (ks. raportti)` : ""}\n\nKoko raportti ylhäällä.` } });
   console.log(`Raportti päivitetty: issue #${issue?.number} (${Object.keys(nyt).length} korjattavaa, ${uudetKrit.length} uutta kriittistä)`);
 }
 
@@ -688,6 +829,32 @@ async function selftest() {
   assert(/vaakavieritys|sivusuunnassa/.test(rid("A-render-Autot").teksti) && /ei latautunut/.test(rid("A-render-Autot").teksti), "osaR sisältö");
   const rw = fs.readFileSync(path.join(ROOT, "scripts/audit-render.mjs"), "utf8");
   assert(!/writeFileSync\((?!out)/.test(rw) && /continue-on-error: true/.test(wf) && /audit-render\.mjs/.test(wf), "renderöinti vain lukee ja on valinnainen");
+  // Laajennetut tarkistukset (16.12.2026): datan laatu, laskurin eheys, järjestelmä
+  assert(cfg.ideoitaPerRaportti === 99 && cfg.ideaToistoPv === 1, "config: kaikki ideat näkyviin");
+  const iso = new Date(Date.now() - 20 * 864e5).toISOString();
+  const cars2 = [car({ photos: 1, listedAt: iso, fuel: "" }), car({ photos: 5, total: { lo: 70000, mid: 60000, hi: 65000 } }), car({ fx: 3, fxT: { rate: 3 } }), car({ rows: { tax: [0, 0] }, autovero: { VLo: 50000, VHi: 60000 }, fuel: "Bensiini" }), car({ saving: -500, savingPct: -1 })];
+  const fb = F(); osaB2({ ...cfg, rajat: { ...cfg.rajat, minAutot: 1 } }, fb, { now: new Date(), head: "abc" }, { cars: cars2 });
+  const bid = (k) => fb.list.find((x) => x.id === k);
+  assert(bid("B-kuvat-yksi")?.taso !== "ok" && /yksi kuva/.test(bid("B-kuvat-yksi").teksti), "yksi kuva");
+  assert(bid("B-vanha")?.taso !== "ok", "vanhentunut ilmoitus");
+  assert(bid("B-perustiedot")?.taso === "varoitus", "puuttuva käyttövoima");
+  assert(bid("B-haarukka")?.taso === "kriittinen", "haarukka lo > mid");
+  assert(bid("B-fx")?.taso === "kriittinen", "epäuskottava kurssi");
+  assert(bid("B-vero-nolla")?.taso === "varoitus", "autovero 0 % ilman syytä");
+  assert(bid("B-saasto-neg")?.taso === "info", "negatiivinen säästö");
+  const ff = F(); osaF(cfg, ff, { now: new Date("2026-12-16T08:00:00Z"), head: "abc" }, { "config/rates.json": { kuukaudet: {}, kasin: {} } });
+  assert(ff.list.find((x) => x.id === "F-kurssi-kk")?.taso === "varoitus" && ff.list.some((x) => x.id === "F-valimuisti"), "järjestelmätarkistukset");
+  assert(ehdotus("B-nolla") && ehdotus("F-valimuisti") && ehdotus("A-ms-/"), "korjausehdotukset");
+  // Raportin osiot: välittömät korjaukset ja ennen julkaisua omina osioinaan
+  const fr2 = F(); fr2.add("B", "B-nolla", "kriittinen", "x"); fr2.add("D", "D-domain", "kriittinen", "domain"); ennenJulkaisua({ sivustoJulkaistu: false, ennenJulkaisua: ["D-domain"] }, fr2);
+  const md2 = raportti({ ...cfg, sivustoJulkaistu: false }, fr2, ctx, IDEAT, { ajo: 1, paatokset: {} }, { uudet: [], korjatut: [] });
+  assert(/## Välittömät korjausehdotukset \(1/.test(md2) && /## Ennen julkaisua tehtävät asiat \(1\)/.test(md2) && /## Kehitysideat \(\d+/.test(md2), "raportin osiot");
+  assert(md2.split("## Ennen julkaisua")[0].includes("B-nolla") === false && md2.split("## Ennen julkaisua")[1].includes("domain"), "ennen julkaisua erillään");
+  assert(valitseIdeat(F(), { ennenJulkaisua: false }, 99, 1, new Date()).length === IDEAT.length, "kaikki ideat näkyvät (julkaistu-tila)");
+  // CodeQL ja Dependabot (0 €, vain lukevat)
+  const cq = fs.readFileSync(path.join(ROOT, ".github/workflows/codeql.yml"), "utf8"), db = fs.readFileSync(path.join(ROOT, ".github/dependabot.yml"), "utf8");
+  assert(/javascript-typescript/.test(cq) && /python/.test(cq) && /pull_request/.test(cq) && /push:/.test(cq) && /schedule:/.test(cq) && /security-events:\s*write/.test(cq) && !/contents:\s*write/.test(cq), "codeql.yml");
+  assert(/package-ecosystem: "?npm/.test(db) && /package-ecosystem: "?github-actions/.test(db) && /interval: "?weekly/.test(db), "dependabot.yml");
   // Tila kulkee Issuen rungossa
   const t = { ajo: 3, havainnot: { "B-km": "varoitus" } };
   assert(lueTila("abc\n" + tilaTxt(t)).ajo === 3, "tilan tallennus");

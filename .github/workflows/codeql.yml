@@ -1,0 +1,46 @@
+name: CodeQL
+# GitHubin automaattinen koodi- ja tietoturvatarkastus (Patrik 16.12.2026, 0 €: julkisessa repossa ilmainen).
+# Vain lukee koodin ja kirjoittaa löydökset GitHubin Security-välilehdelle (Code scanning); ei muuta koodia eikä dataa.
+# HUOM: tulokset näkyvät vasta, kun repon asetus Settings > Advanced Security > Code scanning sallii SARIF-lataukset
+# (julkisessa repossa oletuksena päällä). Älä väitä toimivaksi ennen ensimmäistä onnistunutta ajoa (Actions-välilehti).
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+    paths-ignore:
+      - "data/**"
+      - "tilannekuva.html"
+      - "TILANNE.md"
+  schedule:
+    - cron: "17 4 * * 1"   # viikoittain maanantaisin (UTC)
+  workflow_dispatch: {}
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  analyze:
+    name: analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # javascript-typescript = selain- ja Node-koodi (calc*.js, listings.js, scripts/*.mjs, tools/*.mjs, report-worker)
+        # python = tools/*.py (5 tiedostoa)
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
