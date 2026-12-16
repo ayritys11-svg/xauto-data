@@ -1014,6 +1014,14 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var B = A && A.carb; if (!B || !(B.save > 0)) return "";
     return '<br><span class="carb">CARB-päästötodistuksella (tarkista konepellin tarra): laskennallinen CO₂ n. ' + fmt(B.co2) + " g/km (vero " + String(B.p).replace(".", ",") + " %) – arvioitu verosäästö n. " + eur(B.save) + ".</span>";
   }
+  /* Ennen 1.1.2008 käyttöön otetun auton korkean veroprosentin selite (Patrik 16.12.2026): vain teksti, ei vaikuta veroon eikä hintaan.
+     Näytetään, kun prosentti tulee ikäluokkataulukosta (calc-vero.js oldRate) ja on vähintään OLD_TAX_NOTE_P. */
+  var OLD_TAX_NOTE_P = 35;
+  function oldTaxNote(A) {
+    if (!A || !(+A.p >= OLD_TAX_NOTE_P)) return "";
+    if (!/ikäluokkataulukko/i.test(String(A.pSrc || "")) && !/^ennen 2008/i.test(String(A.co2src || ""))) return "";
+    return '<br><span class="xold">Miksi veroprosentti on korkea? Ennen 1.1.2008 käyttöön otetun auton autoveroa ei lasketa CO₂-päästöistä, koska päästöihin perustuva vero tuli voimaan vasta 1.1.2008. Veroprosentti arvioidaan auton käyttöönottovuoden ikäluokkataulukosta, ja siksi se on usein uusia autoja korkeampi. Veroprosentti on enintään 50 %.</span>';
+  }
   /* USA-alkuperätulli 0 % vähennetty hinnasta (Patrik 11.12.2026, rows.usZero / dutyStd / dutyStdPct, scripts/price.mjs) */
   function usZeroNote(c) {
     var R = c.rows || {}, k = fxtNote(c);
@@ -1366,7 +1374,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       (R.docFeeEst ? docFeeRow(R) : "") +
       dutyRow(c) +
       line("Arvonlisävero <span class=\"nw\">25,5 % " + QL + "</span>", '<span class="qht" hidden>Arvonlisävero 25,5 % maksetaan Suomen Tullille auton hinnasta, kuljetuksesta' + (R.duty[0] > 0 ? ", tullista" : "") + ' ja huolinnasta.' + fxtTxt(c) + ' Yksityisasiakkaan puolesta maksamme arvonlisäveron Tullille ja veloitamme sen samalla laskulla. Yritysasiakkaalla arvonlisävero hoituu normaalisti verotuksen kautta.' + (R.vat[0] !== R.vat[1] ? " Summa vaihtelee hieman sen mukaan, paljonko kuljetus lopulta maksaa." : "") + "</span>", rng(R.vat[0], R.vat[1])) +
-      (EVC ? "" : line('Arvioitu autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', (A.method && A.p !== 0 ? "Verotusarvo Suomessa: " + esc(A.method) : "") + carbNote(A), '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
+      (EVC ? "" : line('Arvioitu autovero <button type="button" class="qh ql qm" aria-label="Näytä autoveron erittely" aria-haspopup="dialog">?</button>', (A.method && A.p !== 0 ? "Verotusarvo Suomessa: " + esc(A.method) : "") + carbNote(A) + oldTaxNote(A), '<span class="xtax">' + (A.avg === 0 || R.tax[1] === 0 ? "0 €" : rng(R.tax[0], R.tax[1])) + "</span>")) +
       modRows(R) +
       aesRow(R) +
       vclRow(c) +
