@@ -54,7 +54,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     /* Korttikuva valmiiksi rajattuna kuvapalvelussa: tasavärinen reunus (esim. valkoinen kehys auton ympärillä) leikataan pois
        ja kuva täyttää kortin heti ilman viivettä. Jos palvelu ei vastaa, näytetään alkuperäinen kuva. */
     var cu = coverOf(c.img);
-    var img = c.img ? '<img ' + (CROPS_READY ? 'src="' + esc(cardImg(cu, true)) + '"' : 'data-s="1"') + ' loading="lazy"' + (cropOf(cu) !== undefined ? " data-cr" : "") + ' data-o="' + esc(cu) + '" data-k="' + esc(c.img) + '" alt="' + esc(c.title) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\');xlCrop(this)" onerror="xlImgErr(this)">' : CAR;
+    var img = c.img ? '<img ' + (CROPS_READY ? 'src="' + esc(cardImg(cu, true)) + '"' : 'data-s="1"') + ' loading="lazy"' + (cropOf(cu) !== undefined ? " data-cr" : "") + ' data-o="' + esc(cu) + '" data-k="' + esc(c.img) + '" alt="' + esc(altTxt(c)) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\');xlCrop(this)" onerror="xlImgErr(this)">' : CAR;
     return '<div class="ph">' + img + (tag ? '<span class="tag">' + esc(tag) + "</span>" : "") + "</div>";
   }
   window.__xlCar = CAR;
@@ -735,7 +735,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     w.__sw = 1;
     var first = coverOf(c.img) || U[0];
     var t = document.createElement("div"); t.className = "ctrack";
-    t.innerHTML = '<div class="cin">' + U.map(function (u, k) { return '<div class="cs"><img data-src="' + esc(k === 0 ? first : u) + '"' + (k === 0 ? ' src="' + esc(first) + '"' : "") + ' decoding="async" referrerpolicy="no-referrer" alt=""></div>'; }).join("") + "</div>";
+    t.innerHTML = '<div class="cin">' + U.map(function (u, k) { return '<div class="cs"><img data-src="' + esc(k === 0 ? first : u) + '"' + (k === 0 ? ' src="' + esc(first) + '"' : "") + ' decoding="async" referrerpolicy="no-referrer" alt="' + esc(altTxt(c, k)) + '"></div>'; }).join("") + "</div>";
     ph.appendChild(t); ph.classList.add("sw");
     /* Kuvan lataus epäonnistuu tai jää kesken: yritetään kuvapalvelun kautta ja uudelleen, ei jää rikkinäistä kuvaa */
     Array.prototype.forEach.call(t.querySelectorAll("img"), function (im) {
@@ -1192,11 +1192,20 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       s.textContent = JSON.stringify(ld);
     } catch (e) {}
   }
+  /* S-19 (Patrik 16.12.2026): kuvaava alt-teksti jokaiselle autokuvalle (saavutettavuus + Googlen kuvahaku). Muoto "2021 Ford F-150 Lariat, kuva 2". */
+  function altTxt(c, k) { var t = String(c.title || [c.year, c.make, c.model].filter(Boolean).join(" ") || "Auto").trim(); return k ? t + ", kuva " + (k + 1) : t; }
+  /* S-13 (Patrik 16.12.2026): tarjouspyyntöjen ja jakojen mittaus Jetpack Statsin UTM-raportilla (0 €, ei uusia evästeitä, ei henkilötietoja).
+     utm_source = sivu jolla klikattiin (autot / etusivu) tai jako, utm_medium = tarjouspyynto / jako, utm_campaign = merkki-malli. */
+  function utmSlug(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60); }
+  function utmQ(medium, c, source) {
+    var sivu = source || utmSlug(location.pathname.replace(/\/+$/, "").split("/").pop()) || "etusivu";
+    return "utm_source=" + sivu + "&utm_medium=" + medium + "&utm_campaign=" + (utmSlug((c.make || "") + " " + (c.model || "")) || "auto");
+  }
   function shareHtml() { return '<button type="button" class="shr" aria-label="Jaa tämä auto">Jaa auto</button>'; }
   function bindShare(root, c) {
     var b = root.querySelector(".shr"); if (!b) return;
     b.addEventListener("click", function () {
-      var url = carUrl(c), lbl = b.textContent;
+      var url = carUrl(c) + "&" + utmQ("jako", c, "jako"), lbl = b.textContent;
       var done = function () { b.textContent = "Linkki kopioitu!"; setTimeout(function () { b.textContent = lbl; }, 1800); };
       if (navigator.share) { navigator.share({ title: cardName(c), url: url }).catch(function () {}); return; }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt("Kopioi linkki", url); });
@@ -1350,7 +1359,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<a class="back" href="#" aria-label="Takaisin kaikkiin autoihin"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>' +
       '<div class="hd">' + gallery(c) + '<div class="info"><div class="ttl"><h1>' + esc(cardName(c)) + '</h1>' + favBtn(c) + "</div>" + '<p class="spec dsp">' + [kmTxt(c), c.fuel, (cardEng(c) ? cardEng(c).replace(/[()]/g, "").replace(".", ",") + " l" : ""), tehoTxt(c, A, 0)].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" +
       '<div><small style="color:var(--muted)">Hinta Suomessa rekisteröitynä</small><div class="big"><span class="xmid" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + '</span>' + alkHtml(c, 1) + '</div><div class="bigr"><span class="xtot" data-lo="' + c.total.lo + '" data-hi="' + c.total.hi + '">' + rng(c.total.lo, c.total.hi) + "</span></div></div>" + saveBadge(c, 1) + conf(c) +
-      '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title)) + '">Kysy lisätietoa</a>' + shareHtml() + ebayBox(c) + tarkBox(c) +
+      '<a class="cta" href="' + esc(tarjous + (tarjous.indexOf("?") >= 0 ? "&" : "?") + "auto=" + encodeURIComponent(c.vin) + "&nimi=" + encodeURIComponent(c.title) + "&" + utmQ("tarjouspyynto", c)) + '">Kysy lisätietoa</a>' + shareHtml() + ebayBox(c) + tarkBox(c) +
       "</div></div>" + eiRekHtml(c, 1) + hintaTarkHtml(c, 1) +
       '<section class="sec"><h2><b>1</b>Mistä hinta koostuu</h2>' + s1 + "</section>" +
       (EVC ? "" : '<section class="sec sec2" id="xl-sec2"><h2><span>Mistä autoveroarvio koostuu</span><button type="button" class="qh qr" aria-label="Näytä selitys" aria-expanded="false">?</button></h2><p class="lead qht" hidden>Autovero = auton arvo Suomessa × veroprosentti. Auton arvo Suomessa on arvioitu Verohallinnon omista päätöksistä, veroprosentti CO₂-taulukosta ja valmiista päätöksistä.</p>' + s2 +
@@ -1426,7 +1435,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     if (U.length < 2) return '<div class="gal">' + photo(c, origin(c)) + "</div>";
     /* Kuvanauha: kuva seuraa sormea (selaimen oma vieritys, sulava myös hitailla puhelimilla); viereiset kuvat ladataan valmiiksi */
     return '<div class="gal"><div class="ph main gtr"><div class="gtrack" id="xl-gt">' + U.map(function (u, i) {
-        return '<div class="gs"' + (i === 0 && u === c.img ? ' style="background-image:url(\'' + esc(cardImg(u, true)) + '\')"' : "") + '><img class="ok"' + (i === 0 ? ' src="' + esc(galImg(u)) + '"' : "") + ' data-g="' + esc(galImg(u)) + '" data-o="' + esc(u) + '" alt="' + esc(c.title) + " kuva " + (i + 1) + '" ' + (i === 0 ? 'fetchpriority="high"' : "") + ' decoding="async" referrerpolicy="no-referrer"></div>';
+        return '<div class="gs"' + (i === 0 && u === c.img ? ' style="background-image:url(\'' + esc(cardImg(u, true)) + '\')"' : "") + '><img class="ok"' + (i === 0 ? ' src="' + esc(galImg(u)) + '"' : "") + ' data-g="' + esc(galImg(u)) + '" data-o="' + esc(u) + '" alt="' + esc(altTxt(c, i)) + '" ' + (i === 0 ? 'fetchpriority="high"' : "") + ' decoding="async" referrerpolicy="no-referrer"></div>';
       }).join("") + '</div><span class="tag">' + esc(origin(c)) + '</span>' +
       '<button type="button" class="nav prev" aria-label="Edellinen kuva">‹</button><button type="button" class="nav next" aria-label="Seuraava kuva">›</button><span class="num" id="xl-num">1 / ' + U.length + "</span></div></div>";
   }
@@ -1463,7 +1472,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var n = list.length, i = Math.max(0, Math.min(n - 1, start)), sc = 1, tx = 0, ty = 0, pos = 0;
     var coarse = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
     var lb = document.createElement("div"); lb.className = "xl-lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Kuvat: " + title);
-    lb.innerHTML = '<div class="xl-lb-stage"><div class="xl-lb-track xl-lb-all">' + list.map(function () { return '<div class="xl-lb-slide"><img alt="" draggable="false" decoding="async"></div>'; }).join("") + '</div></div>' +
+    lb.innerHTML = '<div class="xl-lb-stage"><div class="xl-lb-track xl-lb-all">' + list.map(function (u, k) { return '<div class="xl-lb-slide"><img alt="' + esc(title + " kuva " + (k + 1)) + '" draggable="false" decoding="async"></div>'; }).join("") + '</div></div>' +
       '<button type="button" class="xl-lb-x" aria-label="Sulje">×</button>' +
       (n > 1 ? '<button type="button" class="xl-lb-p" aria-label="Edellinen kuva">‹</button><button type="button" class="xl-lb-n" aria-label="Seuraava kuva">›</button>' : "") +
       '<div class="xl-lb-c"></div><div class="xl-lb-h">' + (coarse ? "Zoomaa sormilla" : "Zoomaa kaksoisklikkauksella tai hiiren rullalla") + '</div>';
