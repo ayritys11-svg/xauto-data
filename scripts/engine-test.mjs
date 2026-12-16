@@ -322,6 +322,12 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
       if (!/veloWhenFull\(startFull\)/.test(HS2) || !HS2.includes("window.veloFullGo")) fail("home-search.js: koko data ei ole käyttäjän toiminnon takana", 0);
       const sn = (t) => t.slice(t.indexOf("if (!window.veloWhenFull)"), t.indexOf("})(); }", t.indexOf("if (!window.veloWhenFull)")));
       if (sn(LJ2).replace(/\s+/g, "") !== sn(HS2).replace(/\s+/g, "")) fail("veloWhenFull-lohko ei ole sama listings.js:ssä ja home-search.js:ssä", 0);
+      // Hätäkorjaus 16.12.2026: hakupalkki ja valikot heti kevyestä luettelosta (etusivu.json lite), ei vasta koko datan jälkeen
+      for (const k of ["window.veloLite", "window.veloStubs", "var LITE = !!DATA.partial", "j.fcars = window.veloStubs(j.lite)", "homeBar(); list();", '"Hae autoja"']) if (!LJ2.includes(k)) fail("listings.js kevyt hakupalkki puuttuu: " + k, 0);
+      if (!HS2.includes("veloLite(BASE)") || !HS2.includes("veloStubs(j.lite)") || !HS2.includes("LITE=false")) fail("home-search.js: kevyt merkki/malli-luettelo puuttuu", 0);
+      { const E2 = await import("./etusivu.mjs"); const lt = E2.luettelo([{ make: "Audi", model: "A4", fuel: "Bensiini", year: 2010, body: "Sedan" }, { make: "BMW", model: "3 Series", year: 2015 }, { make: "Tesla", model: "", year: 2020 }]);
+        if (lt.mm.BMW[0] !== "BMW 3 Series" || !lt.mm.Tesla || lt.mm.Audi[0] !== "A4" || lt.yr[0] !== 2010 || lt.yr[1] !== 2020 || lt.fu[0] !== "Bensiini") fail("etusivu.mjs luettelo väärin", lt);
+        if (!E2.rakenna({ cars: [{ make: "Audi", model: "A4", img: "x" }] }).lite) fail("etusivu.mjs: lite puuttuu", 0); }
       if (!/aspect-ratio:16\/10/.test(LC2.slice(LC2.lastIndexOf("CLS-korjaus"))) || !LC2.includes("object-fit:cover")) fail("listings.css: korttikuvan kuvasuhde 16/10 puuttuu", 0); }
     if (/"[^"\n]*(AES-ilmoitus|[Dd]etailing)[^"\n]*"/.test(LJ2)) fail("listings.js: ammattislangia (AES-ilmoitus / detailing) näkyvissä", 0);
   }

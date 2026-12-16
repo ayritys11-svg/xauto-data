@@ -11,8 +11,8 @@ const PORT = 8123, B = `http://localhost:${PORT}/`;
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".gz": "application/gzip" };
 const SHELL = (head, body) => `<!doctype html><html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}</head><body>${body}</body></html>`;
 const PAGES = [
-  { nimi: "Etusivu", kortit: ".xl .car", html: SHELL(`<link rel="stylesheet" href="${B}listings.css"><link rel="stylesheet" href="${B}home-search.css">`, `<div class="xh"><div class="listhead"><h2>x</h2></div><div class="grid" id="grid"></div></div><div class="xl" id="xh-feat" data-mode="featured" data-limit="12" data-list="/autot/" data-base="${B}" data-offer="/?page_id=81"></div><script src="${B}home-search.js"></script><script src="${B}listings.js"></script>`) },
-  { nimi: "Autot", kortit: ".xl .car", html: SHELL(`<link rel="stylesheet" href="${B}listings.css">`, `<div class="xl" data-base="${B}" data-offer="/?page_id=81"></div><script src="${B}listings.js"></script>`) },
+  { nimi: "Etusivu", kortit: ".xl .car", suodatin: ".xl-hb .bar", valikko: "#xl-makes", html: SHELL(`<link rel="stylesheet" href="${B}listings.css"><link rel="stylesheet" href="${B}home-search.css">`, `<div class="xh"><div class="hero"><div class="in"><p class="lead">x</p><div class="vq"><div class="search"><div class="types"><button class="type" aria-pressed="false">Sedan</button><button class="type" aria-pressed="false">Maastoauto</button></div><div class="fields"><select></select><select></select><select></select></div><div class="sbar"><button>Tyhjennä</button><button>Lisää hakuehtoja</button><button>Hae</button></div></div></div></div></div><div class="listhead"><h2>x</h2></div><div class="grid" id="grid"></div></div><div class="xl" id="xh-feat" data-mode="featured" data-limit="12" data-list="/autot/" data-base="${B}" data-offer="/?page_id=81"></div><script src="${B}home-search.js"></script><script src="${B}listings.js"></script>`) },
+  { nimi: "Autot", kortit: ".xl .car", suodatin: ".xl .bar", valikko: "#xl-makes", html: SHELL(`<link rel="stylesheet" href="${B}listings.css">`, `<div class="xl" data-base="${B}" data-offer="/?page_id=81"></div><script src="${B}listings.js"></script>`) },
   { nimi: "Autoverolaskuri", laskuri: true, html: SHELL(`<link rel="stylesheet" href="${B}calc.css">`, `<div class="xac" data-base="${B}"></div><script src="${B}calc.js"></script>`) },
 ];
 const srv = http.createServer((req, res) => {
@@ -53,6 +53,8 @@ else {
       } else {
         await p.waitForSelector(pg.kortit, { timeout: 45000 }); r.ensimmainenMs = Date.now() - t0; await p.waitForTimeout(6000);
         r.kortteja = await p.locator(pg.kortit).count();
+        /* Suodatinpalkki (16.12.2026, PR 93 -regressio): palkin pitää olla näkyvissä (korkeus > 0) ja merkkivalikon täynnä ilman koko datan odotusta */
+        r.suodatinNakyy = await p.evaluate((a) => { const e = document.querySelector(a.s), d = document.querySelector(a.v), b = e && e.getBoundingClientRect(); return !!e && b.height > 0 && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" && !!d && d.options.length >= 5; }, { s: pg.suodatin, v: pg.valikko });
         const im = await p.$$eval(`${pg.kortit} .ph img`, (is) => is.filter((i) => i.getAttribute("src")).map((i) => ({ ok: i.complete && i.naturalWidth > 0, vis: i.getBoundingClientRect().top < innerHeight * 2 })));
         const nak = im.filter((x) => x.vis); r.kuviaNakyvissa = nak.length; r.kuviaRikki = nak.filter((x) => !x.ok).length;
       }

@@ -19,8 +19,26 @@ export function valitse(cars, limit = LIMIT) {
   let pick = rounds(good, limit); if (pick.length < limit) pick = pick.concat(rounds(rest, limit - pick.length));
   return pick;
 }
+// Kevyt hakuluettelo (16.12.2026): kaikki sivun merkit ja mallit sekä muutama valikkolista, jotta etusivun hakupalkki ja valikot
+// ovat heti täynnä ilman koko data/listings.json -tiedostoa. mm = merkki -> mallit (sama nimeäminen kuin listings.js modelName),
+// fu/bo/ge/dr = käyttövoimat, korimallit, vaihteistot ja vetotavat (raaka-arvot), yr = [vanhin, uusin] vuosimalli.
+export function luettelo(cars) {
+  const mm = {}, set = { fu: new Set(), bo: new Set(), ge: new Set(), dr: new Set() };
+  let y0 = 9999, y1 = 0;
+  for (const c of cars) {
+    if (!c.make) continue;
+    const m = /^\d/.test(c.model || "") ? c.make + " " + c.model : c.model || "";
+    (mm[c.make] ||= new Set()).add(m);
+    if (c.fuel) set.fu.add(c.fuel); if (c.body) set.bo.add(c.body === "Avoauto" ? "Sedan" : c.body);
+    if (c.transmission) set.ge.add(c.transmission); if (c.drivetrain) set.dr.add(c.drivetrain);
+    if (c.year) { y0 = Math.min(y0, c.year); y1 = Math.max(y1, c.year); }
+  }
+  const out = { mm: {}, fu: [...set.fu].sort(), bo: [...set.bo].sort(), ge: [...set.ge].sort(), dr: [...set.dr].sort(), yr: y1 ? [y0, y1] : null };
+  Object.keys(mm).sort().forEach((k) => { out.mm[k] = [...mm[k]].filter(Boolean).sort(); });
+  return out;
+}
 export function rakenna(L, limit = LIMIT) {
-  return { updated: L.updated, fx: L.fx, fxT: L.fxT, mock: !!L.mock, count: (L.cars || []).length, slim: true, cars: valitse(L.cars || [], limit) };
+  return { updated: L.updated, fx: L.fx, fxT: L.fxT, mock: !!L.mock, count: (L.cars || []).length, slim: true, lite: luettelo(L.cars || []), cars: valitse(L.cars || [], limit) };
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,5 +46,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const out = rakenna(L);
   if (!out.cars.length) { console.log("Etusivun data: ei autoja, tiedostoa ei kirjoiteta"); process.exit(0); }
   fs.writeFileSync(path.join(ROOT, "data/etusivu.json"), JSON.stringify(out));
-  console.log(`Etusivun data: ${out.cars.length} autoa, ${(JSON.stringify(out).length / 1024).toFixed(0)} kt (koko kanta ${out.count})`);
+  console.log(`Etusivun data: ${out.cars.length} autoa, ${Object.keys(out.lite.mm).length} merkkiä, ${(JSON.stringify(out).length / 1024).toFixed(0)} kt (koko kanta ${out.count})`);
 }
