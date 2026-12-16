@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 9.57 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 9.56** (c0aedbd).
+Päivitetty: 16.12.2026 klo 9.59 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 9.58** (b05708a).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 9.58 b05708a Kokonaismassa: viimeiset 9 Clauden arviota Patrikin antamilla GVWR-haarukoilla
 - 16.12.2026 klo 9.56 c0aedbd Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 9.54 f715b94 Merge pull request #75 from ayritys11-svg/tilannekuva-tilanne-md
 - 16.12.2026 klo 9.53 5e42e97 Ilmoitukset päivitetty 2026-12-16
@@ -18,7 +19,6 @@ Viimeisin commit: **16.12.2026 klo 9.56** (c0aedbd).
 - 16.12.2026 klo 9.43 3976ff7 Merge pull request #72 from ayritys11-svg/kokonaismassa-4-rivia
 - 16.12.2026 klo 9.43 0b61b10 Kokonaismassataulukko: 4 riviä Patrikin antamilla GVWR-haarukoilla
 - 16.12.2026 klo 9.38 8e1b450 Merge pull request #71 from ayritys11-svg/data/merkit-vin
-- 16.12.2026 klo 9.37 9619d05 Data: merkki ja otsikko 8 merkittömälle eBay-autolle (McLaren, Ferrari, Jaguar)
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -29,11 +29,11 @@ Viimeisin commit: **16.12.2026 klo 9.56** (c0aedbd).
 - CarSpecsAPI-haku POIS; sivusto julkaistu (audit-botti) POIS
 
 ## Taulukot
-- Kokonaismassataulukko (config/kokonaismassa.json): 106 riviä; vahvistettu-luokka 85, vahvistettu-patrik 12, ei-vahvistettu 9
+- Kokonaismassataulukko (config/kokonaismassa.json): 106 riviä; vahvistettu-luokka 85, vahvistettu-patrik 21
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
 
 ## Avoimet asiat
-- Kokonaismassa: 9 riviä on Clauden arvio ilman vahvistusta: FORD|FUSION, TOYOTA|RAV4, CHEVROLET|TAHOE|-2006, JEEP|GRAND CHEROKEE|-1998, JEEP|GRAND CHEROKEE|1999-2010, FORD|RANGER|-2012, NISSAN|TITAN, RAM|1500|-2008, TOYOTA|TUNDRA|-2006
+- Kokonaismassa: kaikki rivit vahvistettu.
 - Hintavahti on koodattu mutta pois päältä (odottaa domainia, lähetysosoitetta ja tietosuojaselostetta).
 - CarSpecsAPI on pois (ilmaistaso ei anna versiokohtaisia massoja).
 - Sivusto ei vielä julkaistu asiakkaille: domain, yhteystiedot ja ehdot puuttuvat.

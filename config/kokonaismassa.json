@@ -154,8 +154,8 @@
       1850
     ],
     "FORD|FUSION": [
-      2000,
-      2100
+      1950,
+      2150
     ],
     "FORD|TAURUS": [
       2150,
@@ -206,8 +206,8 @@
       3100
     ],
     "TOYOTA|RAV4": [
-      2130,
-      2270
+      1850,
+      2100
     ],
     "TOYOTA|HIGHLANDER": [
       2720,
@@ -290,8 +290,8 @@
       3540
     ],
     "CHEVROLET|TAHOE|-2006": [
-      3080,
-      3310
+      2950,
+      3175
     ],
     "GMC|ACADIA": [
       2722,
@@ -306,12 +306,12 @@
       2220
     ],
     "JEEP|GRAND CHEROKEE|-1998": [
-      2350,
-      2450
+      2220,
+      2405
     ],
     "JEEP|GRAND CHEROKEE|1999-2010": [
-      2650,
-      2750
+      2315,
+      2680
     ],
     "JEEP|WRANGLER|-2006": [
       2000,
@@ -346,16 +346,16 @@
       2860
     ],
     "FORD|RANGER|-2012": [
-      2100,
-      2350
+      1995,
+      2335
     ],
     "NISSAN|FRONTIER": [
       2490,
       2720
     ],
     "NISSAN|TITAN": [
-      3180,
-      3310
+      2900,
+      3265
     ],
     "HONDA|RIDGELINE": [
       2700,
@@ -374,8 +374,8 @@
       3200
     ],
     "RAM|1500|-2008": [
-      2720,
-      3040
+      2880,
+      3085
     ],
     "DODGE|RAM 1500|-2008": [
       2720,
@@ -390,8 +390,8 @@
       3175
     ],
     "TOYOTA|TUNDRA|-2006": [
-      2650,
-      2900
+      2720,
+      2995
     ],
     "TOYOTA|TACOMA|-2004": [
       2225,
@@ -860,12 +860,16 @@
       "tark": "2026-12-16"
     },
     "FORD|FUSION": {
-      "src": "ei vahvistettu",
-      "tila": "ei-vahvistettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [],
       "vin": 0,
-      "epa": "uskottava",
-      "tark": "2026-12-16"
+      "lb": "≈ 4 300–4 740 lb (muunnettu kg:sta; vanhemmat, 2006–2012)",
+      "tark": "2026-12-16",
+      "vanha": [
+        2000,
+        2100
+      ]
     },
     "FORD|TAURUS": {
       "src": "NHTSA/EPA",
@@ -986,12 +990,16 @@
       "tark": "2026-12-16"
     },
     "TOYOTA|RAV4": {
-      "src": "ei vahvistettu",
-      "tila": "ei-vahvistettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [],
       "vin": 0,
-      "epa": "uskottava",
-      "tark": "2026-12-16"
+      "lb": "≈ 4 080–4 630 lb (muunnettu kg:sta; vanhemmat, ≤ 2018)",
+      "tark": "2026-12-16",
+      "vanha": [
+        2130,
+        2270
+      ]
     },
     "TOYOTA|HIGHLANDER": {
       "src": "NHTSA/EPA",
@@ -1199,11 +1207,16 @@
       "tark": "2026-12-16"
     },
     "CHEVROLET|TAHOE|-2006": {
-      "src": "ei vahvistettu",
-      "tila": "ei-vahvistettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [],
       "vin": 0,
-      "tark": "2026-12-16"
+      "lb": "6 500–7 000 lb (GMT400/GMT800)",
+      "tark": "2026-12-16",
+      "vanha": [
+        3080,
+        3310
+      ]
     },
     "GMC|ACADIA": {
       "src": "NHTSA/EPA",
@@ -1237,19 +1250,28 @@
       "tark": "2026-12-16"
     },
     "JEEP|GRAND CHEROKEE|-1998": {
-      "src": "ei vahvistettu",
-      "tila": "ei-vahvistettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [],
       "vin": 0,
-      "tark": "2026-12-16"
+      "lb": "4 900–5 300 lb (ZJ)",
+      "tark": "2026-12-16",
+      "vanha": [
+        2350,
+        2450
+      ]
     },
     "JEEP|GRAND CHEROKEE|1999-2010": {
-      "src": "ei vahvistettu",
-      "tila": "ei-vahvistettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [],
       "vin": 0,
-      "epa": "uskottava",
-      "tark": "2026-12-16"
+      "lb": "5 100–5 900 lb (WJ/WK)",
+      "tark": "2026-12-16",
+      "vanha": [
+        2650,
+        2750
+      ]
     },
     "JEEP|WRANGLER|-2006": {
       "src": "NHTSA",
@@ -1331,12 +1353,16 @@
       "tark": "2026-12-16"
     },
     "FORD|RANGER|-2012": {
-      "src": "ei vahvistettu",
-      "tila": "ei-vahvistettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [],
       "vin": 0,
-      "epa": "uskottava",
-      "tark": "2026-12-16"
+      "lb": "4 400–5 150 lb",
+      "tark": "2026-12-16",
+      "vanha": [
+        2100,
+        2350
+      ]
     },
     "NISSAN|FRONTIER": {
       "src": "NHTSA/EPA",
@@ -1350,12 +1376,16 @@
       "tark": "2026-12-16"
     },
     "NISSAN|TITAN": {
-      "src": "ei vahvistettu",
-      "tila": "ei-vahvistettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [],
       "vin": 0,
-      "epa": "uskottava",
-      "tark": "2026-12-16"
+      "lb": "6 400–7 200 lb (1. sukupolvi 2004–2015)",
+      "tark": "2026-12-16",
+      "vanha": [
+        3180,
+        3310
+      ]
     },
     "HONDA|RIDGELINE": {
       "src": "NHTSA/EPA",
@@ -1399,11 +1429,16 @@
       "tark": "2026-12-16"
     },
     "RAM|1500|-2008": {
-      "src": "ei vahvistettu",
-      "tila": "ei-vahvistettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [],
       "vin": 0,
-      "tark": "2026-12-16"
+      "lb": "6 350–6 800 lb",
+      "tark": "2026-12-16",
+      "vanha": [
+        2720,
+        3040
+      ]
     },
     "DODGE|RAM 1500|-2008": {
       "src": "NHTSA",
@@ -1435,11 +1470,16 @@
       "tark": "2026-12-16"
     },
     "TOYOTA|TUNDRA|-2006": {
-      "src": "ei vahvistettu",
-      "tila": "ei-vahvistettu",
+      "src": "Patrikin antama",
+      "tila": "vahvistettu-patrik",
       "luokka": [],
       "vin": 0,
-      "tark": "2026-12-16"
+      "lb": "6 000–6 600 lb (1. sukupolvi)",
+      "tark": "2026-12-16",
+      "vanha": [
+        2650,
+        2900
+      ]
     },
     "TOYOTA|TACOMA|-2004": {
       "src": "Patrikin antama",
@@ -1511,5 +1551,5 @@
       "tark": "2026-12-16"
     }
   },
-  "_lahteet": "Tarkistus 2026-12-16 (tools/verify-gvwr.mjs): lahteet[avain] kertoo, mihin rivi perustuu. tila vahvistettu-luokka = väli mahtuu NHTSA vPIC:n GVWR-luokkien kaistaan (luokka on painoväli, EI tyyppikilven tarkka luku); rajattu/korvattu = ristiriitainen väli korjattu luokkaan; ei-vahvistettu = ei NHTSA-luokkaa saatavilla, arvo on edelleen Clauden arvio. EPA-testipaino on vain uskottavuustarkistus. 16.12.2026: neljä viimeistä riviä (Land Cruiser, GMC Canyon, Honda Civic, MINI Cooper) päivitetty Patrikin antamilla GVWR-haarukoilla; tila vahvistettu-patrik, lähde 'Patrikin antama' (Claude ei ole tarkistanut valmistajalta). MINI|COOPER lisättiin uutena rivinä (F56, vPIC-malli Cooper), koska taulukossa ei ollut MINI-riviä. 16.12.2026 (toinen erä, Patrik): Patrikin antamat GVWR-haarukat: TOYOTA|TACOMA|-2004 2225–2315 (korvasi ristiriitarivin; huom. ainoa NHTSA-VIN oli luokassa 1C ≤ 2268 kg), DODGE|VIPER ja uusi SRT|VIPER 1725–1815, sekä uudet vuosirivit FORD|FUSION|2013-2020 1950–2150, TOYOTA|RAV4|2019- 2090–2230, CHEVROLET|TAHOE|2015- 3220–3400, NISSAN|TITAN|2016-2024 3175–3355, TOYOTA|TUNDRA|2007- 3085–3345 (vuosirivi voittaa vuosirajattoman rivin). Lähde Patrikin antama, Claude ei ole tarkistanut valmistajalta. Vanhemmat vuosimallit (Fusion 2006–2012, RAV4 ≤ 2018, Titan 2004–2015, Tahoe ≤ 2006, Tundra ≤ 2006) sekä Grand Cherokee ≤ 2010, Ranger ≤ 2012 ja RAM 1500 ≤ 2008 ovat edelleen Clauden arvioita (ei-vahvistettu)."
+  "_lahteet": "Tarkistus 2026-12-16 (tools/verify-gvwr.mjs): lahteet[avain] kertoo, mihin rivi perustuu. tila vahvistettu-luokka = väli mahtuu NHTSA vPIC:n GVWR-luokkien kaistaan (luokka on painoväli, EI tyyppikilven tarkka luku); rajattu/korvattu = ristiriitainen väli korjattu luokkaan; ei-vahvistettu = ei NHTSA-luokkaa saatavilla, arvo on edelleen Clauden arvio. EPA-testipaino on vain uskottavuustarkistus. 16.12.2026: neljä viimeistä riviä (Land Cruiser, GMC Canyon, Honda Civic, MINI Cooper) päivitetty Patrikin antamilla GVWR-haarukoilla; tila vahvistettu-patrik, lähde 'Patrikin antama' (Claude ei ole tarkistanut valmistajalta). MINI|COOPER lisättiin uutena rivinä (F56, vPIC-malli Cooper), koska taulukossa ei ollut MINI-riviä. 16.12.2026 (toinen erä, Patrik): Patrikin antamat GVWR-haarukat: TOYOTA|TACOMA|-2004 2225–2315 (korvasi ristiriitarivin; huom. ainoa NHTSA-VIN oli luokassa 1C ≤ 2268 kg), DODGE|VIPER ja uusi SRT|VIPER 1725–1815, sekä uudet vuosirivit FORD|FUSION|2013-2020 1950–2150, TOYOTA|RAV4|2019- 2090–2230, CHEVROLET|TAHOE|2015- 3220–3400, NISSAN|TITAN|2016-2024 3175–3355, TOYOTA|TUNDRA|2007- 3085–3345 (vuosirivi voittaa vuosirajattoman rivin). Lähde Patrikin antama, Claude ei ole tarkistanut valmistajalta. 16.12.2026 (kolmas erä, Patrik): viimeiset 9 Clauden arviota korvattu Patrikin antamilla GVWR-haarukoilla: FORD|FUSION (vanhemmat) 1950–2150, TOYOTA|RAV4 (vanhemmat) 1850–2100, CHEVROLET|TAHOE|-2006 2950–3175, JEEP|GRAND CHEROKEE|-1998 2220–2405, JEEP|GRAND CHEROKEE|1999-2010 2315–2680, FORD|RANGER|-2012 1995–2335, NISSAN|TITAN (2004–2015) 2900–3265, RAM|1500|-2008 2880–3085, TOYOTA|TUNDRA|-2006 2720–2995. Lähde Patrikin antama, Claude ei ole tarkistanut valmistajalta. Clauden arvioita (ei-vahvistettu) ei ole enää jäljellä."
 }
