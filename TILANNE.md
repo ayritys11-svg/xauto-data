@@ -1,10 +1,13 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.02 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.00** (3562e31).
+Päivitetty: 16.12.2026 klo 10.03 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.02** (28206b7).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 10.02 28206b7 Merge pull request #76 from ayritys11-svg/claude/sailyta-vierityskohta
+- 16.12.2026 klo 10.02 442b812 Yhdistä main
 - 16.12.2026 klo 10.00 3562e31 Yhdistä main tilan säilymisen haaraan
+- 16.12.2026 klo 10.00 2794c93 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.00 2647438 Merge pull request #77 from ayritys11-svg/kokonaismassa-viimeiset-9
 - 16.12.2026 klo 9.59 7ae88c4 Merge remote-tracking branch 'origin/main' into kokonaismassa-viimeiset-9
 - 16.12.2026 klo 9.58 b05708a Kokonaismassa: viimeiset 9 Clauden arviota Patrikin antamilla GVWR-haarukoilla
@@ -16,9 +19,6 @@ Viimeisin commit: **16.12.2026 klo 10.00** (3562e31).
 - 16.12.2026 klo 9.50 d51458e Merge pull request #73 from ayritys11-svg/claude/s13-s19
 - 16.12.2026 klo 9.49 79c357f Yhdistä main PR 73:een
 - 16.12.2026 klo 9.48 5995ef7 Merge pull request #74 from ayritys11-svg/kokonaismassa-patrik-era2
-- 16.12.2026 klo 9.48 2d0ab64 Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 9.47 f76a547 Kokonaismassa: Patrikin GVWR-haarukat (Tacoma ≤2004, Viper, Fusion, RAV4, Tahoe, Titan, T…
-- 16.12.2026 klo 9.47 babc191 Yhdistä main PR 73:een
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
