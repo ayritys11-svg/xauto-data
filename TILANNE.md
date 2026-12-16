@@ -1,9 +1,11 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 13.36 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 13.35** (7cdf29a).
+Päivitetty: 16.12.2026 klo 13.53 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 13.53** (c3ce16a).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 13.53 c3ce16a Merge pull request #94 from ayritys11-svg/hotfix-suodatinpalkki
+- 16.12.2026 klo 13.52 936fbdb Hätäkorjaus: etusivun hakupalkki ja valikot heti kevyestä merkki/malli-luettelosta (PR 93…
 - 16.12.2026 klo 13.35 7cdf29a Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 13.32 96e6c90 Merge pull request #93 from ayritys11-svg/nopeus-kevyt-etusivu-laitemittaus
 - 16.12.2026 klo 13.31 2d95c13 Nopeus: kevyt etusivu (koko data vasta kosketuksesta), s-l500-kuvat, CLS-varaus, PSI + re…
@@ -17,8 +19,6 @@ Viimeisin commit: **16.12.2026 klo 13.35** (7cdf29a).
 - 16.12.2026 klo 11.41 af544e6 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
 - 16.12.2026 klo 11.12 7297ef3 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
 - 16.12.2026 klo 11.12 97a98ca Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 11.09 88b7986 Merge pull request #81 from ayritys11-svg/dependabot/github_actions/actions/upload-artifa…
-- 16.12.2026 klo 11.08 6b300d4 Merge pull request #89 from ayritys11-svg/wayke-worker
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
+- 16.12.2026 klo 13.53 CodeQL: käynnissä (4 s)
+- 16.12.2026 klo 13.53 jsDelivr @main -päivitys: käynnissä (3 s)
+- 16.12.2026 klo 13.53 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 13.53 Julkaise sivustolle: käynnissä (3 s)
+- 16.12.2026 klo 13.53 Autoilmoitukset: käynnissä (3 s)
+- 16.12.2026 klo 13.53 pages build and deployment: käynnissä (5 s)
+- 16.12.2026 klo 13.52 PR-testit: onnistui (22 s)
+- 16.12.2026 klo 13.52 CodeQL: käynnissä (4 s)
+- 16.12.2026 klo 13.36 pages build and deployment: onnistui (1 min 24 s)
 - 16.12.2026 klo 13.35 Hintavahti: onnistui (19 s)
-- 16.12.2026 klo 13.35 Kuvien rajaus: pending (1 s)
-- 16.12.2026 klo 13.35 Tilannekuva: käynnissä (5 s)
-- 16.12.2026 klo 13.35 pages build and deployment: käynnissä (7 s)
-- 16.12.2026 klo 13.32 pages build and deployment: onnistui (55 s)
-- 16.12.2026 klo 13.32 jsDelivr @main -päivitys: onnistui (2 min 15 s)
-- 16.12.2026 klo 13.32 Julkaise sivustolle: onnistui (1 min 9 s)
-- 16.12.2026 klo 13.32 Autoilmoitukset: onnistui (3 min 22 s)
-- 16.12.2026 klo 13.32 CodeQL: onnistui (1 min 19 s)
-- 16.12.2026 klo 13.32 Tilannekuva: onnistui (26 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
