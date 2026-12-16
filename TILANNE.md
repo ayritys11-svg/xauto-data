@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 10.00 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 10.00** (2647438).
+Päivitetty: 16.12.2026 klo 10.01 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 10.00** (2794c93).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 10.00 2794c93 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 10.00 2647438 Merge pull request #77 from ayritys11-svg/kokonaismassa-viimeiset-9
 - 16.12.2026 klo 9.59 7ae88c4 Merge remote-tracking branch 'origin/main' into kokonaismassa-viimeiset-9
 - 16.12.2026 klo 9.58 b05708a Kokonaismassa: viimeiset 9 Clauden arviota Patrikin antamilla GVWR-haarukoilla
@@ -18,7 +19,6 @@ Viimeisin commit: **16.12.2026 klo 10.00** (2647438).
 - 16.12.2026 klo 9.47 f76a547 Kokonaismassa: Patrikin GVWR-haarukat (Tacoma ≤2004, Viper, Fusion, RAV4, Tahoe, Titan, T…
 - 16.12.2026 klo 9.47 babc191 Yhdistä main PR 73:een
 - 16.12.2026 klo 9.46 1229262 S-13 UTM-mittaus ja S-19 kuvien alt-tekstit
-- 16.12.2026 klo 9.43 3976ff7 Merge pull request #72 from ayritys11-svg/kokonaismassa-4-rivia
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
