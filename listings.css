@@ -1496,3 +1496,5 @@ html body .xl.xl.xl .bar label.tg input{flex:none}
 .xl[data-mode="featured"] .empty{min-height:200px}
 /* Ennen 1.1.2008 autojen korkean autoveroprosentin selite (oldTaxNote) */
 .xold{display:block;margin-top:4px;font-size:.92em;line-height:1.45;color:#3d4a5c;overflow-wrap:anywhere}
+.xl .ukk-link{margin:14px 0 0;font-size:15px;line-height:1.45}
+.xl .ukk-link a{font-weight:600}

@@ -305,6 +305,26 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
     if (!LJ2.includes(W2) || !CJ2.includes(W2) || !/dutyRow\(c\)/.test(LJ2) || !/Doc Fee" \+ \(est \? ", arvio"/.test(LJ2)) fail("listings.js / calc.js: tullirivi, varoitus ja Doc Fee -arvio", 0);
     for (const t of ["USA-vientiselvitys ja omistuskirjan (Title) käsittely, arvio", "Vaatimustenmukaisuus- ja vastaavuustodistus (katsastusta varten)", "Verotusarvo Suomessa (tullin ja verottajan arvio auton arvosta)", "Näin kauppa ja vastuunjako toimivat"]) if (!LJ2.includes(t)) fail("listings.js selkokielinen teksti puuttuu: " + t, 0);
     for (const t of ["USA-vientiselvitys ja omistuskirjan (Title) käsittely, arvio", "Vaatimustenmukaisuus- ja vastaavuustodistus (katsastusta varten)"]) if (!CJ2.includes(t)) fail("calc.js selkokielinen teksti puuttuu: " + t, 0);
+    // UKK-linkit, FAQPage-skeema ja ?merkki=&malli= (16.12.2026): vain teksti ja johdotus, laskenta ei muutu
+    {
+      const blk = (t) => { const a = t.indexOf("/*FAQ-START*/"), b = t.indexOf("/*FAQ-END*/"); return a >= 0 && b > a ? t.slice(a, b) : ""; };
+      const B1 = blk(LJ2), B2 = blk(CJ2);
+      if (!B1 || B1 !== B2) fail("FAQPage-lohko puuttuu tai listings.js ja calc.js eroavat", 0);
+      const UK = "Jäikö jokin mietityttämään kaupasta, tullista tai rekisteröinnistä?", UL = "Lue Usein kysytyt kysymykset (UKK) \\u2192";
+      for (const [n, t] of [["listings.js", LJ2], ["calc.js", CJ2]]) if (!t.includes(UK) || !t.includes(UL) || !t.includes('href="/usein-kysyttya/"')) fail(n + ": UKK-linkki puuttuu", 0);
+      if (!/UKK_HTML \+ "<\/section>"/.test(LJ2) || !/reportHtml\(RP\)\+UKK_HTML/.test(CJ2)) fail("UKK-linkin paikka (vastuunjako-laatikko / laskurin tulos)", 0);
+      if (!/u\.get\("merkki"\)/.test(LJ2) || !/u\.get\("malli"\)/.test(LJ2) || !/canonQ\(\); route\(\)/.test(LJ2)) fail("listings.js: ?merkki= / ?malli= -esisuodatus", 0);
+      // Aja lohko selaimen kaltaisessa ympäristössä: validi JSON-LD, 4 kysymystä, ei emojeja, ei kaksoislisäystä
+      const vm = await import("node:vm"); const added = [];
+      const doc = { readyState: "complete", head: { appendChild: (e) => added.push(e) }, documentElement: {}, getElementById: (id) => added.find((e) => e.id === id) || null, createElement: () => ({}) };
+      vm.runInNewContext(B1, { document: doc, window: { addEventListener() {} } }); vm.runInNewContext(B1, { document: doc, window: { addEventListener() {} } });
+      if (added.length !== 1 || added[0].type !== "application/ld+json") fail("FAQPage-skeema: lisäys", added.length);
+      const J = JSON.parse(added[0].text), EMO = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;
+      if (J["@type"] !== "FAQPage" || J.mainEntity.length !== 4 || J.mainEntity.some((q) => q["@type"] !== "Question" || !q.name || q.acceptedAnswer?.["@type"] !== "Answer" || !q.acceptedAnswer.text || EMO.test(q.name + q.acceptedAnswer.text))) fail("FAQPage-skeeman rakenne", J);
+      // Vastaukset eivät lupaa mitään, mitä koodi ei tue: avainluvut tulevat asetuksista
+      const T = J.mainEntity.map((q) => q.acceptedAnswer.text).join(" ");
+      if (!T.includes("25,5 %") || !T.includes("EU 2026/1455") || !/0 %/.test(T)) fail("FAQPage-vastausten avainluvut", 0);
+    }
     // S-10/S-11/S-12 (15.12.2026): jaettava osoite + schema.org Car, aikajana, tarinat
     for (const k of ["seoOn(c)", "seoOff()", '"@type": "Car"', "?auto=", "application/ld+json", "bindShare(root, c)", "aikajanaHtml", "tarinatHtml", "Näin tuonti etenee", "xl-info-slot"]) if (!LJ2.includes(k)) fail("listings.js S-10/11/12 puuttuu: " + k, 0);
     { const SJ = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8")), ta = SJ.tuontiAikajana;
