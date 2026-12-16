@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 16.12.2026 klo 13.24 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **16.12.2026 klo 13.23** (eb95a28).
+Päivitetty: 16.12.2026 klo 13.28 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **16.12.2026 klo 13.27** (4d07083).
 
 ## 15 tuoreinta committia
+- 16.12.2026 klo 13.27 4d07083 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 13.23 eb95a28 Merge pull request #92 from ayritys11-svg/claude/hyodyt-haitat-saanto
 - 16.12.2026 klo 13.23 76f0c6a Kirjaa hyödyt ja haitat -sääntö pysyviin ohjeisiin ja idearaporttiin
 - 16.12.2026 klo 13.15 7a88572 Merge pull request #91 from ayritys11-svg/claude/worker-secrets-fix
@@ -18,7 +19,6 @@ Viimeisin commit: **16.12.2026 klo 13.23** (eb95a28).
 - 16.12.2026 klo 11.08 7bb57f5 Wayke-haku Cloudflare Workerin /wayke-reitin kautta, suora haku varalla
 - 16.12.2026 klo 11.06 1bcbbb6 Merge branch 'main' into dependabot/github_actions/actions/upload-artifact-7
 - 16.12.2026 klo 11.02 34029ce eBay-testihaku 2026-12-16 [skip ci]
-- 16.12.2026 klo 11.01 1be9639 Veron verotusarvot 2026-12-16 [skip ci]
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 16.12.2026 klo 10.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 16.12.2026 klo 13.23 CodeQL: käynnissä (4 s)
-- 16.12.2026 klo 13.23 Autoilmoitukset: käynnissä (3 s)
-- 16.12.2026 klo 13.23 Tilannekuva: käynnissä (3 s)
-- 16.12.2026 klo 13.23 pages build and deployment: käynnissä (5 s)
-- 16.12.2026 klo 13.23 CodeQL: käynnissä (3 s)
-- 16.12.2026 klo 13.23 PR-testit: onnistui (16 s)
-- 16.12.2026 klo 13.17 Raporttipalvelin: onnistui (28 s)
-- 16.12.2026 klo 13.16 pages build and deployment: onnistui (57 s)
-- 16.12.2026 klo 13.15 CodeQL: onnistui (1 min 27 s)
-- 16.12.2026 klo 13.15 Tilannekuva: onnistui (23 s)
+- 16.12.2026 klo 13.27 Kuvien rajaus: käynnissä (3 s)
+- 16.12.2026 klo 13.27 Hintavahti: käynnissä (5 s)
+- 16.12.2026 klo 13.27 Tilannekuva: käynnissä (3 s)
+- 16.12.2026 klo 13.27 pages build and deployment: käynnissä (5 s)
+- 16.12.2026 klo 13.24 pages build and deployment: onnistui (55 s)
+- 16.12.2026 klo 13.23 CodeQL: onnistui (1 min 13 s)
+- 16.12.2026 klo 13.23 Autoilmoitukset: onnistui (3 min 58 s)
+- 16.12.2026 klo 13.23 Tilannekuva: onnistui (32 s)
+- 16.12.2026 klo 13.23 pages build and deployment: peruttu (33 s)
+- 16.12.2026 klo 13.23 CodeQL: onnistui (1 min 15 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
