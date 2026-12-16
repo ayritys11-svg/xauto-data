@@ -788,5 +788,10 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (tiIx < 0 || tdIx < 0 || tdIx < tiIx) fail("ebay-fetcher.mjs: uusien ilmoitusten haku pitää ajaa ennen täydennystä", [tiIx, tdIx]);
   console.log("OK: FB Rebuilt / Salvage sallittu, romut pois; eBay uudet ennen täydennystä");
 }
+{ // Wayke Workerin kautta (16.12.2026): suojattu reitti, robots, tunnistautuva UA, ei kiertoa
+  const w = fs.readFileSync(path.join(ROOT, "report-worker/worker.js"), "utf8"), e = fs.readFileSync(path.join(ROOT, "scripts/eu-market.mjs"), "utf8"), y = fs.readFileSync(path.join(ROOT, ".github/workflows/report-worker.yml"), "utf8");
+  if (!/p === "\/wayke"/.test(w) || !/x-wayke-secret/.test(w) || !/WAYKE_SECRET/.test(w) || !/waykeRobotsAllows/.test(w) || !/compatible; xauto-data/.test(w) || /Chrome\/|Safari\//.test(w)) { console.error("VIRHE (Wayke Worker): reitti / salaisuus / robots / UA"); bad++; }
+  if (!/WAYKE_WORKER_URL/.test(e) || !/WAYKE_SECRET/.test(y)) { console.error("VIRHE (Wayke Worker): kytkentä"); bad++; }
+}
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");

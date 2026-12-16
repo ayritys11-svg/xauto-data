@@ -39,6 +39,7 @@
     "valiMs": 1500,
     "maxHautAjo": 30,
     "minHintaSek": 20000,
+    "worker": { "kaytossa": true, "_huom": "Haku Cloudflare Workerin /wayke-reitin kautta (report-worker/, 16.12.2026) kun GitHub Secrets WAYKE_WORKER_URL ja WAYKE_SECRET on asetettu; muuten tai Workerin virheessä suora haku. Ei estojen kiertoa: sama tunnistautuva User-Agent, robots.txt noudatetaan, tulos välimuistissa 24 h." },
     "varapalvelu": {
       "kaytossa": false,
       "maxKutsujaAjo": 8
