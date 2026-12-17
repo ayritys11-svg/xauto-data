@@ -4,6 +4,8 @@ Tila: koodattu, EI päällä (`data/report-config.json` `paalla: false`). Ei tes
 
 ## Mitä raportti sisältää
 - Vehicle Databases: huutokauppahistoria, vauriokuvat, mittarilukema ennen korjausta (`AUCTION_API_KEY`).
+- Vehicle Databases Auction History kentät dokumentaation mukaan (hinta, tila, erä, avaimet / ajokelpoisuus / moottori käynnistyy, title ja vauriot, korjausarvio, jälleenmyyntiarvo, vauriosuhde, myyjätyyppi, päivä, paikka, kuvat). Kuvalinkeillä on `Expires`; vanhentunut kuva näytetään huomautuksena.
+- Vehicle Databases Sales History (`/saleshistory/{vin}`, sama avain, `SALES_HISTORY`) ja Stolen Check (`possible_stolen`, `location`, `date`, `STOLEN_CHECK`; päällä vain kun VINData ei ole käytössä, ettei krediitti kulu tuplana).
 - VINData Malli 2 (ei NMVTIS:ää): varkaudet, panttaukset, poliisin vahinkotiedot, mittarilukemat, Black Book -arvokorjaus, tehdasvarusteet (`VINDATA_API_KEY` + `VINDATA_URL`).
 - NHTSA (ilmainen): avoimet takaisinkutsut, törmäystestitähdet.
 
@@ -18,7 +20,12 @@ Tila: koodattu, EI päällä (`data/report-config.json` `paalla: false`). Ei tes
 - Toimii jo pelkällä Vehicle Databases -avaimella; osittainen epäonnistuminen näkyy raportissa eikä kaada koko raporttia.
 - Uusintaostot 90 pv sisällä 0 € API-kululla; maksu hyvitetään automaattisesti, jos mikään lähde ei vastaa.
 
+- Tarkempi huutokauppa-, kunto- ja myyntihistoria: ostaja näkee korjausarvion, avaimet, ajokelpoisuuden ja vauriosuhteen; varkausmerkintä jo ennen VINDataa.
+
 ## Haitat ja riskit
+- **Lisäkulut ja lisäkutsut (17.12.):** Stolen Check ja Sales History ovat omia kutsujaan, ja kukin voi kuluttaa krediitin raporttia kohti; kate heikkenee, kunnes hinnat on tarkistettu (`STOLEN_CHECK` / `SALES_HISTORY` sammuttavat). Stolen Checkin osoite on arvaus (annettu osoite oli puutteellinen).
+- **Kuvat vanhenevat:** linkit eivät ole pysyviä, joten 90 pv tallennetussa raportissa kuvat voivat olla jo poissa; kuvia ei kopioida omaan tallennustilaan (kulu, tekijänoikeus, tilan kasvu).
+- **Ehdot:** kuvien ja datan uudelleenjakoa Vehicle Databasen ehdoissa ei ole tarkistettu.
 - **Kulut:** Vehicle Databasen ja VINDatan kutsukohtaisia hintoja ei ole julkaistu, joten "nollakate" ei ole varmistettu. Hinta on ristiriidassa: CLAUDE.md 2,00 € vs koodi 4,90 €.
 - **Riippuvuus ulkopuolisista:** kolme palvelua; kenttänimet ja VINDatan osoite/autentikointi ovat tarkistamatta, ja muutos tarjoajan päässä rikkoo osion. Vehicle Databasen sivu ei nimeä Copartia eikä IAAI:ta lähteenä.
 - **Lisenssi:** VINDatan käyttöehdot kieltävät jälleenmyynnin ja uudelleenjaon ilman kirjallista lupaa; raportin myynti vaatii API-/jälleenmyyntisopimuksen. Vehicle Databasen ehdot tarkistamatta.
