@@ -1509,3 +1509,7 @@ html body .xl.xl.xl .bar label.tg input{flex:none}
 .velo-faq details p{margin:0;padding:12px 16px 14px;font-size:16px}
 .velo-faq-more{margin:10px 0 0;font-size:16px}
 .velo-faq-more a{font-weight:600;color:#1D4F91}
+/* S-15 CLS (Patrik 17.12.2026): Autot-sivun lista piirretään JavaScriptillä, joten tyhjä säiliö oli aluksi matala ja sivun alaosa (alatunniste) näkyi ruudulla ja hyppäsi alas, kun lista tuli. Paikkavaraus pitää alaosan ruudun alapuolella heti ensimmäisestä piirrosta (vain Autot-sivu; etusivun kevyt lista ja hakupalkki varaavat paikkansa home-search.css:ssä). */
+.xl:not([data-mode="featured"]):not(.xl-hb){min-height:max(1100px,120vh)}
+/* S-02 (Patrik 17.12.2026): kortin kuukausierän alla esimerkkikorko (edustava esimerkki). */
+.xl .car .alk .alx{display:block;font-size:12px;font-weight:400;color:var(--muted);line-height:1.25;white-space:normal}

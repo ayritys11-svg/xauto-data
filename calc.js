@@ -36,7 +36,7 @@ function init(d){
   var s={};Object.keys(D.g).forEach(function(k){var p=k.split("|");if(!byMake[p[0]]){byMake[p[0]]={};makes.push(p[0]);}byMake[p[0]][p[1]]=1;});
   makes.sort();
   $("makes").innerHTML=makes.map(function(m){return'<option value="'+esc(m)+'">'}).join("");
-  $("load").hidden=true;
+  $("load").textContent="Verohallinnon aineisto ladattu.";
 }
 var forced=null,TL={B:"bensiini",D:"diesel",HB:"bensiinihybridi (mild/täys, ei ladattava)",HD:"dieselhybridi (mild/täys, ei ladattava)",PB:"lataushybridi (bensiini)",PD:"lataushybridi (diesel)",E:"täyssähkö",G:"kaasu/muu"};
 function US(){return $("units").value==="us";}
