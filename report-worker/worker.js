@@ -63,6 +63,38 @@ function scrub(x, d = 0) {
 const safeUrl = (u) => { try { const x = new URL(String(u)); return x.protocol === "https:" ? x.href : ""; } catch (e) { return ""; } };
 const toMi = (r) => { const mi = pick(r, "odometer_mi", "odometer_miles", "mileage_mi", "odometer.miles"); if (mi != null && !isNaN(+mi)) return +mi; const km = pick(r, "odometer_km"); return km != null && !isNaN(+km) ? Math.round(+km / 1.609) : null; };
 
+// Vehicle Databasen kentät: ryhmänimet ja avaimet vaihtelevat kirjoitusasulta ("sale status", "lot-number", "Avg. Estimated Retail Value"),
+// joten haku normalisoi avaimen (pienet kirjaimet, vain a-z0-9) ja lukee ryhmän (car-features, title-and-condition, technical-specs, sale-date-location).
+const nk = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+function fld(o, ...names) {
+  if (!o || typeof o !== "object") return null;
+  const want = names.map(nk);
+  for (const k of Object.keys(o)) if (want.includes(nk(k)) && o[k] != null && o[k] !== "" && typeof o[k] !== "object") return o[k];
+  return null;
+}
+function grp(o, name) {
+  if (!o || typeof o !== "object") return {};
+  const w = nk(name);
+  for (const k of Object.keys(o)) if (nk(k) === w && o[k] && typeof o[k] === "object" && !Array.isArray(o[k])) return o[k];
+  return {};
+}
+const gf = (a, g, ...n) => { const v = fld(grp(a, g), ...n); return v != null ? v : fld(a, ...n); };
+const moneyNum = (v) => { if (v == null || v === "") return null; if (typeof v === "number") return v; const m = String(v).replace(/[^0-9.]/g, ""); return m ? +m : null; };
+function odoMi(v) { // "54,802 mi (Actual)" / "88195 km" / 54802 -> mailit
+  if (v == null || v === "") return null;
+  if (typeof v === "number") return v;
+  const n = String(v).match(/[\d][\d,. ]*/); if (!n) return null;
+  const x = +n[0].replace(/[^0-9.]/g, ""); if (isNaN(x)) return null;
+  return /km|kilomet/i.test(String(v)) ? Math.round(x / 1.609) : x;
+}
+// Kuva-URL:n Expires-aikaleima (unix-sekunnit) talteen; näytössä vanhentunut kuva korvataan huomautuksella eikä rikkinäisellä kuvalla.
+function imgInfo(u) {
+  const url = safeUrl(typeof u === "string" ? u : fld(u, "url", "src"));
+  if (!url) return null;
+  let exp = null;
+  try { const e = new URL(url).searchParams.get("Expires") || new URL(url).searchParams.get("expires"); if (e && !isNaN(+e)) exp = +e; } catch (x) { /* ei aikaleimaa */ }
+  return { u: url, exp };
+}
 async function getJson(url, headers, ms = 15000) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
   try { const r = await fetch(url, { headers: { accept: "application/json", ...headers }, signal: ac.signal }); if (!r.ok) throw new Error("http " + r.status); return await r.json(); }
@@ -76,26 +108,81 @@ async function decodeVin(vin) {
   } catch (e) { return null; }
 }
 
-// (a) Vehicle Databases: GET https://api.vehicledatabases.com/auction/{vin}, otsake x-authkey (sivulla vahvistettu endpoint;
-// otsakkeen nimi on sama kuin saman valmistajan Sales History -dokumentaatiossa, Auction-sivu ei sitä erikseen kerro = OLETUS).
+// (a) Vehicle Databases Auction History: GET https://api.vehicledatabases.com/auction/{vin}, otsake x-authkey.
+// Rakenne dokumentaation mukaan: data[] -> price, "sale status", lot-number, images[] sekä ryhmät car-features (Has_Keys, Runs_Drives, Engine_Starts),
+// title-and-condition (Title Type, Title Description, Primary Damage, Secondary Damage), technical-specs (Odometer, Estimated Repair Cost,
+// Avg. Estimated Retail Value, Damage Ratio) ja sale-date-location (Seller Type, Auction Date, Location).
+function auctionItem(a) {
+  return {
+    date: TXT(gf(a, "sale-date-location", "Auction Date", "sale_date")),
+    house: TXT(gf(a, "sale-date-location", "Seller Type", "seller_type")),
+    location: TXT(gf(a, "sale-date-location", "Location")),
+    status: TXT(fld(a, "sale status", "sale_status", "status")),
+    price: moneyNum(fld(a, "price", "sale_price", "final_bid")),
+    lot: TXT(fld(a, "lot-number", "lot_number", "lot")),
+    keys: TXT(gf(a, "car-features", "Has_Keys")), runs: TXT(gf(a, "car-features", "Runs_Drives")), starts: TXT(gf(a, "car-features", "Engine_Starts")),
+    title: TXT(gf(a, "title-and-condition", "Title Type")), titleDesc: TXT(gf(a, "title-and-condition", "Title Description")),
+    damage: [TXT(gf(a, "title-and-condition", "Primary Damage")), TXT(gf(a, "title-and-condition", "Secondary Damage"))].filter(Boolean).join(" / "),
+    repair: moneyNum(gf(a, "technical-specs", "Estimated Repair Cost")), retail: moneyNum(gf(a, "technical-specs", "Avg. Estimated Retail Value")),
+    damageRatio: TXT(gf(a, "technical-specs", "Damage Ratio")),
+    miles: odoMi(gf(a, "technical-specs", "Odometer")),
+    images: ARR(a && a.images).map(imgInfo).filter(Boolean).slice(0, 12),
+  };
+}
 async function srcAuction(env, vin) {
   if (!env.AUCTION_API_KEY) return { st: "off" };
   try {
     const j = await getJson((env.AUCTION_URL || "https://api.vehicledatabases.com/auction/{VIN}").replace("{VIN}", vin), { "x-authkey": env.AUCTION_API_KEY });
-    const list = ARR(pick(j, "data.auction_history", "data.auctions", "data.sales_history", "data", "auction_history", "results"));
-    const items = list.slice(0, 20).map((a) => ({
-      date: TXT(pick(a, "sale_date", "auction_date", "post_date", "date")),
-      house: TXT(pick(a, "auction", "auction_name", "source", "seller_type", "dealer_name")),
-      status: TXT(pick(a, "sale_status", "status")),
-      price: pick(a, "price", "sale_price", "listing_price.price", "final_bid"),
-      damage: [TXT(pick(a, "primary_damage", "damage_primary")), TXT(pick(a, "secondary_damage", "damage_secondary"))].filter(Boolean).join(" / "),
-      title: TXT(pick(a, "title_type", "title")),
-      repair: pick(a, "repair_cost", "estimated_repair_cost", "listing_price.repair_cost"),
-      lot: TXT(pick(a, "lot_number", "lot", "listing_id")),
-      miles: toMi(a),
-      images: ARR(pick(a, "images", "image_urls", "photos")).map((i) => safeUrl(typeof i === "string" ? i : pick(i, "url", "src"))).filter(Boolean).slice(0, 12),
-    }));
+    const items = ARR(pick(j, "data")).slice(0, 20).map(auctionItem);
     return { st: "ok", items, raw: scrub(j) };
+  } catch (e) { return { st: "fail", err: String(e.message || e).slice(0, 80) }; }
+}
+// (a2) Stolen Check (Vehicle Databases, sama avain): data[].possible_stolen, location, date. Päällä, kun AUCTION_API_KEY on asetettu, paitsi
+// kun VINData on käytössä (silloin varkaudet tulevat siitä eikä krediittejä kulu tuplana) tai STOLEN_CHECK = "false". STOLEN_CHECK = "true" pakottaa päälle.
+// Osoite STOLEN_URL ({VIN}); oletus on arvaus tuotteen nimestä ja TARKISTETTAVA (viestissä annettu osoite oli puutteellinen).
+function stolenOn(env) {
+  const f = String(env.STOLEN_CHECK == null ? "auto" : env.STOLEN_CHECK).toLowerCase();
+  if (f === "false" || f === "0" || f === "off") return false;
+  if (!env.AUCTION_API_KEY) return false;
+  if (f === "true" || f === "1" || f === "on") return true;
+  return !(env.VINDATA_API_KEY && env.VINDATA_URL);
+}
+async function srcStolen(env, vin) {
+  if (!stolenOn(env)) return { st: "off" };
+  try {
+    const j = await getJson((env.STOLEN_URL || "https://api.vehicledatabases.com/stolen-check/{VIN}").replace("{VIN}", vin), { "x-authkey": env.AUCTION_API_KEY });
+    const flag = (v) => v === true || /^(true|yes|y|1)$/i.test(String(v));
+    const theft = ARR(pick(j, "data")).filter((x) => flag(x && x.possible_stolen)).slice(0, 10)
+      .map((x) => ({ date: TXT(x.date), text: "Mahdollinen varkaus" + (TXT(x.location) ? ", " + TXT(x.location) : "") }));
+    return { st: "ok", theft, raw: scrub(j) };
+  } catch (e) { return { st: "fail", err: String(e.message || e).slice(0, 80) }; }
+}
+// (a3) Sales History: GET https://api.vehicledatabases.com/saleshistory/{vin}, sama avain. data.sales_history[].data (myynti-ilmoitukset ja huutokaupat).
+// Pois SALES_HISTORY = "false" (kuluttaa krediitin). Identtiset peräkkäiset rivit yhdistetään.
+function saleItem(h) {
+  const d = (h && h.data) || {}, lp = d.listing_price || {};
+  const place = [TXT(d.city), TXT(d.state), TXT(d.country)].filter(Boolean).join(", ");
+  return {
+    date: TXT(d.sale_date || (h && h.post_date)), status: TXT(d.sale_status), seller: TXT(d.seller_type),
+    dealer: /^\**$/.test(TXT(d.dealer_name)) ? "" : TXT(d.dealer_name), place,
+    price: moneyNum(lp.price), retail: moneyNum(lp.retail_value), repair: moneyNum(lp.repair_cost),
+    miles: odoMi(d.odometer_mi != null && d.odometer_mi !== "" ? d.odometer_mi : d.odometer_km != null && d.odometer_km !== "" ? d.odometer_km + " km" : null),
+    damage: [TXT(d.primary_damage), TXT(d.secondary_damage)].filter(Boolean).join(" / "), condition: TXT(d.condition), keys: TXT(d.keys),
+    color: TXT(d.exterior_color), lot: TXT(d.listing_id), vehicleType: TXT(d.vehicle_type),
+    images: ARR(d.images).map(imgInfo).filter(Boolean).slice(0, 12),
+  };
+}
+async function srcSales(env, vin) {
+  const f = String(env.SALES_HISTORY == null ? "true" : env.SALES_HISTORY).toLowerCase();
+  if (!env.AUCTION_API_KEY || f === "false" || f === "0" || f === "off") return { st: "off" };
+  try {
+    const j = await getJson((env.SALES_URL || "https://api.vehicledatabases.com/saleshistory/{VIN}").replace("{VIN}", vin), { "x-authkey": env.AUCTION_API_KEY });
+    const byKey = new Map(), items = [];
+    for (const h of ARR(pick(j, "data.sales_history", "sales_history")).slice(0, 40)) {
+      const it = saleItem(h), key = [it.date, it.status, it.miles, it.retail, it.repair, it.lot, it.place].join("|"), prev = byKey.get(key);
+      if (!prev) { byKey.set(key, it); items.push(it); } else if (it.images.length > prev.images.length) items[items.indexOf(prev)] = it, byKey.set(key, it);
+    }
+    return { st: "ok", items: items.slice(0, 20), raw: scrub(j) };
   } catch (e) { return { st: "fail", err: String(e.message || e).slice(0, 80) }; }
 }
 // (b) VINData Malli 2 (ilman NMVTIS:ää). Julkisesta dokumentaatiosta ei saatu endpointia eikä kenttänimiä (apiary-sivu ei auennut),
@@ -137,14 +224,14 @@ async function srcNhtsa(dec) {
 }
 export async function buildReport(env, vin) {
   const dec = await decodeVin(vin);
-  const [a, v, n] = await Promise.all([srcAuction(env, vin), srcVindata(env, vin), srcNhtsa(dec)]);
-  if (![a, v, n].some((s) => s.st === "ok")) throw new Error("no source");
+  const [a, v, n, sto, sa] = await Promise.all([srcAuction(env, vin), srcVindata(env, vin), srcNhtsa(dec), srcStolen(env, vin), srcSales(env, vin)]);
+  if (![a, v, n, sto, sa].some((s) => s.st === "ok")) throw new Error("no source");
   return {
     vin, fetched: new Date().toISOString().slice(0, 10), decode: dec,
-    src: { auction: a.st, vindata: v.st, nhtsa: n.st },
-    auctions: a.items || [], theft: v.theft || [], liens: v.liens || [], police: v.police || [], odometer: v.odometer || [],
+    src: { auction: a.st, vindata: v.st, nhtsa: n.st, stolen: sto.st, sales: sa.st },
+    auctions: a.items || [], sales: sa.items || [], theft: [...(v.theft || []), ...(sto.theft || [])], liens: v.liens || [], police: v.police || [], odometer: v.odometer || [],
     blackBook: v.blackBook || "", equipment: v.equipment || [], recalls: n.recalls, ratings: n.ratings,
-    originalUrl: v.originalUrl || "", orig: { auction: a.raw || null, vindata: v.raw || null },
+    originalUrl: v.originalUrl || "", orig: { auction: a.raw || null, vindata: v.raw || null, stolen: sto.raw || null, sales: sa.raw || null },
   };
 }
 async function getReport(env, vin) {
@@ -156,8 +243,8 @@ async function getReport(env, vin) {
 }
 export function demoReport() {
   return {
-    vin: "WP0AB2A71JL142398", fetched: "2026-01-01", decode: { Vuosi: "2018", Merkki: "PORSCHE", Malli: "Panamera" }, src: { auction: "ok", vindata: "ok", nhtsa: "ok" },
-    auctions: [{ date: "2024-03-12", house: "Esimerkkihuutokauppa", status: "Sold", price: 18900, damage: "Front end", title: "Salvage", repair: 7400, lot: "DEMO-1", miles: 31200, images: [] }],
+    vin: "WP0AB2A71JL142398", fetched: "2026-01-01", decode: { Vuosi: "2018", Merkki: "PORSCHE", Malli: "Panamera" }, src: { auction: "ok", vindata: "ok", nhtsa: "ok", stolen: "off", sales: "off" },
+    auctions: [{ date: "2024-03-12", house: "Esimerkkihuutokauppa", location: "MD - Brandywine", status: "Sold", price: 18900, damage: "Front end", title: "Salvage", repair: 7400, retail: 24100, lot: "DEMO-1", keys: "Yes", runs: "Yes", starts: "Yes", miles: 31200, images: [] }], sales: [],
     theft: [], liens: [], police: [], odometer: [{ date: "2023-05-01", miles: 31200, flag: "" }, { date: "2025-02-11", miles: 52800, flag: "" }], blackBook: "", equipment: ["Esimerkkivaruste"],
     recalls: [], ratings: { overall: "5", front: "5", side: "5", rollover: "4", variant: "Esimerkki" }, originalUrl: "", orig: { auction: null, vindata: null },
   };
@@ -170,18 +257,26 @@ h1{font:600 26px/1.2 Jost,Inter,sans-serif;margin:8px 0 4px}h2{font:600 18px Jos
 .v{font-size:19px;font-weight:600}.ok{color:var(--g)}.bad{color:var(--r)}.m{color:var(--m);font-size:13.5px}table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid rgba(128,128,128,.2);text-align:left;font-size:15px}
 a.b{display:inline-block;background:var(--a);color:var(--bg);padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}`;
 const page = (title, body, status = 200) => new Response(`<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@600&family=Inter:wght@400;600&display=swap"><style>${CSS}</style><div class="w">${body}</div>`, { status, headers: H() });
-const SRC_NAMES = { auction: "Vehicle Databases (huutokaupat)", vindata: "VINData (varkaus, panttaus, poliisi, mittarilukemat, arvo, varusteet)", nhtsa: "NHTSA (takaisinkutsut, törmäystestit)" };
+const SRC_NAMES = { auction: "Vehicle Databases (huutokaupat)", sales: "Vehicle Databases (myyntihistoria)", stolen: "Vehicle Databases (varkausrekisteri)", vindata: "VINData (varkaus, panttaus, poliisi, mittarilukemat, arvo, varusteet)", nhtsa: "NHTSA (takaisinkutsut, törmäystestit)" };
 const ST_TXT = { ok: "mukana", off: "ei käytössä tässä raportissa", fail: "ei saatavilla (haku epäonnistui)" };
 function reportPage(env, rep, link, cached, origLink) {
   const s = rep.src || {};
   const recallN = (rep.recalls || []).length;
-  const bad = rep.theft.length || rep.liens.length || rep.police.length || (rep.auctions || []).length || recallN;
+  const bad = rep.theft.length || rep.liens.length || rep.police.length || (rep.auctions || []).length || (rep.sales || []).length || recallN;
   const verdict = bad ? `<div class="v bad">Raportissa on merkintöjä. Lue ne alta ennen ostopäätöstä.</div>` : `<div class="v ok">Mukana olevista lähteistä ei löytynyt varkaus-, panttaus-, vahinko-, huutokauppa- eikä takaisinkutsumerkintöjä.</div><div class="m">Tämä koskee vain alla lueteltuja lähteitä, jotka olivat mukana. Se ei ole takuu auton kunnosta.</div>`;
   const list = (a, f, none) => (a && a.length ? `<table>${a.map((x) => `<tr>${f(x)}</tr>`).join("")}</table>` : `<div class="m">${none || "Ei merkintöjä."}</div>`);
   const off = (k) => (s[k] && s[k] !== "ok" ? `<div class="m">Lähde ${esc(ST_TXT[s[k]] || s[k])}: tästä osiosta ei voi päätellä, ettei merkintöjä olisi.</div>` : "");
   const d = rep.decode;
   const money = (n) => (n == null || n === "" || isNaN(+n) ? "" : Math.round(+n).toLocaleString("fi-FI") + " $");
-  const auc = (rep.auctions || []).map((a) => `<div class="c" style="margin:8px 0"><div><b>${esc(a.date || "")}</b> ${esc(a.house || "")} ${a.status ? "· " + esc(a.status) : ""} ${a.lot ? "· erä " + esc(a.lot) : ""}</div><div class="m">${[a.price != null && a.price !== "" ? "hinta " + money(a.price) : "", a.damage ? "vaurio: " + esc(a.damage) : "", a.title ? "title: " + esc(a.title) : "", a.repair != null && a.repair !== "" ? "korjausarvio " + money(a.repair) : "", a.miles != null ? "mittari ennen korjausta " + a.miles + " mi (" + Math.round(a.miles * 1.609) + " km)" : ""].filter(Boolean).join(" · ")}</div>${(a.images || []).map((u) => `<a href="${esc(u)}" rel="noopener nofollow" target="_blank"><img src="${esc(u)}" alt="Huutokauppakuva" loading="lazy" style="width:110px;height:80px;object-fit:cover;border-radius:8px;margin:4px 4px 0 0"></a>`).join("")}</div>`).join("");
+  const kmTxt = (mi) => mi + " mi (" + Math.round(mi * 1.609) + " km)";
+  const imgs = (arr) => (arr || []).map((im) => {
+    const x = typeof im === "string" ? { u: im, exp: null } : im; if (!x || !x.u) return "";
+    if (x.exp && x.exp * 1000 < Date.now()) return `<span class="m" style="display:inline-block;margin:4px 6px 0 0">[kuva vanhentunut ${esc(new Date(x.exp * 1000).toISOString().slice(0, 10))}, linkki ei enää toimi]</span>`;
+    return `<a href="${esc(x.u)}" rel="noopener nofollow" target="_blank"><img src="${esc(x.u)}" alt="Huutokauppakuva" loading="lazy" referrerpolicy="no-referrer" style="width:110px;height:80px;object-fit:cover;border-radius:8px;margin:4px 4px 0 0"></a>`;
+  }).join("") + ((arr || []).some((im) => im && im.exp) ? `<div class="m">Kuvalinkit ovat voimassa vain rajoitetun ajan.</div>` : "");
+  const yn = (l, v) => (v ? l + " " + esc(v) : "");
+  const auc = (rep.auctions || []).map((a) => `<div class="c" style="margin:8px 0"><div><b>${esc(a.date || "")}</b> ${esc(a.house || "")} ${a.location ? "· " + esc(a.location) : ""} ${a.status ? "· " + esc(a.status) : ""} ${a.lot ? "· erä " + esc(a.lot) : ""}</div><div class="m">${[a.price != null && a.price !== "" ? "hinta " + money(a.price) : "", a.damage ? "vaurio: " + esc(a.damage) : "", a.title ? "title: " + esc(a.title) + (a.titleDesc ? " (" + esc(a.titleDesc) + ")" : "") : "", a.repair != null && a.repair !== "" ? "korjausarvio " + money(a.repair) : "", a.retail != null && a.retail !== "" ? "keskim. jälleenmyyntiarvo " + money(a.retail) : "", a.damageRatio ? "vauriosuhde " + esc(a.damageRatio) : "", a.miles != null ? "mittari ennen korjausta " + kmTxt(a.miles) : "", yn("avaimet:", a.keys), yn("ajokelpoinen:", a.runs), yn("moottori käynnistyy:", a.starts)].filter(Boolean).join(" · ")}</div>${imgs(a.images)}</div>`).join("");
+  const sal = (rep.sales || []).map((a) => `<div class="c" style="margin:8px 0"><div><b>${esc(a.date || "")}</b> ${a.seller ? "· " + esc(a.seller) : ""} ${a.dealer ? "· " + esc(a.dealer) : ""} ${a.place ? "· " + esc(a.place) : ""} ${a.status ? "· " + esc(a.status) : ""}</div><div class="m">${[a.price != null ? "hinta " + money(a.price) : "", a.retail != null ? "jälleenmyyntiarvo " + money(a.retail) : "", a.repair != null ? "korjausarvio " + money(a.repair) : "", a.damage ? "vaurio: " + esc(a.damage) : "", a.condition ? "kunto: " + esc(a.condition) : "", a.miles != null ? "mittari " + kmTxt(a.miles) : "", a.color ? esc(a.color) : "", a.vehicleType ? esc(a.vehicleType) : "", yn("avaimet:", a.keys)].filter(Boolean).join(" · ")}</div>${imgs(a.images)}</div>`).join("");
   const rt = rep.ratings;
   return page("Historiaraportti " + rep.vin,
     `<div class="m"><a href="${esc(env.SITE_URL)}/autot/" style="color:inherit">← Velo</a></div><h1>Historiaraportti</h1><div class="m">VIN ${esc(rep.vin)} · haettu ${esc(rep.fetched)}</div>
@@ -189,7 +284,8 @@ function reportPage(env, rep, link, cached, origLink) {
 <div class="c"><h2>Mukana olleet lähteet</h2><table>${Object.keys(SRC_NAMES).map((k) => `<tr><th>${esc(SRC_NAMES[k])}</th><td class="${s[k] === "ok" ? "ok" : "m"}">${esc(ST_TXT[s[k]] || "ei tietoa")}</td></tr>`).join("")}</table></div>
 ${d ? `<div class="c"><h2>Auto</h2><table>${Object.entries(d).filter(([, v]) => v).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table></div>` : ""}
 <div class="c"><h2>Huutokauppahistoria ja vauriokuvat</h2>${auc || '<div class="m">Ei huutokauppamerkintöjä.</div>'}${off("auction")}</div>
-<div class="c"><h2>Varkaudet</h2>${list(rep.theft, (x) => `<td>${esc(x.date)}</td><td>${esc(x.text)}</td>`)}${off("vindata")}</div>
+<div class="c"><h2>Myyntihistoria</h2>${sal || '<div class="m">Ei myyntihistoriamerkintöjä.</div>'}${off("sales")}</div>
+<div class="c"><h2>Varkaudet</h2>${list(rep.theft, (x) => `<td>${esc(x.date)}</td><td>${esc(x.text)}</td>`)}${s.vindata === "ok" || s.stolen === "ok" ? "" : off("vindata")}</div>
 <div class="c"><h2>Avoimet panttaukset</h2>${list(rep.liens, (x) => `<td>${esc(x.date)}</td><td>${esc(x.text)}</td>`)}</div>
 <div class="c"><h2>Poliisin vahinkotiedot</h2>${list(rep.police, (x) => `<td>${esc(x.date)}</td><td>${esc(x.text)}</td>`)}</div>
 <div class="c"><h2>Mittarilukemat</h2>${list(rep.odometer, (o) => `<td>${esc(o.date || "")}</td><td>${o.miles != null ? esc(o.miles) + " mi (" + Math.round(o.miles * 1.609) + " km)" : ""}</td><td>${esc(o.flag || "")}</td>`, "Ei mittarilukemia.")}</div>
@@ -202,7 +298,7 @@ ${rep.blackBook ? `<div class="c"><h2>Black Book -arvokorjaus</h2><div>${esc(rep
 // Alkuperäinen englanninkielinen aineisto (tarjoajien vastaukset sellaisinaan, henkilötiedot poistettu).
 function origPage(env, rep, link) {
   const blk = (t, o) => (o ? `<div class="c"><h2>${esc(t)}</h2><pre style="white-space:pre-wrap;word-break:break-word;font-size:12.5px">${esc(JSON.stringify(o, null, 2).slice(0, 60000))}</pre></div>` : "");
-  return page("Original report " + rep.vin, `<div class="m"><a href="${esc(link)}" style="color:inherit">← Suomenkielinen raportti</a></div><h1>Original data (English)</h1><div class="m">VIN ${esc(rep.vin)} · fetched ${esc(rep.fetched)} · Source: VINData, Vehicle Databases &amp; NHTSA. Provider responses as received; personal data removed.</div>${blk("Vehicle Databases", rep.orig && rep.orig.auction)}${blk("VINData", rep.orig && rep.orig.vindata)}${blk("NHTSA recalls", rep.recalls)}${blk("NHTSA safety ratings", rep.ratings)}`);
+  return page("Original report " + rep.vin, `<div class="m"><a href="${esc(link)}" style="color:inherit">← Suomenkielinen raportti</a></div><h1>Original data (English)</h1><div class="m">VIN ${esc(rep.vin)} · fetched ${esc(rep.fetched)} · Source: VINData, Vehicle Databases &amp; NHTSA. Provider responses as received; personal data removed.</div>${blk("Vehicle Databases", rep.orig && rep.orig.auction)}${blk("Vehicle Databases sales history", rep.orig && rep.orig.sales)}${blk("Vehicle Databases stolen check", rep.orig && rep.orig.stolen)}${blk("VINData", rep.orig && rep.orig.vindata)}${blk("NHTSA recalls", rep.recalls)}${blk("NHTSA safety ratings", rep.ratings)}`);
 }
 
 /* ---------- toimitus maksun jälkeen ---------- */
