@@ -1,9 +1,11 @@
 # Xauto-data tilanne
 
-Päivitetty: 17.12.2026 klo 8.07 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **17.12.2026 klo 5.49** (44c65f3).
+Päivitetty: 17.12.2026 klo 9.16 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **17.12.2026 klo 9.16** (dbf8229).
 
 ## 15 tuoreinta committia
+- 17.12.2026 klo 9.16 dbf8229 Merge pull request #102 from ayritys11-svg/claude/cls-autot-laskuri
+- 17.12.2026 klo 9.15 177871b CLS-paikkavaraukset Autot-sivulle ja laskurille, rahoituksen esimerkkikorko (S-02), hinna…
 - 17.12.2026 klo 5.49 44c65f3 Kuvien rajaukset päivitetty 2026-12-17 [skip ci]
 - 17.12.2026 klo 5.19 aab0991 Ilmoitukset päivitetty 2026-12-17
 - 16.12.2026 klo 22.28 1e04e12 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
@@ -17,8 +19,6 @@ Viimeisin commit: **17.12.2026 klo 5.49** (44c65f3).
 - 16.12.2026 klo 19.01 b557087 Kytke Wayke pois päältä ja lisää näkyvä UKK-haitari
 - 16.12.2026 klo 18.48 49c4749 Ilmoitukset päivitetty 2026-12-16
 - 16.12.2026 klo 18.45 917946d Ilmoitukset päivitetty 2026-12-16
-- 16.12.2026 klo 18.43 1b27473 Merge pull request #99 from ayritys11-svg/claude/tilannekuva-aikaleima
-- 16.12.2026 klo 18.43 75adc7e Selkeytä tilannekuvan aikaleima: rakennusaika ja viimeisin muutos mainissa
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 17.12.2026 klo 08.04. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 17.12.2026 klo 8.06 Tilannekuva: käynnissä (4 s)
-- 17.12.2026 klo 8.03 AutoVelo 24/7 -syväskanneri: onnistui (3 min 33 s)
-- 17.12.2026 klo 7.17 pages build and deployment: onnistui (1 min 3 s)
-- 17.12.2026 klo 7.17 Tilannekuva: onnistui (29 s)
-- 17.12.2026 klo 7.16 AutoVelo 24/7 -syväskanneri: onnistui (1 min 14 s)
-- 17.12.2026 klo 5.49 pages build and deployment: onnistui (53 s)
-- 17.12.2026 klo 5.20 pages build and deployment: onnistui (1 min 0 s)
-- 17.12.2026 klo 5.19 Hintavahti: onnistui (26 s)
-- 17.12.2026 klo 5.19 Kuvien rajaus: onnistui (30 min 6 s)
-- 17.12.2026 klo 5.19 Tilannekuva: onnistui (35 s)
+- 17.12.2026 klo 9.16 Julkaise sivustolle: käynnissä (4 s)
+- 17.12.2026 klo 9.16 jsDelivr @main -päivitys: käynnissä (4 s)
+- 17.12.2026 klo 9.16 CodeQL: käynnissä (4 s)
+- 17.12.2026 klo 9.16 Tilannekuva: käynnissä (4 s)
+- 17.12.2026 klo 9.16 Autoilmoitukset: käynnissä (4 s)
+- 17.12.2026 klo 9.16 pages build and deployment: käynnissä (4 s)
+- 17.12.2026 klo 9.15 PR-testit: onnistui (43 s)
+- 17.12.2026 klo 9.15 CodeQL: käynnissä (8 s)
+- 17.12.2026 klo 8.07 pages build and deployment: onnistui (56 s)
+- 17.12.2026 klo 8.06 Tilannekuva: onnistui (30 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
