@@ -26,9 +26,10 @@ jobs:
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           VAHTI_SECRET: ${{ secrets.VAHTI_SECRET }}
           VINDATA_API_KEY: ${{ secrets.VINDATA_API_KEY }}
+          AUCTION_API_KEY: ${{ secrets.AUCTION_API_KEY }}
           WAYKE_SECRET: ${{ secrets.WAYKE_SECRET }}
         run: |
-          for name in WAYKE_SECRET RESEND_API_KEY MAIL_FROM VAHTI_SECRET VINDATA_API_KEY STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET LINK_SECRET; do
+          for name in WAYKE_SECRET RESEND_API_KEY MAIL_FROM VAHTI_SECRET VINDATA_API_KEY AUCTION_API_KEY STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET LINK_SECRET; do
             if [ -n "${!name}" ]; then
               # Arvo stdinin kautta, ei komentoriviargumenttina eikä lokiin.
               printf '%s' "${!name}" | npx --yes wrangler@3 secret put "$name" > /dev/null
