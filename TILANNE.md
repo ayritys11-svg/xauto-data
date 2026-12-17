@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 17.12.2026 klo 7.17 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 17.12.2026 klo 8.07 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **17.12.2026 klo 5.49** (44c65f3).
 
 ## 15 tuoreinta committia
@@ -33,25 +33,25 @@ Viimeisin commit: **17.12.2026 klo 5.49** (44c65f3).
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
 
 ## 24/7 Tuomioistuin-raportti (Issue #44)
-Raportti päivitetty: 16.12.2026 klo 21.57. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
-- 0 kriittistä · 13 varoitusta · 5 671 autoa sivulla
-- A. Sivusto, nopeus ja mobiili: 3 varoitusta
-- B. Autokannan poikkeamavahti: 9 varoitusta
+Raportti päivitetty: 17.12.2026 klo 08.04. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
+- 0 kriittistä · 13 varoitusta · 5 761 autoa sivulla
+- A. Sivusto, nopeus ja mobiili: 4 varoitusta
+- B. Autokannan poikkeamavahti: 8 varoitusta
 - C. Viranomais- ja lähdevahti: 1 varoitusta
 - D. Hakukoneet, luottamus ja laki: kunnossa
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 17.12.2026 klo 7.17 Tilannekuva: käynnissä (4 s)
+- 17.12.2026 klo 8.06 Tilannekuva: käynnissä (4 s)
+- 17.12.2026 klo 8.03 AutoVelo 24/7 -syväskanneri: onnistui (3 min 33 s)
+- 17.12.2026 klo 7.17 pages build and deployment: onnistui (1 min 3 s)
+- 17.12.2026 klo 7.17 Tilannekuva: onnistui (29 s)
 - 17.12.2026 klo 7.16 AutoVelo 24/7 -syväskanneri: onnistui (1 min 14 s)
 - 17.12.2026 klo 5.49 pages build and deployment: onnistui (53 s)
 - 17.12.2026 klo 5.20 pages build and deployment: onnistui (1 min 0 s)
 - 17.12.2026 klo 5.19 Hintavahti: onnistui (26 s)
 - 17.12.2026 klo 5.19 Kuvien rajaus: onnistui (30 min 6 s)
 - 17.12.2026 klo 5.19 Tilannekuva: onnistui (35 s)
-- 17.12.2026 klo 5.19 pages build and deployment: peruttu (42 s)
-- 17.12.2026 klo 4.58 Autoilmoitukset: onnistui (21 min 35 s)
-- 16.12.2026 klo 22.28 pages build and deployment: onnistui (51 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
