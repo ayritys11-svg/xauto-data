@@ -73,3 +73,6 @@
 .velo-faq details p{margin:0;padding:12px 16px 14px;font-size:16px}
 .velo-faq-more{margin:10px 0 0;font-size:16px}
 .velo-faq-more a{font-weight:600;color:#1D4F91}
+/* S-15 CLS (Patrik 17.12.2026): laskurin lomake haetaan ja piirretään JavaScriptillä (calc.html), joten tyhjä säiliö oli aluksi matala ja alatunniste hyppäsi alas. Paikkavaraus (mitattu: tietokone ~1 415 px, puhelin ~1 820 px, minimi pitää alatunnisteen ruudun alapuolella) estää hypyn; oma tausta on sama kuin laskurin tausta, joten ylimääräinen tila ei näy tyhjänä. */
+.xac{min-height:1100px}
+@media(max-width:820px){.xac{min-height:1700px}}

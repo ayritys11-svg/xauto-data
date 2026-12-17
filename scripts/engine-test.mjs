@@ -874,5 +874,15 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (!/p === "\/wayke"/.test(w) || !/x-wayke-secret/.test(w) || !/WAYKE_SECRET/.test(w) || !/waykeRobotsAllows/.test(w) || !/compatible; xauto-data/.test(w) || /Chrome\/|Safari\//.test(w)) { console.error("VIRHE (Wayke Worker): reitti / salaisuus / robots / UA"); bad++; }
   if (!/WAYKE_WORKER_URL/.test(e) || !/WAYKE_SECRET/.test(y)) { console.error("VIRHE (Wayke Worker): kytkentä"); bad++; }
 }
+{ // S-15 CLS-paikkavaraukset, S-02 edustava korkoesimerkki, S-18 hinta tarkistettu (17.12.2026)
+  const L3 = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), LC3 = fs.readFileSync(path.join(ROOT, "listings.css"), "utf8"), CC3 = fs.readFileSync(path.join(ROOT, "calc.css"), "utf8"), CJ3 = fs.readFileSync(path.join(ROOT, "calc.js"), "utf8");
+  if (!/\.xl:not\(\[data-mode="featured"\]\):not\(\.xl-hb\)\{min-height:max\(1100px,120vh\)\}/.test(LC3)) { console.error("VIRHE (CLS): Autot-sivun säiliön min-height puuttuu listings.css:stä"); bad++; }
+  if (!/\.xac\{min-height:1100px\}/.test(CC3) || !/max-width:820px\)\{\.xac\{min-height:1700px\}/.test(CC3)) { console.error("VIRHE (CLS): laskurin säiliön min-height puuttuu calc.css:stä"); bad++; }
+  if (/\$\("load"\)\.hidden\s*=\s*true/.test(CJ3)) { console.error("VIRHE (CLS): calc.js ei saa piilottaa #load-riviä (aiheutti 57 px hypyn)"); bad++; }
+  if (!/var RAHO_ESIM = ([1-9]\d*(\.5)?)/.test(L3) || /rahoPmt\(mid, 0, 84\)/.test(L3) || !/Edustava esimerkki/.test(L3) || !/raho-tot/.test(L3)) { console.error("VIRHE (S-02): rahoituksen esimerkkikorko ei ole nollasta poikkeava tai edustava esimerkki puuttuu"); bad++; }
+  if (!/Ilmoitus nähty lähteessä viimeksi/.test(L3) || /c\.priceAt \? new Date\(c\.priceAt\) : \(DATA/.test(L3)) { console.error("VIRHE (S-18): 'Hinta tarkistettu' ei saa käyttää yöajon aikaa muilla kuin eBay-lähteellä"); bad++; }
+  const im3 = L3.match(/i < 4\) \{ im\.setAttribute\("loading", "eager"\)/g) || [];
+  if (im3.length < 2 || !/s-l1600\\\.\(jpg\|jpeg\|png\|webp\)\/i, "\/s-l500/.test(L3)) { console.error("VIRHE (S-15): korttikuvat: 4 ensimmäistä eager, loput lazy ja s-l500 puuttuu (Autot-sivu ja etusivu)"); bad++; }
+}
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");

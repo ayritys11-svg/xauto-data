@@ -768,8 +768,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Hinnan viereen alin kuukausierä (arvio): pisin laina-aika ja esimerkkikorko, sama kuin tietosivun laskurissa */
   function alkHtml(c, bare) {
     var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
-    var pmt = Math.round(rahoPmt(mid, 0, 84)); /* halvin laskurin näyttämä erä: pisin aika (84 kk), 0 % korko */
-    return '<span class="alk">' + fmt(pmt) + " €/kk</span>";
+    var pmt = Math.round(rahoPmt(mid, RAHO_ESIM, RAHO_N)); /* S-02: pisin laina-aika ja esimerkkikorko (RAHO_ESIM), ei 0 % */
+    var ex = "esim. " + String(RAHO_ESIM).replace(".", ",") + " % korko, " + RAHO_N + " kk";
+    return '<span class="alk" title="Arvio, ei rahoitustarjous: ' + ex + '">' + fmt(pmt) + ' €/kk<small class="alx">' + ex + "</small></span>";
   }
   /* Korttikuvien pyyhkäisy: kuvarata ja pisteet luodaan heti kun kortti lähestyy ruutua; kuvat ladataan jonossa etukäteen sen kortin kohdalla, jonka kohdalla ollaan */
   function swLoad(t, k) { var im = t.querySelectorAll("img")[k]; if (im && !im.getAttribute("src")) { im.src = im.getAttribute("data-src"); if (im.__go) im.__go(); } }
@@ -1053,10 +1054,13 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* eBay-ilmoitus: alkuperäinen kohdelinkki ja hinnan päivitysaika (eBayn käyttöehdot) */
   /* S-18 (Patrik 15.12.2026): Hinta tarkistettu -leima ja ilmoituksen ikä. Hinta tarkistettu = eBayn priceAt tai yöajon päivitysaika; ikä listedAt-kentästä. */
   function tarkBox(c) {
-    var t = c.priceAt ? new Date(c.priceAt) : (DATA && DATA.updated ? new Date(DATA.updated) : null), l = c.listedAt ? new Date(String(c.listedAt).replace(" ", "T")) : null, out = [];
-    if (t && !isNaN(t)) out.push("Hinta tarkistettu " + t.toLocaleDateString("fi-FI") + " klo " + t.toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" }));
+    /* S-18 (tarkennus 17.12.2026): "Hinta tarkistettu" vain, kun lähde on oikeasti vahvistanut hinnan (eBay priceAt). Muilla lähteillä (MarketCheck, Facebook) näytetään ajankohta, jolloin ilmoitus nähtiin lähteessä viimeksi (seen), eikä yöajon aikaa, koska yöajo ei tarkista näiden hintaa uudelleen. Yli 3 pv vanhaan näkemään lisätään varoitus. */
+    var fmtD = function (d) { return d.toLocaleDateString("fi-FI"); };
+    var t = c.priceAt ? new Date(c.priceAt) : null, sn = c.seen ? new Date(String(c.seen).slice(0, 10) + "T12:00:00") : null, l = c.listedAt ? new Date(String(c.listedAt).replace(" ", "T")) : null, out = [], old = false;
+    if (t && !isNaN(t)) out.push("Hinta tarkistettu " + fmtD(t) + " klo " + t.toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" }));
+    else if (sn && !isNaN(sn)) { out.push("Ilmoitus nähty lähteessä viimeksi " + fmtD(sn)); old = (Date.now() - sn.getTime()) / 864e5 > 3; }
     if (l && !isNaN(l)) { var d = Math.floor((Date.now() - l.getTime()) / 864e5); if (d >= 0 && d < 1000) out.push(d === 0 ? "ilmoitus lisätty tänään" : "ilmoitus lisätty " + d + " pv sitten"); }
-    return out.length ? '<p class="tark" style="margin:8px 0 0"><small style="color:var(--muted)">' + esc(out.join(" · ")) + ". USA-ilmoitukset myydään nopeasti: vahvistamme saatavuuden ja hinnan ennen tarjousta.</small></p>" : "";
+    return out.length ? '<p class="tark" style="margin:8px 0 0"><small style="color:var(--muted)">' + esc(out.join(" · ")) + ". " + (old ? "Hinta voi olla muuttunut tai auto myyty jo. " : "") + "USA-ilmoitukset myydään nopeasti: vahvistamme saatavuuden ja hinnan ennen tarjousta.</small></p>" : "";
   }
   function ebayBox(c) {
     if (c.src !== "ebay" || !/^https:\/\/www\.ebay\.com\/itm\/\d+$/.test(c.ebayUrl || "") || !hostIs(c.ebayUrl, "www.ebay.com")) return "";
@@ -1203,7 +1207,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       else go.addEventListener("click", function (e) { e.preventDefault(); });
     });
   }
-  /* Rahoituslaskuri: vain arvio. Korko on esimerkki, käyttäjä voi muuttaa sitä. Ei ole pankin tarjous. */
+  /* Rahoituslaskuri: vain arvio. Korko on esimerkki, käyttäjä voi muuttaa sitä. Ei ole pankin tarjous.
+     S-02 (Patrik 17.12.2026): oletus ei ole enää 0 % korko (kuluttajaluotto: kuukausierä numerona vaatii edustavan esimerkin). RAHO_ESIM = nimelliskorko-esimerkki (arvio, ei tarjous), RAHO_N = laina-aika kk. Palautus vanhaan: RAHO_ESIM = 0. */
+  var RAHO_ESIM = 8, RAHO_N = 84;
   function rahoPmt(P, rate, n) {
     var r = rate / 100 / 12;
     if (!(n > 0) || P <= 0) return 0;
@@ -1300,10 +1306,11 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var lo = Math.max(1000, Math.round(mid * 0.5 / 100) * 100), hi = Math.round(mid * 1.5 / 100) * 100;
     return '<section class="sec rahoitus" data-mid="' + mid + '"><h2>Rahoituslaskuri</h2>' +
       '<div class="raho-in"><label><span class="rl">Hinta <b class="raho-pv">' + eur(mid) + '</b></span><input class="raho-p" type="range" min="' + lo + '" max="' + hi + '" step="100" value="' + mid + '"></label>' +
-      '<label><span class="rl">Laina-aika <b class="raho-nv">84 kk</b></span><input class="raho-n" type="range" min="12" max="84" step="6" value="84"></label>' +
-      '<label><span class="rl">Esimerkkikorko <b class="raho-rv">0 %</b></span><input class="raho-r" type="range" min="0" max="15" step="0.5" value="0"></label></div>' +
+      '<label><span class="rl">Laina-aika <b class="raho-nv">' + RAHO_N + ' kk</b></span><input class="raho-n" type="range" min="12" max="84" step="6" value="' + RAHO_N + '"></label>' +
+      '<label><span class="rl">Esimerkkikorko <b class="raho-rv">' + String(RAHO_ESIM).replace(".", ",") + ' %</b></span><input class="raho-r" type="range" min="0" max="15" step="0.5" value="' + RAHO_ESIM + '"></label></div>' +
       '<div class="ln sum"><div class="t">Kuukausierä (arvio)</div><div class="v raho-out">–</div></div>' +
-      '<p class="lead raho-note" style="margin-top:10px">Ei rahoitustarjous. Pankki päättää lopullisen erän ja ehdot. Kokonaiskustannus ja korko muuttuvat pankin päätöksen mukaan.</p></section>';
+      '<div class="ln"><div class="t">Maksettavaa yhteensä (arvio)</div><div class="v raho-tot">–</div></div>' +
+      '<p class="lead raho-note" style="margin-top:10px">Edustava esimerkki: ' + String(RAHO_ESIM).replace(".", ",") + ' % nimelliskorko ja ' + RAHO_N + ' kk laina-aika. Tämä ei ole rahoitustarjous. Pankki päättää lopullisen kuukausierän, todellisen vuosikoron (jossa ovat mukana pankin kulut) ja ehdot. Luotonanto edellyttää pankin luottopäätöstä.</p></section>';
   }
   function bindRaho(root, c) {
     var sec = root.querySelector(".rahoitus"); if (!sec) return;
@@ -1314,7 +1321,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       var rate = parseFloat(r.value);
       if (isNaN(rate) || rate < 0) { out.textContent = "–"; return; }
       pv.textContent = eur(+pr.value); nv.textContent = n.value + " kk"; rv.textContent = String(rate).replace(".", ",") + " %";
-      out.textContent = eur(Math.round(rahoPmt(+pr.value, rate, +n.value)));
+      var pm = Math.round(rahoPmt(+pr.value, rate, +n.value));
+      out.textContent = eur(pm);
+      var tt = sec.querySelector(".raho-tot"); if (tt) tt.textContent = eur(pm * +n.value);
     };
     n.addEventListener("input", upd); pr.addEventListener("input", upd); r.addEventListener("input", upd); upd();
   }
