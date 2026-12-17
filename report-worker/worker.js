@@ -1,6 +1,6 @@
-// Velo-historiaraportti: Stripe Checkout -> maksun varmistus -> raportti (API, välimuistissa VIN:n mukaan) -> oma raporttisivu.
+// Velo-historiaraportti: Stripe Checkout -> maksun varmistus -> yhdistelmäraportti (Vehicle Databases + VINData + NHTSA) -> oma raporttisivu.
 // Ei vaadi kirjautumista. Maksullinen API-kutsu tehdään vasta maksun jälkeen, ja kerran haettu raportti tallennetaan.
-// Reitit: /checkout?vin= | /done?session_id= | /r/<VIN>.<allekirjoitus> | /webhook | /demo | /vahti* (hintavahti, ks. hintavahti.js)
+// Reitit: /checkout?vin= | /done?session_id= | /r/<VIN>.<allekirjoitus> | /o/<VIN>.<allekirjoitus> (alkuperäinen englanti) | /webhook | /demo | /vahti* (hintavahti, ks. hintavahti.js)
 import { vahti } from "./hintavahti.js";
 const H = (extra) => ({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...extra });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -40,22 +40,33 @@ async function vinListed(env, vin) {
   return set.includes("," + vin + ",");
 }
 
-/* ---------- raportin haku ---------- */
-// Tarjoajan vastaus muunnetaan omaan muotoon. Kentät on nimetty yleisimpien API:en mukaan; tarkenna kun tarjoaja on valittu.
-function normalize(raw, dec) {
-  const g = (...ks) => { for (const k of ks) { const v = k.split(".").reduce((o, x) => (o == null ? o : o[x]), raw); if (v != null && v !== "") return v; } return null; };
-  const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
-  return {
-    vin: g("vin", "VIN"), fetched: new Date().toISOString().slice(0, 10), decode: dec || null,
-    brands: arr(g("title_brands", "brands", "titleBrands", "brand_records")).map((b) => (typeof b === "string" ? { type: b } : b)),
-    totalLoss: g("total_loss", "totalLoss", "salvage") ? true : false,
-    accidents: arr(g("accidents", "accident_records", "damage")),
-    theft: arr(g("theft", "theft_records")),
-    odometer: arr(g("odometer", "odometer_readings", "mileage_history")),
-    owners: g("owners", "owner_count", "ownerCount"),
-    auctions: arr(g("auctions", "auction_records")),
-    raw: undefined,
-  };
+/* ---------- raportin haku: kolme lähdettä, haetaan vasta maksun jälkeen ---------- */
+// Lähteet: (a) Vehicle Databases Auction History (AUCTION_API_KEY), (b) VINData Malli 2 (VINDATA_API_KEY, ei NMVTIS:ää),
+// (c) NHTSA (ilmainen: recallsByVehicle + SafetyRatings). Jokainen lähde voi puuttua tai epäonnistua erikseen:
+// raportti näyttää silloin selvästi, mitkä lähteet olivat mukana. Ulkopuolisten API-kenttien nimet ovat OSIN OLETUKSIA
+// (ks. report-worker/README.md "Tarkistamattomat oletukset"); siksi kentät luetaan puolustavasti usealla nimellä.
+export const REPORT_TTL = 7776000; // 90 pv (sopimusehto): sekä raportti että istunto -> KV
+const TXT = (v) => (v == null ? "" : typeof v === "object" ? "" : String(v).slice(0, 300));
+const ARR = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+function pick(o, ...keys) { // ensimmäinen löytyvä kenttä (pistepolku sallittu)
+  for (const k of keys) { const v = k.split(".").reduce((a, x) => (a == null ? a : a[x]), o); if (v != null && v !== "") return v; }
+  return null;
+}
+// Poistetaan henkilötiedot (omistaja, ostaja, puhelin, sähköposti) ennen tallennusta; GDPR-minimointi.
+const PII = /(owner.*(name|addr)|buyer|phone|email|ssn|driver|first_?name|last_?name|street)/i;
+function scrub(x, d = 0) {
+  if (d > 8) return null;
+  if (Array.isArray(x)) return x.slice(0, 60).map((v) => scrub(v, d + 1));
+  if (x && typeof x === "object") { const o = {}; for (const [k, v] of Object.entries(x)) if (!PII.test(k)) o[k] = scrub(v, d + 1); return o; }
+  return typeof x === "string" ? x.slice(0, 500) : x;
+}
+const safeUrl = (u) => { try { const x = new URL(String(u)); return x.protocol === "https:" ? x.href : ""; } catch (e) { return ""; } };
+const toMi = (r) => { const mi = pick(r, "odometer_mi", "odometer_miles", "mileage_mi", "odometer.miles"); if (mi != null && !isNaN(+mi)) return +mi; const km = pick(r, "odometer_km"); return km != null && !isNaN(+km) ? Math.round(+km / 1.609) : null; };
+
+async function getJson(url, headers, ms = 15000) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(url, { headers: { accept: "application/json", ...headers }, signal: ac.signal }); if (!r.ok) throw new Error("http " + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
 }
 async function decodeVin(vin) {
   try {
@@ -64,19 +75,92 @@ async function decodeVin(vin) {
     return { Vuosi: x.ModelYear, Merkki: x.Make, Malli: x.Model, Korimalli: x.BodyClass, Moottori: [x.DisplacementL && x.DisplacementL + " l", x.EngineCylinders && x.EngineCylinders + " syl."].filter(Boolean).join(", "), Polttoaine: x.FuelTypePrimary, Vaihteisto: x.TransmissionStyle, Veto: x.DriveType, Valmistusmaa: x.PlantCountry };
   } catch (e) { return null; }
 }
-async function fetchProvider(env, vin) {
-  if (env.PROVIDER === "mock" || !env.PROVIDER_URL) return { mock: true, title_brands: [], odometer: [{ date: "2023-05-01", miles: 31200 }, { date: "2025-02-11", miles: 52800 }], owners: 2, accidents: [] };
-  const r = await fetch(env.PROVIDER_URL.replace("{VIN}", vin), { headers: { authorization: "Bearer " + env.PROVIDER_KEY, "x-api-key": env.PROVIDER_KEY, accept: "application/json" } });
-  if (!r.ok) throw new Error("provider " + r.status);
-  return r.json();
+
+// (a) Vehicle Databases: GET https://api.vehicledatabases.com/auction/{vin}, otsake x-authkey (sivulla vahvistettu endpoint;
+// otsakkeen nimi on sama kuin saman valmistajan Sales History -dokumentaatiossa, Auction-sivu ei sitä erikseen kerro = OLETUS).
+async function srcAuction(env, vin) {
+  if (!env.AUCTION_API_KEY) return { st: "off" };
+  try {
+    const j = await getJson((env.AUCTION_URL || "https://api.vehicledatabases.com/auction/{VIN}").replace("{VIN}", vin), { "x-authkey": env.AUCTION_API_KEY });
+    const list = ARR(pick(j, "data.auction_history", "data.auctions", "data.sales_history", "data", "auction_history", "results"));
+    const items = list.slice(0, 20).map((a) => ({
+      date: TXT(pick(a, "sale_date", "auction_date", "post_date", "date")),
+      house: TXT(pick(a, "auction", "auction_name", "source", "seller_type", "dealer_name")),
+      status: TXT(pick(a, "sale_status", "status")),
+      price: pick(a, "price", "sale_price", "listing_price.price", "final_bid"),
+      damage: [TXT(pick(a, "primary_damage", "damage_primary")), TXT(pick(a, "secondary_damage", "damage_secondary"))].filter(Boolean).join(" / "),
+      title: TXT(pick(a, "title_type", "title")),
+      repair: pick(a, "repair_cost", "estimated_repair_cost", "listing_price.repair_cost"),
+      lot: TXT(pick(a, "lot_number", "lot", "listing_id")),
+      miles: toMi(a),
+      images: ARR(pick(a, "images", "image_urls", "photos")).map((i) => safeUrl(typeof i === "string" ? i : pick(i, "url", "src"))).filter(Boolean).slice(0, 12),
+    }));
+    return { st: "ok", items, raw: scrub(j) };
+  } catch (e) { return { st: "fail", err: String(e.message || e).slice(0, 80) }; }
+}
+// (b) VINData Malli 2 (ilman NMVTIS:ää). Julkisesta dokumentaatiosta ei saatu endpointia eikä kenttänimiä (apiary-sivu ei auennut),
+// joten osoite tulee ympäristömuuttujasta VINDATA_URL ({VIN} paikalle) ja kentät luetaan usealla oletusnimellä. TARKISTA ennen käyttöönottoa.
+async function srcVindata(env, vin) {
+  if (!env.VINDATA_API_KEY || !env.VINDATA_URL) return { st: "off" };
+  try {
+    const j = await getJson(env.VINDATA_URL.replace("{VIN}", vin), { authorization: "Bearer " + env.VINDATA_API_KEY, "x-api-key": env.VINDATA_API_KEY });
+    const row = (x) => ({ date: TXT(pick(x, "date", "reported_date", "report_date", "event_date")), text: TXT(pick(x, "description", "type", "status", "agency", "source", "name")) });
+    const bb = pick(j, "black_book", "blackbook", "black_book_adjustment", "valuation.black_book");
+    return {
+      st: "ok",
+      theft: ARR(pick(j, "active_thefts", "thefts", "theft")).map(row),
+      liens: ARR(pick(j, "open_liens", "liens")).map(row),
+      police: ARR(pick(j, "police_damage", "police_reports", "police", "damage_records")).map(row),
+      odometer: ARR(pick(j, "odometer_records", "odometer_readings", "odometer")).map((o) => ({ date: TXT(pick(o, "date", "reported_date")), miles: toMi(o), flag: TXT(pick(o, "flag", "brand", "status", "description")) })),
+      blackBook: bb && typeof bb === "object" ? TXT(pick(bb, "adjustment", "value", "amount")) : TXT(bb),
+      equipment: ARR(pick(j, "factory_equipment", "equipment", "build_sheet")).map((e) => TXT(typeof e === "string" ? e : pick(e, "name", "description"))).filter(Boolean).slice(0, 60),
+      originalUrl: safeUrl(pick(j, "report_url", "pdf_url", "original_report_url")),
+      raw: scrub(j),
+    };
+  } catch (e) { return { st: "fail", err: String(e.message || e).slice(0, 80) }; }
+}
+// (c) NHTSA, ilmainen: api.nhtsa.gov/recalls/recallsByVehicle?make&model&modelYear ja SafetyRatings (dokumentoitu NHTSA:n sivuilla).
+async function srcNhtsa(dec) {
+  if (!dec || !dec.Merkki || !dec.Malli || !dec.Vuosi) return { st: "fail", err: "ei merkki/malli/vuosi" };
+  const q = (s) => encodeURIComponent(String(s));
+  let recalls = null, ratings = null;
+  try {
+    const j = await getJson("https://api.nhtsa.gov/recalls/recallsByVehicle?make=" + q(dec.Merkki) + "&model=" + q(dec.Malli) + "&modelYear=" + q(dec.Vuosi));
+    recalls = ARR(j.results).slice(0, 25).map((r) => ({ id: TXT(r.NHTSACampaignNumber), date: TXT(r.ReportReceivedDate), part: TXT(r.Component), text: TXT(r.Summary), fix: TXT(r.Remedy) }));
+  } catch (e) { /* tyhjä = tuntematon */ }
+  try {
+    const l = await getJson("https://api.nhtsa.gov/SafetyRatings/modelyear/" + q(dec.Vuosi) + "/make/" + q(dec.Merkki) + "/model/" + q(dec.Malli));
+    const id = ARR(l.Results)[0] && l.Results[0].VehicleId;
+    if (id) { const r = ARR((await getJson("https://api.nhtsa.gov/SafetyRatings/VehicleId/" + id)).Results)[0] || {}; ratings = { overall: TXT(r.OverallRating), front: TXT(r.OverallFrontCrashRating), side: TXT(r.OverallSideCrashRating), rollover: TXT(r.RolloverRating), variant: TXT(r.VehicleDescription) }; }
+  } catch (e) { /* ei tähtiä kaikille autoille */ }
+  return { st: recalls || ratings ? "ok" : "fail", recalls, ratings };
+}
+export async function buildReport(env, vin) {
+  const dec = await decodeVin(vin);
+  const [a, v, n] = await Promise.all([srcAuction(env, vin), srcVindata(env, vin), srcNhtsa(dec)]);
+  if (![a, v, n].some((s) => s.st === "ok")) throw new Error("no source");
+  return {
+    vin, fetched: new Date().toISOString().slice(0, 10), decode: dec,
+    src: { auction: a.st, vindata: v.st, nhtsa: n.st },
+    auctions: a.items || [], theft: v.theft || [], liens: v.liens || [], police: v.police || [], odometer: v.odometer || [],
+    blackBook: v.blackBook || "", equipment: v.equipment || [], recalls: n.recalls, ratings: n.ratings,
+    originalUrl: v.originalUrl || "", orig: { auction: a.raw || null, vindata: v.raw || null },
+  };
 }
 async function getReport(env, vin) {
   const key = "rep:" + vin, hit = await env.REPORTS.get(key, "json");
   if (hit) return { rep: hit, cached: true };
-  const [raw, dec] = await Promise.all([fetchProvider(env, vin), decodeVin(vin)]);
-  const rep = normalize(raw, dec);
-  await env.REPORTS.put(key, JSON.stringify(rep)); // pysyvästi: seuraava ostaja ei maksa API-kutsusta
+  const rep = await buildReport(env, vin);
+  await env.REPORTS.put(key, JSON.stringify(rep), { expirationTtl: REPORT_TTL }); // täsmälleen 90 pv; uusintaosto samasta VIN:stä 0 € API-kulua sen ajan
   return { rep, cached: false };
+}
+export function demoReport() {
+  return {
+    vin: "WP0AB2A71JL142398", fetched: "2026-01-01", decode: { Vuosi: "2018", Merkki: "PORSCHE", Malli: "Panamera" }, src: { auction: "ok", vindata: "ok", nhtsa: "ok" },
+    auctions: [{ date: "2024-03-12", house: "Esimerkkihuutokauppa", status: "Sold", price: 18900, damage: "Front end", title: "Salvage", repair: 7400, lot: "DEMO-1", miles: 31200, images: [] }],
+    theft: [], liens: [], police: [], odometer: [{ date: "2023-05-01", miles: 31200, flag: "" }, { date: "2025-02-11", miles: 52800, flag: "" }], blackBook: "", equipment: ["Esimerkkivaruste"],
+    recalls: [], ratings: { overall: "5", front: "5", side: "5", rollover: "4", variant: "Esimerkki" }, originalUrl: "", orig: { auction: null, vindata: null },
+  };
 }
 
 /* ---------- sivut ---------- */
@@ -86,21 +170,39 @@ h1{font:600 26px/1.2 Jost,Inter,sans-serif;margin:8px 0 4px}h2{font:600 18px Jos
 .v{font-size:19px;font-weight:600}.ok{color:var(--g)}.bad{color:var(--r)}.m{color:var(--m);font-size:13.5px}table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid rgba(128,128,128,.2);text-align:left;font-size:15px}
 a.b{display:inline-block;background:var(--a);color:var(--bg);padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}`;
 const page = (title, body, status = 200) => new Response(`<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@600&family=Inter:wght@400;600&display=swap"><style>${CSS}</style><div class="w">${body}</div>`, { status, headers: H() });
-function reportPage(env, rep, link, cached) {
-  const bad = rep.totalLoss || rep.brands.length || rep.accidents.length || rep.theft.length;
-  const verdict = bad ? `<div class="v bad">Raportissa on merkintöjä. Lue ne alta ennen ostopäätöstä.</div>` : `<div class="v ok">Ei kolari-, lunastus-, tulva- eikä varkausmerkintöjä.</div><div class="m">Tyhjä raportti on hyvä uutinen: USA:n tietokannoissa ei ole merkintöjä tästä autosta.</div>`;
-  const list = (a, f) => (a.length ? `<table>${a.map((x) => `<tr>${f(x)}</tr>`).join("")}</table>` : `<div class="m">Ei merkintöjä.</div>`);
+const SRC_NAMES = { auction: "Vehicle Databases (huutokaupat)", vindata: "VINData (varkaus, panttaus, poliisi, mittarilukemat, arvo, varusteet)", nhtsa: "NHTSA (takaisinkutsut, törmäystestit)" };
+const ST_TXT = { ok: "mukana", off: "ei käytössä tässä raportissa", fail: "ei saatavilla (haku epäonnistui)" };
+function reportPage(env, rep, link, cached, origLink) {
+  const s = rep.src || {};
+  const recallN = (rep.recalls || []).length;
+  const bad = rep.theft.length || rep.liens.length || rep.police.length || (rep.auctions || []).length || recallN;
+  const verdict = bad ? `<div class="v bad">Raportissa on merkintöjä. Lue ne alta ennen ostopäätöstä.</div>` : `<div class="v ok">Mukana olevista lähteistä ei löytynyt varkaus-, panttaus-, vahinko-, huutokauppa- eikä takaisinkutsumerkintöjä.</div><div class="m">Tämä koskee vain alla lueteltuja lähteitä, jotka olivat mukana. Se ei ole takuu auton kunnosta.</div>`;
+  const list = (a, f, none) => (a && a.length ? `<table>${a.map((x) => `<tr>${f(x)}</tr>`).join("")}</table>` : `<div class="m">${none || "Ei merkintöjä."}</div>`);
+  const off = (k) => (s[k] && s[k] !== "ok" ? `<div class="m">Lähde ${esc(ST_TXT[s[k]] || s[k])}: tästä osiosta ei voi päätellä, ettei merkintöjä olisi.</div>` : "");
   const d = rep.decode;
+  const money = (n) => (n == null || n === "" || isNaN(+n) ? "" : Math.round(+n).toLocaleString("fi-FI") + " $");
+  const auc = (rep.auctions || []).map((a) => `<div class="c" style="margin:8px 0"><div><b>${esc(a.date || "")}</b> ${esc(a.house || "")} ${a.status ? "· " + esc(a.status) : ""} ${a.lot ? "· erä " + esc(a.lot) : ""}</div><div class="m">${[a.price != null && a.price !== "" ? "hinta " + money(a.price) : "", a.damage ? "vaurio: " + esc(a.damage) : "", a.title ? "title: " + esc(a.title) : "", a.repair != null && a.repair !== "" ? "korjausarvio " + money(a.repair) : "", a.miles != null ? "mittari ennen korjausta " + a.miles + " mi (" + Math.round(a.miles * 1.609) + " km)" : ""].filter(Boolean).join(" · ")}</div>${(a.images || []).map((u) => `<a href="${esc(u)}" rel="noopener nofollow" target="_blank"><img src="${esc(u)}" alt="Huutokauppakuva" loading="lazy" style="width:110px;height:80px;object-fit:cover;border-radius:8px;margin:4px 4px 0 0"></a>`).join("")}</div>`).join("");
+  const rt = rep.ratings;
   return page("Historiaraportti " + rep.vin,
     `<div class="m"><a href="${esc(env.SITE_URL)}/autot/" style="color:inherit">← Velo</a></div><h1>Historiaraportti</h1><div class="m">VIN ${esc(rep.vin)} · haettu ${esc(rep.fetched)}</div>
 <div class="c">${verdict}</div>
+<div class="c"><h2>Mukana olleet lähteet</h2><table>${Object.keys(SRC_NAMES).map((k) => `<tr><th>${esc(SRC_NAMES[k])}</th><td class="${s[k] === "ok" ? "ok" : "m"}">${esc(ST_TXT[s[k]] || "ei tietoa")}</td></tr>`).join("")}</table></div>
 ${d ? `<div class="c"><h2>Auto</h2><table>${Object.entries(d).filter(([, v]) => v).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table></div>` : ""}
-<div class="c"><h2>Lunastus-, tulva- ja romutusmerkinnät</h2>${list(rep.brands, (b) => `<td>${esc(b.type || b.brand || b.name)}</td><td>${esc(b.date || "")}</td><td>${esc(b.state || b.description || "")}</td>`)}</div>
-<div class="c"><h2>Kolarit ja vahingot</h2>${list(rep.accidents, (a) => `<td>${esc(a.date || "")}</td><td>${esc(a.description || a.type || a.severity || JSON.stringify(a))}</td>`)}</div>
-<div class="c"><h2>Mittarilukemat</h2>${list(rep.odometer, (o) => `<td>${esc(o.date || "")}</td><td>${esc(o.miles != null ? o.miles + " mi (" + Math.round(o.miles * 1.609) + " km)" : o.km != null ? o.km + " km" : o.reading || "")}</td>`)}</div>
-<div class="c"><h2>Omistajat</h2><div>${rep.owners != null ? esc(rep.owners) + " omistajaa" : '<span class="m">Tietoa ei saatavilla.</span>'}</div></div>
-<div class="c"><h2>Huutokauppatiedot</h2>${list(rep.auctions, (a) => `<td>${esc(a.date || "")}</td><td>${esc(a.house || a.name || "")}</td><td>${esc(a.description || "")}</td>`)}</div>
-<div class="c m">Pysyvä linkki raporttiin (tallenna): <br><a href="${esc(link)}">${esc(link)}</a><br><br>Raportti perustuu USA:n viranomaisrekisteri NMVTIS:iin ja sen kumppaneihin, eikä se sisällä huoltohistoriaa. Tieto on haettu ${esc(rep.fetched)}${cached ? " ja tallennettu aiemmasta hausta" : ""}; myöhemmät tapahtumat eivät näy. Raportti ei ole takuu auton kunnosta. Kysy lisää: <a href="${esc(env.SITE_URL)}">Velo</a>.</div>`);
+<div class="c"><h2>Huutokauppahistoria ja vauriokuvat</h2>${auc || '<div class="m">Ei huutokauppamerkintöjä.</div>'}${off("auction")}</div>
+<div class="c"><h2>Varkaudet</h2>${list(rep.theft, (x) => `<td>${esc(x.date)}</td><td>${esc(x.text)}</td>`)}${off("vindata")}</div>
+<div class="c"><h2>Avoimet panttaukset</h2>${list(rep.liens, (x) => `<td>${esc(x.date)}</td><td>${esc(x.text)}</td>`)}</div>
+<div class="c"><h2>Poliisin vahinkotiedot</h2>${list(rep.police, (x) => `<td>${esc(x.date)}</td><td>${esc(x.text)}</td>`)}</div>
+<div class="c"><h2>Mittarilukemat</h2>${list(rep.odometer, (o) => `<td>${esc(o.date || "")}</td><td>${o.miles != null ? esc(o.miles) + " mi (" + Math.round(o.miles * 1.609) + " km)" : ""}</td><td>${esc(o.flag || "")}</td>`, "Ei mittarilukemia.")}</div>
+${rep.blackBook ? `<div class="c"><h2>Black Book -arvokorjaus</h2><div>${esc(rep.blackBook)}</div></div>` : ""}
+<div class="c"><h2>Tehdasvarusteet</h2>${rep.equipment && rep.equipment.length ? `<div>${rep.equipment.map(esc).join(" · ")}</div>` : '<div class="m">Ei tietoa.</div>'}</div>
+<div class="c"><h2>Avoimet takaisinkutsut (NHTSA)</h2>${rep.recalls == null ? '<div class="m">Tietoa ei saatu.</div>' : list(rep.recalls, (r) => `<td>${esc(r.date)}</td><td><b>${esc(r.part)}</b><br>${esc(r.text)}</td>`, "Ei takaisinkutsuja NHTSA:n tietokannassa tälle merkki-, malli- ja vuosimallille. Huom: haku tehdään mallin eikä yksittäisen auton mukaan, joten tarkista VIN valmistajalta.")}</div>
+<div class="c"><h2>Törmäystestitähdet (NHTSA)</h2>${rt ? `<table><tr><th>Kokonaisarvio</th><td>${esc(rt.overall)} / 5</td></tr><tr><th>Etutörmäys</th><td>${esc(rt.front)}</td></tr><tr><th>Sivutörmäys</th><td>${esc(rt.side)}</td></tr><tr><th>Kaatumisriski</th><td>${esc(rt.rollover)}</td></tr></table>` : '<div class="m">Ei tähtiä tälle mallille.</div>'}</div>
+<div class="c m"><b>Tiedot: VINData, Vehicle Databases &amp; NHTSA.</b><br>${origLink ? `<a href="${esc(origLink)}">Katso alkuperäinen englanninkielinen raportti</a><br>` : ""}${rep.originalUrl ? `<a href="${esc(rep.originalUrl)}" rel="noopener nofollow">Tarjoajan oma englanninkielinen raportti</a><br>` : ""}<br>Pysyvä linkki raporttiin (tallenna, voimassa 90 päivää hausta): <br><a href="${esc(link)}">${esc(link)}</a><br><br>Raportti ei sisällä NMVTIS-tietoja eikä huoltohistoriaa. Tieto on haettu ${esc(rep.fetched)}${cached ? " ja tallennettu aiemmasta hausta" : ""}; myöhemmät tapahtumat eivät näy. Tiedot voivat olla puutteellisia tai virheellisiä, eikä raportti ole takuu auton kunnosta. Omistajien nimiä ja osoitteita ei näytetä eikä tallenneta. Kysy lisää: <a href="${esc(env.SITE_URL)}">Velo</a>.</div>`);
+}
+// Alkuperäinen englanninkielinen aineisto (tarjoajien vastaukset sellaisinaan, henkilötiedot poistettu).
+function origPage(env, rep, link) {
+  const blk = (t, o) => (o ? `<div class="c"><h2>${esc(t)}</h2><pre style="white-space:pre-wrap;word-break:break-word;font-size:12.5px">${esc(JSON.stringify(o, null, 2).slice(0, 60000))}</pre></div>` : "");
+  return page("Original report " + rep.vin, `<div class="m"><a href="${esc(link)}" style="color:inherit">← Suomenkielinen raportti</a></div><h1>Original data (English)</h1><div class="m">VIN ${esc(rep.vin)} · fetched ${esc(rep.fetched)} · Source: VINData, Vehicle Databases &amp; NHTSA. Provider responses as received; personal data removed.</div>${blk("Vehicle Databases", rep.orig && rep.orig.auction)}${blk("VINData", rep.orig && rep.orig.vindata)}${blk("NHTSA recalls", rep.recalls)}${blk("NHTSA safety ratings", rep.ratings)}`);
 }
 
 /* ---------- toimitus maksun jälkeen ---------- */
@@ -113,11 +215,11 @@ async function fulfil(env, session) {
     await getReport(env, vin);
   } catch (e) {
     if (session.payment_intent) await stripe(env, "refunds", { payment_intent: session.payment_intent }).catch(() => {}); // automaattinen hyvitys
-    await env.REPORTS.put("sess:" + session.id, "FAILED");
+    await env.REPORTS.put("sess:" + session.id, "FAILED", { expirationTtl: REPORT_TTL });
     return "FAILED";
   }
   const tok = await tokenOf(env, vin);
-  await env.REPORTS.put("sess:" + session.id, tok);
+  await env.REPORTS.put("sess:" + session.id, tok, { expirationTtl: REPORT_TTL });
   return tok;
 }
 
@@ -159,16 +261,17 @@ export default {
     try {
       if (p === "/wayke") return await wayke(req, env, u);
       if (p.startsWith("/vahti")) { const r = await vahti(req, env, u, { hmac, page }); if (r) return r; }
-      if (p === "/demo") { const dec = await decodeVin("WP0AB2A71JL142398"); return reportPage(env, normalize(await fetchProvider({ PROVIDER: "mock" }, "x"), dec), u.origin + "/demo", false); }
+      if (p === "/demo") return reportPage(env, demoReport(), u.origin + "/demo", false, "");
 
       if (p === "/checkout") {
         const vin = (u.searchParams.get("vin") || "").toUpperCase();
         if (!vinOk(vin) || !(await vinListed(env, vin))) return page("Virhe", `<h1>VIN-numeroa ei löytynyt</h1><p><a href="${esc(env.SITE_URL)}/autot/">Takaisin autoihin</a></p>`, 400);
-        const owned = await env.REPORTS.get("rep:" + vin);
+        // Ei myydä raporttia, jos kumpikaan maksullinen lähde ei ole käytössä (pelkkä NHTSA ei ole tuote).
+        if (!env.AUCTION_API_KEY && !(env.VINDATA_API_KEY && env.VINDATA_URL)) return page("Ei saatavilla", `<h1>Historiaraportti ei ole vielä käytössä</h1><p><a href="${esc(env.SITE_URL)}/autot/">Takaisin autoihin</a></p>`, 503);
         const price = Math.round(parseFloat(env.PRICE_EUR || "4.9") * 100);
         const s = await stripe(env, "checkout/sessions", {
           mode: "payment", "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(price),
-          "line_items[0][price_data][product_data][name]": "Historiaraportti " + vin, "line_items[0][price_data][product_data][description]": "USA-auton kolari-, lunastus-, tulva-, varkaus- ja mittarihistoria. Hinta sisältää ALV:n.",
+          "line_items[0][price_data][product_data][name]": "Historiaraportti " + vin, "line_items[0][price_data][product_data][description]": "USA-auton huutokauppahistoria, varkaus-, panttaus-, vahinko- ja mittarihistoria sekä takaisinkutsut (VINData, Vehicle Databases, NHTSA). Hinta sisältää ALV:n.",
           client_reference_id: vin, "metadata[vin]": vin,
           "custom_text[submit][message]": "Maksamalla pyydät raportin toimitusta heti ja menetät 14 päivän peruutusoikeuden. Jos raporttia ei saada tuotettua, maksu palautetaan automaattisesti.",
           success_url: u.origin + "/done?session_id={CHECKOUT_SESSION_ID}", cancel_url: env.SITE_URL + "/autot/",
@@ -191,7 +294,15 @@ export default {
         if (!vinOk(vin) || tok !== (await tokenOf(env, vin))) return page("Virhe", "<h1>Linkki ei kelpaa</h1>", 404);
         const rep = await env.REPORTS.get("rep:" + vin, "json");
         if (!rep) return page("Ei löytynyt", "<h1>Raporttia ei löytynyt</h1>", 404);
-        return reportPage(env, rep, u.origin + p, true);
+        return reportPage(env, rep, u.origin + p, true, u.origin + "/o/" + tok);
+      }
+
+      if (p.startsWith("/o/")) { // alkuperäinen englanninkielinen aineisto
+        const tok = decodeURIComponent(p.slice(3)), vin = tok.split(".")[0];
+        if (!vinOk(vin) || tok !== (await tokenOf(env, vin))) return page("Error", "<h1>Invalid link</h1>", 404);
+        const rep = await env.REPORTS.get("rep:" + vin, "json");
+        if (!rep) return page("Not found", "<h1>Report not found</h1>", 404);
+        return origPage(env, rep, u.origin + "/r/" + tok);
       }
 
       if (p === "/webhook" && req.method === "POST") { // varmistaa toimituksen, vaikka asiakas sulkisi selaimen ennen paluuta

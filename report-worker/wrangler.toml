@@ -11,3 +11,7 @@ id = "17c45c8f86ef4509bb890a41c0d681e8"
 SITE_URL = "https://delicious-phantom-amphisbaena.wpcomstaging.com"
 DATA_BASE = "https://raw.githubusercontent.com/ayritys11-svg/xauto-data/main/"
 PRICE_EUR = "4.90"
+# Historiaraportin lähteet (16.-17.12.2026). AUCTION_API_KEY ja VINDATA_API_KEY ovat salaisuuksia (GitHub Secrets -> report-worker.yml), eivät tässä.
+# VINDATA_URL: VINData Malli 2 -rajapinnan osoite, {VIN} paikalle. TYHJÄ kunnes osoite on vahvistettu VINDatan dokumentaatiosta (ei löytynyt julkisesti).
+VINDATA_URL = ""
+AUCTION_URL = "https://api.vehicledatabases.com/auction/{VIN}"

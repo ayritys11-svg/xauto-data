@@ -29,6 +29,9 @@ jobs:
       # tilannekuva.html rakentuu (staattinen koontisivu, ei JavaScriptiä); itse tiedoston päivittää tilannekuva.yml mainissa.
       - name: Tilannekuvan rakennustesti
         run: node scripts/build-tilannekuva.mjs --check
+      # Historiaraporttipalvelin mockeilla (ei avaimia, ei verkkoa): maksu ensin, KV 90 pv, lähdemaininnat, hyvitys.
+      - name: Raporttipalvelimen testi (mock)
+        run: node scripts/report-test.mjs
       - name: Tilannehaun itsetesti (ei verkkoa)
         run: node scripts/hae-tilanne.mjs --selftest
   # Patrik 15.12.2026: järjestelmäkartta (jarjestelmakartta.html) ei saa jäädä jälkeen. Jos PR muuttaa asetuksia, skriptejä,
