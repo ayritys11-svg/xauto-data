@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 18.12.2026 klo 15.26 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 18.12.2026 klo 21.21 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **18.12.2026 klo 5.48** (2e49dec).
 
 ## 15 tuoreinta committia
@@ -42,16 +42,16 @@ Raportti päivitetty: 18.12.2026 klo 15.23. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 18.12.2026 klo 15.26 Tilannekuva: käynnissä (8 s)
+- 18.12.2026 klo 21.21 Tilannekuva: käynnissä (7 s)
+- 18.12.2026 klo 21.19 AutoVelo 24/7 -syväskanneri: onnistui (1 min 20 s)
+- 18.12.2026 klo 15.26 pages build and deployment: onnistui (51 s)
+- 18.12.2026 klo 15.26 Tilannekuva: onnistui (36 s)
 - 18.12.2026 klo 15.22 AutoVelo 24/7 -syväskanneri: onnistui (3 min 38 s)
 - 18.12.2026 klo 14.10 pages build and deployment: onnistui (1 min 2 s)
 - 18.12.2026 klo 14.09 Tilannekuva: onnistui (32 s)
 - 18.12.2026 klo 14.08 AutoVelo 24/7 -syväskanneri: onnistui (1 min 20 s)
 - 18.12.2026 klo 8.07 pages build and deployment: onnistui (1 min 14 s)
 - 18.12.2026 klo 8.06 Tilannekuva: onnistui (37 s)
-- 18.12.2026 klo 8.02 AutoVelo 24/7 -syväskanneri: onnistui (3 min 32 s)
-- 18.12.2026 klo 7.16 pages build and deployment: onnistui (45 s)
-- 18.12.2026 klo 7.16 Tilannekuva: onnistui (29 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
