@@ -1,9 +1,11 @@
 # Xauto-data tilanne
 
-Päivitetty: 17.12.2026 klo 22.46 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **17.12.2026 klo 22.45** (d1b067f).
+Päivitetty: 18.12.2026 klo 5.20 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **18.12.2026 klo 5.20** (8297df6).
 
 ## 15 tuoreinta committia
+- 18.12.2026 klo 5.20 8297df6 Ilmoitukset päivitetty 2026-12-18
+- 17.12.2026 klo 23.12 d5e35e4 Kuvien rajaukset päivitetty 2026-12-17 [skip ci]
 - 17.12.2026 klo 22.45 d1b067f Ilmoitukset päivitetty 2026-12-17
 - 17.12.2026 klo 22.42 d18ec71 Merge pull request #104 from ayritys11-svg/claude/vehicle-databases-kentat
 - 17.12.2026 klo 22.42 6695ca1 Historiaraportti: Vehicle Databases -kentät dokumentaation mukaan, Sales History ja Stole…
@@ -17,8 +19,6 @@ Viimeisin commit: **17.12.2026 klo 22.45** (d1b067f).
 - 17.12.2026 klo 9.15 177871b CLS-paikkavaraukset Autot-sivulle ja laskurille, rahoituksen esimerkkikorko (S-02), hinna…
 - 17.12.2026 klo 5.49 44c65f3 Kuvien rajaukset päivitetty 2026-12-17 [skip ci]
 - 17.12.2026 klo 5.19 aab0991 Ilmoitukset päivitetty 2026-12-17
-- 16.12.2026 klo 22.28 1e04e12 Kuvien rajaukset päivitetty 2026-12-16 [skip ci]
-- 16.12.2026 klo 21.56 7936a67 Ilmoitukset päivitetty 2026-12-16
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 17.12.2026 klo 21.58. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 17.12.2026 klo 22.46 Hintavahti: käynnissä (8 s)
-- 17.12.2026 klo 22.46 Kuvien rajaus: käynnissä (7 s)
-- 17.12.2026 klo 22.46 Tilannekuva: käynnissä (3 s)
-- 17.12.2026 klo 22.45 pages build and deployment: käynnissä (4 s)
-- 17.12.2026 klo 22.45 Raporttipalvelin: onnistui (34 s)
-- 17.12.2026 klo 22.43 pages build and deployment: onnistui (53 s)
-- 17.12.2026 klo 22.42 CodeQL: onnistui (1 min 43 s)
-- 17.12.2026 klo 22.42 Tilannekuva: onnistui (26 s)
-- 17.12.2026 klo 22.42 Autoilmoitukset: onnistui (3 min 13 s)
-- 17.12.2026 klo 22.42 pages build and deployment: peruttu (33 s)
+- 18.12.2026 klo 5.20 Hintavahti: onnistui (18 s)
+- 18.12.2026 klo 5.20 Kuvien rajaus: käynnissä (3 s)
+- 18.12.2026 klo 5.20 Tilannekuva: käynnissä (7 s)
+- 18.12.2026 klo 5.20 pages build and deployment: käynnissä (24 s)
+- 18.12.2026 klo 4.58 Autoilmoitukset: onnistui (21 min 36 s)
+- 17.12.2026 klo 23.12 pages build and deployment: onnistui (55 s)
+- 17.12.2026 klo 22.46 pages build and deployment: onnistui (1 min 30 s)
+- 17.12.2026 klo 22.46 Hintavahti: onnistui (28 s)
+- 17.12.2026 klo 22.46 Kuvien rajaus: onnistui (26 min 36 s)
+- 17.12.2026 klo 22.46 Tilannekuva: onnistui (28 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
