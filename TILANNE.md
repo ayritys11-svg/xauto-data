@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 18.12.2026 klo 21.49 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 18.12.2026 klo 22.04 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **18.12.2026 klo 5.48** (2e49dec).
 
 ## 15 tuoreinta committia
@@ -33,25 +33,25 @@ Viimeisin commit: **18.12.2026 klo 5.48** (2e49dec).
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
 
 ## 24/7 Tuomioistuin-raportti (Issue #44)
-Raportti päivitetty: 18.12.2026 klo 15.23. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
-- 0 kriittistä · 12 varoitusta · 6 157 autoa sivulla
-- A. Sivusto, nopeus ja mobiili: 3 varoitusta
+Raportti päivitetty: 18.12.2026 klo 22.01. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
+- 0 kriittistä · 11 varoitusta · 6 157 autoa sivulla
+- A. Sivusto, nopeus ja mobiili: 2 varoitusta
 - B. Autokannan poikkeamavahti: 8 varoitusta
 - C. Viranomais- ja lähdevahti: 1 varoitusta
 - D. Hakukoneet, luottamus ja laki: kunnossa
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 18.12.2026 klo 21.48 Tilannekuva: käynnissä (7 s)
+- 18.12.2026 klo 22.03 Tilannekuva: käynnissä (8 s)
+- 18.12.2026 klo 22.00 AutoVelo 24/7 -syväskanneri: onnistui (3 min 35 s)
+- 18.12.2026 klo 21.49 pages build and deployment: onnistui (1 min 2 s)
+- 18.12.2026 klo 21.48 Tilannekuva: onnistui (35 s)
 - 18.12.2026 klo 21.21 pages build and deployment: onnistui (55 s)
 - 18.12.2026 klo 21.21 Tilannekuva: onnistui (31 s)
 - 18.12.2026 klo 21.19 AutoVelo 24/7 -syväskanneri: onnistui (1 min 20 s)
 - 18.12.2026 klo 15.26 pages build and deployment: onnistui (51 s)
 - 18.12.2026 klo 15.26 Tilannekuva: onnistui (36 s)
 - 18.12.2026 klo 15.22 AutoVelo 24/7 -syväskanneri: onnistui (3 min 38 s)
-- 18.12.2026 klo 14.10 pages build and deployment: onnistui (1 min 2 s)
-- 18.12.2026 klo 14.09 Tilannekuva: onnistui (32 s)
-- 18.12.2026 klo 14.08 AutoVelo 24/7 -syväskanneri: onnistui (1 min 20 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
