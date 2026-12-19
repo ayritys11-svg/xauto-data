@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 19.12.2026 klo 7.09 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **19.12.2026 klo 5.44** (996306c).
+Päivitetty: 19.12.2026 klo 8.00 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **19.12.2026 klo 7.40** (c6f0d46).
 
 ## 15 tuoreinta committia
+- 19.12.2026 klo 7.40 c6f0d46 Facebook Marketplace -autot 2026-12-19 [skip ci]
 - 19.12.2026 klo 5.44 996306c Kuvien rajaukset päivitetty 2026-12-19 [skip ci]
 - 19.12.2026 klo 5.17 02cd922 Ilmoitukset päivitetty 2026-12-19
 - 18.12.2026 klo 5.48 2e49dec Kuvien rajaukset päivitetty 2026-12-18 [skip ci]
@@ -18,7 +19,6 @@ Viimeisin commit: **19.12.2026 klo 5.44** (996306c).
 - 17.12.2026 klo 10.37 3fd9de8 Historiaraportti: yhdistelmähaku (Vehicle Databases, VINData, NHTSA), KV 90 pv, lähdemain…
 - 17.12.2026 klo 10.07 8a7fbe4 Kuvien rajaukset päivitetty 2026-12-17 [skip ci]
 - 17.12.2026 klo 9.39 3c4299a Ilmoitukset päivitetty 2026-12-17
-- 17.12.2026 klo 9.16 dbf8229 Merge pull request #102 from ayritys11-svg/claude/cls-autot-laskuri
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -33,25 +33,25 @@ Viimeisin commit: **19.12.2026 klo 5.44** (996306c).
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
 
 ## 24/7 Tuomioistuin-raportti (Issue #44)
-Raportti päivitetty: 18.12.2026 klo 22.01. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
-- 0 kriittistä · 11 varoitusta · 6 157 autoa sivulla
-- A. Sivusto, nopeus ja mobiili: 2 varoitusta
-- B. Autokannan poikkeamavahti: 8 varoitusta
+Raportti päivitetty: 19.12.2026 klo 07.57. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
+- 0 kriittistä · 11 varoitusta · 5 541 autoa sivulla
+- A. Sivusto, nopeus ja mobiili: 1 varoitusta
+- B. Autokannan poikkeamavahti: 9 varoitusta
 - C. Viranomais- ja lähdevahti: 1 varoitusta
 - D. Hakukoneet, luottamus ja laki: kunnossa
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 19.12.2026 klo 7.08 Tilannekuva: käynnissä (7 s)
+- 19.12.2026 klo 8.00 Tilannekuva: käynnissä (8 s)
+- 19.12.2026 klo 7.56 AutoVelo 24/7 -syväskanneri: onnistui (3 min 16 s)
+- 19.12.2026 klo 7.40 pages build and deployment: onnistui (57 s)
+- 19.12.2026 klo 7.37 Facebook Marketplace -autot: onnistui (2 min 35 s)
+- 19.12.2026 klo 7.09 pages build and deployment: onnistui (54 s)
+- 19.12.2026 klo 7.08 Tilannekuva: onnistui (32 s)
 - 19.12.2026 klo 7.07 AutoVelo 24/7 -syväskanneri: onnistui (1 min 41 s)
 - 19.12.2026 klo 5.44 pages build and deployment: onnistui (1 min 3 s)
 - 19.12.2026 klo 5.17 pages build and deployment: onnistui (1 min 15 s)
 - 19.12.2026 klo 5.17 Kuvien rajaus: onnistui (27 min 40 s)
-- 19.12.2026 klo 5.17 Hintavahti: onnistui (20 s)
-- 19.12.2026 klo 5.17 Tilannekuva: onnistui (34 s)
-- 19.12.2026 klo 5.17 pages build and deployment: peruttu (39 s)
-- 19.12.2026 klo 4.56 Autoilmoitukset: onnistui (20 min 59 s)
-- 18.12.2026 klo 22.04 pages build and deployment: onnistui (1 min 9 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
