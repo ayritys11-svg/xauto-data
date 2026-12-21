@@ -1,5 +1,5 @@
 {
- "haettu": "2026-12-21T19:24:19.088Z",
+ "haettu": "2026-12-21T19:49:54.090Z",
  "repo": "ayritys11-svg/xauto-data",
  "issue": {
   "numero": 44,
@@ -12,15 +12,43 @@
  },
  "ajot": [
   {
+   "id": 50884618620,
+   "nimi": "Tilannekuva",
+   "tapahtuma": "schedule",
+   "haara": "main",
+   "tila": "in_progress",
+   "tulos": null,
+   "alkoi": "2026-12-21T19:49:26Z",
+   "paivitetty": "2026-12-21T19:49:35Z",
+   "kestoS": 9,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/50884618620",
+   "viesti": "Tilannekuva",
+   "vaiheet": []
+  },
+  {
+   "id": 50879978195,
+   "nimi": "pages build and deployment",
+   "tapahtuma": "dynamic",
+   "haara": "main",
+   "tila": "completed",
+   "tulos": "success",
+   "alkoi": "2026-12-21T19:24:24Z",
+   "paivitetty": "2026-12-21T19:25:22Z",
+   "kestoS": 58,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/50879978195",
+   "viesti": "pages build and deployment",
+   "vaiheet": []
+  },
+  {
    "id": 50879883280,
    "nimi": "Tilannekuva",
    "tapahtuma": "workflow_run",
    "haara": "main",
-   "tila": "in_progress",
-   "tulos": null,
+   "tila": "completed",
+   "tulos": "success",
    "alkoi": "2026-12-21T19:23:54Z",
-   "paivitetty": "2026-12-21T19:24:02Z",
-   "kestoS": 8,
+   "paivitetty": "2026-12-21T19:24:25Z",
+   "kestoS": 31,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/50879883280",
    "viesti": "Tilannekuva",
    "vaiheet": []
@@ -193,34 +221,6 @@
    "kestoS": 69,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/50742842429",
    "viesti": "pages build and deployment",
-   "vaiheet": []
-  },
-  {
-   "id": 50742783411,
-   "nimi": "Tilannekuva",
-   "tapahtuma": "workflow_run",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "success",
-   "alkoi": "2026-12-21T06:25:28Z",
-   "paivitetty": "2026-12-21T06:25:55Z",
-   "kestoS": 27,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/50742783411",
-   "viesti": "Tilannekuva",
-   "vaiheet": []
-  },
-  {
-   "id": 50742341368,
-   "nimi": "AutoVelo 24/7 -syväskanneri",
-   "tapahtuma": "schedule",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "success",
-   "alkoi": "2026-12-21T06:22:10Z",
-   "paivitetty": "2026-12-21T06:25:26Z",
-   "kestoS": 196,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/50742341368",
-   "viesti": "AutoVelo 24/7 -syväskanneri",
    "vaiheet": []
   }
  ],
