@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 20.12.2026 klo 21.59 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **20.12.2026 klo 6.18** (c07d025).
+Päivitetty: 21.12.2026 klo 5.26 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **21.12.2026 klo 5.26** (30f6296).
 
 ## 15 tuoreinta committia
+- 21.12.2026 klo 5.26 30f6296 Ilmoitukset päivitetty 2026-12-21
 - 20.12.2026 klo 6.18 c07d025 Veron verotusarvot 2026-12-20 [skip ci]
 - 20.12.2026 klo 5.44 27d3617 Kuvien rajaukset päivitetty 2026-12-20 [skip ci]
 - 20.12.2026 klo 5.16 2059163 Ilmoitukset päivitetty 2026-12-20
@@ -18,7 +19,6 @@ Viimeisin commit: **20.12.2026 klo 6.18** (c07d025).
 - 17.12.2026 klo 22.42 6695ca1 Historiaraportti: Vehicle Databases -kentät dokumentaation mukaan, Sales History ja Stole…
 - 17.12.2026 klo 11.15 fe5bac3 Kuvien rajaukset päivitetty 2026-12-17 [skip ci]
 - 17.12.2026 klo 10.48 4d78e8b Ilmoitukset päivitetty 2026-12-17
-- 17.12.2026 klo 10.38 8f315cd Merge pull request #103 from ayritys11-svg/claude/yhdistelmaraportti
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 20.12.2026 klo 21.56. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 20.12.2026 klo 21.59 Tilannekuva: käynnissä (8 s)
+- 21.12.2026 klo 5.26 Hintavahti: queued (0 s)
+- 21.12.2026 klo 5.26 Kuvien rajaus: käynnissä (6 s)
+- 21.12.2026 klo 5.26 Tilannekuva: käynnissä (7 s)
+- 21.12.2026 klo 5.26 pages build and deployment: käynnissä (10 s)
+- 21.12.2026 klo 5.06 Autoilmoitukset: onnistui (20 min 14 s)
+- 20.12.2026 klo 21.59 pages build and deployment: onnistui (1 min 1 s)
+- 20.12.2026 klo 21.59 Tilannekuva: onnistui (33 s)
 - 20.12.2026 klo 21.55 AutoVelo 24/7 -syväskanneri: onnistui (3 min 54 s)
 - 20.12.2026 klo 21.44 pages build and deployment: onnistui (1 min 3 s)
 - 20.12.2026 klo 21.43 Tilannekuva: onnistui (34 s)
-- 20.12.2026 klo 21.17 pages build and deployment: onnistui (1 min 8 s)
-- 20.12.2026 klo 21.17 Tilannekuva: onnistui (29 s)
-- 20.12.2026 klo 21.16 AutoVelo 24/7 -syväskanneri: onnistui (1 min 23 s)
-- 20.12.2026 klo 15.23 pages build and deployment: onnistui (1 min 14 s)
-- 20.12.2026 klo 15.22 Tilannekuva: onnistui (34 s)
-- 20.12.2026 klo 15.19 AutoVelo 24/7 -syväskanneri: onnistui (3 min 28 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
