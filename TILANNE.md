@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 21.12.2026 klo 15.35 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 21.12.2026 klo 21.24 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **21.12.2026 klo 5.52** (e34b751).
 
 ## 15 tuoreinta committia
@@ -42,16 +42,16 @@ Raportti päivitetty: 21.12.2026 klo 15.32. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 21.12.2026 klo 15.34 Tilannekuva: käynnissä (8 s)
+- 21.12.2026 klo 21.23 Tilannekuva: käynnissä (8 s)
+- 21.12.2026 klo 21.22 AutoVelo 24/7 -syväskanneri: onnistui (1 min 1 s)
+- 21.12.2026 klo 15.35 pages build and deployment: onnistui (59 s)
+- 21.12.2026 klo 15.34 Tilannekuva: onnistui (33 s)
 - 21.12.2026 klo 15.31 AutoVelo 24/7 -syväskanneri: onnistui (3 min 21 s)
 - 21.12.2026 klo 14.17 pages build and deployment: onnistui (55 s)
 - 21.12.2026 klo 14.17 Tilannekuva: onnistui (35 s)
 - 21.12.2026 klo 14.15 AutoVelo 24/7 -syväskanneri: onnistui (1 min 19 s)
 - 21.12.2026 klo 11.50 PR-testit: onnistui (22 s)
 - 21.12.2026 klo 11.50 CodeQL: onnistui (1 min 1 s)
-- 21.12.2026 klo 11.48 npm_and_yarn in /. - Update #1806975119: EPÄONNISTUI (51 s) ← Dependabot: Run Dependabot
-- 21.12.2026 klo 11.48 github_actions in /. - Update #1806975116: onnistui (1 min 5 s)
-- 21.12.2026 klo 8.25 pages build and deployment: onnistui (1 min 9 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
