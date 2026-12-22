@@ -1,12 +1,14 @@
 # Xauto-data tilanne
 
-Päivitetty: 22.12.2026 klo 15.33 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **22.12.2026 klo 7.54** (84bd25c).
+Päivitetty: 22.12.2026 klo 17.44 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **22.12.2026 klo 17.44** (fe69e60).
 
 ## 15 tuoreinta committia
+- 22.12.2026 klo 17.44 fe69e60 Merge pull request #105 from ayritys11-svg/dependabot/github_actions/github/codeql-action…
 - 22.12.2026 klo 7.54 84bd25c Facebook Marketplace -autot 2026-12-22 [skip ci]
 - 22.12.2026 klo 5.51 7935d38 Kuvien rajaukset päivitetty 2026-12-22 [skip ci]
 - 22.12.2026 klo 5.25 df249f1 Ilmoitukset päivitetty 2026-12-22
+- 21.12.2026 klo 11.49 170e937 deps(actions): bump github/codeql-action from 3 to 4
 - 21.12.2026 klo 5.52 e34b751 Kuvien rajaukset päivitetty 2026-12-21 [skip ci]
 - 21.12.2026 klo 5.26 30f6296 Ilmoitukset päivitetty 2026-12-21
 - 20.12.2026 klo 6.18 c07d025 Veron verotusarvot 2026-12-20 [skip ci]
@@ -17,8 +19,6 @@ Viimeisin commit: **22.12.2026 klo 7.54** (84bd25c).
 - 19.12.2026 klo 5.17 02cd922 Ilmoitukset päivitetty 2026-12-19
 - 18.12.2026 klo 5.48 2e49dec Kuvien rajaukset päivitetty 2026-12-18 [skip ci]
 - 18.12.2026 klo 5.20 8297df6 Ilmoitukset päivitetty 2026-12-18
-- 17.12.2026 klo 23.12 d5e35e4 Kuvien rajaukset päivitetty 2026-12-17 [skip ci]
-- 17.12.2026 klo 22.45 d1b067f Ilmoitukset päivitetty 2026-12-17
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -42,16 +42,16 @@ Raportti päivitetty: 22.12.2026 klo 15.31. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 22.12.2026 klo 15.33 Tilannekuva: käynnissä (8 s)
+- 22.12.2026 klo 17.44 CodeQL: käynnissä (8 s)
+- 22.12.2026 klo 17.44 Tilannekuva: käynnissä (9 s)
+- 22.12.2026 klo 17.44 pages build and deployment: käynnissä (9 s)
+- 22.12.2026 klo 15.33 pages build and deployment: onnistui (1 min 7 s)
+- 22.12.2026 klo 15.33 Tilannekuva: onnistui (32 s)
 - 22.12.2026 klo 15.30 AutoVelo 24/7 -syväskanneri: onnistui (3 min 18 s)
 - 22.12.2026 klo 14.14 pages build and deployment: onnistui (1 min 11 s)
 - 22.12.2026 klo 14.13 Tilannekuva: onnistui (33 s)
 - 22.12.2026 klo 14.12 AutoVelo 24/7 -syväskanneri: onnistui (1 min 11 s)
 - 22.12.2026 klo 8.14 pages build and deployment: onnistui (1 min 2 s)
-- 22.12.2026 klo 8.14 Tilannekuva: onnistui (35 s)
-- 22.12.2026 klo 8.10 AutoVelo 24/7 -syväskanneri: onnistui (3 min 30 s)
-- 22.12.2026 klo 7.54 pages build and deployment: onnistui (1 min 15 s)
-- 22.12.2026 klo 7.50 Facebook Marketplace -autot: onnistui (3 min 33 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
