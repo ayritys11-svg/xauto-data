@@ -1,5 +1,5 @@
 {
- "haettu": "2026-12-22T19:28:47.778Z",
+ "haettu": "2026-12-22T19:55:05.830Z",
  "repo": "ayritys11-svg/xauto-data",
  "issue": {
   "numero": 44,
@@ -12,15 +12,43 @@
  },
  "ajot": [
   {
+   "id": 51154741172,
+   "nimi": "Tilannekuva",
+   "tapahtuma": "schedule",
+   "haara": "main",
+   "tila": "in_progress",
+   "tulos": null,
+   "alkoi": "2026-12-22T19:54:37Z",
+   "paivitetty": "2026-12-22T19:54:46Z",
+   "kestoS": 9,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51154741172",
+   "viesti": "Tilannekuva",
+   "vaiheet": []
+  },
+  {
+   "id": 51149323978,
+   "nimi": "pages build and deployment",
+   "tapahtuma": "dynamic",
+   "haara": "main",
+   "tila": "completed",
+   "tulos": "success",
+   "alkoi": "2026-12-22T19:28:54Z",
+   "paivitetty": "2026-12-22T19:30:31Z",
+   "kestoS": 97,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51149323978",
+   "viesti": "pages build and deployment",
+   "vaiheet": []
+  },
+  {
    "id": 51149208201,
    "nimi": "Tilannekuva",
    "tapahtuma": "workflow_run",
    "haara": "main",
-   "tila": "in_progress",
-   "tulos": null,
+   "tila": "completed",
+   "tulos": "success",
    "alkoi": "2026-12-22T19:28:21Z",
-   "paivitetty": "2026-12-22T19:28:28Z",
-   "kestoS": 7,
+   "paivitetty": "2026-12-22T19:28:56Z",
+   "kestoS": 35,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51149208201",
    "viesti": "Tilannekuva",
    "vaiheet": []
@@ -191,34 +219,6 @@
    "kestoS": 769,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51101020322",
    "viesti": "Merge pull request #106 from ayritys11-svg/sahkopostiseuranta",
-   "vaiheet": []
-  },
-  {
-   "id": 51101020287,
-   "nimi": "Tilannekuva",
-   "tapahtuma": "push",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "success",
-   "alkoi": "2026-12-22T15:50:21Z",
-   "paivitetty": "2026-12-22T15:51:10Z",
-   "kestoS": 49,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51101020287",
-   "viesti": "Merge pull request #106 from ayritys11-svg/sahkopostiseuranta",
-   "vaiheet": []
-  },
-  {
-   "id": 51101017028,
-   "nimi": "pages build and deployment",
-   "tapahtuma": "dynamic",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "cancelled",
-   "alkoi": "2026-12-22T15:50:20Z",
-   "paivitetty": "2026-12-22T15:51:09Z",
-   "kestoS": 49,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51101017028",
-   "viesti": "pages build and deployment",
    "vaiheet": []
   }
  ],
