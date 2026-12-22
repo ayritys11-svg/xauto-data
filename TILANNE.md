@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 22.12.2026 klo 21.55 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 22.12.2026 klo 22.13 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **22.12.2026 klo 18.34** (eb5eb2a).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
@@ -69,25 +69,25 @@ Tarkistettu 22.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
 
 ## 24/7 Tuomioistuin-raportti (Issue #44)
-Raportti päivitetty: 22.12.2026 klo 15.31. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
-- 1 kriittistä · 10 varoitusta · 4 893 autoa sivulla
+Raportti päivitetty: 22.12.2026 klo 22.11. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
+- 1 kriittistä · 10 varoitusta · 4 955 autoa sivulla
 - A. Sivusto, nopeus ja mobiili: 1 varoitusta
-- B. Autokannan poikkeamavahti: 8 varoitusta
-- C. Viranomais- ja lähdevahti: 1 kriittistä, 1 varoitusta
+- B. Autokannan poikkeamavahti: 7 varoitusta
+- C. Viranomais- ja lähdevahti: 1 kriittistä, 2 varoitusta
 - D. Hakukoneet, luottamus ja laki: kunnossa
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 22.12.2026 klo 21.54 Tilannekuva: käynnissä (9 s)
+- 22.12.2026 klo 22.13 Tilannekuva: käynnissä (15 s)
+- 22.12.2026 klo 22.09 AutoVelo 24/7 -syväskanneri: onnistui (3 min 21 s)
+- 22.12.2026 klo 21.55 pages build and deployment: onnistui (1 min 24 s)
+- 22.12.2026 klo 21.54 Tilannekuva: onnistui (37 s)
 - 22.12.2026 klo 21.28 pages build and deployment: onnistui (1 min 37 s)
 - 22.12.2026 klo 21.28 Tilannekuva: onnistui (35 s)
 - 22.12.2026 klo 21.27 AutoVelo 24/7 -syväskanneri: onnistui (1 min 5 s)
 - 22.12.2026 klo 18.34 pages build and deployment: onnistui (1 min 14 s)
 - 22.12.2026 klo 18.04 pages build and deployment: onnistui (1 min 4 s)
 - 22.12.2026 klo 18.03 Kuvien rajaus: onnistui (31 min 7 s)
-- 22.12.2026 klo 18.03 Hintavahti: onnistui (23 s)
-- 22.12.2026 klo 18.03 pages build and deployment: peruttu (54 s)
-- 22.12.2026 klo 18.03 Tilannekuva: onnistui (55 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
