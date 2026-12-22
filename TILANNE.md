@@ -1,9 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 22.12.2026 klo 7.23 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **22.12.2026 klo 5.51** (7935d38).
+Päivitetty: 22.12.2026 klo 8.14 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **22.12.2026 klo 7.54** (84bd25c).
 
 ## 15 tuoreinta committia
+- 22.12.2026 klo 7.54 84bd25c Facebook Marketplace -autot 2026-12-22 [skip ci]
 - 22.12.2026 klo 5.51 7935d38 Kuvien rajaukset päivitetty 2026-12-22 [skip ci]
 - 22.12.2026 klo 5.25 df249f1 Ilmoitukset päivitetty 2026-12-22
 - 21.12.2026 klo 5.52 e34b751 Kuvien rajaukset päivitetty 2026-12-21 [skip ci]
@@ -18,7 +19,6 @@ Viimeisin commit: **22.12.2026 klo 5.51** (7935d38).
 - 18.12.2026 klo 5.20 8297df6 Ilmoitukset päivitetty 2026-12-18
 - 17.12.2026 klo 23.12 d5e35e4 Kuvien rajaukset päivitetty 2026-12-17 [skip ci]
 - 17.12.2026 klo 22.45 d1b067f Ilmoitukset päivitetty 2026-12-17
-- 17.12.2026 klo 22.42 d18ec71 Merge pull request #104 from ayritys11-svg/claude/vehicle-databases-kentat
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -33,25 +33,25 @@ Viimeisin commit: **22.12.2026 klo 5.51** (7935d38).
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
 
 ## 24/7 Tuomioistuin-raportti (Issue #44)
-Raportti päivitetty: 21.12.2026 klo 22.02. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
-- 1 kriittistä · 11 varoitusta · 5 153 autoa sivulla
-- A. Sivusto, nopeus ja mobiili: 2 varoitusta
+Raportti päivitetty: 22.12.2026 klo 08.11. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
+- 1 kriittistä · 10 varoitusta · 4 893 autoa sivulla
+- A. Sivusto, nopeus ja mobiili: 1 varoitusta
 - B. Autokannan poikkeamavahti: 8 varoitusta
 - C. Viranomais- ja lähdevahti: 1 kriittistä, 1 varoitusta
 - D. Hakukoneet, luottamus ja laki: kunnossa
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 22.12.2026 klo 7.23 Tilannekuva: käynnissä (19 s)
+- 22.12.2026 klo 8.14 Tilannekuva: käynnissä (8 s)
+- 22.12.2026 klo 8.10 AutoVelo 24/7 -syväskanneri: onnistui (3 min 30 s)
+- 22.12.2026 klo 7.54 pages build and deployment: onnistui (1 min 15 s)
+- 22.12.2026 klo 7.50 Facebook Marketplace -autot: onnistui (3 min 33 s)
+- 22.12.2026 klo 7.24 pages build and deployment: onnistui (1 min 9 s)
+- 22.12.2026 klo 7.23 Tilannekuva: onnistui (51 s)
 - 22.12.2026 klo 7.22 AutoVelo 24/7 -syväskanneri: onnistui (1 min 10 s)
 - 22.12.2026 klo 5.51 pages build and deployment: onnistui (1 min 7 s)
 - 22.12.2026 klo 5.25 pages build and deployment: onnistui (1 min 7 s)
 - 22.12.2026 klo 5.25 Hintavahti: onnistui (25 s)
-- 22.12.2026 klo 5.25 Kuvien rajaus: onnistui (26 min 19 s)
-- 22.12.2026 klo 5.25 Tilannekuva: onnistui (35 s)
-- 22.12.2026 klo 5.25 pages build and deployment: peruttu (39 s)
-- 22.12.2026 klo 5.04 Autoilmoitukset: onnistui (20 min 25 s)
-- 21.12.2026 klo 22.05 pages build and deployment: onnistui (58 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
