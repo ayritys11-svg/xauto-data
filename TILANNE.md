@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 22.12.2026 klo 18.03 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **22.12.2026 klo 18.02** (bd95408).
+Päivitetty: 22.12.2026 klo 21.28 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **22.12.2026 klo 18.34** (eb5eb2a).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 22.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -40,6 +40,7 @@ Tarkistettu 22.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - Onnettomuus- ja mittaritietojen saatavuutta mallissa 2 ei ole vahvistettu.
 
 ## 15 tuoreinta committia
+- 22.12.2026 klo 18.34 eb5eb2a Kuvien rajaukset päivitetty 2026-12-22 [skip ci]
 - 22.12.2026 klo 18.02 bd95408 Ilmoitukset päivitetty 2026-12-22
 - 22.12.2026 klo 17.50 ca3fbec Merge pull request #106 from ayritys11-svg/sahkopostiseuranta
 - 22.12.2026 klo 17.49 f97b8e7 Sähköpostiseuranta: SAHKOPOSTIT.md, TILANNE.md-osio, pysyvät säännöt; korjaa Dependabotin…
@@ -54,7 +55,6 @@ Tarkistettu 22.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - 20.12.2026 klo 5.44 27d3617 Kuvien rajaukset päivitetty 2026-12-20 [skip ci]
 - 20.12.2026 klo 5.16 2059163 Ilmoitukset päivitetty 2026-12-20
 - 19.12.2026 klo 7.40 c6f0d46 Facebook Marketplace -autot 2026-12-19 [skip ci]
-- 19.12.2026 klo 5.44 996306c Kuvien rajaukset päivitetty 2026-12-19 [skip ci]
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -78,16 +78,16 @@ Raportti päivitetty: 22.12.2026 klo 15.31. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 22.12.2026 klo 18.03 Kuvien rajaus: käynnissä (22 s)
+- 22.12.2026 klo 21.28 Tilannekuva: käynnissä (7 s)
+- 22.12.2026 klo 21.27 AutoVelo 24/7 -syväskanneri: onnistui (1 min 5 s)
+- 22.12.2026 klo 18.34 pages build and deployment: onnistui (1 min 14 s)
+- 22.12.2026 klo 18.04 pages build and deployment: onnistui (1 min 4 s)
+- 22.12.2026 klo 18.03 Kuvien rajaus: onnistui (31 min 7 s)
 - 22.12.2026 klo 18.03 Hintavahti: onnistui (23 s)
-- 22.12.2026 klo 18.03 pages build and deployment: käynnissä (11 s)
-- 22.12.2026 klo 18.03 Tilannekuva: käynnissä (20 s)
+- 22.12.2026 klo 18.03 pages build and deployment: peruttu (54 s)
+- 22.12.2026 klo 18.03 Tilannekuva: onnistui (55 s)
 - 22.12.2026 klo 17.51 pages build and deployment: onnistui (1 min 10 s)
 - 22.12.2026 klo 17.50 npm_and_yarn in /. - Update #1813135779: onnistui (55 s)
-- 22.12.2026 klo 17.50 github_actions in /. - Update #1813135774: onnistui (58 s)
-- 22.12.2026 klo 17.50 CodeQL: onnistui (1 min 46 s)
-- 22.12.2026 klo 17.50 Autoilmoitukset: onnistui (12 min 49 s)
-- 22.12.2026 klo 17.50 Tilannekuva: onnistui (49 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
