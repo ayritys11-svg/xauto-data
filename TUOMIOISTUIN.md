@@ -12,6 +12,8 @@ Tämä on valmis ohje Claudelle. Patrik voi ajaa sen milloin tahansa kirjoittama
 
 Lue vain sen verran kuin aihe vaatii, CLAUDE.md:n kiintiösäännöt voimassa (ei isoja `data/*.json`-tiedostoja):
 
+0. `SAHKOPOSTIT.md` sekä uudet sähköpostit (CLAUDE.md kohta 7).
+
 1. Uusin raportti: GitHub Issue "AutoVelo 24/7 Tuomioistuin & Tilanneraportti" (kriittiset, varoitukset, sokeat pisteet, Patrikin LUPA/EI-päätökset).
 2. Sivuston nykytila: WordPress-sivut (Etusivu, Autot, Autoverolaskuri) WordPress-konnektorilla tai julkisesta osoitteesta.
 3. Tarvittaessa `KARTTA.md`, `jarjestelmakartta.html`, `CLAUDE.md` (säännöt) ja aiheen tiedostot.

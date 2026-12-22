@@ -1,6 +1,6 @@
 // Rakentaa tilannekuva.html:n staattisesti: kaikki sisältö on valmiina HTML:ssä (ei JavaScriptiä, ei "Ladataan..."-tekstiä),
 // jotta ihmiset ja ulkoiset lukijat/agentit näkevät sen heti. Ajo: node scripts/build-tilannekuva.mjs  (tai --check)
-// Kirjoittaa myös kevyen TILANNE.md:n repon juureen (max 7 000 merkkiä; neuvonantaja lukee sen raw.githubusercontent.com-osoitteesta).
+// Kirjoittaa myös kevyen TILANNE.md:n repon juureen (max 11 000 merkkiä; neuvonantaja lukee sen raw.githubusercontent.com-osoitteesta).
 // Lukee vain: data/tilanne-live.json (scripts/hae-tilanne.mjs: Issue #44 + Actions-ajot), repon juuren .md-tiedostot, config/settings.json, config/rates.json, data/report-config.json ja `git log -n 25`.
 // Ei salaisuuksia eikä isoja data/-tiedostoja. Uusi julkinen asetustiedosto lisätään ASETUKSET-listaan.
 import fs from "node:fs";
@@ -11,7 +11,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "tilannekuva.html");
 const OUT_MD = path.join(ROOT, "TILANNE.md");
-const MD_MAX = 7000; // TILANNE.md:n merkkiraja (16.12.2026: 5 000 → 7 000, kun Tuomioistuin-tiivistelmä ja ajot tulivat mukaan)
+const MD_MAX = 11000; // 22.12.2026: 7 000 → 11 000 (SAHKOPOSTIT.md liitetään TILANNE.md:hen)
+// // TILANNE.md:n merkkiraja (16.12.2026: 5 000 → 7 000, kun Tuomioistuin-tiivistelmä ja ajot tulivat mukaan)
 const LIVE = path.join(ROOT, "data", "tilanne-live.json"); // scripts/hae-tilanne.mjs kirjoittaa (Issue #44 + Actions-ajot); build ei hae verkosta
 const LIVE_MD_RUNKO = 1800; // Tuomioistuin-tiivistelmän enimmäispituus TILANNE.md:ssä
 const BOTTI = /^Päivitä tilannekuva/; // botin oma commit: ei näy commit-listoissa (muuten lista muuttuisi jokaisella ajolla)
@@ -152,6 +153,14 @@ const lue = (p) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, p),
 const onOff = (v) => (v === false ? "POIS" : v === true ? "PÄÄLLÄ" : "ei tiedossa");
 const lyhyt = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
 
+// SAHKOPOSTIT.md → TILANNE.md:n osio "Sähköpostiseuranta ja kumppanivastaukset" (CLAUDE.md kohta 7).
+export function sahkopostiMd() {
+  let t;
+  try { t = fs.readFileSync(path.join(ROOT, "SAHKOPOSTIT.md"), "utf8"); } catch { return []; }
+  t = t.replace(/^# [^\n]*\n+/, "").replace(/^## /gm, "### ").trim();
+  return ["## Sähköpostiseuranta ja kumppanivastaukset", lyhyt(t, 4500), ""];
+}
+
 // TILANNE.md: kevyt selkokielinen tilannekuva (ei salaisuuksia: vain nimetyt julkiset asetukset, ei data/-tiedostoja).
 export function rakennaMd(nyt = new Date()) {
   const cs = commitit();
@@ -167,6 +176,7 @@ export function rakennaMd(nyt = new Date()) {
   L.push("# Xauto-data tilanne", "");
   L.push(`Päivitetty: ${fi(nyt.toISOString())} (Suomen aika). Generoitu: \`node scripts/build-tilannekuva.mjs\`, älä muokkaa käsin.`);
   L.push(cs.length ? `Viimeisin commit: **${fi(cs[0].aika)}** (${cs[0].sha.slice(0, 7)}).` : "Viimeisin commit: tuntematon.", "");
+  L.push(...sahkopostiMd());
   L.push("## 15 tuoreinta committia");
   for (const c of cs.slice(0, 15)) L.push(`- ${fi(c.aika)} ${c.sha.slice(0, 7)} ${lyhyt(c.viesti.replace(/\s+/g, " "), 90)}`);
   L.push("", "## Asetukset");
@@ -212,7 +222,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     // XSS/salaisuudet: vedoksen teksti on escapattu, eikä tulosteessa ole avaimen näköistä
     if (/<script|\son[a-z]+\s*=\s*["']/i.test(html.replace(/<pre>[\s\S]*?<\/pre>/g, "")) || /(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_)/.test(html)) { console.error("tilannekuva: epäilyttävä sisältö"); process.exit(1); }
     const md = rakennaMd();
-    if (md.length > MD_MAX || !/Viimeisin commit/.test(md) || /(api[_-]?key|secret|token|password)\s*[:=]/i.test(md)) { console.error("tilannekuva: TILANNE.md virheellinen"); process.exit(1); }
+    if (md.length > MD_MAX || !/Viimeisin commit/.test(md) || !/## Sähköpostiseuranta ja kumppanivastaukset/.test(md) || /(api[_-]?key|secret|token|password)\s*[:=]/i.test(md)) { console.error("tilannekuva: TILANNE.md virheellinen"); process.exit(1); }
     if (puuttuu.length || html.includes("<script") || !html.includes('<meta http-equiv="refresh" content="30">')) { console.error("tilannekuva: rakenne virheellinen", puuttuu); process.exit(1); }
     console.log("OK: tilannekuva rakentuu (" + tiedostot().length + " tiedostoa, TILANNE.md " + md.length + " merkkiä).");
   } else {

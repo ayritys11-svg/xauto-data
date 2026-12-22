@@ -116,3 +116,6 @@ Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-
 - **S-18:** `listings.js` `tarkBox`: eBay `priceAt` = "Hinta tarkistettu", muuten `seen` = "Ilmoitus nähty lähteessä viimeksi" (+ vanhentumisvaroitus > 3 pv).
 - **Dokumentaatio:** uudet projektin `.md`-tiedostot juureen; `node scripts/build-tilannekuva.mjs` lisää ne `tilannekuva.html`:n lukulistalle (generoituja tiedostoja ei commitoida PR:ään).
 
+## Sähköpostiseuranta (22.12.2026)
+- **`SAHKOPOSTIT.md`:** kumppanivastaukset (hinnat, ehdot, odotetut toimet, hyödyt ja riskit), ei henkilötietoja eikä avaimia. Säännöt CLAUDE.md kohdassa 7: sähköpostit tarkistetaan jokaisen uuden työn alussa.
+- **`scripts/build-tilannekuva.mjs` `sahkopostiMd()`:** liittää sen `TILANNE.md`:hen (enimmäispituus nyt 11 000 merkkiä) ja `tilannekuva.html`:n lukulistalle. Uusi muualla kuin juuressa oleva `.md`-tiedosto lisätään `MUUT_MD`-listaan.

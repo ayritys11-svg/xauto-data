@@ -1,0 +1,5 @@
+{
+  "name": "xauto-data",
+  "private": true,
+  "description": "Ei riippuvuuksia. Tiedosto on olemassa, jotta Dependabotin npm-tarkistus ei kaadu."
+}
