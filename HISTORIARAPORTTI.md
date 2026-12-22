@@ -32,3 +32,6 @@ Tila: koodattu, EI päällä (`data/report-config.json` `paalla: false`). Ei tes
 - **Tietosuoja/GDPR:** VIN, huutokauppakuvat ja maksutunniste tallentuvat 90 pv (EU:n ulkopuolinen käsittely, Stripe/Cloudflare/tarjoajat); henkilötietokentät poistetaan, mutta tietosuojaseloste ja 14 pv peruutusoikeuden luopumisteksti täytyy tarkistaa. Alkuperäisaineisto tallennetaan siivottuna.
 - **Täydellisyys:** ilman NMVTIS:ää title-/lunastusmerkinnät voivat puuttua; "ei merkintöjä" koskee vain mukana olleita lähteitä. NHTSA-takaisinkutsut haetaan mallin, ei yksittäisen VIN:n mukaan.
 - **Ylläpito:** kolme avainta/ehtoa seurattavana; raporttipohja suomeksi, tarjoajan teksti englanniksi.
+
+## Toimittajavastaukset 17.12.2026
+VINDatan ehdot (ilman NMVTIS:ää ei title- eikä lunastustietoja, 90 pv käyttöoikeus, ei white labelia eikä erillistä omaa raporttia): katso `SAHKOPOSTIT.md`. Ne on sovitettava tähän suunnitelmaan ennen raportin päälle kytkemistä.
