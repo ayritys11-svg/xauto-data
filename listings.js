@@ -874,6 +874,15 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var tuonti = full && c.autovero && /tuontihinta/.test(String(c.autovero.mKey || ""));
     return '<div class="vaurio' + (full ? " vaurio-d" : "") + '" role="alert"><b>' + esc(VAURIO_TXT) + "</b>" + (full ? "<small>Tunnistuksen syy: " + esc(vaurio(c)) + (tuonti ? ". " + esc(VAURIO_TUONTI) : "") + "</small>" : "") + "</div>";
   }
+  /* S-18 (Patrik 23.12.2026): kortilla näkyy, milloin lähde viimeksi näytti ilmoituksen (eBay: hinta tarkistettu) ja ilmoituksen ikä, jotta vanhemmatkin autot ovat läpinäkyviä. */
+  function ikaRivi(c) {
+    var d = function (v) { var x = v ? new Date(String(v).replace(" ", "T")) : null; return x && !isNaN(x) ? x : null; };
+    var t = d(c.priceAt), sn = t ? null : d(c.seen && String(c.seen).slice(0, 10) + "T12:00:00"), l = d(c.listedAt), out = [];
+    if (t) out.push("Hinta tarkistettu " + t.toLocaleDateString("fi-FI"));
+    else if (sn) out.push("Nähty lähteessä " + sn.toLocaleDateString("fi-FI"));
+    if (l) { var n = Math.floor((Date.now() - l.getTime()) / 864e5); if (n >= 0 && n < 1000) out.push(n === 0 ? "lisätty tänään" : "ilmoitus " + n + " pv vanha"); }
+    return out.length ? '<p class="ikar">' + esc(out.join(" · ")) + "</p>" : "";
+  }
   function card(c) {
     /* Jokaisella kortilla samat neljä tietoa samassa järjestyksessä (Patrik 7.12.2026); puuttuva tieto näkyy viivana */
     var eng = cardEng(c).replace(/[()]/g, "").replace(".", ",");
@@ -882,7 +891,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var n = Math.max(+c.photos || 1, 1);
     return '<a class="car" data-id="' + esc(c.id) + '" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
       '<div class="phw" data-n="' + n + '">' + photo(c, null) + "</div>" +
-      '<div class="cmain"><h3><span class="tt">' + esc(cardName(c)) + '</span></h3><dl class="specs">' + sp + "</dl>" +
+      '<div class="cmain"><h3><span class="tt">' + esc(cardName(c)) + '</span></h3><dl class="specs">' + sp + "</dl>" + ikaRivi(c) +
       (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + vaurioHtml(c) + eiRekHtml(c) + hintaTarkHtml(c) + "</div>" +
       '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + alkHtml(c) + '</b><small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
       '<div class="row arvo r1"><span>Sama malli Suomessa</span> <b' + (isRare(c) ? ' class="rc"' : "") + ">" + (fleetTxt(c) || "–") + "</b></div>" +
@@ -1058,7 +1067,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       (+c.fx > 0 ? ", auton hinta pankin päiväkurssilla 1 € = " + fxNum(c.fx) + " $." : ".");
   }
   /* eBay-ilmoitus: alkuperäinen kohdelinkki ja hinnan päivitysaika (eBayn käyttöehdot) */
-  /* S-18 (Patrik 15.12.2026): Hinta tarkistettu -leima ja ilmoituksen ikä. Hinta tarkistettu = eBayn priceAt tai yöajon päivitysaika; ikä listedAt-kentästä. */
+  /* S-18 (Patrik 15.12.2026): avatun ilmoituksen Hinta tarkistettu -leima ja ilmoituksen ikä. */
   function tarkBox(c) {
     /* S-18 (tarkennus 17.12.2026): "Hinta tarkistettu" vain, kun lähde on oikeasti vahvistanut hinnan (eBay priceAt). Muilla lähteillä (MarketCheck, Facebook) näytetään ajankohta, jolloin ilmoitus nähtiin lähteessä viimeksi (seen), eikä yöajon aikaa, koska yöajo ei tarkista näiden hintaa uudelleen. Yli 3 pv vanhaan näkemään lisätään varoitus. */
     var fmtD = function (d) { return d.toLocaleDateString("fi-FI"); };
@@ -1300,7 +1309,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   /* "Näin kauppa ja vastuunjako toimivat" (Patrik 15.12.2026): selkokielinen tietolaatikko avatun ilmoituksen alaosaan */
   /* UKK-linkki (16.12.2026): rauhoittava linkki Usein kysytyt kysymykset -sivulle; hintaerittelyn ja vastuunjako-laatikon yhteydessä */
-  var UKK_HTML = '<p class="ukk-link">Jäikö jokin mietityttämään kaupasta, tullista tai rekisteröinnistä? <a href="/usein-kysyttya/">Lue Usein kysytyt kysymykset (UKK) \u2192</a></p>';
+  var UKK_HTML = '<p class="ukk-link">Jäikö jokin mietityttämään kaupasta, tullista tai rekisteröinnistä? <a href="/ukk/">Lue Usein kysytyt kysymykset (UKK) \u2192</a></p>';
   function vastuuHtml() {
     return '<section class="sec sec-vastuu"><h2>Näin kauppa ja vastuunjako toimivat</h2><ol class="vastuu">' +
       "<li><b>Velo tarkistaa etukäteen.</b> Tarkistamme auton historian, kunnon ja kulut ennen kuin mitään ostetaan.</li>" +
@@ -2178,7 +2187,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
         var w = document.createElement("section"); w.id = "velo-faq"; w.className = "velo-faq"; w.setAttribute("aria-labelledby", "velo-faq-h");
         var h = document.createElement("h2"); h.id = "velo-faq-h"; h.textContent = "Usein kysytyt kysymykset"; w.appendChild(h);
         Q.forEach(function (x) { var d = document.createElement("details"), m = document.createElement("summary"), p = document.createElement("p"); m.textContent = x[0]; p.textContent = x[1]; d.appendChild(m); d.appendChild(p); w.appendChild(d); });
-        var a = document.createElement("p"), l = document.createElement("a"); a.className = "velo-faq-more"; l.href = "/usein-kysyttya/"; l.textContent = "Kaikki kysymykset ja vastaukset \u2192"; a.appendChild(l); w.appendChild(a);
+        var a = document.createElement("p"), l = document.createElement("a"); a.className = "velo-faq-more"; l.href = "/ukk/"; l.textContent = "Kaikki kysymykset ja vastaukset \u2192"; a.appendChild(l); w.appendChild(a);
         r.parentNode.insertBefore(w, r.nextSibling);
         };
         tick();

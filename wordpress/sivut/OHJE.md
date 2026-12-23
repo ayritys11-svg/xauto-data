@@ -4,7 +4,7 @@ Tämän kansion HTML-tiedostot liitetään WordPressin **Mukautettu HTML** -lohk
 
 | Tiedosto | Osoite (slug) |
 |---|---|
-| `usein-kysyttya.html` | `/usein-kysyttya/` (UKK-linkit ja haitari osoittavat tänne) |
+| `usein-kysyttya.html` | `/ukk/` (UKK-linkit ja haitari osoittavat tänne) |
 | `ford-f-150-tuonti-usa.html` | `/ford-f-150-tuonti-usa/` |
 | `ford-mustang-tuonti-usa.html` | `/ford-mustang-tuonti-usa/` |
 | `ram-1500-tuonti-usa.html` | `/ram-1500-tuonti-usa/` |

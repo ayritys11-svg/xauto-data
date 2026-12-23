@@ -135,7 +135,7 @@ function reportHtml(R){
   return h;
 }
 /* UKK-linkki (16.12.2026): sama teksti kuin listings.js:n UKK_HTML (engine-test vertaa) */
-var UKK_HTML='<p class="ukk-link">Jäikö jokin mietityttämään kaupasta, tullista tai rekisteröinnistä? <a href="/usein-kysyttya/">Lue Usein kysytyt kysymykset (UKK) \u2192</a></p>';
+var UKK_HTML='<p class="ukk-link">Jäikö jokin mietityttämään kaupasta, tullista tai rekisteröinnistä? <a href="/ukk/">Lue Usein kysytyt kysymykset (UKK) \u2192</a></p>';
 function show(r,inp){
   var o=$("out");
   if(r.error){o.innerHTML='<h2>Tulos</h2><div class="note b">'+esc(r.error)+'</div>'+(r.p!==null&&r.p!==undefined?'<p>Veroprosentti: <strong>'+fmtp(r.p)+' %</strong> ('+esc(r.pSource)+')</p>':'');lastText="";return;}
@@ -374,7 +374,7 @@ XD.load(XAB,{same:function(j){VERO.set({same:j});},epa:function(j){CO2.set({epa:
         var w = document.createElement("section"); w.id = "velo-faq"; w.className = "velo-faq"; w.setAttribute("aria-labelledby", "velo-faq-h");
         var h = document.createElement("h2"); h.id = "velo-faq-h"; h.textContent = "Usein kysytyt kysymykset"; w.appendChild(h);
         Q.forEach(function (x) { var d = document.createElement("details"), m = document.createElement("summary"), p = document.createElement("p"); m.textContent = x[0]; p.textContent = x[1]; d.appendChild(m); d.appendChild(p); w.appendChild(d); });
-        var a = document.createElement("p"), l = document.createElement("a"); a.className = "velo-faq-more"; l.href = "/usein-kysyttya/"; l.textContent = "Kaikki kysymykset ja vastaukset \u2192"; a.appendChild(l); w.appendChild(a);
+        var a = document.createElement("p"), l = document.createElement("a"); a.className = "velo-faq-more"; l.href = "/ukk/"; l.textContent = "Kaikki kysymykset ja vastaukset \u2192"; a.appendChild(l); w.appendChild(a);
         r.parentNode.insertBefore(w, r.nextSibling);
         };
         tick();
