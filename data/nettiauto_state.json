@@ -10,10 +10,14 @@
   "Toyota Rav4 hybrid": "2026-12-07",
   "Ford F-250 Super": "2026-12-07"
  },
- "tried": {},
+ "tried": {
+  "Porsche 911": "2026-12-23",
+  "Ford GT": "2026-12-23",
+  "Bentley Continental": "2026-12-23"
+ },
  "usd": {
   "2026-12": {
-   "pika": 0,
+   "pika": 0.0817,
    "taysi": 0.1262
   }
  }
