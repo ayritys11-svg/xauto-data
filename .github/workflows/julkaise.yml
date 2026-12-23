@@ -55,7 +55,22 @@ jobs:
         run: |
           SHA=$(git rev-parse HEAD)
           echo "Julkaistaan $SHA ($(git log -1 --format=%s))"
-          git push --force origin "$SHA:refs/heads/julkaisu"
+          # jsDelivr palauttaa 403, kun haaran koko ylittää 50 Mt. Julkaisuhaaraan vain selaimen tarvitsemat tiedostot
+          # (.github/workflows mukana, koska GITHUB_TOKEN ei saa poistaa työnkulkuja). Vanhempi = julkaistu commit, joten julkaisu...main toimii.
+          export GIT_INDEX_FILE="$RUNNER_TEMP/julkaisu.index"
+          git read-tree --empty
+          git ls-tree -r "$SHA" -- .github/workflows listings.js listings.css home-search.js home-search.css \
+            calc.js calc.css calc-data.js calc-co2.js calc-vero.js calc.html \
+            scripts/verotusarvo.mjs scripts/mods.mjs scripts/teksti.mjs \
+            config/settings.json config/epa-phev.json config/kokonaismassa.json img | git update-index --index-info
+          TREE=$(git write-tree)
+          BYTES=$(git ls-tree -r -l "$TREE" | awk '{s+=$4} END {print s}')
+          echo "Julkaisuhaaran koko: $BYTES tavua"
+          test "$BYTES" -lt 20000000
+          export GIT_AUTHOR_NAME=xauto-bot GIT_AUTHOR_EMAIL=xauto-bot@users.noreply.github.com
+          export GIT_COMMITTER_NAME=xauto-bot GIT_COMMITTER_EMAIL=xauto-bot@users.noreply.github.com
+          SLIM=$(git commit-tree "$TREE" -p "$SHA" -m "Julkaisu ${SHA:0:7}")
+          git push --force origin "$SLIM:refs/heads/julkaisu"
           echo "### Julkaistu: \`${SHA:0:7}\` $(git log -1 --format=%s)" >> "$GITHUB_STEP_SUMMARY"
       - name: Tyhjennä jsDelivr @julkaisu ja varmista
         run: bash scripts/cdn-purge.sh julkaisu | tee -a "$GITHUB_STEP_SUMMARY"
