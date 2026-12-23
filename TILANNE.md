@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 23.12.2026 klo 18.42 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **23.12.2026 klo 18.41** (ee54aa0).
+Päivitetty: 23.12.2026 klo 18.52 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **23.12.2026 klo 18.51** (836d1e7).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -34,6 +34,7 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 23.12.2026 klo 18.51 836d1e7 Ilmoitukset päivitetty 2026-12-23
 - 23.12.2026 klo 18.41 ee54aa0 Ilmoitukset päivitetty 2026-12-23
 - 23.12.2026 klo 18.40 1c8bc59 Merge pull request #109 from ayritys11-svg/claude/ei-ikapoistoa-s14-s18
 - 23.12.2026 klo 18.39 68f311a Kumoa ikäpiilotus, älä poista autoa iän perusteella; S-18 kortille; S-14 hälytys; UKK-lin…
@@ -48,7 +49,6 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - 22.12.2026 klo 18.34 eb5eb2a Kuvien rajaukset päivitetty 2026-12-22 [skip ci]
 - 22.12.2026 klo 18.02 bd95408 Ilmoitukset päivitetty 2026-12-22
 - 22.12.2026 klo 17.50 ca3fbec Merge pull request #106 from ayritys11-svg/sahkopostiseuranta
-- 22.12.2026 klo 17.49 f97b8e7 Sähköpostiseuranta: SAHKOPOSTIT.md, TILANNE.md-osio, pysyvät säännöt; korjaa Dependabotin…
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -72,16 +72,16 @@ Raportti päivitetty: 23.12.2026 klo 08.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 23.12.2026 klo 18.42 Hintavahti: käynnissä (7 s)
-- 23.12.2026 klo 18.42 Kuvien rajaus: pending (1 s)
-- 23.12.2026 klo 18.42 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 23.12.2026 klo 18.42 Tilannekuva: käynnissä (8 s)
-- 23.12.2026 klo 18.42 pages build and deployment: käynnissä (11 s)
-- 23.12.2026 klo 18.41 Ajon epäonnistumisen hälytys: ohitettu (2 s)
-- 23.12.2026 klo 18.41 pages build and deployment: peruttu (1 min 3 s)
-- 23.12.2026 klo 18.40 Kuvien rajaus: käynnissä (8 s)
-- 23.12.2026 klo 18.40 Ajon epäonnistumisen hälytys: ohitettu (10 s)
-- 23.12.2026 klo 18.40 Hintavahti: onnistui (30 s)
+- 23.12.2026 klo 18.51 Hintavahti: käynnissä (12 s)
+- 23.12.2026 klo 18.51 Ajon epäonnistumisen hälytys: ohitettu (2 s)
+- 23.12.2026 klo 18.51 Kuvien rajaus: pending (1 s)
+- 23.12.2026 klo 18.51 Tilannekuva: käynnissä (7 s)
+- 23.12.2026 klo 18.51 pages build and deployment: käynnissä (8 s)
+- 23.12.2026 klo 18.43 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 23.12.2026 klo 18.42 pages build and deployment: onnistui (1 min 10 s)
+- 23.12.2026 klo 18.42 Ajon epäonnistumisen hälytys: ohitettu (9 s)
+- 23.12.2026 klo 18.42 Hintavahti: onnistui (23 s)
+- 23.12.2026 klo 18.42 Kuvien rajaus: peruttu (9 min 37 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
