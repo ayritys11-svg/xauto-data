@@ -10,6 +10,7 @@ import { julkaisuSyy } from "./julkaisu.mjs";
 import { eiRekisteroitava } from "./rekisterointi.mjs";
 import { onMopo } from "./mopo.mjs";
 import { mittarilukema } from "./mittarilukema.mjs";
+import { OLETUS as KM_OLETUS, onVin, alusta, matala, lisaaLukema, kmRatkaisu, haeLukemat } from "./km-tarkistus.mjs";
 import { perusMalliKanta, kokoMalliKpl, osuuMalliin, kantaAvain, versioTunnus, samaMalliKpl } from "./traficom-malli.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -282,6 +283,12 @@ const MC_MONTH_MAX = S.marketcheckMaxPerMonth || 450;
 const mcUsagePath = path.join(ROOT, "data/mc_usage.json");
 let mcUsage = { month: today.toISOString().slice(0, 7), calls: 0 };
 try { const u = JSON.parse(fs.readFileSync(mcUsagePath, "utf8")); if (u.month === mcUsage.month) mcUsage = u; } catch (e) {}
+// Mittaritarkistus (Patrik 23.12.2026): osa MarketCheckin kuukausirajasta varataan VIN-historiahauille, joten hakujen katto on raja − käyttämätön varaus.
+const KMT = { ...KM_OLETUS, ...(S.kmTarkistus || {}) };
+const mcHakuKatto = () => MC_MONTH_MAX - (KMT.kaytossa ? Math.max(0, KMT.mcKutsujaKk - (mcUsage.km || 0)) : 0);
+const kmTilaPath = path.join(ROOT, "data/km_tarkistus.json");
+let KM_TILA = { v: {} };
+try { KM_TILA = { v: {}, ...JSON.parse(fs.readFileSync(kmTilaPath, "utf8")) }; } catch (e) {}
 // MarketCheckin polttoaine auto.devin muotoon (hybridin "Electric / Premium Unleaded" ei saa näyttää täyssähköltä)
 function mcFuel(b) {
   const pt = String(b.powertrain_type || "").toUpperCase(), f = String(b.fuel_type || "");
@@ -295,7 +302,7 @@ function mcFuel(b) {
 }
 async function searchMCZip(q, ZIP) {
   if (!MCKEY) return { rows: [], ok: false };
-  if (mcUsage.calls >= MC_MONTH_MAX) { console.error("MarketCheck: kuukauden raja", MC_MONTH_MAX, "täynnä"); return { rows: [], ok: false }; }
+  if (mcUsage.calls >= mcHakuKatto()) { console.error("MarketCheck: kuukauden raja", mcHakuKatto(), "täynnä"); return { rows: [], ok: false }; }
   const all = []; let ok = true;
   for (let pg = 0; pg < Math.min(q.pages || 1, S.marketcheckSivuja || 2); pg++) {
   const p = new URLSearchParams({ api_key: MCKEY, make: q.make, model: q.model, zip: ZIP, radius: String(S.marketcheckRadius || 100), car_type: "used", rows: "50", start: String(pg * 50) });
@@ -506,12 +513,9 @@ function evCons(mk, v, year) {
   return { city: span(2), hwy: span(3), comb: span(4), range: span(5) };
 }
 
-function calc(L, fx) {
-  const v = poistaEmojitKaikki(L.vehicle || {}), rl = L.retailListing || {}; // emojit pois kaikista teksteistä (Patrik 15.12.2026)
-  const vin = v.vin || L.vin;
-  const priceUsd = +rl.price || 0;
-  // Mittarilukema: puuttuva (null/undefined/tyhjä) pysyy nullina, vahvistettu 0 pysyy nollana (Patrik 14.12.2026). eBayn vanhat välimuistirivit (0 = puuttuva, ei milesOk-lippua) tulkitaan tuntemattomiksi.
-  // Kaikki kentät (miles, mileage, odometer, VehicleMileage) -> mailit; sen jälkeen otsikko ja myyjän kuvaus (takuutekstit suodatetaan pois, tekstistä ei koskaan 0).
+// Ilmoituksen oma mittarilukema mailieina (null = puuttuu) ja siivottu kuvaus
+function rawMiles(L, vin) {
+  const v = L.vehicle || {}, rl = L.retailListing || {};
   let miles = null;
   for (const x of [rl.miles, rl.mileage, rl.odometer, rl.vehicleMileage, rl.VehicleMileage, v.mileage, v.odometer, v.miles, v.VehicleMileage, L.miles, L.mileage, L.odometer]) { const m = milesFromValue(x); if (m !== null) { miles = m; break; } }
   if (miles === 0 && ((L.src === "ebay" && !rl.milesOk))) miles = null;
@@ -519,7 +523,20 @@ function calc(L, fx) {
   // Myyjän kuvaus (siivottu, emojiton, enintään 1 500 merkkiä): oma kenttä, MarketCheckin tallennetut kommentit tai Facebookin teksti
   const kuvaus = siivoaKuvaus(L.kuvaus || (EX0[vin] && EX0[vin].s) || rl.description || rl.comments || L.description || (L.fbx && L.fbx.d) || "");
   if (miles === null) { const m = lueMailit(L.otsikko) ?? lueMailit(kuvaus); if (m !== null) { miles = m; kmTeksti = true; } }
+  return { miles, kmTeksti, kuvaus };
+}
+function calc(L, fx) {
+  const v = poistaEmojitKaikki(L.vehicle || {}), rl = L.retailListing || {}; // emojit pois kaikista teksteistä (Patrik 15.12.2026)
+  const vin = v.vin || L.vin;
+  const priceUsd = +rl.price || 0;
+  // Mittarilukema: puuttuva (null/undefined/tyhjä) pysyy nullina, vahvistettu 0 pysyy nollana (Patrik 14.12.2026). eBayn vanhat välimuistirivit (0 = puuttuva, ei milesOk-lippua) tulkitaan tuntemattomiksi.
+  // Kaikki kentät (miles, mileage, odometer, VehicleMileage) -> mailit; sen jälkeen otsikko ja myyjän kuvaus (takuutekstit suodatetaan pois, tekstistä ei koskaan 0).
+  let { miles, kmTeksti, kuvaus } = rawMiles(L, vin);
   const year = +v.year;
+  // Mittaritarkistus: suurempi ulkoinen lukema korvaa ilmoitetun; vahvistamaton lukema lasketaan kuten puuttuva (ei arvausta).
+  const kmt = kmRatkaisu({ miles, src: L.src, year, priceUsd, lukemat: (KM_TILA.v[vin] || {}).h, today, cfg: KMT });
+  if (kmt && kmt.t === "p") { miles = kmt.um; kmTeksti = false; }
+  if (kmt && kmt.t === "v") { miles = null; kmTeksti = false; }
   if (S.osavaltiot && S.osavaltiot.length && ![...S.osavaltiot, ...(S.marketcheckOsavaltiot || []), ...(L.src === "ebay" ? (S.ebay && S.ebay.osavaltiot) || [] : [])].includes(String(rl.state || "").toUpperCase())) return null;
   if (!vin || !priceUsd || !year || year < (L.src === "fb" ? S.fbMinVuosi || S.minVuosi : S.minVuosi)) { DBG && console.error("perustiedot puuttuu", vin); return null; }
   const mk = up(v.make), F = fuelOf(v), cc = ccOf(v), models = veroModels(v.model);
@@ -698,7 +715,7 @@ function calc(L, fx) {
   if (best._a && !noCompare && (!method || /^vero/.test(method.method || "")) && !F.ev) {
     try {
       const ka = kmKorjaus({ estAt: (k) => { const e = M.estimate({ ...best._a, km: k }); return e && !e.error && e.V ? e.V : null; }, km, age: best.age != null ? best.age : Math.max(0, (today - new Date(reg + "T00:00:00Z")) / (365.25 * 864e5)), cfg: S.kilometrikorjaus });
-      if (ka) { kmAdj = kmPuuttuu ? { ...ka, puuttuu: true } : ka; if (ka.cut) best = Object.assign({}, best, { V: best.V * ka.factor, VLow: best.VLow * ka.factor, VHigh: best.VHigh * ka.factor, level: (best.level || "") + ", kilometrikorjaus " + String(ka.effPct).replace(".", ",") + " %" }); }
+      if (ka) { kmAdj = kmPuuttuu ? { ...ka, puuttuu: true, ...(kmt && kmt.t === "v" ? { vahvistamaton: true } : {}) } : ka; if (ka.cut) best = Object.assign({}, best, { V: best.V * ka.factor, VLow: best.VLow * ka.factor, VHigh: best.VHigh * ka.factor, level: (best.level || "") + ", kilometrikorjaus " + String(ka.effPct).replace(".", ",") + " %" }); }
     } catch (e) { kmAdj = null; }
   }
   const V = best.V, VLo = best.VLow, VHi = best.VHigh;
@@ -750,7 +767,7 @@ function calc(L, fx) {
   return {
     id: vin, vin, year, make: v.make, model: v.model, trim: v.trim || "",
     title: [year, v.make, v.model, v.trim].filter(Boolean).join(" "),
-    ...(kuvaus ? { _kuv: kuvaus } : {}), ...(L.varusteet ? { _var: L.varusteet } : {}), ...(kmTeksti ? { kmTeksti: true } : {}),
+    ...(kuvaus ? { _kuv: kuvaus } : {}), ...(L.varusteet ? { _var: L.varusteet } : {}), ...(kmTeksti ? { kmTeksti: true } : {}), ...(kmt && kmt.t !== "u" ? { _kmt: kmt } : {}),
     miles, km: kmPuuttuu ? null : km, ...(miles === 0 ? { kmVahvistettu: true } : {}), ...(kmPuuttuu ? { kmPuuttuu: true, kmOletus: km } : {}), engine: v.engine || "", fuel: F.fi, drivetrain: v.drivetrain || "", transmission: v.transmission || "",
     img: rl.primaryImage || "", photos: rl.photoCount || 0, ...(rl.photoList && rl.photoList.length ? { photoList: rl.photoList.slice(0, 40) } : {}), ...(L.src ? { src: L.src } : {}), ...(L.mcId ? { mcId: L.mcId } : {}), ...(L.ebayId ? { ebayId: L.ebayId, es: L.es, ebayUrl: L.ebayUrl || "", priceAt: L.priceAt || "" } : {}),
     color: v.exteriorColor || v.color || "", interior: v.interiorColor || "", cpo: !!(rl.cpo || rl.certified), oneOwner: !!((L.history && L.history.oneOwner) || (L.mx && L.mx.c1)), ...(L.mx ? { mx: L.mx } : {}),
@@ -906,7 +923,7 @@ if (!MOCK && !DISCOVER && !EBAY_SAMPLE) {
       have.add(c.vin); kept++;
       const X1 = readX(c.vin);
       raw.push({ ...(X1.d ? { kuvaus: X1.d } : {}), ...(X1.t || X1.v ? { varusteet: { t: X1.t || [], v: X1.v || [] } } : {}), ...(c.kmTeksti ? { kmTeksti: true } : {}), vin: c.vin, createdAt: c.listedAt, seen: c.seen, mz: c.mz, vehicle: { vin: c.vin, year: c.year, make: c.make, model: c.model, trim: c.trim, engine: c.engine, fuel: c.fuel === "Sähkö" ? "Electric" : c.fuel === "Hybridi" ? "Hybrid" : c.fuel === "Lataushybridi" ? "Plug-In Hybrid" : c.fuel === "Diesel" ? "Diesel" : "Gasoline", drivetrain: c.drivetrain, transmission: c.transmission, exteriorColor: c.color, interiorColor: c.interior },
-        retailListing: { price: c.priceUsd, miles: c.kmPuuttuu ? null : c.miles, ...(c.kmVahvistettu ? { milesOk: true } : {}), state: c.state, city: c.city, primaryImage: c.img, photoCount: c.photos, photoList: c.photoList || readX(c.vin).p } , src: c.src, mcId: c.mcId, ...(c.ebayId ? { ebayId: c.ebayId, es: c.es, origin_country: c.origin_country, ebayUrl: c.ebayUrl, priceAt: c.priceAt } : {}), ...(c.ver ? { mx: { ver: c.ver } } : {}) });
+        retailListing: { price: c.priceUsd, miles: c.kmt ? c.kmt.m : c.kmPuuttuu ? null : c.miles, ...(c.kmVahvistettu || (c.kmt && c.kmt.m === 0) ? { milesOk: true } : {}), state: c.state, city: c.city, primaryImage: c.img, photoCount: c.photos, photoList: c.photoList || readX(c.vin).p } , src: c.src, mcId: c.mcId, ...(c.ebayId ? { ebayId: c.ebayId, es: c.es, origin_country: c.origin_country, ebayUrl: c.ebayUrl, priceAt: c.priceAt } : {}), ...(c.ver ? { mx: { ver: c.ver } } : {}) });
     }
     console.log(`Edellisestä ajosta säilytetty ${kept}, poistettu myytynä ${gone}, vanhentunut ${dropped}`);
   } catch (e) { console.error("Edelliset autot", e.message); }
@@ -953,6 +970,37 @@ const WMI_MAKE = { SBM: "McLaren", ZFF: "Ferrari", ZSG: "Ferrari", ZHW: "Lamborg
   }
   if (n) console.log("Puuttuva merkki täydennetty VIN-koodista:", n);
 }
+// Mittaritarkistus: kerää saman VIN:n lukemat kaikista lähteistä ennen tuplien karsintaa, sitten MarketCheckin historia ja verkkohaku.
+if (KMT.kaytossa && !DISCOVER) try {
+  const day = today.toISOString().slice(0, 10), ryhma = new Map();
+  for (const L of raw) {
+    const v = L.vehicle || {}, vin = v.vin || L.vin;
+    if (!onVin(vin)) continue;
+    const { miles } = rawMiles(L, vin);
+    if (!ryhma.has(vin)) ryhma.set(vin, []);
+    ryhma.get(vin).push({ vin, src: L.src, year: +v.year, priceUsd: +(L.retailListing || {}).price || 0, miles, sailytetty: !!L.seen && L.src !== "fb" });
+  }
+  const ehd = [];
+  for (const [vin, l] of ryhma) {
+    const c = l.find((x) => matala(x.miles, KMT)); // näytettävä rivi = ensimmäinen; riittää että jonkin lähteen lukema on matala
+    if (!c) continue;
+    const e = KM_TILA.v[vin] || (KM_TILA.v[vin] = {});
+    e.n = day;
+    for (const x of l) if (!x.sailytetty && x.miles !== null) lisaaLukema(e, { m: x.miles, l: alusta(x.src), u: "", pv: day });
+    ehd.push(c);
+  }
+  // Epäilyttävimmät ensin: vanhat ja halvat, joita ei ole vielä tarkistettu
+  const epaily = (c) => (kmRatkaisu({ ...c, lukemat: (KM_TILA.v[c.vin] || {}).h, today, cfg: KMT }) || {}).t === "v" ? 0 : 1;
+  ehd.sort((a, b) => epaily(a) - epaily(b) || a.year - b.year || a.priceUsd - b.priceUsd);
+  if (!MOCK && !EBAY_SAMPLE && !RECOMPUTE) {
+    const n = await haeLukemat({ ehdokkaat: ehd, tila: KM_TILA, today, cfg: KMT, mcKey: MCKEY, braveKey: process.env.BRAVE_API_KEY || "",
+      mcSaa: () => { if (mcUsage.calls >= MC_MONTH_MAX || (mcUsage.km || 0) >= KMT.mcKutsujaKk) return false; mcUsage.calls++; mcUsage.km = (mcUsage.km || 0) + 1; return true; } });
+    fs.writeFileSync(mcUsagePath, JSON.stringify(mcUsage));
+    console.log(`Mittaritarkistus: ${ehd.length} autoa alle ${KMT.rajaKm} km, MarketCheck-historia ${n.mc}, verkkohaku ${n.web}${process.env.BRAVE_API_KEY ? "" : " (BRAVE_API_KEY puuttuu)"}, virheet ${n.virhe}`);
+  }
+  for (const [vin, e] of Object.entries(KM_TILA.v)) if (e.n && Date.now() - Date.parse(e.n) > 400 * 864e5) delete KM_TILA.v[vin];
+  if (!MOCK && !EBAY_SAMPLE) fs.writeFileSync(kmTilaPath, JSON.stringify(KM_TILA));
+} catch (e) { console.error("Mittaritarkistus:", e.message); }
 let skipped = 0, common = 0;
 // VIN-dekoodaus ennen laskentaa: valmistajan ilmoittama teho on tarkempi kuin rekisteristä arvattu
 const VC = (!MOCK && !DISCOVER) ? await decodeVins(ROOT, raw.map((L) => (L.vehicle && L.vehicle.vin) || L.vin).filter((v) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(String(v || "")))) : {};
@@ -1199,7 +1247,7 @@ if (!MOCK && !DISCOVER && !RECOMPUTE && MCKEY) {
   const todo = [...cars.filter((c) => c.mcId && !EX[c.vin]).sort(bySave), ...cars.filter((c) => c.mcId && EX[c.vin] && EX[c.vin].s === undefined).sort(bySave)].slice(0, per);
   let got = 0;
   for (const c of todo) {
-    if (mcUsage.calls >= MC_MONTH_MAX) break;
+    if (mcUsage.calls >= mcHakuKatto()) break;
     await new Promise((r) => setTimeout(r, 400));
     mcUsage.calls++;
     try {
@@ -1227,6 +1275,8 @@ if (!DISCOVER) {
   for (const c of cars) {
     // ilmoitussivun raskaat tiedot omaan tiedostoon; listaan jää vain kortteihin ja suodattimiin tarvittava
     const x = { a: c.autovero, r: c.rows, w: c.warnings || [], q: c.equip || [] };
+    // Mittaritarkistus: lähde-URL ilmoituksen metatietoihin (data/x), listaan vain tila, ilmoitettu lukema ja lähde
+    if (c._kmt) { x.kmt = c._kmt; c.kmt = { t: c._kmt.t, m: c._kmt.m, ...(c._kmt.l ? { l: c._kmt.l } : {}) }; delete c._kmt; }
     if (c.tietolahde) { x.tl = c.tietolahde; if (c.tietolahde.oletuksella) c.od = c.tietolahde.oletuksella; if (c.tietolahde.uusiMalli) c.um = 1; delete c.tietolahde; } // listaan vain od (oletuksella) ja um (uusi malli)
     // Myyjän kuvaus sekä turvallisuus- ja lisävarustelista suomeksi (Patrik 15.12.2026). Lähteet: vPIC (vakiovarusteet), eBay Item Specifics, MarketCheck extra,
     // Facebookin varustelista, ilmoitusteksti ja otsikko. Kaikki emojittomia.

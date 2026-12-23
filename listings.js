@@ -703,7 +703,12 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function kplTxt(n, c) { return n != null ? fmt(n) + " kpl" : c.perusMalli === null ? "Ei tiedossa" : ""; }
   function fleetTxt(c) { return kplTxt(sameN(c), c); }
   /* Mittarilukema (Patrik 14.12.2026): tuntematon (null / tyhjä / puuttuu) = "–"; vahvistettu 0 (kmVahvistettu) = "0 km"; vanha tallennettu 0 ilman lippua käytetyssä autossa = "–" */
-  function kmTxt(c) { return c.km == null || c.km === "" || c.kmPuuttuu || (!(+c.km > 0) && !c.kmVahvistettu && +c.year < new Date().getFullYear()) ? "–" : fmt(c.km) + " km"; }
+  function kmTxt(c) { return c.kmt && c.kmt.t === "v" ? "Vahvistamaton" : c.km == null || c.km === "" || c.kmPuuttuu || (!(+c.km > 0) && !c.kmVahvistettu && +c.year < new Date().getFullYear()) ? "–" : fmt(c.km) + " km"; }
+  /* Mittaritarkistus (Patrik 23.12.2026): lähde näkyviin avatussa ilmoituksessa */
+  function kmNote(c) {
+    var k = c.kmt; if (!k) return c.kmTeksti && kmTxt(c) !== "–" ? " (poimittu myyjän ilmoituksesta)" : "";
+    return k.t === "p" ? " (lähde: " + k.l + ", suurempi kuin ilmoituksessa)" : k.t === "ok" ? " (vahvistettu: " + k.l + ")" : " – matalaa lukemaa ei voitu vahvistaa toisesta lähteestä, tarkista ennen ostoa";
+  }
   // Haku: kirjoitettu teksti osuu, jos se löytyy nimestä (kirjainkoolla ei väliä)
   // "|" erottaa vaihtoehdot (esim. etusivun korityypit: Sedan|Coupé)
   /* Etusivun hakulomake käyttää samoja suodattimia ja samaa logiikkaa kuin Autot-sivu */
@@ -1014,6 +1019,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Kilometrikorjaus (Patrik 13.12.2026, scripts/verotusarvo.mjs kmKorjaus): mittarilukema vs. tyypillinen ajo (18 000 km/v x ikä) */
   function kmAdjTxt(K) {
     var f = function (n) { return fmt(n) + " km"; };
+    if (K.vahvistamaton) return "Ilmoituksen matalaa mittarilukemaa ei voitu vahvistaa: laskennassa on käytetty saman ikäisen auton tyypillistä ajoa noin " + f(K.km) + ". Tarkista todellinen mittarilukema ennen ostoa.";
     if (K.puuttuu) return "Mittarilukema puuttuu ilmoituksesta: laskennassa on käytetty saman ikäisen auton tyypillistä ajoa noin " + f(K.km) + " (ei 0 km). Tarkista todellinen mittarilukema myyjältä.";
     return "Mittarilukema " + f(K.km) + ", saman ikäisen auton tyypillinen ajo noin " + f(K.typ) + ". Verohallinnon päätösten ikä- ja km-malli on mukana arvossa; vaikutus tyypilliseen ajoon verrattuna " + (K.effPct >= 0 ? "+" : "−") + String(Math.abs(K.effPct)).replace(".", ",") + " %." + (K.cut ? " Korjausta leikattu ääripäissä (" + esc(K.why) + "): arvo " + (K.factor < 1 ? "laski" : "nousi") + " " + String(Math.abs(Math.round((K.factor - 1) * 1000) / 10)).replace(".", ",") + " %." : "");
   }
@@ -1256,7 +1262,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function seoOn(c) {
     try {
       var url = carUrl(c), name = cardName(c), mid = Math.round((c.total.lo + c.total.hi) / 200) * 100;
-      var desc = name + (kmTxt(c) !== "–" ? ", " + kmTxt(c) : "") + (c.fuel ? ", " + c.fuel : "") + ". Hinta Suomessa rekisteröitynä noin " + eur(mid) + ", kaikki kulut mukana.";
+      var desc = name + (kmTxt(c) !== "–" && kmTxt(c) !== "Vahvistamaton" ? ", " + kmTxt(c) : "") + (c.fuel ? ", " + c.fuel : "") + ". Hinta Suomessa rekisteröitynä noin " + eur(mid) + ", kaikki kulut mukana.";
       if (!SEO0) SEO0 = { t: document.title, m: ["meta[property='og:title']", "meta[property='og:description']", "meta[property='og:image']", "meta[property='og:url']", "meta[name='description']"].map(function (q) { var el = document.querySelector(q); return { el: el, v: el ? el.getAttribute("content") : "" }; }) };
       document.title = name + " | " + eur(mid) + " Suomeen tuotuna";
       var set = function (q, v) { var el = document.querySelector(q); if (el && v) el.setAttribute("content", v); };
@@ -1410,7 +1416,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
         '<div class="ln sum"><div class="t">' + (exact(c) ? "Autovero" : "Autoveroarvio") + '</div><div class="d">' + (A.same ? "a- ja b-tavan keskiarvo, " : "") + "vaihteluväli " + rng(R.tax[0], R.tax[1]) + '</div><div class="v">' + eur(A.avg) + "</div></div>";
     }
     var SP = (c.spec || []).map(function (x) { return EVC ? (x[0] === "Moottori" ? ["Moottori", "Sähkö"] : x) : x; }), has = function (k) { return SP.some(function (x) { return x[0] === k; }); };
-    var facts = [["Vuosimalli", c.year], ["Varustelu", c.trim], ["Ajettu", kmTxt(c) + (c.kmTeksti && kmTxt(c) !== "–" ? " (poimittu myyjän ilmoituksesta)" : "")], ["Väri", c.color], ["Sisustus", c.interior], ["Valmistajan sertifioima käytetty (CPO)", c.cpo ? "Kyllä" : ""]]
+    var facts = [["Vuosimalli", c.year], ["Varustelu", c.trim], ["Ajettu", kmTxt(c) + kmNote(c)], ["Väri", c.color], ["Sisustus", c.interior], ["Valmistajan sertifioima käytetty (CPO)", c.cpo ? "Kyllä" : ""]]
       .concat(has("Moottori") ? [] : [["Moottori", EVC ? "Sähkö" : c.engine]])
       .concat(has("Polttoaine") ? [] : [["Käyttövoima", c.fuel]])
       .concat(has("Vaihteisto") ? [] : [["Vaihteisto", gear(c.transmission)]])

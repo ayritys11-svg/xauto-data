@@ -688,6 +688,39 @@ if (process.argv.includes("--price-table")) console.table(price.map((x) => ({ au
 const got = JSON.stringify(out, null, 0).replace(/},/g, "},\n"), file = path.join(ROOT, "tests/engine-golden.json");
 if (process.argv.includes("--update") || !fs.existsSync(file)) { fs.writeFileSync(file, got); console.log("Tallennettu", file, out.length, "tulosta"); }
 if (process.argv.includes("--update") || process.argv.includes("--update-price") || !fs.existsSync(fileP)) { fs.writeFileSync(fileP, gotP); console.log("Tallennettu", fileP, price.length, "autoa"); }
+// Matalan mittarilukeman ristiintarkistus (Patrik 23.12.2026, scripts/km-tarkistus.mjs)
+{ const K = await import("./km-tarkistus.mjs");
+  const fail = (m, x) => { console.error("VIRHE (mittaritarkistus):", m, JSON.stringify(x)); process.exit(1); };
+  const today = new Date("2026-12-23T00:00:00Z"), vin = "1FTFW1ET5DFC10312", old = { src: "ebay", year: 2011, priceUsd: 4000, miles: 0, today };
+  const R = (x, l) => (K.kmRatkaisu({ ...old, ...x, lukemat: l }) || {}).t;
+  if (R({}, []) !== "v") fail("vanha halpa auto ilman lähdettä = vahvistamaton", R({}, []));
+  if (R({ year: 2026 }, []) !== "u" || R({ priceUsd: 60000 }, []) !== "u") fail("uusi tai kallis auto päästetään läpi", 0);
+  if (R({ miles: 2000 }, []) !== undefined || R({ miles: null }, []) !== undefined) fail("yli rajan tai puuttuva ei kuulu tarkistukseen", 0);
+  const p = K.kmRatkaisu({ ...old, lukemat: [{ m: 98000, l: "MarketCheck", u: "https://d.example/1", pv: "2025-01-01" }] });
+  if (p.t !== "p" || p.um !== 98000 || p.m !== 0 || p.l !== "MarketCheck" || p.url !== "https://d.example/1") fail("suurempi ulkoinen lukema voittaa", p);
+  if (R({ miles: 500 }, [{ m: 500, l: "MarketCheck", pv: "2026-12-01" }]) !== "ok") fail("toinen tuore lähde vahvistaa", 0);
+  if (R({ miles: 500 }, [{ m: 500, l: "eBay", pv: "2026-12-01" }]) !== "v") fail("oma alusta ei vahvista", 0);
+  if (R({ miles: 12 }, [{ m: 12, l: "MarketCheck", pv: "2012-01-01" }]) !== "v") fail("vanha 'uutena'-lukema ei vahvista", 0);
+  if (R({}, [{ m: 0, l: "MarketCheck", pv: "2026-12-01" }]) !== "v") fail("ulkoinen 0 ei todista", 0);
+  const web = (results) => K.webLukemat({ web: { results } }, vin, "ebay");
+  const hit = web([{ url: "https://www.arkisto.example/x", title: "2011 Ford F-150 " + vin, description: "Sold. <strong>Odometer</strong>: 123,456 miles" }]);
+  if (hit.length !== 1 || hit[0].m !== 123456 || hit[0].l !== "arkisto.example") fail("verkkotulos", hit);
+  if (web([{ url: "https://www.ebay.com/itm/1", title: vin, description: "90,000 miles" }]).length) fail("oma ilmoitus ei ole lähde", 0);
+  if (web([{ url: "https://a.example", title: "2011 Ford", description: "90,000 miles" }]).length) fail("ilman VIN:iä ei hyväksytä", 0);
+  if (web([{ url: "https://a.example", title: vin, description: "90,000 miles. Also 1FTFW1ET5DFC99999" }]).length) fail("listaussivu hylätään", 0);
+  const tila = { v: {} }, urls = []; let saa = 0;
+  const fetchFn = async (u) => { urls.push(u); return { ok: true, status: 200, json: async () => u.includes("marketcheck") ? [] : { web: { results: [{ url: "https://a.example/1", title: vin, description: "Mileage: 88,000" }] } } }; };
+  const n = await K.haeLukemat({ ehdokkaat: [{ ...old, vin }, { ...old, vin: "123456" }], tila, today, mcKey: "K", braveKey: "B", mcSaa: () => ++saa < 9, fetchFn, odota: async () => {} });
+  if (n.mc !== 1 || n.web !== 1 || tila.v[vin].h[0].m !== 88000 || urls.length !== 2) fail("haku", { n, tila });
+  await K.haeLukemat({ ehdokkaat: [{ ...old, vin }], tila, today, mcKey: "K", braveKey: "B", mcSaa: () => true, fetchFn, odota: async () => {} });
+  if (urls.length !== 2) fail("sama VIN ei haeta uudelleen", urls);
+  const none = await K.haeLukemat({ ehdokkaat: [{ ...old, vin }], tila: { v: {} }, today, fetchFn, odota: async () => {} });
+  if (none.mc || none.web || urls.length !== 2) fail("ilman avaimia ei kutsuja", none);
+  if (urls.some((u) => /duckduckgo/.test(u))) fail("DuckDuckGo kielletty (robots.txt)", urls);
+  const F = fs.readFileSync(new URL("./fetch-listings.mjs", import.meta.url), "utf8");
+  if (!/kmRatkaisu\(\{ miles, src: L\.src/.test(F) || !/x\.kmt = c\._kmt/.test(F) || !/km_tarkistus\.json/.test(fs.readFileSync(new URL("../.github/workflows/listings.yml", import.meta.url), "utf8"))) fail("johdotus", 0);
+  console.log("OK: matalan mittarilukeman ristiintarkistus (lähteet, verkkohaku, vahvistamaton, kiintiöt)");
+}
 if (process.argv.some((a) => /^--update/.test(a))) process.exit(0);
 let bad = 0;
 for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], [gotP, fs.readFileSync(fileP, "utf8"), "hintaerittely"]]) {
