@@ -311,7 +311,7 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
       const B1 = blk(LJ2), B2 = blk(CJ2);
       if (!B1 || B1 !== B2) fail("FAQPage-lohko puuttuu tai listings.js ja calc.js eroavat", 0);
       const UK = "Jäikö jokin mietityttämään kaupasta, tullista tai rekisteröinnistä?", UL = "Lue Usein kysytyt kysymykset (UKK) \\u2192";
-      for (const [n, t] of [["listings.js", LJ2], ["calc.js", CJ2]]) if (!t.includes(UK) || !t.includes(UL) || !t.includes('href="/usein-kysyttya/"')) fail(n + ": UKK-linkki puuttuu", 0);
+      for (const [n, t] of [["listings.js", LJ2], ["calc.js", CJ2]]) if (!t.includes(UK) || !t.includes(UL) || !t.includes('href="/ukk/"')) fail(n + ": UKK-linkki puuttuu", 0);
       if (!/UKK_HTML \+ "<\/section>"/.test(LJ2) || !/reportHtml\(RP\)\+UKK_HTML/.test(CJ2)) fail("UKK-linkin paikka (vastuunjako-laatikko / laskurin tulos)", 0);
       if (!/u\.get\("merkki"\)/.test(LJ2) || !/u\.get\("malli"\)/.test(LJ2) || !/canonQ\(\); route\(\)/.test(LJ2)) fail("listings.js: ?merkki= / ?malli= -esisuodatus", 0);
       // Aja lohko selaimen kaltaisessa ympäristössä: validi JSON-LD, 4 kysymystä, ei emojeja, ei kaksoislisäystä
@@ -749,8 +749,9 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   const { piilotusSyy } = await import("./piilota.mjs");
   const now = "2026-12-23T03:00:00Z", ok = { img: "x", priceUsd: 10000, fx: 1.25, autovero: { VLo: 15000 }, total: { mid: 20000 }, listedAt: "2026-12-01", seen: "2026-12-21" };
   const T = [[ok, null], [{ ...ok, img: "" }, "ei pääkuvaa"], [{ ...ok, autovero: { VLo: 20001 } }, "karanteeni: verotusarvo"], [{ ...ok, autovero: { VLo: 20000 } }, null],
-    [{ ...ok, total: { mid: 32100 } }, "karanteeni: loppuhinta"], [{ ...ok, seen: "2026-12-20" }, "vanhentunut"], [{ ...ok, seen: "2026-12-20", listedAt: "2026-12-10" }, null]];
+    [{ ...ok, total: { mid: 32100 } }, "karanteeni: loppuhinta"], [{ ...ok, seen: "2026-01-01", listedAt: "2025-01-01" }, null]];
   for (const [c, want] of T) { const got = piilotusSyy(c, S, now); if (got !== want) { console.error("VIRHE (piilotus):", JSON.stringify(c), "→", got, "odotettu", want); process.exit(1); } }
+  { const F = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8"); if (/maxIkaPaivaa/.test(F) || !/!partMC\.has/.test(F) || !/!partAD\.has/.test(F)) { console.error("VIRHE (säilytys): ikä ei saa poistaa autoa, katkennut haku ei todista myyntiä"); process.exit(1); } }
   if (piilotusSyy({ ...ok, img: "", seen: "2026-12-01" }, { ...S, piilotus: { kaytossa: false } }, now) !== null) { console.error("VIRHE (piilotus): kytkin"); process.exit(1); }
 }
 { // Hintavahti (S-08, 15.12.2026): osumasääntö, kerran / auto, karanteeni, lomake ja Worker
@@ -921,6 +922,7 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (!/\.xac\{min-height:1100px\}/.test(CC3) || !/max-width:820px\)\{\.xac\{min-height:1700px\}/.test(CC3)) { console.error("VIRHE (CLS): laskurin säiliön min-height puuttuu calc.css:stä"); bad++; }
   if (/\$\("load"\)\.hidden\s*=\s*true/.test(CJ3)) { console.error("VIRHE (CLS): calc.js ei saa piilottaa #load-riviä (aiheutti 57 px hypyn)"); bad++; }
   if (!/var RAHO_ESIM = ([1-9]\d*(\.5)?)/.test(L3) || /rahoPmt\(mid, 0, 84\)/.test(L3) || !/Edustava esimerkki/.test(L3) || !/raho-tot/.test(L3)) { console.error("VIRHE (S-02): rahoituksen esimerkkikorko ei ole nollasta poikkeava tai edustava esimerkki puuttuu"); bad++; }
+  if (!/sp \+ "<\/dl>" \+ ikaRivi\(c\)/.test(L3)) { console.error("VIRHE (S-18): kortilta puuttuu ilmoituksen ikärivi"); bad++; }
   if (!/Ilmoitus nähty lähteessä viimeksi/.test(L3) || /c\.priceAt \? new Date\(c\.priceAt\) : \(DATA/.test(L3)) { console.error("VIRHE (S-18): 'Hinta tarkistettu' ei saa käyttää yöajon aikaa muilla kuin eBay-lähteellä"); bad++; }
   const im3 = L3.match(/i < 4\) \{ im\.setAttribute\("loading", "eager"\)/g) || [];
   if (im3.length < 2 || !/s-l1600\\\.\(jpg\|jpeg\|png\|webp\)\/i, "\/s-l500/.test(L3)) { console.error("VIRHE (S-15): korttikuvat: 4 ensimmäistä eager, loput lazy ja s-l500 puuttuu (Autot-sivu ja etusivu)"); bad++; }

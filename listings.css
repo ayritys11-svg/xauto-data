@@ -1513,3 +1513,6 @@ html body .xl.xl.xl .bar label.tg input{flex:none}
 .xl:not([data-mode="featured"]):not(.xl-hb){min-height:max(1100px,120vh)}
 /* S-02 (Patrik 17.12.2026): kortin kuukausierän alla esimerkkikorko (edustava esimerkki). */
 .xl .car .alk .alx{display:block;font-size:12px;font-weight:400;color:var(--muted);line-height:1.25;white-space:normal}
+
+/* S-18: ilmoituksen tuoreus kortilla */
+.xl .car .ikar{margin:6px 0 0;font-size:13px;line-height:1.35;color:var(--muted)}

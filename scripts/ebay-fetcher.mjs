@@ -19,7 +19,7 @@
 //
 // Poistuneet ilmoitukset: palautettu done sisältää ne kategoria|merkki-osat ("es"), jotka haettiin tässä ajossa loppuun asti
 // virheettä ja ilman 10 000 tuloksen katkaisua. fetch-listings.mjs poistaa edellisen ajon eBay-auton heti, jos sen osa on donessa
-// eikä ilmoitusta enää löytynyt (eikä se ole pending-joukossa: myynnissä, mutta tietokutsujen kiintiö loppui). Muut säilyvät enintään maxIkaPaivaa päivää kuten muidenkin lähteiden autot.
+// eikä ilmoitusta enää löytynyt (eikä se ole pending-joukossa: myynnissä, mutta tietokutsujen kiintiö loppui). Muut säilyvät (ikä ei poista, Patrik 23.12.2026).
 //
 // Testaus ilman avaimia: fetchEbay({ mock: true }) käyttää tests/fixtures/ebay-mock.json-aineistoa samalla koodilla.
 // Komentorivi: node scripts/ebay-fetcher.mjs --mock   (tai --sample 20 oikeaa API:a vasten, ei kirjoita data/-kansioon)
