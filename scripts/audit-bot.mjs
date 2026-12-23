@@ -312,11 +312,11 @@ export function osaB(cfg, f, ctx, L) {
   f.add("B", "B-tuoreus", ika > R.listingsMaxIkaH ? "kriittinen" : "ok", `Autolista päivitetty ${Math.round(ika)} h sitten${ika > R.listingsMaxIkaH ? " (yöajo ei ole onnistunut)" : ""}`);
   const nolla = cars.filter((c) => !(c.priceUsd > 0) || !(c.total?.mid > 0));
   if (nolla.length) f.add("B", "B-nolla", "kriittinen", `${nolla.length} autolla nolla- tai puuttuva hinta`, ex(nolla, nimi));
-  const kerroin = cars.filter((c) => c.priceUsd > 0 && c.total?.mid > 0 && c.fx).map((c) => ({ c, k: c.total.mid / (c.priceUsd * c.fx) }));
+  const kerroin = cars.filter((c) => c.priceUsd > 0 && c.total?.mid > 0 && c.fx).map((c) => ({ c, k: c.total.mid / (c.priceUsd / c.fx) }));
   const outK = kerroin.filter((x) => x.k > R.hintaKerroinMax || x.k < R.hintaKerroinMin).sort((a, b) => b.k - a.k);
   f.add("B", "B-kerroin", outK.length ? "varoitus" : "ok", outK.length ? `${outK.length} autolla loppuhinta / ostohinta poikkeava (< ${R.hintaKerroinMin} tai > ${R.hintaKerroinMax})` : "Loppuhinta / ostohinta normaalilla välillä kaikilla", ex(outK, (x) => `${nimi(x.c)}: ${fmt(x.c.priceUsd)} $ → ${fmt(x.c.total.mid)} € (×${x.k.toFixed(1)})`));
-  const va = cars.filter((c) => c.autovero?.VLo && c.priceUsd > 0 && c.fx).map((c) => ({ c, k: c.autovero.VLo / (c.priceUsd * c.fx) })).filter((x) => x.k > R.verotusarvoKerroinMax).sort((a, b) => b.k - a.k);
-  f.add("B", "B-verotusarvo", va.length ? "varoitus" : "ok", va.length ? `${va.length} autolla verotusarvon alaraja yli ${R.verotusarvoKerroinMax} × ostohinta (todennäköinen väärä verrokki tai malli)` : "Verotusarvot järkevässä suhteessa ostohintaan", ex(va, (x) => `${nimi(x.c)}: ostohinta ${fmt(x.c.priceUsd * x.c.fx)} €, verotusarvo ${fmt(x.c.autovero.VLo)}–${fmt(x.c.autovero.VHi)} € (×${x.k.toFixed(1)}), Suomen vertailuhinta ${fmt(x.c.fiPrice)} €`));
+  const va = cars.filter((c) => c.autovero?.VLo && c.priceUsd > 0 && c.fx).map((c) => ({ c, k: c.autovero.VLo / (c.priceUsd / c.fx) })).filter((x) => x.k > R.verotusarvoKerroinMax).sort((a, b) => b.k - a.k);
+  f.add("B", "B-verotusarvo", va.length ? "varoitus" : "ok", va.length ? `${va.length} autolla verotusarvon alaraja yli ${R.verotusarvoKerroinMax} × ostohinta (todennäköinen väärä verrokki tai malli)` : "Verotusarvot järkevässä suhteessa ostohintaan", ex(va, (x) => `${nimi(x.c)}: ostohinta ${fmt(x.c.priceUsd / x.c.fx)} €, verotusarvo ${fmt(x.c.autovero.VLo)}–${fmt(x.c.autovero.VHi)} € (×${x.k.toFixed(1)}), Suomen vertailuhinta ${fmt(x.c.fiPrice)} €`));
   const pr = cars.filter((c) => Array.isArray(c.rows?.tax) && c.autovero?.VLo && c.autovero?.VHi).map((c) => ({ c, p: ((c.rows.tax[0] + c.rows.tax[1]) / 2) / ((c.autovero.VLo + c.autovero.VHi) / 2) * 100 }));
   const yli = pr.filter((x) => x.p > 50.5 || x.p < 0);
   f.add("B", "B-veropct", yli.length ? "kriittinen" : "ok", yli.length ? `${yli.length} autolla veroprosentti yli 50 % katon tai negatiivinen` : `Veroprosentit 0–50 % välillä (${pr.length} autoa)`, ex(yli, (x) => `${nimi(x.c)}: ${x.p.toFixed(1)} %`));
@@ -408,9 +408,9 @@ export function osaB2(cfg, f, ctx, L) {
   const nolla = vp.filter((x) => x.p <= 0.05 && !/sähkö/i.test(x.c.fuel || "") && x.c.year >= 1958 && !onN2(x.c));
   yhteensa("B-vero-nolla", nolla.map((x) => x.c), "autovero 0 % ilman selvää syytä (ei sähköauto, ei N2-kuorma-auto, vm 1958+)");
   // Poikkeava rahti/tulli/Doc Fee: kokonaishinnan ja ostohinnan + veron erotus = muut kulut
-  const muut = cars.filter((c) => c.priceUsd > 0 && c.fx && c.total?.mid > 0 && Array.isArray(c.rows?.tax)).map((c) => ({ c, e: c.total.mid - c.priceUsd * c.fx - (c.rows.tax[0] + c.rows.tax[1]) / 2 }));
-  const kulutPois = muut.filter((x) => x.e < R.muutKulutMin || x.e > R.muutKulutMax);
-  yhteensa("B-muut-kulut", kulutPois.map((x) => x.c), `muut kulut (rahti, tulli, ALV, Doc Fee, työt) ostohinnan ja veron jälkeen alle ${fmt(R.muutKulutMin)} tai yli ${fmt(R.muutKulutMax)} €`, "varoitus", (c) => `${nimi(c)}: ${fmt(kulutPois.find((x) => x.c === c).e)} €`);
+  const muut = cars.filter((c) => c.priceUsd > 0 && c.fx && c.total?.mid > 0 && Array.isArray(c.rows?.tax)).map((c) => ({ c, e: c.total.mid - c.priceUsd / c.fx - (c.rows.tax[0] + c.rows.tax[1]) / 2 }));
+  const kulutPois = muut.filter((x) => x.e < R.muutKulutMin || x.e > Math.max(R.muutKulutMax, 0.7 * x.c.priceUsd / x.c.fx)); // kalliilla autolla ALV 25,5 % + tulli selittävät ison summan (23.12.2026)
+  yhteensa("B-muut-kulut", kulutPois.map((x) => x.c), `muut kulut (rahti, tulli, ALV, Doc Fee, työt) ostohinnan ja veron jälkeen alle ${fmt(R.muutKulutMin)} tai yli ${fmt(R.muutKulutMax)} € (ja yli 70 % auton hinnasta)`, "varoitus", (c) => `${nimi(c)}: ${fmt(kulutPois.find((x) => x.c === c).e)} €`);
   // Vanhentuneet ilmoitukset
   // Vahvistetusti aktiivinen = lähde palautti auton viimeisen `vahvistettuPv` päivän aikana (`seen`, yöajo): ikä ei ole syy varoittaa (16.12.2026)
   const vahvistettu = (c) => c.seen && (now - new Date(c.seen)) / 864e5 <= (R.vahvistettuPv ?? 2);

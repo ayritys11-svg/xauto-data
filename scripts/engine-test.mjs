@@ -712,6 +712,14 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (!/hintaTarkHtml\(c\)/.test(LJ2) || !/hintaTarkHtml\(c, 1\)/.test(LJ2) || !/img && !c\.hintaTarkistus/.test(LJ2) || !/!c\.hintaTarkistus/.test(ES)) { console.error("VIRHE (karanteeni): listings.js / etusivu.mjs"); bad++; }
   if (/hintaTarkistus/.test(fs.readFileSync(path.join(ROOT, "scripts/price.mjs"), "utf8"))) { console.error("VIRHE (karanteeni): price.mjs ei saa käyttää merkintää"); bad++; }
 }
+{ // Piilotus julkisesta listauksesta (Patrik 23.12.2026, Issue #44 A/B)
+  const { piilotusSyy } = await import("./piilota.mjs");
+  const now = "2026-12-23T03:00:00Z", ok = { img: "x", priceUsd: 10000, fx: 1.25, autovero: { VLo: 15000 }, total: { mid: 20000 }, listedAt: "2026-12-01", seen: "2026-12-21" };
+  const T = [[ok, null], [{ ...ok, img: "" }, "ei pääkuvaa"], [{ ...ok, autovero: { VLo: 20001 } }, "karanteeni: verotusarvo"], [{ ...ok, autovero: { VLo: 20000 } }, null],
+    [{ ...ok, total: { mid: 32100 } }, "karanteeni: loppuhinta"], [{ ...ok, seen: "2026-12-20" }, "vanhentunut"], [{ ...ok, seen: "2026-12-20", listedAt: "2026-12-10" }, null]];
+  for (const [c, want] of T) { const got = piilotusSyy(c, S, now); if (got !== want) { console.error("VIRHE (piilotus):", JSON.stringify(c), "→", got, "odotettu", want); process.exit(1); } }
+  if (piilotusSyy({ ...ok, img: "", seen: "2026-12-01" }, { ...S, piilotus: { kaytossa: false } }, now) !== null) { console.error("VIRHE (piilotus): kytkin"); process.exit(1); }
+}
 { // Hintavahti (S-08, 15.12.2026): osumasääntö, kerran / auto, karanteeni, lomake ja Worker
   const HV = await import("./hintavahti.mjs"), M = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/hintavahti-mock.json"), "utf8"));
   const ids = (v) => HV.osumat(v, M.cars).map((c) => c.id).join(",");

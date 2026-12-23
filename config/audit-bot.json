@@ -16,7 +16,7 @@
     "maxKuvat": 40,
     "maxLinkit": 60,
     "aikakatkaisuMs": 15000,
-    "minAutot": 3000,
+    "minAutot": 2000,
     "pudotusPct": 20,
     "listingsMaxIkaH": 30,
     "kurssiMaxIkaPv": 4,

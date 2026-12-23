@@ -5,6 +5,7 @@
 // CarSpecsAPI-kokonaismassat (scripts/carspecs.mjs, avain CARSPECS_API_KEY): --mock --carspecs-mock käyttää testiaineistoa (tests/fixtures/carspecs-mock.json)
 // eBay-autot, --ebay-sample 20 hakee pienen oikean erän ja kirjoittaa vain data/ebay-test.json (ei listings.json:ia eikä data/x:ää).
 import { loadNettiauto, fiMarket, naHinta } from "./nettiauto-match.mjs";
+import { piilotusSyy } from "./piilota.mjs";
 import { julkaisuSyy } from "./julkaisu.mjs";
 import { eiRekisteroitava } from "./rekisterointi.mjs";
 import { onMopo } from "./mopo.mjs";
@@ -884,6 +885,8 @@ if (RECOMPUTE) { try { const prev = JSON.parse(fs.readFileSync(path.join(ROOT, "
 if (!MOCK && !DISCOVER && !EBAY_SAMPLE) {
   try {
     const prev = JSON.parse(fs.readFileSync(path.join(ROOT, "data/listings.json"), "utf8")).cars || [];
+    // Piilotetut (data/piilotetut.json) käsitellään kuten edellisen ajon autot: ne palaavat, kun lähde vahvistaa ne tai piilotus kytketään pois
+    try { prev.push(...(JSON.parse(fs.readFileSync(path.join(ROOT, "data/piilotetut.json"), "utf8")).cars || [])); } catch (e) {}
     const have = new Set(raw.map((L) => (L.vehicle && L.vehicle.vin) || L.vin));
     // Säilytys (Patrik 16.12.2026): auto pysyy sivulla niin kauan kuin lähde vahvistaa sen yhä myynnissä. Ilmoituksen ikä (listedAt / createdAt) ei koskaan poista autoa.
     // Vahvistettu = lähde palautti auton tässä ajossa (have.has → tuore rivi, seen = tänään). Vain vahvistamatta jäänyt auto (haku ei tehty tai epäonnistui) vanhenee
@@ -1061,10 +1064,11 @@ for (const c of cars) delete c._euKey;
   console.log("Ei-rekisteröitävät (varoitus):", n);
 }
 // Hintakaranteeni S-04 (Patrik 15.12.2026): verotusarvon alaraja yli kerroin × ostohinta -> kenttä hintaTarkistus (kerroin). Vain merkintä: hintoja, veroja ja julkaisusääntöä ei muuteta; listings.js näyttää huomautuksen eikä nosta autoa etusivulle.
+// 23.12.2026: karanteeniautot piilotetaan kokonaan julkisesta listauksesta (scripts/piilota.mjs, ennen data/listings.json -kirjoitusta); merkintä jää arkistoon.
 {
   const K = (S && S.karanteeni) || {}; let n = 0;
   for (const c of cars) {
-    const buy = c.priceUsd > 0 && c.fx > 0 ? c.priceUsd * c.fx : 0, vlo = c.autovero && c.autovero.VLo;
+    const buy = c.priceUsd > 0 && c.fx > 0 ? c.priceUsd / c.fx : 0, vlo = c.autovero && c.autovero.VLo;
     const k = buy > 0 && vlo > 0 ? vlo / buy : 0;
     if (K.kaytossa !== false && k > (K.kerroin || 2.5)) { c.hintaTarkistus = Math.round(k * 10) / 10; n++; } else delete c.hintaTarkistus;
   }
@@ -1147,6 +1151,18 @@ if (!DISCOVER) {
   const kk = [...keep]; if (fb.length) console.log(`Facebook-autoja sivulle ${keep.size}: Suomea halvempia ${kk.filter(good).length}, clean title ${kk.filter((c) => c.fb && c.fb.title === "CLEAN").length}; pois ${all - cars.length}`);
 }
 const ebayInfo = EB ? { rows: EB.rows.length, shown: cars.filter((c) => c.src === "ebay").length, calls: EB.calls, done: EB.done.size, slices: EB.stats.slices, pending: EB.pending.size, stop: EB.stop || "", filtered: EB.stats.filtered } : null;
+// Piilotus (Patrik 23.12.2026, scripts/piilota.mjs): karanteeni, pääkuvaton, vanhentunut vahvistamaton. Vasta data/x-kirjoituksen jälkeen, jotta lisätiedot säilyvät.
+if (!DISCOVER && !EBAY_SAMPLE) {
+  const hid = [], why = {};
+  for (let i = cars.length - 1; i >= 0; i--) {
+    const c = cars[i], syy = piilotusSyy(c, S, today);
+    if (!syy) continue;
+    const { spec, fiMkt, ...rivi } = c; // lasketaan joka ajossa uudelleen, ei arkistoida
+    why[syy] = (why[syy] || 0) + 1; hid.push({ ...rivi, piilotettu: syy }); cars.splice(i, 1);
+  }
+  if (!MOCK) fs.writeFileSync(path.join(ROOT, "data/piilotetut.json"), JSON.stringify({ updated: today.toISOString(), count: hid.length, syyt: why, cars: hid }));
+  console.log("Piilotettu julkisesta listauksesta:", hid.length, JSON.stringify(why));
+}
 const out = { updated: today.toISOString(), fx, fxT, mock: MOCK, count: cars.length, keptFromPrevious: kept, failedSearches: [...FAILED], scanned: total, limit: LIMIT, skipped, common, searches: counts, ...(ebayInfo ? { ebay: ebayInfo } : {}), cars };
 // --ebay-sample: pieni oikea eBay-erä lasketaan koko putken läpi, mutta tulos menee vain data/ebay-test.json-tiedostoon
 if (EBAY_SAMPLE) {
