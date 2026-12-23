@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 23.12.2026 klo 18.52 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **23.12.2026 klo 18.51** (836d1e7).
+Päivitetty: 23.12.2026 klo 18.58 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **23.12.2026 klo 18.57** (9fde322).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -19,6 +19,7 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - **VINData:** muistutus lähetetty 23.12.; ei uutta vastausta. Ei enää ensisijainen.
 - **West Coast Shipping:** B2B-rahtihinnaston pyyntö lähetetty 23.12., ei vastausta.
 - **Valopajat ja katsastuskumppanit:** yhteistyötarjous lähetetty 23.12., ei vastauksia.
+- **Apify:** ilmainen 5 $ -kuukausikiintiö uusiutui 23.12., joten Facebook- ja Nettiauto-haut voivat taas hakea autoja.
 - **Puhelinnumero (Twilio):** viranomaisasiakirjat hyväksytty 23.12.; liitä hyväksytty nippu numeroon.
 - **API-avaimet ja tunnukset:** vain GitHub Secretsiin, ei sähköpostiin eikä tiedostoihin.
 
@@ -34,6 +35,8 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 23.12.2026 klo 18.57 9fde322 Merge pull request #110 from ayritys11-svg/claude/sahkopostit-2312
+- 23.12.2026 klo 18.56 bd5f7f7 SAHKOPOSTIT: Apify-kiintiö uusiutui
 - 23.12.2026 klo 18.51 836d1e7 Ilmoitukset päivitetty 2026-12-23
 - 23.12.2026 klo 18.41 ee54aa0 Ilmoitukset päivitetty 2026-12-23
 - 23.12.2026 klo 18.40 1c8bc59 Merge pull request #109 from ayritys11-svg/claude/ei-ikapoistoa-s14-s18
@@ -47,8 +50,6 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - 23.12.2026 klo 5.47 6e23ca5 Kuvien rajaukset päivitetty 2026-12-23 [skip ci]
 - 23.12.2026 klo 5.19 f10e971 Ilmoitukset päivitetty 2026-12-23
 - 22.12.2026 klo 18.34 eb5eb2a Kuvien rajaukset päivitetty 2026-12-22 [skip ci]
-- 22.12.2026 klo 18.02 bd95408 Ilmoitukset päivitetty 2026-12-22
-- 22.12.2026 klo 17.50 ca3fbec Merge pull request #106 from ayritys11-svg/sahkopostiseuranta
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -72,16 +73,16 @@ Raportti päivitetty: 23.12.2026 klo 08.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 23.12.2026 klo 18.51 Hintavahti: käynnissä (12 s)
+- 23.12.2026 klo 18.57 Tilannekuva: käynnissä (19 s)
+- 23.12.2026 klo 18.57 CodeQL: käynnissä (8 s)
+- 23.12.2026 klo 18.57 pages build and deployment: waiting (40 s)
+- 23.12.2026 klo 18.56 PR-testit: onnistui (40 s)
+- 23.12.2026 klo 18.56 CodeQL: onnistui (1 min 23 s)
+- 23.12.2026 klo 18.52 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 23.12.2026 klo 18.52 pages build and deployment: onnistui (1 min 8 s)
+- 23.12.2026 klo 18.51 Hintavahti: onnistui (33 s)
 - 23.12.2026 klo 18.51 Ajon epäonnistumisen hälytys: ohitettu (2 s)
 - 23.12.2026 klo 18.51 Kuvien rajaus: pending (1 s)
-- 23.12.2026 klo 18.51 Tilannekuva: käynnissä (7 s)
-- 23.12.2026 klo 18.51 pages build and deployment: käynnissä (8 s)
-- 23.12.2026 klo 18.43 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 23.12.2026 klo 18.42 pages build and deployment: onnistui (1 min 10 s)
-- 23.12.2026 klo 18.42 Ajon epäonnistumisen hälytys: ohitettu (9 s)
-- 23.12.2026 klo 18.42 Hintavahti: onnistui (23 s)
-- 23.12.2026 klo 18.42 Kuvien rajaus: peruttu (9 min 37 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
