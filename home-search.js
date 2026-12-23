@@ -45,7 +45,7 @@ if (!window.veloLoad) window.veloLoad = function (base, cb) {
   /* Aidon näköiset kuvat niille korimalleille, joista kuva on valmis; muut piirrettyinä */
   var PH={"Sedan":"sedan","Maastoauto":"maastoauto","Viistoperä":"viistopera","Farmari":"farmari","Coupé":"coupe"};
   Array.prototype.forEach.call(document.querySelectorAll(".xh .type"),function(bt){ var k=bt.textContent.trim(), sv=bt.querySelector("svg"); if(!sv){return}
-    if(PH[k]){ sv.outerHTML='<img class="tyimg" src="'+IMGB+PH[k]+'.png" width="200" height="100" alt="" decoding="async">'; return; }
+    if(PH[k]){ sv.outerHTML='<img class="tyimg" src="'+IMGB+PH[k]+'.png" width="200" height="100" alt="" loading="lazy" decoding="async">'; return; }
     if(ICONS[k]){ sv.outerHTML=ICONS[k]; } });
   var box=document.querySelector(".xh .search"); if(!box){return}
   var fields=box.querySelector(".fields"), sel=fields.querySelectorAll("select");

@@ -1207,7 +1207,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     repCfg().then(function (C) {
       var go = sec.querySelector(".rep-go"), pr = sec.querySelector(".rep-p");
       if (!go) return;
-      pr.textContent = (C.hinta || 4.9).toLocaleString("fi-FI", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+      pr.textContent = (C.hinta || 12.9).toLocaleString("fi-FI", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
       if (C.paalla && C.api && safeUrl(C.api)) { go.href = C.api.replace(/\/$/, "") + "/checkout?vin=" + encodeURIComponent(c.vin); go.removeAttribute("aria-disabled"); go.textContent = "Osta historiaraportti"; }
       else if (C.paalla && C.ulkoinenUrl && safeUrl(C.ulkoinenUrl)) { go.href = C.ulkoinenUrl.replace("{VIN}", encodeURIComponent(c.vin)); go.target = "_blank"; go.rel = "noopener"; go.removeAttribute("aria-disabled"); go.textContent = "Osta historiaraportti"; }
       else go.addEventListener("click", function (e) { e.preventDefault(); });

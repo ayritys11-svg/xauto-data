@@ -17,6 +17,8 @@ var need=[["XAUTO_DATA","calc-data.js"],["XAUTO_CO2","calc-co2.js"],["XAUTO_VERO
 function next(){var x=need.shift();if(!x)return start();var sd=document.createElement("script");sd.src=XVQ(base+x[1]);sd.onload=next;sd.onerror=fail;document.head.appendChild(sd);}
 next();
 function XAUTO_MAIN(headless){var XEL=(document.querySelector(".xac")||{dataset:{}}).dataset,XAB=XEL.data||((XEL.base||"")+"data/"),XBASE=XEL.base||"";
+/* jsDelivrin 50 Mt:n pakettiraja (23.12.2026): @main sisältää koko data/-kansion, joten isot data/-tiedostot haetaan suoraan GitHubin raw-osoitteesta. */
+XAB=XAB.replace("https://cdn.jsdelivr.net/gh/ayritys11-svg/xauto-data@main/","https://raw.githubusercontent.com/ayritys11-svg/xauto-data/main/");
 /* Julkaisuhaara (15.12.2026): koodi ja config tulevat data-base-haarasta (julkaisu), isot data/-tiedostot valinnaisesta data-data-osoitteesta (main, yöajot päivittävät sen). Ilman data-data:ta kuten ennen. */
 var D=null,$=function(i){return document.getElementById(i)};
 var XD=G.XAUTO_DATA;

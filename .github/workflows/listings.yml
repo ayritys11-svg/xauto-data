@@ -47,7 +47,7 @@ jobs:
         run: |
           # Tallennus ja rebase-ristiriitojen ratkaisu: scripts/tallenna.sh (11.12.2026: data/x-tiedostojen rename/delete-ristiriidat kaatoivat vanhan rebase-silmukan)
           node scripts/etusivu.mjs
-          bash scripts/tallenna.sh "Ilmoitukset päivitetty $(date -u +%F)" config/rates.json data/listings.json data/etusivu.json data/vin_cache.json data/mc_usage.json data/km_tarkistus.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/eu_market.json data/carspecs_cache.json data/epa_live_cache.json data/uudet_mallit.json data/nettiauto.json.gz data/nettiauto_state.json data/x
+          bash scripts/tallenna.sh "Ilmoitukset päivitetty $(date -u +%F)" config/rates.json data/listings.json data/etusivu.json data/piilotetut.json data/vin_cache.json data/mc_usage.json data/km_tarkistus.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/eu_market.json data/carspecs_cache.json data/epa_live_cache.json data/uudet_mallit.json data/nettiauto.json.gz data/nettiauto_state.json data/x
       - name: Tyhjennä jsDelivr-välimuisti
         run: |
           for f in data/listings.json listings.js listings.css; do curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" > /dev/null || true; done
