@@ -1,45 +1,42 @@
 # Xauto-data tilanne
 
-Päivitetty: 23.12.2026 klo 8.14 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **23.12.2026 klo 5.47** (6e23ca5).
+Päivitetty: 23.12.2026 klo 18.27 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **23.12.2026 klo 18.26** (3a81991).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
-Tarkistettu 22.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
+Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
 
-### a) Saadut hinnat ja ehdot
-- **VINData (vastaus 17.12.):** ei aloitusmaksua eikä kuukausiminimiä, ennakkoon ostettavat krediitit eivät vanhene, 10 testikrediittiä. Vuosisopimus uusiutuu itsestään, 30 pv irtisanominen. **Raporttikohtaista hintaa ei ole annettu.**
-  - Malli 2 (ilman NMVTIS:ää) sallii jälleenmyynnin kuluttajille; ei white labelia, W-8BEN tai vastaava vaaditaan.
-  - Käyttöoikeus 90 pv. Sen jälkeen dataa ei saa näyttää asiakkaille. Uusintahaku 90 pv sisällä maksaa krediitin.
-  - VINData mainittava, käännöksessä linkki englanninkieliseen alkuperäiseen, näytöt hyväksytettävä ennen sopimusta.
-  - Vaihtoehto: affiliate-linkki, 20 % komissio, maksu 200 $ kertymästä.
-- **Vehicle Databases (17.12.):** kokeilutili, enintään 100 ilmaista krediittiä, 14 pv kokeilu alkaa ensimmäisistä krediiteistä, 20 % alennustarjous. **Hintoja ei ole annettu.**
-- **West Coast Shipping, huolintaliikkeet, valopajat, YTJ:** ei yhtään viestiä postilaatikossa.
+### Valittu historiaraporttien toimittaja: Vehicle Databases (Patrik 23.12.2026)
+- Vehicle History API: NMVTIS-tiedot (salvage, junk / total loss, title-merkinnät) saatavuuden mukaan sekä huutokauppatiedot ja -kuvat.
+- Hinta 20 % alennuksella: 100 kpl **4,00 $/kpl** (400 $ ennakkoon), 1 000 kpl 2,80 $, 10 000 kpl 1,60 $. Ei kuukausimaksua eikä minimiä, krediitit eivät vanhene.
+- Jälleenmyynti kuluttajille ja tallennus omaan tietokantaan: toimittaja on kirjallisesti vahvistanut voivansa myöntää nämä **kaupallisella sopimuksella**. Sopimusta ei ole vielä saatu eikä allekirjoitettu.
+- Ilmaiset 100 kokeilukrediittiä eivät koske Vehicle History API:a; erilliset testikrediitit luvattu.
+- Asiakashinta 12,90 €.
 
-### b) Meiltä odotetut toimet
-- **VINData:** vastattu 17.12. (malli 2, pyydetty hinta, API-dokumentit, testikrediitit). Ei vastausta 22.12. mennessä: tarkista roskaposti ja muistuta.
-- **VINData, korjattava:** viestissä annettiin sivuston osoitteeksi pelkkä wpcomstaging.com, joka ei ole oma sivu.
-- **Vehicle Databases:** ei pakollista vastausta. Älä käynnistä kokeilua ennen kuin testaus on valmis alkamaan.
-- **Puhelinnumerohakemus (Twilio, 17.12., ei varmaa liittyykö AutoVeloon):** hylätty liiteasiakirjan takia; uusi hakemus, jos numeroa tarvitaan.
-- **API-avaimet:** vain GitHub Secretsiin, ei koskaan tiedostoihin.
+### Meiltä odotetut toimet
+- **Vehicle Databases:** odotetaan testikrediittejä ja sopimusluonnosta (pyydetty 23.12.). Tarkista sopimuksen jälleenmyynti- ja tallennusehdot ennen 400 $ ostoa.
+- **Koodi:** Worker hakee nyt Auction History -päätepistettä, ei Vehicle History Reportia. Vaihdettava ennen myynnin avaamista.
+- **VINData:** muistutus lähetetty 23.12.; ei uutta vastausta. Ei enää ensisijainen.
+- **West Coast Shipping:** B2B-rahtihinnaston pyyntö lähetetty 23.12., ei vastausta.
+- **Valopajat ja katsastuskumppanit:** yhteistyötarjous lähetetty 23.12., ei vastauksia.
+- **Puhelinnumero (Twilio):** viranomaisasiakirjat hyväksytty 23.12.; liitä hyväksytty nippu numeroon.
+- **API-avaimet ja tunnukset:** vain GitHub Secretsiin, ei sähköpostiin eikä tiedostoihin.
 
-### c) GitHub: npm_and_yarn-virhe
-- **Syy:** `.github/dependabot.yml` käski tarkistaa npm-paketit juuresta, mutta repossa ei ole `package.json`-tiedostoa (`dependency_file_not_found`). Ei tietoturvaongelma.
-- **Tila:** viimeisin kaatuminen 21.12. (Issue #44 kriittinen). Korjattu 22.12. lisäämällä juureen tyhjä `package.json` (ei riippuvuuksia). Issue #44 näyttää vanhaa ajoa, kunnes se poistuu ajolistalta.
-- Muut 16.12. virheviestit (Raporttipalvelin, Veron verotusarvot, PR-testit): uudemmat ajot onnistuneet.
-- Huomio: Dependabot-tietoturvahälytykset ovat repossa pois päältä.
+### GitHub
+- npm_and_yarn-virhe korjattu 22.12. (juureen lisätty `package.json`). Issue #44 näyttää vanhaa ajoa, kunnes se poistuu ajolistalta.
 
 ### Hyödyt
-- VINData: ei kiinteitä kuluja, oikeus myydä kuluttajille mallissa 2, poistuminen mahdollista 30 pv varoajalla.
-- Vehicle Databases: ilmainen kokeilu; voi antaa huutokauppa- ja vauriohistorian, jota VINData-malli 2 ei lupaa.
+- Ei kiinteitä kuluja, NMVTIS ja huutokauppakuvat samalta toimittajalta, tallennus sallittavissa (uusintaosto ilman uutta API-kulua).
 
 ### Riskit
-- **VINData-mallista 2 puuttuu NMVTIS:** ei title-merkintöjä (salvage, rebuilt) eikä vakuutusyhtiön lunastustietoja. Ostajan tärkein tieto jää pois.
-- **90 pv raja** on vastoin CLAUDE.md kohdan 4 oletusta (tallennus VIN:llä, uudelleenosto 0 €).
-- **Oma erillinen raportti kielletty** VINData-datasta ilman heidän lupaansa: yhdistelmäraportin muoto on hyväksytettävä.
-- **Hinta auki:** VINDatalle kerrottiin "nollakate", säännöissä hinta on 2,00 € ja koodissa 4,90 €.
-- Onnettomuus- ja mittaritietojen saatavuutta mallissa 2 ei ole vahvistettu.
+- 400 $ sitoutuu ennakkoon ennen ensimmäistäkään myyntiä.
+- Sopimus puuttuu: oikeuksia ei ole vielä myönnetty.
+- Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 23.12.2026 klo 18.26 3a81991 Merge pull request #107 from ayritys11-svg/claude/issue44-korjaukset-ab
+- 23.12.2026 klo 18.23 3fef5d3 Historiaraportin hinta 12,90 € (data/report-config.json)
+- 23.12.2026 klo 18.22 06a5909 Issue #44 A ja B: kevyt julkaisuhaara, listauksen piilotukset, historiaraportti 12,90 €
 - 23.12.2026 klo 5.47 6e23ca5 Kuvien rajaukset päivitetty 2026-12-23 [skip ci]
 - 23.12.2026 klo 5.19 f10e971 Ilmoitukset päivitetty 2026-12-23
 - 22.12.2026 klo 18.34 eb5eb2a Kuvien rajaukset päivitetty 2026-12-22 [skip ci]
@@ -52,16 +49,13 @@ Tarkistettu 22.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - 22.12.2026 klo 5.25 df249f1 Ilmoitukset päivitetty 2026-12-22
 - 21.12.2026 klo 11.49 170e937 deps(actions): bump github/codeql-action from 3 to 4
 - 21.12.2026 klo 5.52 e34b751 Kuvien rajaukset päivitetty 2026-12-21 [skip ci]
-- 21.12.2026 klo 5.26 30f6296 Ilmoitukset päivitetty 2026-12-21
-- 20.12.2026 klo 6.18 c07d025 Veron verotusarvot 2026-12-20 [skip ci]
-- 20.12.2026 klo 5.44 27d3617 Kuvien rajaukset päivitetty 2026-12-20 [skip ci]
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
 - Julkaisusääntö: hinta <= vertailu × 1.15 tai alle 2000 kpl Suomessa; näytäKaikki POIS
 - USA-tulli 0 % alkuperätodistuksella: PÄÄLLÄ; varakurssi USD→EUR 1.0979
 - Tullin kuukausikurssi: 2026-12 = 1.0968
-- Historiaraportti: hinta 4.9 €, palvelin POIS; hintavahti POIS
+- Historiaraportti: hinta 12.9 €, palvelin POIS; hintavahti POIS
 - CarSpecsAPI-haku POIS; sivusto julkaistu (audit-botti) POIS
 
 ## Taulukot
@@ -78,16 +72,16 @@ Raportti päivitetty: 23.12.2026 klo 08.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 23.12.2026 klo 8.14 Tilannekuva: käynnissä (9 s)
-- 23.12.2026 klo 8.10 AutoVelo 24/7 -syväskanneri: onnistui (4 min 4 s)
-- 23.12.2026 klo 7.23 pages build and deployment: onnistui (1 min 45 s)
-- 23.12.2026 klo 7.22 Tilannekuva: onnistui (40 s)
-- 23.12.2026 klo 7.21 AutoVelo 24/7 -syväskanneri: onnistui (1 min 4 s)
-- 23.12.2026 klo 5.47 pages build and deployment: onnistui (1 min 5 s)
-- 23.12.2026 klo 5.19 pages build and deployment: onnistui (1 min 6 s)
-- 23.12.2026 klo 5.19 Hintavahti: onnistui (24 s)
-- 23.12.2026 klo 5.19 Kuvien rajaus: onnistui (27 min 59 s)
-- 23.12.2026 klo 5.19 Tilannekuva: onnistui (39 s)
+- 23.12.2026 klo 18.26 jsDelivr @main -päivitys: käynnissä (20 s)
+- 23.12.2026 klo 18.26 CodeQL: käynnissä (20 s)
+- 23.12.2026 klo 18.26 Julkaise sivustolle: käynnissä (9 s)
+- 23.12.2026 klo 18.26 Tilannekuva: käynnissä (16 s)
+- 23.12.2026 klo 18.26 Autoilmoitukset: käynnissä (6 s)
+- 23.12.2026 klo 18.26 pages build and deployment: queued (39 s)
+- 23.12.2026 klo 18.23 PR-testit: onnistui (34 s)
+- 23.12.2026 klo 18.23 CodeQL: onnistui (1 min 18 s)
+- 23.12.2026 klo 18.23 PR-testit: peruttu (24 s)
+- 23.12.2026 klo 18.23 CodeQL: peruttu (23 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
