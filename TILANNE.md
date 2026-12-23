@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 23.12.2026 klo 18.40 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **23.12.2026 klo 18.40** (1c8bc59).
+Päivitetty: 23.12.2026 klo 18.42 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **23.12.2026 klo 18.41** (ee54aa0).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -34,6 +34,7 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 23.12.2026 klo 18.41 ee54aa0 Ilmoitukset päivitetty 2026-12-23
 - 23.12.2026 klo 18.40 1c8bc59 Merge pull request #109 from ayritys11-svg/claude/ei-ikapoistoa-s14-s18
 - 23.12.2026 klo 18.39 68f311a Kumoa ikäpiilotus, älä poista autoa iän perusteella; S-18 kortille; S-14 hälytys; UKK-lin…
 - 23.12.2026 klo 18.33 278c7e4 Merge pull request #108 from ayritys11-svg/km-ristiintarkistus
@@ -48,7 +49,6 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - 22.12.2026 klo 18.02 bd95408 Ilmoitukset päivitetty 2026-12-22
 - 22.12.2026 klo 17.50 ca3fbec Merge pull request #106 from ayritys11-svg/sahkopostiseuranta
 - 22.12.2026 klo 17.49 f97b8e7 Sähköpostiseuranta: SAHKOPOSTIT.md, TILANNE.md-osio, pysyvät säännöt; korjaa Dependabotin…
-- 22.12.2026 klo 17.44 fe69e60 Merge pull request #105 from ayritys11-svg/dependabot/github_actions/github/codeql-action…
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -72,16 +72,16 @@ Raportti päivitetty: 23.12.2026 klo 08.11. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
+- 23.12.2026 klo 18.42 Hintavahti: käynnissä (7 s)
+- 23.12.2026 klo 18.42 Kuvien rajaus: pending (1 s)
+- 23.12.2026 klo 18.42 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 23.12.2026 klo 18.42 Tilannekuva: käynnissä (8 s)
+- 23.12.2026 klo 18.42 pages build and deployment: käynnissä (11 s)
+- 23.12.2026 klo 18.41 Ajon epäonnistumisen hälytys: ohitettu (2 s)
+- 23.12.2026 klo 18.41 pages build and deployment: peruttu (1 min 3 s)
 - 23.12.2026 klo 18.40 Kuvien rajaus: käynnissä (8 s)
 - 23.12.2026 klo 18.40 Ajon epäonnistumisen hälytys: ohitettu (10 s)
-- 23.12.2026 klo 18.40 Hintavahti: käynnissä (11 s)
-- 23.12.2026 klo 18.40 pages build and deployment: käynnissä (16 s)
-- 23.12.2026 klo 18.40 Julkaise sivustolle: käynnissä (8 s)
-- 23.12.2026 klo 18.40 CodeQL: käynnissä (21 s)
-- 23.12.2026 klo 18.40 jsDelivr @main -päivitys: käynnissä (8 s)
-- 23.12.2026 klo 18.40 Autoilmoitukset: pending (1 s)
-- 23.12.2026 klo 18.40 Tilannekuva: käynnissä (7 s)
-- 23.12.2026 klo 18.40 CodeQL: käynnissä (19 s)
+- 23.12.2026 klo 18.40 Hintavahti: onnistui (30 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
