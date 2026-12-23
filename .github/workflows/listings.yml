@@ -38,6 +38,7 @@ jobs:
           CARSPECS_API_KEY: ${{ secrets.CARSPECS_API_KEY }}   # kokonaismassat (scripts/carspecs.mjs); puuttuva avain = taulukko config/kokonaismassa.json
           WAYKE_WORKER_URL: ${{ secrets.WAYKE_WORKER_URL }}   # Wayke-haku Workerin /wayke-reitin kautta (valinnainen, ks. report-worker/README.md)
           WAYKE_SECRET: ${{ secrets.WAYKE_SECRET }}
+          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}   # mittaritarkistuksen VIN-haku (valinnainen, scripts/km-tarkistus.mjs)
           SCRAPFLY_API_KEY: ${{ secrets.SCRAPFLY_API_KEY }}       # valinnainen varapalvelu Wayke-hauille (vain 403/429, scripts/eu-market.mjs)
           SCRAPINGBEE_API_KEY: ${{ secrets.SCRAPINGBEE_API_KEY }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
@@ -46,7 +47,7 @@ jobs:
         run: |
           # Tallennus ja rebase-ristiriitojen ratkaisu: scripts/tallenna.sh (11.12.2026: data/x-tiedostojen rename/delete-ristiriidat kaatoivat vanhan rebase-silmukan)
           node scripts/etusivu.mjs
-          bash scripts/tallenna.sh "Ilmoitukset päivitetty $(date -u +%F)" config/rates.json data/listings.json data/etusivu.json data/vin_cache.json data/mc_usage.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/eu_market.json data/carspecs_cache.json data/epa_live_cache.json data/uudet_mallit.json data/nettiauto.json.gz data/nettiauto_state.json data/x
+          bash scripts/tallenna.sh "Ilmoitukset päivitetty $(date -u +%F)" config/rates.json data/listings.json data/etusivu.json data/vin_cache.json data/mc_usage.json data/km_tarkistus.json data/mc_extra.json data/ebay_items.json data/ebay_usage.json data/eu_market.json data/carspecs_cache.json data/epa_live_cache.json data/uudet_mallit.json data/nettiauto.json.gz data/nettiauto_state.json data/x
       - name: Tyhjennä jsDelivr-välimuisti
         run: |
           for f in data/listings.json listings.js listings.css; do curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f" > /dev/null || true; done
