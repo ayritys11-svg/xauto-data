@@ -15,6 +15,7 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - **VINData:** muistutus lähetetty 23.12.; ei uutta vastausta. Ei enää ensisijainen.
 - **West Coast Shipping:** B2B-rahtihinnaston pyyntö lähetetty 23.12., ei vastausta.
 - **Valopajat ja katsastuskumppanit:** yhteistyötarjous lähetetty 23.12., ei vastauksia.
+- **Apify:** ilmainen 5 $ -kuukausikiintiö uusiutui 23.12., joten Facebook- ja Nettiauto-haut voivat taas hakea autoja.
 - **Puhelinnumero (Twilio):** viranomaisasiakirjat hyväksytty 23.12.; liitä hyväksytty nippu numeroon.
 - **API-avaimet ja tunnukset:** vain GitHub Secretsiin, ei sähköpostiin eikä tiedostoihin.
 
