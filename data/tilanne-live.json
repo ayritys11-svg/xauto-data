@@ -1,5 +1,5 @@
 {
- "haettu": "2026-12-24T23:13:01.265Z",
+ "haettu": "2026-12-24T23:27:01.250Z",
  "repo": "ayritys11-svg/xauto-data",
  "issue": {
   "numero": 44,
@@ -12,15 +12,43 @@
  },
  "ajot": [
   {
+   "id": 51686155338,
+   "nimi": "Tilannekuva",
+   "tapahtuma": "schedule",
+   "haara": "main",
+   "tila": "in_progress",
+   "tulos": null,
+   "alkoi": "2026-12-24T23:26:36Z",
+   "paivitetty": "2026-12-24T23:26:42Z",
+   "kestoS": 6,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51686155338",
+   "viesti": "Tilannekuva",
+   "vaiheet": []
+  },
+  {
+   "id": 51684366648,
+   "nimi": "pages build and deployment",
+   "tapahtuma": "dynamic",
+   "haara": "main",
+   "tila": "completed",
+   "tulos": "success",
+   "alkoi": "2026-12-24T23:13:05Z",
+   "paivitetty": "2026-12-24T23:14:21Z",
+   "kestoS": 76,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51684366648",
+   "viesti": "pages build and deployment",
+   "vaiheet": []
+  },
+  {
    "id": 51684294937,
    "nimi": "Tilannekuva",
    "tapahtuma": "workflow_run",
    "haara": "main",
-   "tila": "in_progress",
-   "tulos": null,
+   "tila": "completed",
+   "tulos": "success",
    "alkoi": "2026-12-24T23:12:34Z",
-   "paivitetty": "2026-12-24T23:12:42Z",
-   "kestoS": 8,
+   "paivitetty": "2026-12-24T23:13:07Z",
+   "kestoS": 33,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51684294937",
    "viesti": "Tilannekuva",
    "vaiheet": []
@@ -191,34 +219,6 @@
    "kestoS": 70,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51553589728",
    "viesti": "pages build and deployment",
-   "vaiheet": []
-  },
-  {
-   "id": 51553575794,
-   "nimi": "Ajon epäonnistumisen hälytys",
-   "tapahtuma": "workflow_run",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "skipped",
-   "alkoi": "2026-12-24T09:16:00Z",
-   "paivitetty": "2026-12-24T09:16:01Z",
-   "kestoS": 1,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51553575794",
-   "viesti": "Ajon epäonnistumisen hälytys",
-   "vaiheet": []
-  },
-  {
-   "id": 51553506920,
-   "nimi": "Ajon epäonnistumisen hälytys",
-   "tapahtuma": "workflow_run",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "skipped",
-   "alkoi": "2026-12-24T09:15:36Z",
-   "paivitetty": "2026-12-24T09:15:37Z",
-   "kestoS": 1,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51553506920",
-   "viesti": "Ajon epäonnistumisen hälytys",
    "vaiheet": []
   }
  ],
