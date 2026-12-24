@@ -8,16 +8,21 @@
   "Mercedes-Benz Cla-Class": "2026-12-07",
   "Porsche Macan s": "2026-12-07",
   "Toyota Rav4 hybrid": "2026-12-07",
-  "Ford F-250 Super": "2026-12-07"
+  "Ford F-250 Super": "2026-12-07",
+  "MCLAREN AUTOMOTIVE SENNA": "2026-12-24",
+  "MCLAREN AUTOMOTIVE": "2026-12-24"
  },
  "tried": {
   "Porsche 911": "2026-12-23",
   "Ford GT": "2026-12-23",
-  "Bentley Continental": "2026-12-23"
+  "Bentley Continental": "2026-12-23",
+  "Rolls-Royce Ghost": "2026-12-24",
+  "Rolls-Royce Cullinan": "2026-12-24",
+  "MCLAREN AUTOMOTIVE SENNA": "2026-12-24"
  },
  "usd": {
   "2026-12": {
-   "pika": 0.0817,
+   "pika": 0.1117,
    "taysi": 0.1262
   }
  }
