@@ -780,7 +780,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function alkHtml(c, bare) {
     var mid = Math.round(((c.total.lo + c.total.hi) / 2) / 100) * 100;
     var pmt = Math.round(rahoPmt(mid, RAHO_ESIM, RAHO_N)); /* S-02: pisin laina-aika ja esimerkkikorko (RAHO_ESIM), ei 0 % */
-    var ex = "esim. " + String(RAHO_ESIM).replace(".", ",") + " % korko, " + RAHO_N + " kk";
+    var ex = "esim. " + String(RAHO_ESIM).replace(".", ",") + " % korko (todellinen " + rahoTod(RAHO_ESIM) + " %), " + RAHO_N + " kk";
     return '<span class="alk" title="Arvio, ei rahoitustarjous: ' + ex + '">' + fmt(pmt) + ' €/kk<small class="alx">' + ex + "</small></span>";
   }
   /* Korttikuvien pyyhkäisy: kuvarata ja pisteet luodaan heti kun kortti lähestyy ruutua; kuvat ladataan jonossa etukäteen sen kortin kohdalla, jonka kohdalla ollaan */
@@ -1238,7 +1238,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   }
   /* Rahoituslaskuri: vain arvio. Korko on esimerkki, käyttäjä voi muuttaa sitä. Ei ole pankin tarjous.
      S-02 (Patrik 17.12.2026): oletus ei ole enää 0 % korko (kuluttajaluotto: kuukausierä numerona vaatii edustavan esimerkin). RAHO_ESIM = nimelliskorko-esimerkki (arvio, ei tarjous), RAHO_N = laina-aika kk. Palautus vanhaan: RAHO_ESIM = 0. */
-  var RAHO_ESIM = 8, RAHO_N = 84;
+  var RAHO_ESIM = 6.9, RAHO_N = 84;
+  /* Todellinen vuosikorko ilman pankin kuluja (kuluja ei tiedetä: luotonantajaa ei ole). Desimaalipilkku. */
+  function rahoTod(rate) { return ((Math.pow(1 + rate / 1200, 12) - 1) * 100).toFixed(1).replace(".", ","); }
   function rahoPmt(P, rate, n) {
     var r = rate / 100 / 12;
     if (!(n > 0) || P <= 0) return 0;
@@ -1254,7 +1256,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function aikajanaHtml(S) {
     var A = S && S.tuontiAikajana; if (!A || A.kaytossa === false || !A.vaiheet || !A.vaiheet.length) return "";
     return '<section class="sec sec-aika"><h2>Näin tuonti etenee</h2>' +
-      (A.yhteensaViikkoa ? '<p class="lead">Kokonaisuudessaan noin <b>' + esc(A.yhteensaViikkoa) + ' viikkoa</b> maksusta luovutukseen (arvio).</p>' : "") +
+      (A.yhteensaViikkoa ? '<p class="lead">Arvioitu toimitusaika: noin <b>' + esc(A.yhteensaViikkoa) + ' viikkoa</b> maksusta siihen, kun saat auton avaimet.</p>' : "") +
       '<ol class="aika">' + A.vaiheet.map(function (v, i) {
         return '<li><span class="an">' + (i + 1) + '</span><div><b>' + esc(v.otsikko) + '</b>' + (v.viikot ? ' <small>' + esc(v.viikot) + ' vk</small>' : "") + '<p>' + esc(v.teksti || "") + '</p></div></li>';
       }).join("") + '</ol><p class="lead aika-note">Viikot ovat arvioita. Tarkan aikataulun kerromme tarjouksessa.</p></section>';
@@ -1336,10 +1338,10 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     return '<section class="sec rahoitus" data-mid="' + mid + '"><h2>Rahoituslaskuri</h2>' +
       '<div class="raho-in"><label><span class="rl">Hinta <b class="raho-pv">' + eur(mid) + '</b></span><input class="raho-p" type="range" min="' + lo + '" max="' + hi + '" step="100" value="' + mid + '"></label>' +
       '<label><span class="rl">Laina-aika <b class="raho-nv">' + RAHO_N + ' kk</b></span><input class="raho-n" type="range" min="12" max="84" step="6" value="' + RAHO_N + '"></label>' +
-      '<label><span class="rl">Esimerkkikorko <b class="raho-rv">' + String(RAHO_ESIM).replace(".", ",") + ' %</b></span><input class="raho-r" type="range" min="0" max="15" step="0.5" value="' + RAHO_ESIM + '"></label></div>' +
+      '<label><span class="rl">Esimerkkikorko <b class="raho-rv">' + String(RAHO_ESIM).replace(".", ",") + ' %</b></span><input class="raho-r" type="range" min="0" max="15" step="0.1" value="' + RAHO_ESIM + '"></label></div>' +
       '<div class="ln sum"><div class="t">Kuukausierä (arvio)</div><div class="v raho-out">–</div></div>' +
       '<div class="ln"><div class="t">Maksettavaa yhteensä (arvio)</div><div class="v raho-tot">–</div></div>' +
-      '<p class="lead raho-note" style="margin-top:10px">Edustava esimerkki: ' + String(RAHO_ESIM).replace(".", ",") + ' % nimelliskorko ja ' + RAHO_N + ' kk laina-aika. Tämä ei ole rahoitustarjous. Pankki päättää lopullisen kuukausierän, todellisen vuosikoron (jossa ovat mukana pankin kulut) ja ehdot. Luotonanto edellyttää pankin luottopäätöstä.</p></section>';
+      '<p class="lead raho-note" style="margin-top:10px"></p></section>';
   }
   function bindRaho(root, c) {
     var sec = root.querySelector(".rahoitus"); if (!sec) return;
@@ -1353,6 +1355,8 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       var pm = Math.round(rahoPmt(+pr.value, rate, +n.value));
       out.textContent = eur(pm);
       var tt = sec.querySelector(".raho-tot"); if (tt) tt.textContent = eur(pm * +n.value);
+      var nt = sec.querySelector(".raho-note");
+      if (nt) nt.textContent = "Edustava esimerkki: auton hinta " + eur(+pr.value) + ", käsiraha 0 €, luoton määrä " + eur(+pr.value) + ", nimelliskorko " + String(rate).replace(".", ",") + " %, todellinen vuosikorko " + rahoTod(rate) + " % (ilman pankin avaus- ja tilinhoitomaksuja), laina-aika " + n.value + " kk, " + n.value + " kuukausierää à " + eur(pm) + ", maksettavaa yhteensä " + eur(pm * +n.value) + ". Tämä on suuntaa-antava arvio eikä sitova luottotarjous. Velo ei myönnä lainaa. Lainanantaja päättää koron, kulut ja ehdot oman luottopäätöksensä perusteella, ja pankin kulut nostavat todellista vuosikorkoa.";
     };
     n.addEventListener("input", upd); pr.addEventListener("input", upd); r.addEventListener("input", upd); upd();
   }
