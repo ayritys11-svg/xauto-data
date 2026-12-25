@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 25.12.2026 klo 13.06 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **25.12.2026 klo 13.05** (37ddc2b).
+Päivitetty: 25.12.2026 klo 13.15 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **25.12.2026 klo 13.14** (5d3a345).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -35,6 +35,7 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 25.12.2026 klo 13.14 5d3a345 Ilmoitukset päivitetty 2026-12-25
 - 25.12.2026 klo 13.05 37ddc2b Merge pull request #114 from ayritys11-svg/claude/km-vahvistamaton
 - 25.12.2026 klo 13.05 95d7086 Epäuskottavat mittarilukemat Vahvistamaton-tilaan
 - 25.12.2026 klo 11.46 eb5e6f3 Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
@@ -49,7 +50,6 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - 25.12.2026 klo 9.28 33815c6 Luokkamallien versiotunnistus: E350-muoto ja BMW-sarjat
 - 25.12.2026 klo 9.20 e89a9f1 Merge pull request #111 from ayritys11-svg/fix-e63-sama-malli
 - 25.12.2026 klo 9.19 5b171b6 Korjaa luokkamallien (E-Class) versiotunnistus: E63 ei enää laske koko E-sarjaa
-- 25.12.2026 klo 7.59 108243d Facebook Marketplace -autot 2026-12-25 [skip ci]
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -73,16 +73,16 @@ Raportti päivitetty: 25.12.2026 klo 01.40. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 25.12.2026 klo 13.05 Julkaise sivustolle: käynnissä (8 s)
-- 25.12.2026 klo 13.05 Autoilmoitukset: käynnissä (12 s)
-- 25.12.2026 klo 13.05 Tilannekuva: käynnissä (20 s)
-- 25.12.2026 klo 13.05 jsDelivr @main -päivitys: käynnissä (13 s)
-- 25.12.2026 klo 13.05 CodeQL: käynnissä (8 s)
-- 25.12.2026 klo 13.05 pages build and deployment: queued (44 s)
-- 25.12.2026 klo 13.05 PR-testit: onnistui (30 s)
-- 25.12.2026 klo 13.05 CodeQL: käynnissä (19 s)
-- 25.12.2026 klo 11.46 pages build and deployment: onnistui (1 min 15 s)
-- 25.12.2026 klo 11.17 pages build and deployment: onnistui (1 min 3 s)
+- 25.12.2026 klo 13.14 Ajon epäonnistumisen hälytys: ohitettu (2 s)
+- 25.12.2026 klo 13.14 Kuvien rajaus: käynnissä (6 s)
+- 25.12.2026 klo 13.14 Hintavahti: onnistui (22 s)
+- 25.12.2026 klo 13.14 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 25.12.2026 klo 13.14 Tilannekuva: käynnissä (8 s)
+- 25.12.2026 klo 13.14 pages build and deployment: käynnissä (8 s)
+- 25.12.2026 klo 13.07 Ajon epäonnistumisen hälytys: ohitettu (7 s)
+- 25.12.2026 klo 13.06 pages build and deployment: onnistui (1 min 25 s)
+- 25.12.2026 klo 13.05 Julkaise sivustolle: onnistui (1 min 6 s)
+- 25.12.2026 klo 13.05 Autoilmoitukset: onnistui (8 min 37 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
