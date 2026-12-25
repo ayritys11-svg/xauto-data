@@ -93,6 +93,12 @@ export function osuuMalliin(key, base, make) {
   return !(/\d$/.test(b) && /^\d/.test(k.slice(b.length)));
 }
 
+// Avaimen versiopääte perusmallin jälkeen. Luokkamallilla ("E-CLASS") perusmalli on vain luokkakirjain: "E63AMG" -> "63AMG" (Patrik 25.12.2026).
+export function versioPaate(key, base, make) {
+  const k = kantaAvain(key, make), cls = String(base).toUpperCase().match(/^([A-Z]{1,3})[\s-]?CLASS$/);
+  return k.slice(cls ? cls[1].length : Z(base).slice(0, 14).length);
+}
+
 // Koko malli: kaikki perusmallin rivit merkin alta (fleet = {avain: kpl}, detail = {avain: [[vuosi, kW, kori, käyttövoima, hybridi, kpl], …]}).
 export function kokoMalliKpl(base, make, fleetByMake, detailByMake) {
   if (!base) return null;
@@ -104,8 +110,7 @@ export function kokoMalliKpl(base, make, fleetByMake, detailByMake) {
 
 // Varustetason / version tunnus Traficomin nimessä: ensimmäinen trimmin sana, jolla perusmallin avaimia alkaa ("110", "GT", "RAPTOR").
 export function versioTunnus(trim, base, make, keys) {
-  const b = Z(base);
-  const suf = (keys || []).filter((k) => osuuMalliin(k, base, make)).map((k) => kantaAvain(k, make).slice(b.length)).filter(Boolean);
+  const suf = (keys || []).filter((k) => osuuMalliin(k, base, make)).map((k) => versioPaate(k, base, make)).filter(Boolean);
   for (const w of String(trim || "").toUpperCase().split(/[\s\/,]+/)) {
     const t = Z(w);
     if (t.length < 2 || STOP.has(t) && !/^(GT|GTS|SRT|RAPTOR|SHELBY|COBRA|BOSS|SVT|HELLCAT|DENALI|LIGHTNING)$/.test(t) || /^\d(D|DR)$/.test(t) || /^[24]WD$/.test(t)) continue;

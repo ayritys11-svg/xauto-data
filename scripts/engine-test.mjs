@@ -542,7 +542,7 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   const koko = (mk, base) => TM.kokoMalliKpl(base, mk, FL[mk], FDD[mk]);
   // Sama malli = perusmallin detail-rivit rajattuna versioon (kuten fetch-listings.mjs fleetDetail) → ei voi ylittää kokoa
   const sama = (mk, base, txt) => { const ks = Object.keys(FDD[mk] || {}).filter((k) => TM.osuuMalliin(k, base, mk)), v = TM.versioTunnus(txt, base, mk, ks);
-    let n = 0; for (const k of ks) { const sf = TM.kantaAvain(k, mk).slice(TM.Z(base).length); if (!v || !sf || sf.indexOf(v) === 0) for (const r of FDD[mk][k]) n += r[5]; } return TM.samaMalliKpl(n, koko(mk, base)); };
+    let n = 0; for (const k of ks) { const sf = TM.versioPaate(k, base, mk); if (!v || !sf || sf.indexOf(v) === 0) for (const r of FDD[mk][k]) n += r[5]; } return TM.samaMalliKpl(n, koko(mk, base)); };
   // 1) Land Rover Defender Base 3dr 4WD SUV -> koko malli = Defender-kanta, sama <= koko
   const lr = TM.perusMalliKanta("LAND ROVER", "Defender Base 3dr 4WD SUV", null, keysOf("LAND ROVER"));
   if (lr !== "DEFENDER") fail("Defender-perusmalli", lr);
@@ -558,6 +558,12 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   if (!(koko("FORD", "GT") < koko("FORD", "MUSTANG"))) fail("Ford GT >= Mustang", [koko("FORD", "GT"), koko("FORD", "MUSTANG")]);
   if (TM.perusMalliKanta("FORD", "Mustang GT", null, keysOf("FORD")) !== "MUSTANG") fail("Mustang GT -> MUSTANG", 0);
   if (keysOf("FORD").some((k) => TM.osuuMalliin(k, "MUSTANG", "FORD") && /MACHE/.test(k))) fail("Mustang ei saa sisältää Mach-E:tä", 0);
+  // 1b) Luokkamalli: "E-Class ... E 63 S" -> versio 63 (ei koko E-sarja, Patrik 25.12.2026); sama malli <= koko, selvästi alle koko E-sarjan
+  { const mb = "MERCEDES-BENZ", eb = TM.perusMalliKanta(mb, "E-Class", null, keysOf(mb)), eks = Object.keys(FDD[mb] || {}).filter((k) => TM.osuuMalliin(k, eb, mb));
+    if (TM.versioTunnus("E-Class AMG E 63 S 4MATIC+ Sedan", eb, mb, eks) !== "63") fail("E63-versiotunnus", eb);
+    if (TM.versioTunnus("E-Class E 450 RWD Cabriolet W/AMG Line", eb, mb, eks) !== "450") fail("E450-versiotunnus", eb);
+    const e63 = sama(mb, eb, "AMG E 63 S 4MATIC+ Sedan"), eAll = sama(mb, eb, "");
+    if (!(e63 < 2000 && e63 < eAll / 5)) fail("E63 sama malli liian suuri", [e63, eAll]); }
   // Muut puhdistukset: F-150 / F150, sama <= koko aina, tunnistamaton -> "", ei löydy -> 0 kpl
   const PM = [["FORD", "F-150 Lariat SuperCrew", "F-150"], ["FORD", "F150 XLT 4X4", "F150"], ["LAND ROVER", "Range Rover Sport HSE", "RANGE ROVER SPORT"], ["MAZDA", "MX-5 Miata", "MX-5"],
     ["JEEP", "Grand Cherokee L Limited", "GRAND CHEROKEE"], ["TESLA", "Model 3 Long Range", "MODEL 3"], ["BMW", "3-Series", "3-SERIES"], ["KIA", "Other", ""], ["FORD", "", ""]];
