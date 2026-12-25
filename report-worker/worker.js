@@ -364,7 +364,7 @@ export default {
         if (!vinOk(vin) || !(await vinListed(env, vin))) return page("Virhe", `<h1>VIN-numeroa ei löytynyt</h1><p><a href="${esc(env.SITE_URL)}/autot/">Takaisin autoihin</a></p>`, 400);
         // Ei myydä raporttia, jos kumpikaan maksullinen lähde ei ole käytössä (pelkkä NHTSA ei ole tuote).
         if (!env.AUCTION_API_KEY && !(env.VINDATA_API_KEY && env.VINDATA_URL)) return page("Ei saatavilla", `<h1>Historiaraportti ei ole vielä käytössä</h1><p><a href="${esc(env.SITE_URL)}/autot/">Takaisin autoihin</a></p>`, 503);
-        const price = Math.round(parseFloat(env.PRICE_EUR || "12.9") * 100);
+        const price = Math.round(parseFloat(env.PRICE_EUR || "5.9") * 100);
         const s = await stripe(env, "checkout/sessions", {
           mode: "payment", "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(price),
           "line_items[0][price_data][product_data][name]": "Historiaraportti " + vin, "line_items[0][price_data][product_data][description]": "USA-auton huutokauppahistoria, varkaus-, panttaus-, vahinko- ja mittarihistoria sekä takaisinkutsut (VINData, Vehicle Databases, NHTSA). Hinta sisältää ALV:n.",

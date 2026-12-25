@@ -76,12 +76,12 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function nobj() { return Object.create(null); } /* avaimet datasta: ei prototyyppiä (remote property injection) */
   var CAR = '<svg viewBox="0 0 120 50" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 36v-7l10-3 14-14h44l16 14 18 2 6 8"/><path d="M6 36h108"/><circle cx="32" cy="38" r="7" fill="#EEF0F3"/><circle cx="90" cy="38" r="7" fill="#EEF0F3"/></svg>';
   try { ["https://retail.photos.vin"].forEach(function (h) { var l = document.createElement("link"); l.rel = "preconnect"; l.href = h; l.crossOrigin = ""; document.head.appendChild(l); }); } catch (e) {}
-  function photo(c, tag) {
+  function photo(c, tag, eka) {
     if (tag && isRare(c)) tag = tag + " · HARVINAINEN";
     /* Korttikuva valmiiksi rajattuna kuvapalvelussa: tasavärinen reunus (esim. valkoinen kehys auton ympärillä) leikataan pois
        ja kuva täyttää kortin heti ilman viivettä. Jos palvelu ei vastaa, näytetään alkuperäinen kuva. */
     var cu = coverOf(c.img);
-    var img = c.img ? '<img ' + (CROPS_READY ? 'src="' + esc(cardImg(cu, true)) + '"' : 'data-s="1"') + ' loading="lazy"' + (cropOf(cu) !== undefined ? " data-cr" : "") + ' data-o="' + esc(cu) + '" data-k="' + esc(c.img) + '" alt="' + esc(altTxt(c)) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\');xlCrop(this)" onerror="xlImgErr(this)">' : CAR;
+    var img = c.img ? '<img ' + (CROPS_READY || eka ? 'src="' + esc(cardImg(cu, true)) + '"' : 'data-s="1"') + (eka ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"') + (cropOf(cu) !== undefined ? " data-cr" : "") + ' data-o="' + esc(cu) + '" data-k="' + esc(c.img) + '" alt="' + esc(altTxt(c)) + '" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'ok\');xlCrop(this)" onerror="xlImgErr(this)">' : CAR;
     return '<div class="ph">' + img + (tag ? '<span class="tag">' + esc(tag) + "</span>" : "") + "</div>";
   }
   window.__xlCar = CAR;
@@ -159,12 +159,18 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     try {
       var u = im.getAttribute("data-o"), v = cropOf(u), nw = im.naturalWidth, nh = im.naturalHeight;
       if (!Array.isArray(v) || !nw || !nh) return;
+      if (String(im.src).indexOf("/s-l500.") > -1 && cropScales(v)) { var k = nw / v[2]; v = [0, v[1] * k, nw, v[3] * k]; }
       im.style.objectViewBox = "inset(" + (v[1] / nh * 100).toFixed(2) + "% " + Math.max(0, (nw - v[0] - v[2]) / nw * 100).toFixed(2) + "% " + Math.max(0, (nh - v[1] - v[3]) / nh * 100).toFixed(2) + "% " + (v[0] / nw * 100).toFixed(2) + "%)";
     } catch (e) {}
   };
   /* Nopeus (15.12.2026): kortin kuva haetaan pienempänä samalla näytetyllä koolla (eBay s-l1600 -> s-l500 (16.12.2026, aiemmin s-l800)). Rajattu kuva pidetään alkuperäisenä, koska rajaus on laskettu sen pikseleistä. Virheessä xlImgErr palaa alkuperäiseen. Avattu ilmoitus ja galleria käyttävät edelleen täyttä kuvaa. */
+  /* Rajaus voidaan skaalata pienempään kuvaan vain, kun se ei leikkaa sivuilta (x = 0 ja leveys = eBayn vakioleveys): silloin kerroin = ladatun leveys / rajauksen leveys (S-15, 25.12.2026). */
+  function cropScales(v) { return v[0] === 0 && [640, 800, 1024, 1280, 1600].indexOf(v[2]) > -1; }
+  /* Selattavan kortin kuvat (ei rajausta): eBay aina s-l500 */
+  function smallImg(u) { return typeof u === "string" && hostIs(u, "i.ebayimg.com") ? u.replace(/\/s-l1600\.(jpg|jpeg|png|webp)/i, "/s-l500.$1") : u; }
   function cardImg(u, cr) {
-    if (typeof u === "string" && hostIs(u, "i.ebayimg.com") && !Array.isArray(cropOf(u))) return u.replace(/\/s-l1600\.(jpg|jpeg|png|webp)/i, "/s-l500.$1");
+    var v = cropOf(u);
+    if (typeof u === "string" && hostIs(u, "i.ebayimg.com") && (!Array.isArray(v) || cropScales(v))) return u.replace(/\/s-l1600\.(jpg|jpeg|png|webp)/i, "/s-l500.$1");
     return u;
   }
   function cardImgOld(u, cr) {
@@ -649,7 +655,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       '<p class="cnt">' + (v.length < cars.length ? "Näytetään " + v.length + " / " + cars.length + ' autoa · <button type="button" id="xl-clear" class="clr">Tyhjennä suodattimet</button>' : v.length + " autoa") + " · päivitetty " + new Date(DATA.updated).toLocaleDateString("fi-FI") + "</p>" +
       (v.length ? '<div class="grid">' + pageSlice(v).map(card).join("") + "</div>" + pager(v) : '<div class="empty">' + (F.fav ? (FAV.length ? "Suosikeistasi yksikään ei vastaa valittuja ehtoja." : "Sinulla ei ole vielä suosikkeja. Tallenna auto suosikiksi painamalla autokortin tähteä.") : "Valituilla ehdoilla ei löytynyt autoja.") + "</div>");
     LASTV = v; LASTO = O; bindMore(); barSpan(); pkBind(); if (MODE === "featured") { syncTypes(); quickSync(); }
-    if (MODE !== "featured") Array.prototype.slice.call(RT.querySelectorAll(".grid .car img"), 0).forEach(function (im, i) { if (i < 4) { im.setAttribute("loading", "eager"); im.setAttribute("fetchpriority", "high"); } else { im.setAttribute("loading", "lazy"); im.setAttribute("decoding", "async"); } }); /* 16.12.2026: Autot-sivun 4 ensimmäistä korttia heti */
+    if (MODE !== "featured") Array.prototype.slice.call(RT.querySelectorAll(".grid .car img"), 0).forEach(function (im, i) { if (i < 1) { im.setAttribute("loading", "eager"); im.setAttribute("fetchpriority", "high"); } else { im.setAttribute("loading", "lazy"); im.setAttribute("decoding", "async"); } }); /* S-15 (25.12.2026): vain ensimmäinen korttikuva heti, muut laiskasti */
     var xs = RT.querySelector("#xl-sort"); if (xs) { xs.value = F.sort; xs.addEventListener("change", function (e) { F.sort = e.target.value; keep(); list(); }); }
     Array.prototype.forEach.call(RT.querySelectorAll("input[data-f]"), function (el) {
       var k = el.dataset.f;
@@ -792,7 +798,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     w.__sw = 1;
     var first = coverOf(c.img) || U[0];
     var t = document.createElement("div"); t.className = "ctrack";
-    t.innerHTML = '<div class="cin">' + U.map(function (u, k) { return '<div class="cs"><img data-src="' + esc(k === 0 ? first : u) + '"' + (k === 0 ? ' src="' + esc(first) + '"' : "") + ' decoding="async" referrerpolicy="no-referrer" alt="' + esc(altTxt(c, k)) + '"></div>'; }).join("") + "</div>";
+    t.innerHTML = '<div class="cin">' + U.map(function (u, k) { return '<div class="cs"><img data-src="' + esc(smallImg(k === 0 ? first : u)) + '"' + (k === 0 ? ' src="' + esc(smallImg(first)) + '"' : "") + ' decoding="async" referrerpolicy="no-referrer" alt="' + esc(altTxt(c, k)) + '"></div>'; }).join("") + "</div>";
     ph.appendChild(t); ph.classList.add("sw");
     /* Kuvan lataus epäonnistuu tai jää kesken: yritetään kuvapalvelun kautta ja uudelleen, ei jää rikkinäistä kuvaa */
     Array.prototype.forEach.call(t.querySelectorAll("img"), function (im) {
@@ -874,23 +880,30 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var tuonti = full && c.autovero && /tuontihinta/.test(String(c.autovero.mKey || ""));
     return '<div class="vaurio' + (full ? " vaurio-d" : "") + '" role="alert"><b>' + esc(VAURIO_TXT) + "</b>" + (full ? "<small>Tunnistuksen syy: " + esc(vaurio(c)) + (tuonti ? ". " + esc(VAURIO_TUONTI) : "") + "</small>" : "") + "</div>";
   }
-  /* S-18 (Patrik 23.12.2026): kortilla näkyy, milloin lähde viimeksi näytti ilmoituksen (eBay: hinta tarkistettu) ja ilmoituksen ikä, jotta vanhemmatkin autot ovat läpinäkyviä. */
+  /* S-18 (Patrik 23.12. ja 25.12.2026): kortilla ja avatussa ilmoituksessa näkyy selkokielellä, milloin hinta on tarkistettu ja kuinka vanha ilmoitus on.
+     "Hinta tarkistettu" vain, kun lähde on vahvistanut hinnan (eBay priceAt); muilla näkyy, milloin ilmoitus nähtiin lähteessä. */
+  function lahdeAika(v) { var x = v ? new Date(String(v).replace(" ", "T")) : null; return x && !isNaN(x) ? x : null; }
+  function ikaTxt(listedAt) {
+    var l = lahdeAika(listedAt), n = l ? Math.floor((Date.now() - l.getTime()) / 864e5) : -1;
+    if (n < 0) return "ilmoituksen ikä ei tiedossa";
+    return n === 0 ? "ilmoitus lisätty tänään" : "ilmoitus " + n + (n === 1 ? " päivä" : " päivää") + " vanha";
+  }
   function ikaRivi(c) {
-    var d = function (v) { var x = v ? new Date(String(v).replace(" ", "T")) : null; return x && !isNaN(x) ? x : null; };
-    var t = d(c.priceAt), sn = t ? null : d(c.seen && String(c.seen).slice(0, 10) + "T12:00:00"), l = d(c.listedAt), out = [];
+    var t = lahdeAika(c.priceAt), sn = t ? null : lahdeAika(c.seen && String(c.seen).slice(0, 10) + "T12:00:00"), out = [];
     if (t) out.push("Hinta tarkistettu " + t.toLocaleDateString("fi-FI"));
     else if (sn) out.push("Nähty lähteessä " + sn.toLocaleDateString("fi-FI"));
-    if (l) { var n = Math.floor((Date.now() - l.getTime()) / 864e5); if (n >= 0 && n < 1000) out.push(n === 0 ? "lisätty tänään" : "ilmoitus " + n + " pv vanha"); }
-    return out.length ? '<p class="ikar">' + esc(out.join(" · ")) + "</p>" : "";
+    out.push(ikaTxt(c.listedAt));
+    var s = out.join(" · ");
+    return '<p class="ikar">' + esc(s.charAt(0).toUpperCase() + s.slice(1)) + "</p>";
   }
-  function card(c) {
+  function card(c, i) {
     /* Jokaisella kortilla samat neljä tietoa samassa järjestyksessä (Patrik 7.12.2026); puuttuva tieto näkyy viivana */
     var eng = cardEng(c).replace(/[()]/g, "").replace(".", ",");
     var rows = [["Vuosimalli", c.year], ["Mittarilukema", kmTxt(c)], ["Polttoaine", String(c.fuel || "").replace(/\s*\(.*\)\s*$/, "")], ["Moottori", c.fuel === "Sähkö" ? "Sähkö" : eng ? eng + " l" : ""]];
     var sp = rows.map(function (r) { return "<dt>" + r[0] + ":</dt><dd>" + esc(r[1] || "–") + "</dd>"; }).join("");
     var n = Math.max(+c.photos || 1, 1);
     return '<a class="car" data-id="' + esc(c.id) + '" href="' + esc(MODE === "featured" ? "" : LISTURL) + '#' + esc(c.id) + '">' +
-      '<div class="phw" data-n="' + n + '">' + photo(c, null) + "</div>" +
+      '<div class="phw" data-n="' + n + '">' + photo(c, null, i === 0) + "</div>" +
       '<div class="cmain"><h3><span class="tt">' + esc(cardName(c)) + '</span></h3><dl class="specs">' + sp + "</dl>" + ikaRivi(c) +
       (function (b) { return b ? '<div class="badges">' + b + "</div>" : ""; })(saveBadge(c)) + vaurioHtml(c) + eiRekHtml(c) + hintaTarkHtml(c) + "</div>" +
       '<div class="cside"><div class="price"><b>' + eur(Math.round((c.total.lo + c.total.hi) / 200) * 100) + alkHtml(c) + '</b><small>Hinta Suomessa, kaikki kulut mukana</small></div>' +
@@ -1071,11 +1084,12 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   function tarkBox(c) {
     /* S-18 (tarkennus 17.12.2026): "Hinta tarkistettu" vain, kun lähde on oikeasti vahvistanut hinnan (eBay priceAt). Muilla lähteillä (MarketCheck, Facebook) näytetään ajankohta, jolloin ilmoitus nähtiin lähteessä viimeksi (seen), eikä yöajon aikaa, koska yöajo ei tarkista näiden hintaa uudelleen. Yli 3 pv vanhaan näkemään lisätään varoitus. */
     var fmtD = function (d) { return d.toLocaleDateString("fi-FI"); };
-    var t = c.priceAt ? new Date(c.priceAt) : null, sn = c.seen ? new Date(String(c.seen).slice(0, 10) + "T12:00:00") : null, l = c.listedAt ? new Date(String(c.listedAt).replace(" ", "T")) : null, out = [], old = false;
+    var t = c.priceAt ? new Date(c.priceAt) : null, sn = c.seen ? new Date(String(c.seen).slice(0, 10) + "T12:00:00") : null, out = [], old = false;
     if (t && !isNaN(t)) out.push("Hinta tarkistettu " + fmtD(t) + " klo " + t.toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" }));
     else if (sn && !isNaN(sn)) { out.push("Ilmoitus nähty lähteessä viimeksi " + fmtD(sn)); old = (Date.now() - sn.getTime()) / 864e5 > 3; }
-    if (l && !isNaN(l)) { var d = Math.floor((Date.now() - l.getTime()) / 864e5); if (d >= 0 && d < 1000) out.push(d === 0 ? "ilmoitus lisätty tänään" : "ilmoitus lisätty " + d + " pv sitten"); }
-    return out.length ? '<p class="tark" style="margin:8px 0 0"><small style="color:var(--muted)">' + esc(out.join(" · ")) + ". " + (old ? "Hinta voi olla muuttunut tai auto myyty jo. " : "") + "USA-ilmoitukset myydään nopeasti: vahvistamme saatavuuden ja hinnan ennen tarjousta.</small></p>" : "";
+    out.push(ikaTxt(c.listedAt));
+    var txt = out.join(" · ");
+    return '<p class="tark" style="margin:8px 0 0"><small style="color:var(--muted)">' + esc(txt.charAt(0).toUpperCase() + txt.slice(1)) + ". " + (old ? "Hinta voi olla muuttunut tai auto myyty jo. " : "") + "USA-ilmoitukset myydään nopeasti: vahvistamme saatavuuden ja hinnan ennen tarjousta.</small></p>";
   }
   function ebayBox(c) {
     if (c.src !== "ebay" || !/^https:\/\/www\.ebay\.com\/itm\/\d+$/.test(c.ebayUrl || "") || !hostIs(c.ebayUrl, "www.ebay.com")) return "";
@@ -1216,7 +1230,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     repCfg().then(function (C) {
       var go = sec.querySelector(".rep-go"), pr = sec.querySelector(".rep-p");
       if (!go) return;
-      pr.textContent = (C.hinta || 12.9).toLocaleString("fi-FI", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+      pr.textContent = (C.hinta || 5.9).toLocaleString("fi-FI", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
       if (C.paalla && C.api && safeUrl(C.api)) { go.href = C.api.replace(/\/$/, "") + "/checkout?vin=" + encodeURIComponent(c.vin); go.removeAttribute("aria-disabled"); go.textContent = "Osta historiaraportti"; }
       else if (C.paalla && C.ulkoinenUrl && safeUrl(C.ulkoinenUrl)) { go.href = C.ulkoinenUrl.replace("{VIN}", encodeURIComponent(c.vin)); go.target = "_blank"; go.rel = "noopener"; go.removeAttribute("aria-disabled"); go.textContent = "Osta historiaraportti"; }
       else go.addEventListener("click", function (e) { e.preventDefault(); });
@@ -1714,7 +1728,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     root.__fsig = fsig;
     root.innerHTML = '<div class="sortbox"><label for="xl-fsort">Järjestys</label><select id="xl-fsort" aria-label="Järjestys"><option value="">Suositellut</option>' + SORTOPTS + "</select></div>" +
       '<div class="grid">' + pick.map(card).join("") + '</div><div class="more"><a href="' + esc(LISTURL) + '">Näytä kaikki autot</a></div>';
-    Array.prototype.slice.call(root.querySelectorAll(".grid .car img"), 0).forEach(function (im, i) { if (i < 4) { im.setAttribute("loading", "eager"); im.setAttribute("fetchpriority", "high"); } else { im.setAttribute("loading", "lazy"); im.setAttribute("decoding", "async"); } }); /* S-15 + 16.12.2026: 4 ensimmäistä kuvaa heti (LCP), loput laiskasti */
+    Array.prototype.slice.call(root.querySelectorAll(".grid .car img"), 0).forEach(function (im, i) { if (i < 1) { im.setAttribute("loading", "eager"); im.setAttribute("fetchpriority", "high"); } else { im.setAttribute("loading", "lazy"); im.setAttribute("decoding", "async"); } }); /* S-15 (25.12.2026): vain ensimmäinen korttikuva heti (LCP), muut laiskasti */
     var fs = root.querySelector("#xl-fsort"); fs.value = FSORT;
     fs.addEventListener("change", function () { FSORT = fs.value; if (FSORT) { F.sort = FSORT; keep(); } featured(); });
   }
