@@ -114,9 +114,12 @@ function makeAutovero(D){
      Ehdoton lakisääteinen yläraja MAX_P = 50 %: mikään polku ei palauta suurempaa prosenttia. */
   var MAX_P=50;
   function capP(p){return p>MAX_P?MAX_P:p;}
+  /* Patrik 25.12.2026: prosentit ovat Verohallinnon toteutuneiden päätösten mediaanit (data/vero), ikäluokan ja moottorin koon mukaan.
+     Tuntematon iskutilavuus -> isomman moottorin (>= 4 l) prosentti (varovainen suunta). */
   function oldRate(i){
-    var y=+i.my>0?+i.my:+i.reg.slice(0,4),p=y>=2003?29:y>=1998?32:y>=1993?35:38,cls=y>=2003?"2003–2007":y>=1998?"1998–2002":y>=1993?"1993–1997":"1992 ja aiemmin";
-    return{p:capP(p),src:"Verohallinnon ikäluokkataulukko, käyttöönottovuosi "+cls+" ("+String(p).replace(".",",")+" %)"};
+    var y=+i.my>0?+i.my:+i.reg.slice(0,4),k=y>=2003?3:y>=1998?2:y>=1993?1:0,small=+i.cc>0&&+i.cc<4000,
+      p=(small?[24,24,24,25]:[25,26,29,27])[k],cls=["1992 ja aiemmin","1993–1997","1998–2002","2003–2007"][k];
+    return{p:capP(p),src:"Verohallinnon ikäluokkataulukko (toteutuneet päätökset), käyttöönottovuosi "+cls+", "+(+i.cc>0?"moottori "+(small?"alle 4 l":"vähintään 4 l"):"moottorin koko ei tiedossa")+" ("+p+" %)"};
   }
   function estimate1(i){
     var today=new Date(),res={warnings:[]};

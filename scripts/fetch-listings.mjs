@@ -576,7 +576,7 @@ function calc(L, fx) {
     if (!TC && reg < "2008-01-01" && !(VF && VF.gvwr_kg_lo > 3500 && !VF.pickup)) {
       // Ennen 2008 käyttöön otettu (vuosimalliraja poistettu 11.12.2026): CO2-taulukkoa ei ole, vero lasketaan moottorin vanhalla
       // vertailuverosäännöllä (calc-vero.js oldRate, sama kuin laskurissa ja regressiotestissä: p = M.estimate().p)
-      const e0 = models.map((md) => M.estimate({ reg, co2: 0, wltp: false, ev: false, make: mk, model: md, kw, km, fu: F.fu, my: year })).find((x) => x && x.p != null && x.p > 0);
+      const e0 = models.map((md) => M.estimate({ reg, co2: 0, wltp: false, ev: false, make: mk, model: md, kw, km, fu: F.fu, my: year, cc: cc || Math.round((+vd.DisplacementL || 0) * 1000) })).find((x) => x && x.p != null && x.p > 0);
       if (e0) { p = e0.p; pSrc = e0.pSource || "vertailuvero (ennen 2008)"; pA = [p, p]; co2src = "ennen 2008 käyttöön otettu: vertailuvero"; warn.push(...(e0.warnings || []).slice(0, 2)); }
       else { DBG && console.error("ei prosenttia (ennen 2008)", vin, mk, v.model); return null; }
     }

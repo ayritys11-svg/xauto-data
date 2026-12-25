@@ -130,4 +130,5 @@ Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-
 - **`scripts/wp-publish.mjs` + `.github/workflows/julkaise-wp-sivut.yml`:** `wordpress/sivut/*.html` → WordPress REST API. `--dry-run`, `--selftest` (`pr-test.yml`). Secrets `WP_URL`, `WP_USERNAME`, `WP_APP_PASSWORD`.
 - **`report-worker/worker.js` `GET /tilanne`:** `TILANNE.md` tekstinä (vaatii Raporttipalvelin-julkaisun). Testi `scripts/report-test.mjs`.
 - **`tilannekuva.html`:** koko dokumentaation lukulista; uudet projektin `.md`-tiedostot juureen tai `build-tilannekuva.mjs`:n `MUUT_MD`-listaan, jotta ne tulevat sille.
+- **`tools/sokkotesti.mjs` (25.12.2026):** sokkotesti: arpoo Veron päätöksistä auton, piilottaa arvon, prosentin ja veron, laskee ne aiemmilla tiedoilla ja vertaa; yhteenveto koko kuukaudesta.
 - **`tools/backtest-tarkkuus.mjs` (25.12.2026):** mittaa laskurin virheen todellisia Veron päätöksiä vastaan (moottori, tuoreet päätökset, yhdistelmä, ennen 2008 veroprosentti). Vain luku.
