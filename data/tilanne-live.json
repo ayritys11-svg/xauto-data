@@ -1,5 +1,5 @@
 {
- "haettu": "2026-12-25T23:10:29.748Z",
+ "haettu": "2026-12-25T23:26:21.072Z",
  "repo": "ayritys11-svg/xauto-data",
  "issue": {
   "numero": 44,
@@ -12,15 +12,43 @@
  },
  "ajot": [
   {
+   "id": 51863981967,
+   "nimi": "Tilannekuva",
+   "tapahtuma": "schedule",
+   "haara": "main",
+   "tila": "in_progress",
+   "tulos": null,
+   "alkoi": "2026-12-25T23:25:33Z",
+   "paivitetty": "2026-12-25T23:25:56Z",
+   "kestoS": 23,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51863981967",
+   "viesti": "Tilannekuva",
+   "vaiheet": []
+  },
+  {
+   "id": 51862279452,
+   "nimi": "pages build and deployment",
+   "tapahtuma": "dynamic",
+   "haara": "main",
+   "tila": "completed",
+   "tulos": "success",
+   "alkoi": "2026-12-25T23:10:35Z",
+   "paivitetty": "2026-12-25T23:11:49Z",
+   "kestoS": 74,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51862279452",
+   "viesti": "pages build and deployment",
+   "vaiheet": []
+  },
+  {
    "id": 51862212588,
    "nimi": "Tilannekuva",
    "tapahtuma": "workflow_run",
    "haara": "main",
-   "tila": "in_progress",
-   "tulos": null,
+   "tila": "completed",
+   "tulos": "success",
    "alkoi": "2026-12-25T23:10:03Z",
-   "paivitetty": "2026-12-25T23:10:10Z",
-   "kestoS": 7,
+   "paivitetty": "2026-12-25T23:10:38Z",
+   "kestoS": 35,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51862212588",
    "viesti": "Tilannekuva",
    "vaiheet": []
@@ -191,34 +219,6 @@
    "kestoS": 1812,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51831574823",
    "viesti": "Kuvien rajaus",
-   "vaiheet": []
-  },
-  {
-   "id": 51831568184,
-   "nimi": "Tilannekuva",
-   "tapahtuma": "push",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "success",
-   "alkoi": "2026-12-25T18:47:14Z",
-   "paivitetty": "2026-12-25T18:47:49Z",
-   "kestoS": 35,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51831568184",
-   "viesti": "Ilmoitukset päivitetty 2026-12-25",
-   "vaiheet": []
-  },
-  {
-   "id": 51831564849,
-   "nimi": "pages build and deployment",
-   "tapahtuma": "dynamic",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "cancelled",
-   "alkoi": "2026-12-25T18:47:12Z",
-   "paivitetty": "2026-12-25T18:47:54Z",
-   "kestoS": 42,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/51831564849",
-   "viesti": "pages build and deployment",
    "vaiheet": []
   }
  ],
