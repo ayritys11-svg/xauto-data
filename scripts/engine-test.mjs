@@ -563,6 +563,11 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
     if (TM.versioTunnus("E-Class AMG E 63 S 4MATIC+ Sedan", eb, mb, eks) !== "63") fail("E63-versiotunnus", eb);
     if (TM.versioTunnus("E-Class E 450 RWD Cabriolet W/AMG Line", eb, mb, eks) !== "450") fail("E450-versiotunnus", eb);
     if (TM.versioTunnus("E350 CABRIOLET HEATED SEATS", eb, mb, eks) !== "350") fail("E350-versiotunnus", eb);
+    // "EQE5004MATIC" = EQE 500 4MATIC; "335is" -> 35 (BMW-sarja); "A 35" ilman rekisteririviä -> 35 eikä koko A-sarja
+    const vt = (mk, md, txt) => { const b = TM.perusMalliKanta(mk, md, null, keysOf(mk)); return TM.versioTunnus(txt, b, mk, Object.keys(FDD[mk]).filter((k) => TM.osuuMalliin(k, b, mk))); };
+    for (const [mk, md, txt, want] of [[mb, "EQE-Class", "EQE EQE 500 4MATIC Sedan", "500"], [mb, "A-Class", "A-Class AMG A 35 AWD 4MATIC", "35"], [mb, "S-Class", "S-Class 4MATIC 33 SERVICE", ""],
+      ["BMW", "3-Series", "3-Series 335i xDrive Coupe 2D", "35I"], ["BMW", "5-Series", "5-Series 528i xDrive Sedan", "28I"], ["BMW", "4-Series", "4-Series Gran Coupe", ""]]) if (vt(mk, md, txt) !== want) fail("versiotunnus", [md, txt, vt(mk, md, txt), want]);
+    if (TM.kantaAvain("AMGC63S", "MERCEDES-AMG") !== "C63S" || TM.kantaAvain("AMGGTC", "MERCEDES-AMG") !== "AMGGTC") fail("MERCEDES-AMG-avain", 0);
     const e63 = sama(mb, eb, "AMG E 63 S 4MATIC+ Sedan"), eAll = sama(mb, eb, "");
     if (!(e63 < 2000 && e63 < eAll / 5)) fail("E63 sama malli liian suuri", [e63, eAll]); }
   // Muut puhdistukset: F-150 / F150, sama <= koko aina, tunnistamaton -> "", ei löydy -> 0 kpl
