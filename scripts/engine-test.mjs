@@ -954,3 +954,18 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
 }
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");
+
+// Ennen 2008 autojen verotusarvo Veron tasolla (Patrik 25.12.2026, scripts/vanha-arvo.mjs): ei tuontihintakaavaa
+{ const fail = (m, x) => { console.error("VIRHE (vanhan auton verotusarvo):", m, JSON.stringify(x)); process.exit(1); };
+  const { sovitaVanha, vanhaArvo } = await import("./vanha-arvo.mjs");
+  if (vanhaArvo(5000, 0.3, 4000).lahde !== "moottori") fail("moottori lähellä regressiota", 0);
+  if (vanhaArvo(80000, 0.3, 4000).V !== 4000 || vanhaArvo(2, 0.3, 1000).V !== 1000 || vanhaArvo(null, null, 900).V !== 900) fail("vahti", 0);
+  const rows = [];
+  for (let i = 0; i < 400; i++) { const y = 1980 + (i % 28); rows.push({ k: i % 2 ? "FORD|MUSTANG" : "BMW|M3", reg: y + "-05-01", V: 800 * Math.exp((y - 1980) / 12) * (1 + (i % 5) / 20), kmK: 150, kw: 150, cc: 3000, fc: "B" }); }
+  const g = sovitaVanha(rows), a = g({ k: "FORD|MUSTANG", reg: "1985-01-01", kmK: 150, kw: 150, cc: 3000, fc: "B" }), b = g({ k: "FORD|MUSTANG", reg: "2006-01-01", kmK: 150, kw: 150, cc: 3000, fc: "B" });
+  if (!(a > 500 && a < 3000 && b > a * 2)) fail("regressio", [a, b]);
+  if (sovitaVanha(rows.slice(0, 50)) !== null) fail("liian vähän aineistoa", 0);
+  const F = fs.readFileSync(path.join(ROOT, "scripts/fetch-listings.mjs"), "utf8");
+  if (!/vanhaArvo\(/.test(F) || !/"vero-vanha"/.test(F) || S.verotusarvo.vanhatVeroTaso !== true) fail("johdotus", 0);
+  console.log("OK: ennen 2008 autojen verotusarvo Veron tasolla (moottori + regressiovahti, ei tuontihintaa)");
+}
