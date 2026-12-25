@@ -351,11 +351,24 @@ async function wayke(req, env, u) {
   return jsonRes(out);
 }
 
+// Tilannekuvan varareitti (Patrik 25.12.2026): julkisen repon TILANNE.md tekstinä. Vain tämä yksi kiinteä tiedosto,
+// ei parametreja eikä salaisuuksia. 5 min välimuisti Cloudflaren reunalla.
+async function tilanne(env) {
+  let r = null;
+  try { r = await fetch((env.DATA_BASE || "") + "TILANNE.md", { cf: { cacheTtl: 300, cacheEverything: true } }); } catch (e) { r = null; }
+  const ok = !!(r && r.ok);
+  return new Response(ok ? await r.text() : "Tilannekuvaa ei saatu juuri nyt. Yritä hetken päästä.\n", {
+    status: ok ? 200 : 502,
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": ok ? "public, max-age=300" : "no-store", "x-robots-tag": "noindex", "x-content-type-options": "nosniff", "access-control-allow-origin": "*" },
+  });
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname;
     try {
       if (p === "/wayke") return await wayke(req, env, u);
+      if (p === "/tilanne") return await tilanne(env);
       if (p.startsWith("/vahti")) { const r = await vahti(req, env, u, { hmac, page }); if (r) return r; }
       if (p === "/demo") return reportPage(env, demoReport(), u.origin + "/demo", false, "");
 

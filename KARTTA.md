@@ -124,3 +124,10 @@ Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-
 - **`SAHKOPOSTIT.md`:** kumppanivastaukset (hinnat, ehdot, odotetut toimet, hyödyt ja riskit), ei henkilötietoja eikä avaimia. Säännöt CLAUDE.md kohdassa 7: sähköpostit tarkistetaan jokaisen uuden työn alussa.
 - **`scripts/build-tilannekuva.mjs` `sahkopostiMd()`:** liittää sen `TILANNE.md`:hen (enimmäispituus nyt 11 000 merkkiä) ja `tilannekuva.html`:n lukulistalle. Uusi muualla kuin juuressa oleva `.md`-tiedosto lisätään `MUUT_MD`-listaan.
 - **`tilannekuva.html` lukulista (25.12.2026):** juuren `.md`-tiedostot tulevat listalle itsestään; muualle tallennettu uusi `.md` lisätään `scripts/build-tilannekuva.mjs`:n `MUUT_MD`-listaan.
+
+## Kehitysputken automaatiot (25.12.2026)
+- **Aloitus- ja lopetusrutiini:** CLAUDE.md kohta 7 (kaikki uudet sähköpostit alussa, `SAHKOPOSTIT.md` → `TILANNE.md`, vastauksen loppuun "Tilannepäivitys neuvonantajalle").
+- **`scripts/wp-publish.mjs` + `.github/workflows/julkaise-wp-sivut.yml`:** `wordpress/sivut/*.html` → WordPress REST API. `--dry-run`, `--selftest` (`pr-test.yml`). Secrets `WP_URL`, `WP_USERNAME`, `WP_APP_PASSWORD`.
+- **`report-worker/worker.js` `GET /tilanne`:** `TILANNE.md` tekstinä (vaatii Raporttipalvelin-julkaisun). Testi `scripts/report-test.mjs`.
+- **`tilannekuva.html`:** koko dokumentaation lukulista; uudet projektin `.md`-tiedostot juureen tai `build-tilannekuva.mjs`:n `MUUT_MD`-listaan, jotta ne tulevat sille.
+

@@ -32,6 +32,8 @@ jobs:
       # Historiaraporttipalvelin mockeilla (ei avaimia, ei verkkoa): maksu ensin, KV 90 pv, lähdemaininnat, hyvitys.
       - name: Raporttipalvelimen testi (mock)
         run: node scripts/report-test.mjs
+      - name: WordPress-julkaisun itsetesti (mock)
+        run: node scripts/wp-publish.mjs --selftest
       - name: Tilannehaun itsetesti (ei verkkoa)
         run: node scripts/hae-tilanne.mjs --selftest
   # Patrik 15.12.2026: järjestelmäkartta (jarjestelmakartta.html) ei saa jäädä jälkeen. Jos PR muuttaa asetuksia, skriptejä,

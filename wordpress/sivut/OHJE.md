@@ -1,6 +1,6 @@
 # WordPress-sivupohjat: kopiointiohje (16.12.2026)
 
-Tämän kansion HTML-tiedostot liitetään WordPressin **Mukautettu HTML** -lohkoon. Ne eivät sisällä JavaScriptiä eivätkä emojeita, ja tyyli on rajattu `.velo-wp`-luokkaan (ei muuta teeman muita osia). Repo ei julkaise näitä itse: julkaisu WordPressiin tehdään käsin.
+Tämän kansion HTML-tiedostot liitetään WordPressin **Mukautettu HTML** -lohkoon. Ne eivät sisällä JavaScriptiä eivätkä emojeita, ja tyyli on rajattu `.velo-wp`-luokkaan (ei muuta teeman muita osia). **Automaattinen julkaisu (25.12.2026):** kun pohja muuttuu `main`-haarassa, työnkulku "Julkaise WordPress-sivut" päivittää sivun WordPressiin, jos GitHub Secrets `WP_URL`, `WP_USERNAME` ja `WP_APP_PASSWORD` on asetettu. Puuttuva sivu luodaan luonnoksena (julkaise se itse). Käsin WordPressissä tehdyt muutokset näille sivuille ylikirjoittuvat. SEO-tiedot ja jakokuva asetetaan edelleen käsin. Alla oleva ohje toimii myös käsin.
 
 | Tiedosto | Osoite (slug) |
 |---|---|
