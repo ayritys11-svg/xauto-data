@@ -44,18 +44,26 @@ export function tunnukset(env) {
   return { base: u.origin + u.pathname.replace(/\/+$/, ""), auth: "Basic " + Buffer.from(`${user}:${pass}`).toString("base64") };
 }
 
-export async function julkaise({ env = process.env, sivut, dry = false, hae = fetch, loki = console.log } = {}) {
+export async function julkaise({ env = process.env, sivut, dry = false, hae = fetch, loki = console.log, odota = (ms) => new Promise((ok) => setTimeout(ok, ms)) } = {}) {
   const t = tunnukset(env);
   if (t.puuttuu) {
     loki(`::notice::WordPress-julkaisu ohitettu: ${t.puuttuu.join(", ")} puuttuu GitHub Secretsistä.`);
     return { ohitettu: true, virheet: 0, tulokset: [] };
   }
   const api = async (polku, body) => {
-    const r = await hae(`${t.base}/wp-json/wp/v2/${polku}`, {
+    const kutsu = () => hae(`${t.base}/wp-json/wp/v2/${polku}`, {
       method: body ? "POST" : "GET", redirect: "manual", signal: AbortSignal.timeout(30000),
       headers: { Authorization: t.auth, Accept: "application/json", "User-Agent": "xauto-data-wp-publish/1.0", ...(body ? { "Content-Type": "application/json" } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
+    // WordPress.com rajoittaa tiheitä kutsuja GitHubista (429): odotetaan ja yritetään uudelleen enintään 3 kertaa.
+    await odota(2000);
+    let r = await kutsu();
+    for (let yritys = 1; r.status === 429 && yritys <= 3; yritys++) {
+      const s = Number(r.headers?.get("retry-after")) || 20 * yritys;
+      await odota(Math.min(s, 90) * 1000);
+      r = await kutsu();
+    }
     // Virheestä tulostetaan vain tilakoodi ja WordPressin virhekoodi, ei vastauksen sisältöä.
     let j = null;
     try { j = await r.json(); } catch { /* ei JSON: esim. bottisuoja tai uudelleenohjaus */ }
@@ -118,14 +126,19 @@ async function selftest() {
     return { ok: true, status: 200, json: async () => (kannassa[slug] ? [{ id: 7, status: "publish", content: { raw: kannassa[slug] } }] : []) };
   };
   const testi = ["uusi", "vanha", "kasin", "sama", "rikki"].map(mk);
-  await julkaise({ env, sivut: testi, dry: true, hae, loki });
+  const odota = async () => {};
+  await julkaise({ env, sivut: testi, dry: true, hae, loki, odota });
   assert.equal(kirjoitukset.length, 0);
-  const r = await julkaise({ env, sivut: testi, hae, loki });
+  const r = await julkaise({ env, sivut: testi, hae, loki, odota });
   assert.equal(r.virheet, 1);
   assert.equal(kirjoitukset.length, 2);
   assert.equal(kirjoitukset[0].body.status, "draft");
   assert.deepEqual(Object.keys(kirjoitukset[1].body), ["content"]);
   assert.ok(!rivit.join("\n").includes("salainen-arvo") && !rivit.join("\n").includes("kayttaja"));
+  let n = 0;
+  const hidas = async () => (++n < 3 ? { ok: false, status: 429, headers: { get: () => "1" }, json: async () => ({}) } : { ok: true, status: 200, json: async () => [{ id: 7, content: { raw: mk("sama").content } }] });
+  assert.equal((await julkaise({ env, sivut: [mk("sama")], hae: hidas, loki, odota })).virheet, 0);
+  assert.equal(n, 3);
   console.log(`OK: wp-publish (${sivut.length} pohjaa, mock)`);
 }
 
