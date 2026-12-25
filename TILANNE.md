@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 25.12.2026 klo 9.29 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **25.12.2026 klo 9.28** (6f09a98).
+Päivitetty: 25.12.2026 klo 9.37 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **25.12.2026 klo 9.36** (fb10fa9).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -35,6 +35,8 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 25.12.2026 klo 9.36 fb10fa9 Merge pull request #113 from ayritys11-svg/claude/sama-malli-kaikki
+- 25.12.2026 klo 9.36 8aa01be Sama malli: BMW-sarjat, 4MATIC, MERCEDES-AMG ja puuttuva versio
 - 25.12.2026 klo 9.28 6f09a98 Merge pull request #112 from ayritys11-svg/fix-luokkamallit-versio
 - 25.12.2026 klo 9.28 33815c6 Luokkamallien versiotunnistus: E350-muoto ja BMW-sarjat
 - 25.12.2026 klo 9.20 e89a9f1 Merge pull request #111 from ayritys11-svg/fix-e63-sama-malli
@@ -48,8 +50,6 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - 23.12.2026 klo 18.56 bd5f7f7 SAHKOPOSTIT: Apify-kiintiö uusiutui
 - 23.12.2026 klo 18.51 836d1e7 Ilmoitukset päivitetty 2026-12-23
 - 23.12.2026 klo 18.41 ee54aa0 Ilmoitukset päivitetty 2026-12-23
-- 23.12.2026 klo 18.40 1c8bc59 Merge pull request #109 from ayritys11-svg/claude/ei-ikapoistoa-s14-s18
-- 23.12.2026 klo 18.39 68f311a Kumoa ikäpiilotus, älä poista autoa iän perusteella; S-18 kortille; S-14 hälytys; UKK-lin…
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -73,16 +73,16 @@ Raportti päivitetty: 25.12.2026 klo 01.40. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 25.12.2026 klo 9.28 Tilannekuva: käynnissä (23 s)
-- 25.12.2026 klo 9.28 Autoilmoitukset: pending (1 s)
-- 25.12.2026 klo 9.28 CodeQL: käynnissä (15 s)
-- 25.12.2026 klo 9.28 pages build and deployment: queued (45 s)
-- 25.12.2026 klo 9.28 CodeQL: käynnissä (8 s)
-- 25.12.2026 klo 9.28 PR-testit: onnistui (28 s)
-- 25.12.2026 klo 9.21 pages build and deployment: onnistui (1 min 13 s)
-- 25.12.2026 klo 9.20 Autoilmoitukset: käynnissä (8 s)
-- 25.12.2026 klo 9.20 Tilannekuva: onnistui (35 s)
-- 25.12.2026 klo 9.20 CodeQL: onnistui (1 min 33 s)
+- 25.12.2026 klo 9.37 Ajon epäonnistumisen hälytys: ohitettu (0 s)
+- 25.12.2026 klo 9.37 Hintavahti: onnistui (26 s)
+- 25.12.2026 klo 9.37 Ajon epäonnistumisen hälytys: ohitettu (11 s)
+- 25.12.2026 klo 9.37 Kuvien rajaus: käynnissä (8 s)
+- 25.12.2026 klo 9.37 CodeQL: käynnissä (7 s)
+- 25.12.2026 klo 9.37 Tilannekuva: käynnissä (9 s)
+- 25.12.2026 klo 9.37 Autoilmoitukset: pending (1 s)
+- 25.12.2026 klo 9.37 pages build and deployment: käynnissä (9 s)
+- 25.12.2026 klo 9.36 CodeQL: käynnissä (8 s)
+- 25.12.2026 klo 9.36 PR-testit: onnistui (23 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
