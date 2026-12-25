@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 25.12.2026 klo 15.50 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **25.12.2026 klo 15.49** (cc76851).
+Päivitetty: 25.12.2026 klo 15.53 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **25.12.2026 klo 15.52** (097bfeb).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,7 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 25.12.2026 klo 15.52 097bfeb Ilmoitukset päivitetty 2026-12-25
 - 25.12.2026 klo 15.49 cc76851 Merge pull request #117 from ayritys11-svg/automaatiot-wp-julkaisu
 - 25.12.2026 klo 15.49 2cf2d15 Automaatiot: sähköpostirutiini, WordPress-julkaisu, Worker /tilanne
 - 25.12.2026 klo 15.44 6d29fee Merge pull request #116 from ayritys11-svg/claude/s11-s02-aikajana-korko
@@ -50,7 +51,6 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - 25.12.2026 klo 11.46 eb5e6f3 Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
 - 25.12.2026 klo 11.16 75c59c9 Ilmoitukset päivitetty 2026-12-25
 - 25.12.2026 klo 10.33 919b49c Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
-- 25.12.2026 klo 10.04 767c15b Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 25.12.2026 klo 14.28. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 25.12.2026 klo 15.49 Autoilmoitukset: pending (1 s)
-- 25.12.2026 klo 15.49 Tilannekuva: käynnissä (8 s)
-- 25.12.2026 klo 15.49 CodeQL: käynnissä (7 s)
-- 25.12.2026 klo 15.49 pages build and deployment: käynnissä (10 s)
-- 25.12.2026 klo 15.49 CodeQL: käynnissä (8 s)
-- 25.12.2026 klo 15.49 PR-testit: onnistui (22 s)
-- 25.12.2026 klo 15.45 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 25.12.2026 klo 15.45 pages build and deployment: onnistui (1 min 8 s)
-- 25.12.2026 klo 15.44 Julkaise sivustolle: onnistui (1 min 6 s)
-- 25.12.2026 klo 15.44 Autoilmoitukset: käynnissä (7 s)
+- 25.12.2026 klo 15.53 Ajon epäonnistumisen hälytys: ohitettu (0 s)
+- 25.12.2026 klo 15.53 Hintavahti: onnistui (20 s)
+- 25.12.2026 klo 15.53 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 25.12.2026 klo 15.53 Kuvien rajaus: pending (1 s)
+- 25.12.2026 klo 15.52 Tilannekuva: käynnissä (10 s)
+- 25.12.2026 klo 15.52 pages build and deployment: käynnissä (7 s)
+- 25.12.2026 klo 15.50 pages build and deployment: onnistui (1 min 11 s)
+- 25.12.2026 klo 15.49 Autoilmoitukset: käynnissä (3 min 23 s)
+- 25.12.2026 klo 15.49 Tilannekuva: onnistui (35 s)
+- 25.12.2026 klo 15.49 CodeQL: onnistui (1 min 30 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
