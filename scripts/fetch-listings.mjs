@@ -10,7 +10,7 @@ import { julkaisuSyy } from "./julkaisu.mjs";
 import { eiRekisteroitava } from "./rekisterointi.mjs";
 import { onMopo } from "./mopo.mjs";
 import { mittarilukema } from "./mittarilukema.mjs";
-import { OLETUS as KM_OLETUS, onVin, alusta, matala, lisaaLukema, kmRatkaisu, haeLukemat } from "./km-tarkistus.mjs";
+import { OLETUS as KM_OLETUS, onVin, alusta, matala, lisaaLukema, kmRatkaisu, tekstiLukema, haeLukemat } from "./km-tarkistus.mjs";
 import { perusMalliKanta, kokoMalliKpl, osuuMalliin, kantaAvain, versioPaate, versioTunnus, samaMalliKpl } from "./traficom-malli.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -535,7 +535,7 @@ function calc(L, fx) {
   let { miles, kmTeksti, kuvaus } = rawMiles(L, vin);
   const year = +v.year;
   // Mittaritarkistus: suurempi ulkoinen lukema korvaa ilmoitetun; vahvistamaton lukema lasketaan kuten puuttuva (ei arvausta).
-  const kmt = kmRatkaisu({ miles, src: L.src, year, priceUsd, lukemat: (KM_TILA.v[vin] || {}).h, today, cfg: KMT });
+  const kmt = kmRatkaisu({ miles, src: L.src, year, priceUsd, lukemat: (KM_TILA.v[vin] || {}).h, tekstiM: tekstiLukema(kuvaus, L.otsikko || v.trim), today, cfg: KMT });
   if (kmt && kmt.t === "p") { miles = kmt.um; kmTeksti = false; }
   if (kmt && kmt.t === "v") { miles = null; kmTeksti = false; }
   if (S.osavaltiot && S.osavaltiot.length && ![...S.osavaltiot, ...(S.marketcheckOsavaltiot || []), ...(L.src === "ebay" ? (S.ebay && S.ebay.osavaltiot) || [] : [])].includes(String(rl.state || "").toUpperCase())) return null;
@@ -1275,7 +1275,7 @@ if (!DISCOVER) {
     // ilmoitussivun raskaat tiedot omaan tiedostoon; listaan jää vain kortteihin ja suodattimiin tarvittava
     const x = { a: c.autovero, r: c.rows, w: c.warnings || [], q: c.equip || [] };
     // Mittaritarkistus: lähde-URL ilmoituksen metatietoihin (data/x), listaan vain tila, ilmoitettu lukema ja lähde
-    if (c._kmt) { x.kmt = c._kmt; c.kmt = { t: c._kmt.t, m: c._kmt.m, ...(c._kmt.l ? { l: c._kmt.l } : {}) }; delete c._kmt; }
+    if (c._kmt) { x.kmt = c._kmt; c.kmt = { t: c._kmt.t, m: c._kmt.m, ...(c._kmt.l ? { l: c._kmt.l } : {}), ...(c._kmt.tm ? { tm: c._kmt.tm } : {}) }; delete c._kmt; }
     if (c.tietolahde) { x.tl = c.tietolahde; if (c.tietolahde.oletuksella) c.od = c.tietolahde.oletuksella; if (c.tietolahde.uusiMalli) c.um = 1; delete c.tietolahde; } // listaan vain od (oletuksella) ja um (uusi malli)
     // Myyjän kuvaus sekä turvallisuus- ja lisävarustelista suomeksi (Patrik 15.12.2026). Lähteet: vPIC (vakiovarusteet), eBay Item Specifics, MarketCheck extra,
     // Facebookin varustelista, ilmoitusteksti ja otsikko. Kaikki emojittomia.

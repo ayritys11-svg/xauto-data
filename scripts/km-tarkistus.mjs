@@ -6,6 +6,7 @@
 import { lueMailit } from "./teksti.mjs";
 
 export const OLETUS = { kaytossa: true, rajaKm: 2000, uusiIkaV: 1, kalliinRajaUsd: 40000, tuorePv: 365,
+  nollaIkaV: 3, nollaMailit: 1, ristiriitaKerroin: 1.5, ristiriitaMin: 10000,
   mcKutsujaKk: 60, mcKutsujaAjo: 3, webKutsujaKk: 900, webKutsujaAjo: 30, uusintaPv: 90 };
 export const onVin = (v) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(String(v || ""));
 export const alusta = (src) => src === "mc" ? "MarketCheck" : src === "ebay" ? "eBay" : src === "fb" ? "Facebook" : "auto.dev";
@@ -18,17 +19,29 @@ export function lisaaLukema(e, r) {
   if (i < 0) h.push(r); else h[i] = { ...h[i], ...r };
 }
 
-// Tulos autolle, jonka oma lukema (miles) on alle rajan. null = ei kuulu tarkistukseen.
-export function kmRatkaisu({ miles, src, year, priceUsd, lukemat, today, cfg = OLETUS }) {
-  if (!cfg.kaytossa || !matala(miles, cfg)) return null;
+// Myyjän oman tekstin maililuku (kuvaus, sitten otsikko). Moottorin tai vaihteiston ajomäärä ("75,000 miles on the engine") ei ole auton lukema.
+export function tekstiLukema(kuvaus, otsikko) {
+  const siivoa = (t) => String(t || "").replace(/\d[\d,.]*\s*k?\s*(?:\w+\s+)?(?:miles?|mi)\b\s+(?:on|since)\s+(?:\w+\s+){0,3}?(?:engine|motor|transmission|rebuild)\b/gi, " ");
+  return lueMailit(siivoa(kuvaus)) ?? lueMailit(siivoa(otsikko));
+}
+// Ilmoituksen kenttä on selvästi pienempi kuin myyjän oma teksti -> kumpaankaan ei luoteta
+export const ristiriita = (miles, tekstiM, cfg) => miles !== null && miles !== undefined && tekstiM > 0 && tekstiM >= miles * cfg.ristiriitaKerroin && tekstiM - miles >= cfg.ristiriitaMin;
+
+// Tulos autolle, jonka oma lukema (miles) on alle rajan tai ristiriidassa myyjän tekstin (tekstiM) kanssa. null = ei kuulu tarkistukseen.
+export function kmRatkaisu({ miles, src, year, priceUsd, lukemat, tekstiM = null, today, cfg = OLETUS }) {
+  const risti = ristiriita(miles, tekstiM, cfg);
+  if (!cfg.kaytossa || (!matala(miles, cfg) && !risti)) return null;
   const oma = alusta(src), day = today.toISOString().slice(0, 10), h = (lukemat || []).filter((r) => r.m > 0);
   const tieto = (tila, r) => ({ t: tila, m: miles, ...(r ? { l: r.l, um: r.m, ...(r.u ? { url: r.u } : {}), pv: r.pv || day } : {}) });
   const max = h.reduce((a, r) => (!a || r.m > a.m ? r : a), null);
   if (max && max.m > miles) return tieto("p", max);
+  if (risti) return { ...tieto("v"), tm: tekstiM };
   const uusi = +year >= today.getUTCFullYear() - cfg.uusiIkaV;
   // Vahvistus vain toiselta alustalta ja tuoreena: uutena kirjattu lukema ei todista vanhan auton nykyistä mittaria.
   const ok = h.find((r) => r.l !== oma && (uusi || (r.pv && pvEro(day, r.pv) <= cfg.tuorePv)));
   if (ok) return tieto("ok", ok);
+  // 0–1 mailia vähintään nollaIkaV vuotta vanhassa autossa on täytearvo, oli hinta mikä tahansa (Patrik 25.12.2026)
+  if (miles <= cfg.nollaMailit && today.getUTCFullYear() - +year >= cfg.nollaIkaV) return tieto("v");
   return tieto(uusi || +priceUsd >= cfg.kalliinRajaUsd ? "u" : "v");
 }
 

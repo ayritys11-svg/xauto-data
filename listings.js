@@ -707,7 +707,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Mittaritarkistus (Patrik 23.12.2026): lähde näkyviin avatussa ilmoituksessa */
   function kmNote(c) {
     var k = c.kmt; if (!k) return c.kmTeksti && kmTxt(c) !== "–" ? " (poimittu myyjän ilmoituksesta)" : "";
-    return k.t === "p" ? " (lähde: " + k.l + ", suurempi kuin ilmoituksessa)" : k.t === "ok" ? " (vahvistettu: " + k.l + ")" : " – matalaa lukemaa ei voitu vahvistaa toisesta lähteestä, tarkista ennen ostoa";
+    return k.t === "p" ? " (lähde: " + k.l + ", suurempi kuin ilmoituksessa)" : k.t === "ok" ? " (vahvistettu: " + k.l + ")" : k.tm ? " – ilmoituksen lukema (" + fmt(Math.round(k.m * 1.609344)) + " km) ja myyjän teksti (" + fmt(Math.round(k.tm * 1.609344)) + " km) ovat ristiriidassa, tarkista ennen ostoa" : " – matalaa lukemaa ei voitu vahvistaa toisesta lähteestä, tarkista ennen ostoa";
   }
   // Haku: kirjoitettu teksti osuu, jos se löytyy nimestä (kirjainkoolla ei väliä)
   // "|" erottaa vaihtoehdot (esim. etusivun korityypit: Sedan|Coupé)
@@ -1028,7 +1028,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Kilometrikorjaus (Patrik 13.12.2026, scripts/verotusarvo.mjs kmKorjaus): mittarilukema vs. tyypillinen ajo (18 000 km/v x ikä) */
   function kmAdjTxt(K) {
     var f = function (n) { return fmt(n) + " km"; };
-    if (K.vahvistamaton) return "Ilmoituksen matalaa mittarilukemaa ei voitu vahvistaa: laskennassa on käytetty saman ikäisen auton tyypillistä ajoa noin " + f(K.km) + ". Tarkista todellinen mittarilukema ennen ostoa.";
+    if (K.vahvistamaton) return "Ilmoituksen mittarilukemaa ei voitu vahvistaa: laskennassa on käytetty saman ikäisen auton tyypillistä ajoa noin " + f(K.km) + ". Tarkista todellinen mittarilukema ennen ostoa.";
     if (K.puuttuu) return "Mittarilukema puuttuu ilmoituksesta: laskennassa on käytetty saman ikäisen auton tyypillistä ajoa noin " + f(K.km) + " (ei 0 km). Tarkista todellinen mittarilukema myyjältä.";
     return "Mittarilukema " + f(K.km) + ", saman ikäisen auton tyypillinen ajo noin " + f(K.typ) + ". Verohallinnon päätösten ikä- ja km-malli on mukana arvossa; vaikutus tyypilliseen ajoon verrattuna " + (K.effPct >= 0 ? "+" : "−") + String(Math.abs(K.effPct)).replace(".", ",") + " %." + (K.cut ? " Korjausta leikattu ääripäissä (" + esc(K.why) + "): arvo " + (K.factor < 1 ? "laski" : "nousi") + " " + String(Math.abs(Math.round((K.factor - 1) * 1000) / 10)).replace(".", ",") + " %." : "");
   }

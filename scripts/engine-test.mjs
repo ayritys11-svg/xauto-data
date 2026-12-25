@@ -706,7 +706,16 @@ if (process.argv.includes("--update") || process.argv.includes("--update-price")
   const today = new Date("2026-12-23T00:00:00Z"), vin = "1FTFW1ET5DFC10312", old = { src: "ebay", year: 2011, priceUsd: 4000, miles: 0, today };
   const R = (x, l) => (K.kmRatkaisu({ ...old, ...x, lukemat: l }) || {}).t;
   if (R({}, []) !== "v") fail("vanha halpa auto ilman lähdettä = vahvistamaton", R({}, []));
-  if (R({ year: 2026 }, []) !== "u" || R({ priceUsd: 60000 }, []) !== "u") fail("uusi tai kallis auto päästetään läpi", 0);
+  if (R({ year: 2026 }, []) !== "u" || R({ priceUsd: 60000, miles: 500 }, []) !== "u") fail("uusi tai kallis auto päästetään läpi", 0);
+  // 0–1 mailia vanhassa autossa ei ole uskottava kalliissakaan; ristiriita myyjän tekstin kanssa (Patrik 25.12.2026)
+  if (R({ year: 1983, priceUsd: 49000 }, []) !== "v" || R({ year: 1988, priceUsd: 275000, miles: 1 }, []) !== "v") fail("0 mailia vanhassa kalliissa autossa", 0);
+  if (R({ year: 2005, priceUsd: 850000, miles: 997 }, []) !== "u" || R({ year: 2025, priceUsd: 60000 }, []) !== "u") fail("vähän ajettu keräilyauto / uusi auto ei muutu", 0);
+  if (R({ year: 1983, priceUsd: 49000 }, [{ m: 61000, l: "MarketCheck", pv: "2020-01-01" }]) !== "p") fail("ulkoinen lukema voittaa nollan", 0);
+  const risti = K.kmRatkaisu({ ...old, year: 2016, miles: 38445, tekstiM: 80000 });
+  if (!risti || risti.t !== "v" || risti.tm !== 80000 || risti.m !== 38445) fail("ristiriita tekstin kanssa", risti);
+  if (R({ miles: 38445, tekstiM: 40000 }, []) !== undefined || R({ miles: 60000, tekstiM: 30000 }, []) !== undefined) fail("pieni ero tai pienempi teksti ei ole ristiriita", 0);
+  if (K.tekstiLukema("CONVERTIBLE !!! 113K MILES Vehicle is in NICE condition", "") !== 113000) fail("tekstilukema", 0);
+  if (K.tekstiLukema("LS V8 with approximately 75,000 miles on the engine.", "") !== null) fail("moottorin mailit eivät ole auton lukema", 0);
   if (R({ miles: 2000 }, []) !== undefined || R({ miles: null }, []) !== undefined) fail("yli rajan tai puuttuva ei kuulu tarkistukseen", 0);
   const p = K.kmRatkaisu({ ...old, lukemat: [{ m: 98000, l: "MarketCheck", u: "https://d.example/1", pv: "2025-01-01" }] });
   if (p.t !== "p" || p.um !== 98000 || p.m !== 0 || p.l !== "MarketCheck" || p.url !== "https://d.example/1") fail("suurempi ulkoinen lukema voittaa", p);
@@ -730,7 +739,7 @@ if (process.argv.includes("--update") || process.argv.includes("--update-price")
   if (none.mc || none.web || urls.length !== 2) fail("ilman avaimia ei kutsuja", none);
   if (urls.some((u) => /duckduckgo/.test(u))) fail("DuckDuckGo kielletty (robots.txt)", urls);
   const F = fs.readFileSync(new URL("./fetch-listings.mjs", import.meta.url), "utf8");
-  if (!/kmRatkaisu\(\{ miles, src: L\.src/.test(F) || !/x\.kmt = c\._kmt/.test(F) || !/km_tarkistus\.json/.test(fs.readFileSync(new URL("../.github/workflows/listings.yml", import.meta.url), "utf8"))) fail("johdotus", 0);
+  if (!/kmRatkaisu\(\{ miles, src: L\.src/.test(F) || !/x\.kmt = c\._kmt/.test(F) || !/tekstiM: tekstiLukema\(/.test(F) || !/km_tarkistus\.json/.test(fs.readFileSync(new URL("../.github/workflows/listings.yml", import.meta.url), "utf8"))) fail("johdotus", 0);
   console.log("OK: matalan mittarilukeman ristiintarkistus (lähteet, verkkohaku, vahvistamaton, kiintiöt)");
 }
 if (process.argv.some((a) => /^--update/.test(a))) process.exit(0);
