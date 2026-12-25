@@ -165,6 +165,7 @@ function genOf(c) {
 function tfMakes(mk, base) {
   const out = [...new Set([mk, mk.replace(/ /g, "-")])].map((m) => [m, base]);
   if (mk === "RAM" && base && !/^RAM\b/.test(base)) out.push(["DODGE", "RAM " + base]);
+  if (mk === "MERCEDES-BENZ") out.push(["MERCEDES-AMG", base]); // osa AMG-malleista on rekisterissä omalla merkillään
   return out;
 }
 function perusOf(c) {

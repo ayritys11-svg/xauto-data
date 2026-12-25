@@ -71,6 +71,7 @@ export function kantaAvain(key, make) {
   k = k.replace(/^\dD(?=[A-Z])/, "").replace(/^LD(?=[A-Z])/, "");
   const m = Z(make);
   if (m && k.indexOf(m) === 0 && k.length > m.length) k = k.slice(m.length);
+  if (m === "MERCEDESAMG") k = k.replace(/^AMG(?!GT)(?=[A-Z])/, ""); // merkki MERCEDES-AMG: "AMGC63S" -> "C63S" ("AMG GT" on oma mallinsa)
   return k;
 }
 
@@ -109,15 +110,22 @@ export function kokoMalliKpl(base, make, fleetByMake, detailByMake) {
 }
 
 // Varustetason / version tunnus Traficomin nimessä: ensimmäinen trimmin sana, jolla perusmallin avaimia alkaa ("110", "GT", "RAPTOR").
+// Luokka- ja sarjamalleilla (Mercedes "E-CLASS", BMW "3-SERIES") luokan tunnus poistetaan sanan alusta: "E350" -> "350", "335IS" -> "35IS" / "35".
 export function versioTunnus(trim, base, make, keys) {
   const suf = (keys || []).filter((k) => osuuMalliin(k, base, make)).map((k) => versioPaate(k, base, make)).filter(Boolean);
-  for (const w of String(trim || "").toUpperCase().split(/[\s\/,]+/)) {
+  const B = String(base).toUpperCase(), cls = B.match(/^([A-Z]{1,3})[\s-]?CLASS$/), ser = B.match(/^(\d)[\s-]?SERIES$/);
+  // numero ei saa jatkua numerolla ("50" ei osu "500":aan), paitsi vetotavalla: "EQE5004MATIC" = EQE 500 4MATIC
+  const osuu = (t) => suf.some((s) => s.indexOf(t) === 0 && !(/\d$/.test(t) && /^\d/.test(s.slice(t.length)) && !/^4(MATIC|X4)/.test(s.slice(t.length))));
+  const sanat = String(trim || "").toUpperCase().split(/[\s\/,]+/);
+  for (const w of sanat) {
     let t = Z(w);
-    const lc = String(base).toUpperCase().match(/^([A-Z]{1,3})[\s-]?CLASS$/);
-    if (lc && t.indexOf(lc[1]) === 0 && /^\d/.test(t.slice(lc[1].length))) t = t.slice(lc[1].length); // "E350" -> "350"
+    if (cls && t.indexOf(cls[1]) === 0 && /^\d/.test(t.slice(cls[1].length))) t = t.slice(cls[1].length); // "E350" -> "350"
+    if (ser && t.indexOf(ser[1]) === 0 && /^\d\d\d(?!\d)/.test(t)) { t = t.slice(1); if (!osuu(t)) t = t.slice(0, 2); }   // "335IS" -> "35IS", muuten "35"
     if (t.length < 2 || STOP.has(t) && !/^(GT|GTS|SRT|RAPTOR|SHELBY|COBRA|BOSS|SVT|HELLCAT|DENALI|LIGHTNING)$/.test(t) || /^\d(D|DR)$/.test(t) || /^[24]WD$/.test(t)) continue;
-    if (suf.some((s) => s.indexOf(t) === 0 && !(/\d$/.test(t) && /^\d/.test(s.slice(t.length))))) return t;
+    if (osuu(t)) return t;
   }
+  // Versio on selvästi nimessä ("A 35", "GLC63"), mutta rekisterissä ei ole sitä: palautetaan numero, jotta koko luokkaa ei lasketa samaksi malliksi
+  if (cls) { const m = sanat.join(" ").match(new RegExp("(?:^|\\s)" + cls[1] + "\\s?(\\d{2,3})(?!\\d)")); if (m) return m[1]; }
   return "";
 }
 
