@@ -24,6 +24,7 @@ import { priceBreakdown, kuljetusRahti } from "./price.mjs";
 import { docFee, docFeeNo } from "./docfee.mjs";
 import { loadEpaPhev, epaPhevCo2 } from "./epa-phev.mjs";
 import { taxCo2, carbEstimate, optionsAllowed, kmKorjaus, euValue, rareValue, tuontiArvo, EU_EEA, etwLookup } from "./verotusarvo.mjs";
+import { sovitaVanha, vanhaArvo } from "./vanha-arvo.mjs";
 import { loadCarSpecs, mockApi as carSpecsMockApi } from "./carspecs.mjs";
 import { loadEuMarket } from "./eu-market.mjs";
 import { loadEpaLive } from "./epa-live.mjs";
@@ -50,6 +51,9 @@ const T2 = (() => { try {
   const N = makeNormalizer(JSON.parse(fs.readFileSync(path.join(ROOT, "data/model_alias.json"), "utf8")));
   return { N, VD: loadVero(ROOT, N, ["ha"]), models: S.taso2Mallit || [], mkt: buildMarket(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data/nettiauto.json.gz")))), N) };
 } catch (e) { console.error("Taso 2 ei käytössä:", e.message); return null; } })();
+// Ennen 2008 autot: regressio Veron päätöksistä (scripts/vanha-arvo.mjs); settings verotusarvo.vanhatVeroTaso false = vanha tuontihintakaava
+let VANHA = null;
+try { if (T2 && S.verotusarvo && S.verotusarvo.vanhatVeroTaso !== false) VANHA = sovitaVanha([...loadVero(ROOT, T2.N, ["ha", "pa"]).by.values()].flat()); } catch (e) { console.error("Vanhojen autojen regressio ei käytössä:", e.message); }
 const DISCOVER = process.argv.includes("--discover");
 const DQ = DISCOVER ? JSON.parse(fs.readFileSync(path.join(ROOT, "config/discover.json"), "utf8")) : null;
 const Q = DISCOVER ? DQ.searches : JSON.parse(fs.readFileSync(path.join(ROOT, "config/searches.json"), "utf8")).searches;
@@ -635,7 +639,15 @@ function calc(L, fx) {
   const fiNa = () => [String(v.model), ...models].some((md) => fiMarket(NAW, { make: v.make, model: md, fuel: F.fi, year, km, p, autovero: { kw } }, NA_ALV));
   const yleinenMalli = () => fleetCount(mk, models) >= ((S.verotusarvo && S.verotusarvo.yleinenMalliRaja) || 2000);
   const euFor = () => { euR = EU.get(mk, String(v.model), year, { models, noSe: (!!best && (best.n || 0) >= 10) || fiNa(), prio: NEWM.has(mk + "|" + up(v.model) + "|" + year) }); EV = euValue(euR, p, S.alv); if (!euR) euKey = EU.key(mk, models[0], year); };
-  if (!best) {
+  const vanha = VANHA && !F.ev && reg < "2008-01-01" ? vanhaArvo(best && best.V, best && best.s, VANHA({ k: T2.N.key(v.make, String(v.model)), reg, kmK: km / 1000, kw, cc, dc: /4|awd/i.test(v.drivetrain || "") ? "4WD" : null, fc: F.t === "D" ? "D" : "B" })) : null;
+  if (vanha) {
+    // Patrik 25.12.2026: Veron toteutunut taso, ei tuontihintaa eikä takaisinmaksua. Vertailuhinnan näyttö (noCompare) samoilla ehdoilla kuin ennen.
+    if (!best || (best.n || 0) < 10 || best.V > Vfb * 2.5) noCompare = !best || fleetCount(mk, models) < 300;
+    const s = vanha.s, level = vanha.lahde === "moottori" ? best.level : "Arvio Veron vanhojen autojen päätöksistä (samankaltaiset autot)";
+    best = Object.assign({ md: models[0], warnings: [] }, best, { V: vanha.V, VLow: vanha.V * Math.exp(-1.28 * s), VHigh: vanha.V * Math.exp(1.28 * s), s, n: (best && best.n) || 0, level, ...(vanha.lahde === "moottori" ? {} : { _a: null }) });
+    method = { method: "vero-vanha", label: "Verohallinnon päätökset vanhoista autoista" };
+    if (priceUsd >= 40000) warn.unshift("Kallis vanha auto: Verohallinto voi arvioida verotusarvon selvästi korkeammaksi kuin laskuri. Pyydä ennakkoratkaisu ennen ostoa.");
+  } else if (!best) {
     euFor();
     const R = rareValue({ best: null, EV, eu: euR, VI, SI });
     best = { V: R.V, VLow: R.VLow, VHigh: R.VHigh, s: R.s, n: 0, md: models[0], level: EV ? R.label : "Ei Verohallinnon päätöksiä tästä mallista: arvio tuontihinnasta", warnings: [] };
