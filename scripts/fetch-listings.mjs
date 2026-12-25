@@ -25,6 +25,7 @@ import { docFee, docFeeNo } from "./docfee.mjs";
 import { loadEpaPhev, epaPhevCo2 } from "./epa-phev.mjs";
 import { taxCo2, carbEstimate, optionsAllowed, kmKorjaus, euValue, rareValue, tuontiArvo, EU_EEA, etwLookup } from "./verotusarvo.mjs";
 import { sovitaVanha, vanhaArvo } from "./vanha-arvo.mjs";
+import { sarjaMallit } from "./vero-mallinimi.mjs";
 import { loadCarSpecs, mockApi as carSpecsMockApi } from "./carspecs.mjs";
 import { loadEuMarket } from "./eu-market.mjs";
 import { loadEpaLive } from "./epa-live.mjs";
@@ -544,7 +545,8 @@ function calc(L, fx) {
   if (kmt && kmt.t === "v") { miles = null; kmTeksti = false; }
   if (S.osavaltiot && S.osavaltiot.length && ![...S.osavaltiot, ...(S.marketcheckOsavaltiot || []), ...(L.src === "ebay" ? (S.ebay && S.ebay.osavaltiot) || [] : [])].includes(String(rl.state || "").toUpperCase())) return null;
   if (!vin || !priceUsd || !year || year < (L.src === "fb" ? S.fbMinVuosi || S.minVuosi : S.minVuosi)) { DBG && console.error("perustiedot puuttuu", vin); return null; }
-  const mk = up(v.make), F = fuelOf(v), cc = ccOf(v), models = veroModels(v.model);
+  const vd = VC[vin] || {};
+  const mk = up(v.make), F = fuelOf(v), cc = ccOf(v), sarja = sarjaMallit(v.model, vd.Model, v.trim), models = [...sarja, ...veroModels(v.model)], vmalli = sarja[0] || String(v.model); // vmalli: Veron ja Nettiauton nimi (3-Series -> 320)
   const reg = (year - 1) + "-10-01"; // USA:n mallivuosi alkaa tyypillisesti edellisenä syksynä
   // Puuttuva mittarilukema (Patrik 14.12.2026): 0 / tyhjä käytetyssä autossa (vuosimalli ennen kuluvaa vuotta) EI tarkoita 0 km ajettua.
   // Ikä-/km-laskentaan käytetään saman ikäisen auton tyypillistä ajoa (settings.json kilometrikorjaus.kmVuosi × ikä), sivulla näkyy "–".
@@ -552,7 +554,7 @@ function calc(L, fx) {
   const kmPuuttuu = ML.puuttuu, km = ML.kmLaskenta;
   const W = reg >= "2018-09-01"; // WLTP-taulukko vain 1.9.2018 alkaen rekisteröidyille
   const evk = F.ev ? evKw(mk, models, v) : 0;
-  const vd = VC[vin] || {}, vinKw = vd.EngineKW ? Math.round(+vd.EngineKW) : vd.EngineHP ? Math.round(+vd.EngineHP * 0.7457) : 0;
+  const vinKw = vd.EngineKW ? Math.round(+vd.EngineKW) : vd.EngineHP ? Math.round(+vd.EngineHP * 0.7457) : 0;
   const tk = vinKw > 20 || evk || /^[A-HJ-NPR-Z0-9]{17}$/i.test(vin) ? 0 : trimKw(mk, models, v.trim); // vain ilman oikeaa VIN:iä (Facebook)
   const KG = vinKw > 20 ? { kw: vinKw, src: "vin", sp: 0 } : evk ? { kw: evk, src: "ev-versio" } : tk ? { kw: tk, src: "versio", sp: 0 } : kwGuess(mk, models, F.t, F.ev ? 0 : cc, F.fu, year), kw = KG.kw;
   const warn = [];
@@ -596,6 +598,8 @@ function calc(L, fx) {
   let best = null;
   for (const md of models) {
     const qa = { reg, co2: co2 || 0, wltp: W, ev: !!F.ev, make: mk, model: md, kw, km, fu: F.fu, my: year }, e = M.estimate(qa);
+    // Sarja-/luokkanimen ehdokas hylätään, jos päätöksiä on alle 5 tai osuma on vain koko mallista tai eri ikäisistä autoista (esim. 2023 760i ei saa arvoa vanhoista 760-päätöksistä)
+    if (e && sarja.includes(md) && ((e.n || 0) < 5 || /vain malli/.test(e.level || "") || (e.warnings || []).some((w) => /vanhempi kuin|ulkopuolelle/.test(w)))) continue;
     if (e && !e.error && e.V && (!best || e.s < best.s)) best = Object.assign(e, { md, _a: qa });
   }
   if (F.ev) {
@@ -636,10 +640,10 @@ function calc(L, fx) {
   // Harvinaiset mallit: Verohallinnon takaisinmaksumenetelmä EU-verrokeista (Saksa → Ruotsi → muu EU, scripts/eu-market.mjs), varalla tuontihinta
   let euR = null, EV = null, method = null;
   // Wayke (Ruotsi) vain, jos Veron päätöksiä < 10 JA Nettiaudosta ei löydy Suomen markkinahintaa (scripts/nettiauto-match.mjs fiMarket, sama malli/käyttövoima/vuosi/km/teho)
-  const fiNa = () => [String(v.model), ...models].some((md) => fiMarket(NAW, { make: v.make, model: md, fuel: F.fi, year, km, p, autovero: { kw } }, NA_ALV));
+  const fiNa = () => [...new Set([vmalli, ...models])].some((md) => fiMarket(NAW, { make: v.make, model: md, fuel: F.fi, year, km, p, autovero: { kw } }, NA_ALV));
   const yleinenMalli = () => fleetCount(mk, models) >= ((S.verotusarvo && S.verotusarvo.yleinenMalliRaja) || 2000);
   const euFor = () => { euR = EU.get(mk, String(v.model), year, { models, noSe: (!!best && (best.n || 0) >= 10) || fiNa(), prio: NEWM.has(mk + "|" + up(v.model) + "|" + year) }); EV = euValue(euR, p, S.alv); if (!euR) euKey = EU.key(mk, models[0], year); };
-  const vanha = VANHA && !F.ev && reg < "2008-01-01" ? vanhaArvo(best && best.V, best && best.s, VANHA({ k: T2.N.key(v.make, String(v.model)), reg, kmK: km / 1000, kw, cc, dc: /4|awd/i.test(v.drivetrain || "") ? "4WD" : null, fc: F.t === "D" ? "D" : "B" })) : null;
+  const vanha = VANHA && !F.ev && reg < "2008-01-01" ? vanhaArvo(best && best.V, best && best.s, VANHA({ k: T2.N.key(v.make, vmalli), reg, kmK: km / 1000, kw, cc, dc: /4|awd/i.test(v.drivetrain || "") ? "4WD" : null, fc: F.t === "D" ? "D" : "B" })) : null;
   if (vanha) {
     // Patrik 25.12.2026: Veron toteutunut taso, ei tuontihintaa eikä takaisinmaksua. Vertailuhinnan näyttö (noCompare) samoilla ehdoilla kuin ennen.
     if (!best || (best.n || 0) < 10 || best.V > Vfb * 2.5) noCompare = !best || fleetCount(mk, models) < 300;
@@ -673,7 +677,7 @@ function calc(L, fx) {
   // lainkaan, jos mallia on Suomessa < 2 000 kpl (Lamborghini Urus: 0 Nettiauto-verrokkia vaikka Nettiautossa 11 Urusta).
   const naAdj = (r) => naHinta(r, p, NA_ALV, S.alv);
   if (T2 && method && !yleinenMalli() && !T2.models.includes(T2.N.key(v.make, v.model))) {
-    const t = tier2({ make: v.make, model: String(v.model), year, km, fuel: F.fi, drive: v.drivetrain, kw, optionsOk: optionsAllowed(reg, today) }, T2.mkt, T2.N, { sameYear: true, adjust: naAdj });
+    const t = tier2({ make: v.make, model: vmalli, year, km, fuel: F.fi, drive: v.drivetrain, kw, optionsOk: optionsAllowed(reg, today) }, T2.mkt, T2.N, { sameYear: true, adjust: naAdj });
     if (t && !t.none && t.n >= 3 && t.V / best.V > 0.5 && t.V / best.V < 2) {
       const s2 = Math.max(t.widened ? 0.2 : 0.12, Math.hypot(t.sd / Math.sqrt(t.n), 0.12)), s1 = Math.max(best.s || 0.3, 0.12);
       const w1 = 1 / s1 ** 2, w2 = 1 / s2 ** 2, Vn = Math.exp((w1 * Math.log(best.V) + w2 * Math.log(t.V)) / (w1 + w2)), sn = 1 / Math.sqrt(w1 + w2);
@@ -698,7 +702,7 @@ function calc(L, fx) {
   // Taso 1b: tuoreet Veron päätökset (data/vero, haetaan kuukausittain). Vähintään 5 viimeisen 12 kk päätöstä -> yhdistetään arvioon.
   // Takaisintesti 8–10/2026 (482 päätöstä): verotusarvon mediaanivirhe 3,3 %.
   if (T2 && T2.VD.n) {
-    const b = tier1b({ make: v.make, model: String(v.model), reg, km, fuel: F.fi, drive: v.drivetrain, kw }, T2.VD, { N: T2.N, fuelClass, driveClass, now: today.toISOString().slice(0, 10) });
+    const b = tier1b({ make: v.make, model: vmalli, reg, km, fuel: F.fi, drive: v.drivetrain, kw }, T2.VD, { N: T2.N, fuelClass, driveClass, now: today.toISOString().slice(0, 10) });
     if (b && b.n >= 5 && b.last12) {
       // Patrik 25.12.2026: tuoreet päätökset sellaisenaan (takaisintesti tools/backtest-tarkkuus.mjs). tuoreetEnsin=false palauttaa yhdistämisen.
       if (!(S.verotusarvo && S.verotusarvo.tuoreetEnsin) && !noCompare && (best.n || 0) >= 3) {
@@ -717,7 +721,7 @@ function calc(L, fx) {
   const yleinen = yleinenMalli();
   if (T2 && !noCompare && (yleinen || T2.models.includes(T2.N.key(v.make, v.model)))) {
     const optionsOk = optionsAllowed(reg, today), FT = optionsOk ? carFeatures({ title: [v.make, v.model, v.trim].join(" "), trim: v.trim }, vd) : null;
-    const t = tier2({ make: v.make, model: String(v.model), year, km, fuel: F.fi, drive: v.drivetrain, kw, optionsOk, ...(FT ? { features: FT.features, trimTokens: FT.trimTokens } : {}) }, T2.mkt, T2.N, { sameYear: true, adjust: (r) => naHinta(r, p, NA_ALV, S.alv) });
+    const t = tier2({ make: v.make, model: vmalli, year, km, fuel: F.fi, drive: v.drivetrain, kw, optionsOk, ...(FT ? { features: FT.features, trimTokens: FT.trimTokens } : {}) }, T2.mkt, T2.N, { sameYear: true, adjust: (r) => naHinta(r, p, NA_ALV, S.alv) });
     const c = choose({ V: best.V, s: best.s, n: best.n }, t, null);
     if (c && c.reliability !== "ESTIMATED" && /Nettiauto/.test(c.method)) {
       best = Object.assign({}, best, { V: c.V, VLow: c.V * Math.exp(-1.28 * c.s), VHigh: c.V * Math.exp(1.28 * c.s), s: c.s, level: (best.level || "") + ", tarkennettu " + t.n + " Nettiauto-ilmoituksella" });
