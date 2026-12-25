@@ -10,7 +10,9 @@
   "Toyota Rav4 hybrid": "2026-12-07",
   "Ford F-250 Super": "2026-12-07",
   "MCLAREN AUTOMOTIVE SENNA": "2026-12-24",
-  "MCLAREN AUTOMOTIVE": "2026-12-24"
+  "MCLAREN AUTOMOTIVE": "2026-12-24",
+  "Mercedes-Benz G63 AMG": "2026-12-25",
+  "Mercedes-Benz G63": "2026-12-25"
  },
  "tried": {
   "Porsche 911": "2026-12-23",
@@ -18,11 +20,14 @@
   "Bentley Continental": "2026-12-23",
   "Rolls-Royce Ghost": "2026-12-24",
   "Rolls-Royce Cullinan": "2026-12-24",
-  "MCLAREN AUTOMOTIVE SENNA": "2026-12-24"
+  "MCLAREN AUTOMOTIVE SENNA": "2026-12-24",
+  "Ferrari Purosangue": "2026-12-25",
+  "Mercedes-Benz G63 AMG": "2026-12-25",
+  "Bentley Flying Spur": "2026-12-25"
  },
  "usd": {
   "2026-12": {
-   "pika": 0.1117,
+   "pika": 0.1376,
    "taysi": 0.1262
   }
  }
