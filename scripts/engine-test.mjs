@@ -351,9 +351,9 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
     if (/<img[^>]*alt=""/.test(LJ2.replace(/home-search/g, ""))) fail("listings.js: kuva ilman alt-tekstiä (S-19)", 0);
     // Avatun ilmoituksen ja listan tilan säilyminen päivityksessä (16.12.2026)
     for (const k of ["velo_open_vin", "velo_open_page", "velo_list_state", "function openVin(", "function saveList(", "function loadList(", 'history.scrollRestoration = "manual"', "#auto=", "var DEEP =", 'MODE === "featured" && !DEEP', "LRST", "requestAnimationFrame(function () { window.scrollTo(0, ly)", "visibilitychange"]) if (!LJ2.includes(k)) fail("listings.js tilan säilyminen puuttuu: " + k, 0);
-    // Nopeus (16.12.2026): kevyt etusivu (koko data vasta käyttäjän toiminnosta), s-l500-kortit, 4 ensimmäistä kuvaa eager, CLS-varaus
+    // Nopeus (16.12.2026): kevyt etusivu (koko data vasta käyttäjän toiminnosta), s-l500-kortit, 1. kuva eager, CLS-varaus
     { const HS2 = fs.readFileSync(path.join(ROOT, "home-search.js"), "utf8"), LC2 = fs.readFileSync(path.join(ROOT, "listings.css"), "utf8");
-      for (const k of ["window.veloWhenFull", "window.veloFullGo", "veloWhenFull(startFull)", '/s-l500.$1', "i < 4", "fetchpriority", '"decoding", "async"']) if (!LJ2.includes(k)) fail("listings.js nopeus puuttuu: " + k, 0);
+      for (const k of ["window.veloWhenFull", "window.veloFullGo", "veloWhenFull(startFull)", '/s-l500.$1', "i < 1", "fetchpriority", '"decoding", "async"']) if (!LJ2.includes(k)) fail("listings.js nopeus puuttuu: " + k, 0);
       if (LJ2.includes("/s-l800.$1")) fail("listings.js: kortti käyttää vielä s-l800", 0);
       if (!/veloWhenFull\(startFull\)/.test(HS2) || !HS2.includes("window.veloFullGo")) fail("home-search.js: koko data ei ole käyttäjän toiminnon takana", 0);
       const sn = (t) => t.slice(t.indexOf("if (!window.veloWhenFull)"), t.indexOf("})(); }", t.indexOf("if (!window.veloWhenFull)")));
@@ -945,8 +945,8 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (!/var RAHO_ESIM = ([1-9]\d*(\.5)?)/.test(L3) || /rahoPmt\(mid, 0, 84\)/.test(L3) || !/Edustava esimerkki/.test(L3) || !/raho-tot/.test(L3)) { console.error("VIRHE (S-02): rahoituksen esimerkkikorko ei ole nollasta poikkeava tai edustava esimerkki puuttuu"); bad++; }
   if (!/sp \+ "<\/dl>" \+ ikaRivi\(c\)/.test(L3)) { console.error("VIRHE (S-18): kortilta puuttuu ilmoituksen ikärivi"); bad++; }
   if (!/Ilmoitus nähty lähteessä viimeksi/.test(L3) || /c\.priceAt \? new Date\(c\.priceAt\) : \(DATA/.test(L3)) { console.error("VIRHE (S-18): 'Hinta tarkistettu' ei saa käyttää yöajon aikaa muilla kuin eBay-lähteellä"); bad++; }
-  const im3 = L3.match(/i < 4\) \{ im\.setAttribute\("loading", "eager"\)/g) || [];
-  if (im3.length < 2 || !/s-l1600\\\.\(jpg\|jpeg\|png\|webp\)\/i, "\/s-l500/.test(L3)) { console.error("VIRHE (S-15): korttikuvat: 4 ensimmäistä eager, loput lazy ja s-l500 puuttuu (Autot-sivu ja etusivu)"); bad++; }
+  const im3 = L3.match(/i < 1\) \{ im\.setAttribute\("loading", "eager"\)/g) || [];
+  if (im3.length < 2 || !/s-l1600\\\.\(jpg\|jpeg\|png\|webp\)\/i, "\/s-l500/.test(L3)) { console.error("VIRHE (S-15): korttikuvat: 1. eager, muut lazy ja s-l500 puuttuu (Autot-sivu ja etusivu)"); bad++; }
 }
 if (bad) process.exit(1);
 console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price.length, "USA-autoa täsmälleen kuten ennen.");
