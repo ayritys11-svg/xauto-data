@@ -688,7 +688,8 @@ function calc(L, fx) {
   if (T2 && T2.VD.n) {
     const b = tier1b({ make: v.make, model: String(v.model), reg, km, fuel: F.fi, drive: v.drivetrain, kw }, T2.VD, { N: T2.N, fuelClass, driveClass, now: today.toISOString().slice(0, 10) });
     if (b && b.n >= 5 && b.last12) {
-      if (!noCompare && (best.n || 0) >= 3) {
+      // Patrik 25.12.2026: tuoreet päätökset sellaisenaan (takaisintesti tools/backtest-tarkkuus.mjs). tuoreetEnsin=false palauttaa yhdistämisen.
+      if (!(S.verotusarvo && S.verotusarvo.tuoreetEnsin) && !noCompare && (best.n || 0) >= 3) {
         const w1 = 1 / Math.max(best.s || 0.3, 0.04) ** 2, w2 = 1 / b.s ** 2, Vb = Math.exp((w1 * Math.log(best.V) + w2 * Math.log(b.V)) / (w1 + w2)), sb = 1 / Math.sqrt(w1 + w2);
         best = Object.assign({}, best, { V: Vb, VLow: Vb * Math.exp(-1.28 * sb), VHigh: Vb * Math.exp(1.28 * sb), s: sb, level: (best.level || "") + " + " + b.n + " tuoretta päätöstä (12 kk)" });
         method = { method: (method && method.method) || "vero", label: (method ? method.label : "Verohallinnon päätökset") + " + " + b.n + " toteutunutta päätöstä (12 kk)" };
