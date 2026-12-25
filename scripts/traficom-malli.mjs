@@ -95,8 +95,8 @@ export function osuuMalliin(key, base, make) {
 
 // Avaimen versiopääte perusmallin jälkeen. Luokkamallilla ("E-CLASS") perusmalli on vain luokkakirjain: "E63AMG" -> "63AMG" (Patrik 25.12.2026).
 export function versioPaate(key, base, make) {
-  const k = kantaAvain(key, make), cls = String(base).toUpperCase().match(/^([A-Z]{1,3})[\s-]?CLASS$/);
-  return k.slice(cls ? cls[1].length : Z(base).slice(0, 14).length);
+  const k = kantaAvain(key, make), B = String(base).toUpperCase(), cls = B.match(/^([A-Z]{1,3})[\s-]?CLASS$/), ser = B.match(/^(\d)[\s-]?SERIES$/);
+  return k.slice(cls ? cls[1].length : ser ? 1 : Z(base).slice(0, 14).length);
 }
 
 // Koko malli: kaikki perusmallin rivit merkin alta (fleet = {avain: kpl}, detail = {avain: [[vuosi, kW, kori, käyttövoima, hybridi, kpl], …]}).
@@ -112,7 +112,9 @@ export function kokoMalliKpl(base, make, fleetByMake, detailByMake) {
 export function versioTunnus(trim, base, make, keys) {
   const suf = (keys || []).filter((k) => osuuMalliin(k, base, make)).map((k) => versioPaate(k, base, make)).filter(Boolean);
   for (const w of String(trim || "").toUpperCase().split(/[\s\/,]+/)) {
-    const t = Z(w);
+    let t = Z(w);
+    const lc = String(base).toUpperCase().match(/^([A-Z]{1,3})[\s-]?CLASS$/);
+    if (lc && t.indexOf(lc[1]) === 0 && /^\d/.test(t.slice(lc[1].length))) t = t.slice(lc[1].length); // "E350" -> "350"
     if (t.length < 2 || STOP.has(t) && !/^(GT|GTS|SRT|RAPTOR|SHELBY|COBRA|BOSS|SVT|HELLCAT|DENALI|LIGHTNING)$/.test(t) || /^\d(D|DR)$/.test(t) || /^[24]WD$/.test(t)) continue;
     if (suf.some((s) => s.indexOf(t) === 0 && !(/\d$/.test(t) && /^\d/.test(s.slice(t.length))))) return t;
   }
