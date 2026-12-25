@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 25.12.2026 klo 20.47 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 25.12.2026 klo 20.59 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **25.12.2026 klo 20.47** (f6ed7ac).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
@@ -65,25 +65,25 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
 
 ## 24/7 Tuomioistuin-raportti (Issue #44)
-Raportti päivitetty: 25.12.2026 klo 14.28. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
-- 0 kriittistä · 5 varoitusta · 4 183 autoa sivulla
+Raportti päivitetty: 25.12.2026 klo 20.55. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
+- 1 kriittistä · 5 varoitusta · 4 114 autoa sivulla
 - A. Sivusto, nopeus ja mobiili: 1 varoitusta
 - B. Autokannan poikkeamavahti: 3 varoitusta
-- C. Viranomais- ja lähdevahti: 1 varoitusta
+- C. Viranomais- ja lähdevahti: 1 kriittistä, 1 varoitusta
 - D. Hakukoneet, luottamus ja laki: kunnossa
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 25.12.2026 klo 20.47 Ajon epäonnistumisen hälytys: käynnissä (1 s)
+- 25.12.2026 klo 20.58 Tilannekuva: käynnissä (7 s)
+- 25.12.2026 klo 20.58 Ajon epäonnistumisen hälytys: ohitettu (6 s)
+- 25.12.2026 klo 20.54 AutoVelo 24/7 -syväskanneri: onnistui (3 min 44 s)
+- 25.12.2026 klo 20.47 pages build and deployment: onnistui (1 min 14 s)
+- 25.12.2026 klo 20.47 Ajon epäonnistumisen hälytys: ohitettu (6 s)
 - 25.12.2026 klo 20.47 Hintavahti: onnistui (24 s)
 - 25.12.2026 klo 20.47 Ajon epäonnistumisen hälytys: ohitettu (1 s)
 - 25.12.2026 klo 20.47 Kuvien rajaus: käynnissä (7 s)
-- 25.12.2026 klo 20.47 Tilannekuva: käynnissä (8 s)
-- 25.12.2026 klo 20.47 pages build and deployment: käynnissä (9 s)
-- 25.12.2026 klo 20.44 pages build and deployment: onnistui (57 s)
-- 25.12.2026 klo 20.44 Autoilmoitukset: onnistui (2 min 54 s)
-- 25.12.2026 klo 20.44 CodeQL: onnistui (1 min 22 s)
-- 25.12.2026 klo 20.44 Tilannekuva: onnistui (37 s)
+- 25.12.2026 klo 20.47 Tilannekuva: onnistui (35 s)
+- 25.12.2026 klo 20.47 pages build and deployment: peruttu (42 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
