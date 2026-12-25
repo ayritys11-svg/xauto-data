@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 25.12.2026 klo 15.34 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **25.12.2026 klo 15.34** (3611b9a).
+Päivitetty: 25.12.2026 klo 15.44 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **25.12.2026 klo 15.43** (aebc29b).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 25.12.2026 (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,7 @@ Tarkistettu 25.12.2026 (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei 
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 25.12.2026 klo 15.43 aebc29b Ilmoitukset päivitetty 2026-12-25
 - 25.12.2026 klo 15.34 3611b9a Merge pull request #115 from ayritys11-svg/s15-s18-raporttihinta
 - 25.12.2026 klo 15.33 22117f0 S-15, S-18 ja historiaraportin hinta 5,90 €
 - 25.12.2026 klo 13.43 b17f90c Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
@@ -50,7 +51,6 @@ Tarkistettu 25.12.2026 (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei 
 - 25.12.2026 klo 9.39 a39fe2f Ilmoitukset päivitetty 2026-12-25
 - 25.12.2026 klo 9.36 fb10fa9 Merge pull request #113 from ayritys11-svg/claude/sama-malli-kaikki
 - 25.12.2026 klo 9.36 8aa01be Sama malli: BMW-sarjat, 4MATIC, MERCEDES-AMG ja puuttuva versio
-- 25.12.2026 klo 9.28 6f09a98 Merge pull request #112 from ayritys11-svg/fix-luokkamallit-versio
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 25.12.2026 klo 14.28. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 25.12.2026 klo 15.34 Tilannekuva: käynnissä (8 s)
-- 25.12.2026 klo 15.34 CodeQL: käynnissä (11 s)
-- 25.12.2026 klo 15.34 Julkaise sivustolle: käynnissä (7 s)
-- 25.12.2026 klo 15.34 Autoilmoitukset: käynnissä (8 s)
-- 25.12.2026 klo 15.34 jsDelivr @main -päivitys: käynnissä (6 s)
-- 25.12.2026 klo 15.34 pages build and deployment: käynnissä (9 s)
-- 25.12.2026 klo 15.33 PR-testit: onnistui (29 s)
-- 25.12.2026 klo 15.33 CodeQL: käynnissä (8 s)
-- 25.12.2026 klo 14.31 pages build and deployment: onnistui (1 min 4 s)
-- 25.12.2026 klo 14.30 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 25.12.2026 klo 15.44 PR-testit: queued (0 s)
+- 25.12.2026 klo 15.44 CodeQL: queued (0 s)
+- 25.12.2026 klo 15.44 Hintavahti: onnistui (21 s)
+- 25.12.2026 klo 15.44 Kuvien rajaus: käynnissä (8 s)
+- 25.12.2026 klo 15.44 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 25.12.2026 klo 15.43 Tilannekuva: käynnissä (6 s)
+- 25.12.2026 klo 15.43 pages build and deployment: käynnissä (9 s)
+- 25.12.2026 klo 15.35 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 25.12.2026 klo 15.34 pages build and deployment: onnistui (1 min 11 s)
+- 25.12.2026 klo 15.34 Tilannekuva: onnistui (34 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
