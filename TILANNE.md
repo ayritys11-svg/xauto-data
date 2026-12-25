@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 25.12.2026 klo 15.58 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **25.12.2026 klo 15.57** (51b2c2e).
+Päivitetty: 25.12.2026 klo 16.44 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **25.12.2026 klo 16.44** (ec9ce69).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,9 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 25.12.2026 klo 16.44 ec9ce69 Merge pull request #118 from ayritys11-svg/tarkkuus-tuoreet-paatokset
+- 25.12.2026 klo 16.43 5a5fbc2 Tarkkuus: tuoreet Veron päätökset ensin + takaisintesti
+- 25.12.2026 klo 16.15 4e9afb6 Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
 - 25.12.2026 klo 15.57 51b2c2e Ilmoitukset päivitetty 2026-12-25
 - 25.12.2026 klo 15.52 097bfeb Ilmoitukset päivitetty 2026-12-25
 - 25.12.2026 klo 15.49 cc76851 Merge pull request #117 from ayritys11-svg/automaatiot-wp-julkaisu
@@ -48,9 +51,6 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - 25.12.2026 klo 13.43 b17f90c Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
 - 25.12.2026 klo 13.14 5d3a345 Ilmoitukset päivitetty 2026-12-25
 - 25.12.2026 klo 13.05 37ddc2b Merge pull request #114 from ayritys11-svg/claude/km-vahvistamaton
-- 25.12.2026 klo 13.05 95d7086 Epäuskottavat mittarilukemat Vahvistamaton-tilaan
-- 25.12.2026 klo 11.46 eb5e6f3 Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
-- 25.12.2026 klo 11.16 75c59c9 Ilmoitukset päivitetty 2026-12-25
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 25.12.2026 klo 14.28. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 25.12.2026 klo 15.58 Kuvien rajaus: pending (1 s)
-- 25.12.2026 klo 15.58 Hintavahti: käynnissä (6 s)
-- 25.12.2026 klo 15.58 Ajon epäonnistumisen hälytys: ohitettu (0 s)
-- 25.12.2026 klo 15.58 Tilannekuva: käynnissä (6 s)
-- 25.12.2026 klo 15.58 pages build and deployment: käynnissä (7 s)
-- 25.12.2026 klo 15.56 Raporttipalvelin: onnistui (40 s)
-- 25.12.2026 klo 15.53 pages build and deployment: onnistui (58 s)
-- 25.12.2026 klo 15.53 Ajon epäonnistumisen hälytys: ohitettu (0 s)
-- 25.12.2026 klo 15.53 Hintavahti: onnistui (20 s)
-- 25.12.2026 klo 15.53 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 25.12.2026 klo 16.44 Julkaise sivustolle: käynnissä (8 s)
+- 25.12.2026 klo 16.44 Tilannekuva: käynnissä (7 s)
+- 25.12.2026 klo 16.44 jsDelivr @main -päivitys: käynnissä (8 s)
+- 25.12.2026 klo 16.44 Autoilmoitukset: käynnissä (8 s)
+- 25.12.2026 klo 16.44 CodeQL: käynnissä (11 s)
+- 25.12.2026 klo 16.44 pages build and deployment: käynnissä (7 s)
+- 25.12.2026 klo 16.43 PR-testit: onnistui (32 s)
+- 25.12.2026 klo 16.43 CodeQL: käynnissä (8 s)
+- 25.12.2026 klo 16.15 pages build and deployment: onnistui (1 min 6 s)
+- 25.12.2026 klo 16.12 Raporttipalvelin: onnistui (40 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
