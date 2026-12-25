@@ -598,8 +598,8 @@ function calc(L, fx) {
   let best = null;
   for (const md of models) {
     const qa = { reg, co2: co2 || 0, wltp: W, ev: !!F.ev, make: mk, model: md, kw, km, fu: F.fu, my: year }, e = M.estimate(qa);
-    // Sarja-/luokkanimen ehdokas hylätään, jos osuma on vain koko mallista tai eri ikäisistä autoista (esim. 2023 760i ei saa arvoa vanhoista 760-päätöksistä)
-    if (e && sarja.includes(md) && (/vain malli/.test(e.level || "") || (e.warnings || []).some((w) => /vanhempi kuin|ulkopuolelle/.test(w)))) continue;
+    // Sarja-/luokkanimen ehdokas hylätään, jos päätöksiä on alle 5 tai osuma on vain koko mallista tai eri ikäisistä autoista (esim. 2023 760i ei saa arvoa vanhoista 760-päätöksistä)
+    if (e && sarja.includes(md) && ((e.n || 0) < 5 || /vain malli/.test(e.level || "") || (e.warnings || []).some((w) => /vanhempi kuin|ulkopuolelle/.test(w)))) continue;
     if (e && !e.error && e.V && (!best || e.s < best.s)) best = Object.assign(e, { md, _a: qa });
   }
   if (F.ev) {
