@@ -969,3 +969,18 @@ console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price
   if (!/vanhaArvo\(/.test(F) || !/"vero-vanha"/.test(F) || S.verotusarvo.vanhatVeroTaso !== true) fail("johdotus", 0);
   console.log("OK: ennen 2008 autojen verotusarvo Veron tasolla (moottori + regressiovahti, ei tuontihintaa)");
 }
+
+// Sarja- ja luokkanimet -> Veron mallinimi (Patrik 25.12.2026, 2016 BMW 320i)
+{
+  const { sarjaMallit } = await import("./vero-mallinimi.mjs");
+  const t = (a, x) => { const r = JSON.stringify(sarjaMallit(...a)); if (r !== JSON.stringify(x)) { console.error("sarjaMallit", a, r); process.exit(1); } };
+  t(["3-Series", "320i", ""], ["320", "320I"]);
+  t(["7-Series", "760i", ""], ["760", "760I"]);
+  t(["3-Series", "430i", ""], []);
+  t(["C-Class", "C-Class", "C300-4M"], ["C300"]);
+  t(["M-Class", "M-Class", "350"], ["ML350"]);
+  t(["G-Class", "G-Class", "AMG G63"], ["G63"]);
+  t(["300 Series", "300C", ""], ["300"]);
+  t(["Mustang", "Mustang", "GT"], []);
+}
+
