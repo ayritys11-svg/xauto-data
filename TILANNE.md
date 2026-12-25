@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 25.12.2026 klo 1.43 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **24.12.2026 klo 11.44** (49343ab).
+Päivitetty: 25.12.2026 klo 9.20 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **25.12.2026 klo 9.20** (e89a9f1).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -35,6 +35,9 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 25.12.2026 klo 9.20 e89a9f1 Merge pull request #111 from ayritys11-svg/fix-e63-sama-malli
+- 25.12.2026 klo 9.19 5b171b6 Korjaa luokkamallien (E-Class) versiotunnistus: E63 ei enää laske koko E-sarjaa
+- 25.12.2026 klo 7.59 108243d Facebook Marketplace -autot 2026-12-25 [skip ci]
 - 24.12.2026 klo 11.44 49343ab Kuvien rajaukset päivitetty 2026-12-24 [skip ci]
 - 24.12.2026 klo 11.15 9398cd1 Ilmoitukset päivitetty 2026-12-24
 - 23.12.2026 klo 19.39 7a7ec07 Kuvien rajaukset päivitetty 2026-12-23 [skip ci]
@@ -47,9 +50,6 @@ Tarkistettu 23.12.2026. Julkinen repo: ei henkilöitä, osoitteita, tilinumeroit
 - 23.12.2026 klo 18.39 68f311a Kumoa ikäpiilotus, älä poista autoa iän perusteella; S-18 kortille; S-14 hälytys; UKK-lin…
 - 23.12.2026 klo 18.33 278c7e4 Merge pull request #108 from ayritys11-svg/km-ristiintarkistus
 - 23.12.2026 klo 18.32 90e2908 Yhdistä main
-- 23.12.2026 klo 18.30 40934ab Matalan mittarilukeman ristiintarkistus (alle 2 000 km)
-- 23.12.2026 klo 18.26 3a81991 Merge pull request #107 from ayritys11-svg/claude/issue44-korjaukset-ab
-- 23.12.2026 klo 18.23 3fef5d3 Historiaraportin hinta 12,90 € (data/report-config.json)
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -73,16 +73,16 @@ Raportti päivitetty: 25.12.2026 klo 01.40. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 25.12.2026 klo 1.42 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 25.12.2026 klo 1.42 Tilannekuva: käynnissä (8 s)
-- 25.12.2026 klo 1.39 AutoVelo 24/7 -syväskanneri: onnistui (3 min 12 s)
-- 25.12.2026 klo 1.27 pages build and deployment: onnistui (1 min 3 s)
-- 25.12.2026 klo 1.26 Tilannekuva: onnistui (31 s)
-- 25.12.2026 klo 1.13 pages build and deployment: onnistui (1 min 16 s)
-- 25.12.2026 klo 1.12 Tilannekuva: onnistui (33 s)
-- 25.12.2026 klo 1.12 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 25.12.2026 klo 1.11 AutoVelo 24/7 -syväskanneri: onnistui (1 min 1 s)
-- 24.12.2026 klo 14.45 pages build and deployment: onnistui (1 min 10 s)
+- 25.12.2026 klo 9.20 Autoilmoitukset: käynnissä (8 s)
+- 25.12.2026 klo 9.20 Tilannekuva: käynnissä (7 s)
+- 25.12.2026 klo 9.20 CodeQL: käynnissä (20 s)
+- 25.12.2026 klo 9.20 pages build and deployment: käynnissä (9 s)
+- 25.12.2026 klo 9.19 CodeQL: käynnissä (8 s)
+- 25.12.2026 klo 9.19 PR-testit: onnistui (38 s)
+- 25.12.2026 klo 7.59 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 25.12.2026 klo 7.59 pages build and deployment: onnistui (1 min 9 s)
+- 25.12.2026 klo 7.54 Facebook Marketplace -autot: onnistui (4 min 48 s)
+- 25.12.2026 klo 1.43 pages build and deployment: onnistui (1 min 8 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
