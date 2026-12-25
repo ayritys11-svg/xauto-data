@@ -344,7 +344,7 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
     // S-10/S-11/S-12 (15.12.2026): jaettava osoite + schema.org Car, aikajana, tarinat
     for (const k of ["seoOn(c)", "seoOff()", '"@type": "Car"', "?auto=", "application/ld+json", "bindShare(root, c)", "aikajanaHtml", "tarinatHtml", "Näin tuonti etenee", "xl-info-slot"]) if (!LJ2.includes(k)) fail("listings.js S-10/11/12 puuttuu: " + k, 0);
     { const SJ = JSON.parse(fs.readFileSync(path.join(ROOT, "config/settings.json"), "utf8")), ta = SJ.tuontiAikajana;
-      if (!ta || ta.vaiheet?.length !== 5 || !ta.yhteensaViikkoa || ta.vaiheet.some((v) => !v.otsikko || !v.viikot || !v.teksti)) fail("settings.json tuontiAikajana: 5 vaihetta viikkoineen", 0);
+      if (!ta || ta.vaiheet?.length !== 4 || !ta.yhteensaViikkoa || ta.vaiheet.some((v) => !v.otsikko || !v.viikot || !v.teksti)) fail("settings.json tuontiAikajana: 4 vaihetta viikkoineen", 0);
       if (!SJ.tarinat || !Array.isArray(SJ.tarinat.lista)) fail("settings.json tarinat.lista puuttuu", 0); }
     // S-13 / S-19 (16.12.2026): UTM-mittaus (Jetpack Stats) ja kuvien alt-tekstit
     for (const k of ["function utmQ(", "utm_medium=", 'utmQ("tarjouspyynto", c)', 'utmQ("jako", c, "jako")', "function altTxt(", "altTxt(c, k)", "altTxt(c, i)", "altTxt(c)"]) if (!LJ2.includes(k)) fail("listings.js S-13/S-19 puuttuu: " + k, 0);
@@ -942,7 +942,7 @@ for (const [g0, w0, what] of [[got, fs.readFileSync(file, "utf8"), "moottori"], 
   if (!/\.xl:not\(\[data-mode="featured"\]\):not\(\.xl-hb\)\{min-height:max\(1100px,120vh\)\}/.test(LC3)) { console.error("VIRHE (CLS): Autot-sivun säiliön min-height puuttuu listings.css:stä"); bad++; }
   if (!/\.xac\{min-height:1100px\}/.test(CC3) || !/max-width:820px\)\{\.xac\{min-height:1700px\}/.test(CC3)) { console.error("VIRHE (CLS): laskurin säiliön min-height puuttuu calc.css:stä"); bad++; }
   if (/\$\("load"\)\.hidden\s*=\s*true/.test(CJ3)) { console.error("VIRHE (CLS): calc.js ei saa piilottaa #load-riviä (aiheutti 57 px hypyn)"); bad++; }
-  if (!/var RAHO_ESIM = ([1-9]\d*(\.5)?)/.test(L3) || /rahoPmt\(mid, 0, 84\)/.test(L3) || !/Edustava esimerkki/.test(L3) || !/raho-tot/.test(L3)) { console.error("VIRHE (S-02): rahoituksen esimerkkikorko ei ole nollasta poikkeava tai edustava esimerkki puuttuu"); bad++; }
+  if (!/var RAHO_ESIM = ([1-9]\d*(\.5)?)/.test(L3) || /rahoPmt\(mid, 0, 84\)/.test(L3) || !/Edustava esimerkki/.test(L3) || !/raho-tot/.test(L3) || !/todellinen vuosikorko/.test(L3) || !/eikä sitova luottotarjous/.test(L3)) { console.error("VIRHE (S-02): rahoituksen esimerkkikorko ei ole nollasta poikkeava tai edustava esimerkki puuttuu"); bad++; }
   if (!/sp \+ "<\/dl>" \+ ikaRivi\(c\)/.test(L3)) { console.error("VIRHE (S-18): kortilta puuttuu ilmoituksen ikärivi"); bad++; }
   if (!/Ilmoitus nähty lähteessä viimeksi/.test(L3) || /c\.priceAt \? new Date\(c\.priceAt\) : \(DATA/.test(L3)) { console.error("VIRHE (S-18): 'Hinta tarkistettu' ei saa käyttää yöajon aikaa muilla kuin eBay-lähteellä"); bad++; }
   const im3 = L3.match(/i < 1\) \{ im\.setAttribute\("loading", "eager"\)/g) || [];

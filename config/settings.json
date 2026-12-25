@@ -393,11 +393,10 @@
     "kaytossa": true,
     "yhteensaViikkoa": "8–12",
     "vaiheet": [
-      { "otsikko": "Tarkistus ja tarjous", "viikot": "1", "teksti": "Tarkistamme auton historian ja kunnon ja annamme tarjouksen kaikista kuluista." },
-      { "otsikko": "Kauppa ja maksu", "viikot": "1", "teksti": "Kauppa tehdään suoraan myyjän kanssa. Velo hoitaa maksun ja omistuskirjan (Title) käsittelyn." },
-      { "otsikko": "Kuljetus USA:ssa ja merirahti", "viikot": "4–6", "teksti": "Auto noudetaan, vientiselvitys tehdään ja auto kuljetetaan vakuutettuna Suomeen." },
-      { "otsikko": "Tullaus ja verot", "viikot": "1–2", "teksti": "Tulli, ALV ja autovero maksetaan, ja auto vapautetaan Suomessa." },
-      { "otsikko": "Katsastus, rekisteröinti ja luovutus", "viikot": "1–2", "teksti": "Muutostyöt, rekisteröintikatsastus ja rekisteröinti tehdään, ja saat avaimet käteen." }
+      { "otsikko": "Historiatarkastus ja kauppa USA:ssa", "viikot": "2", "teksti": "Tarkistamme ensin auton historian ja kunnon. Sitten teet kaupan suoraan USA:n myyjän kanssa, ja me autamme maksussa ja omistuskirjan kanssa." },
+      { "otsikko": "Merirahti Suomeen", "viikot": "4–6", "teksti": "Auto viedään USA:ssa satamaan ja laivataan vakuutettuna Suomeen. Sinun ei tarvitse matkustaa." },
+      { "otsikko": "Tullaus ja autoverotus", "viikot": "1–2", "teksti": "Suomessa maksetaan arvonlisävero ja autovero sekä tulli, jos sitä tulee. Sen jälkeen auto saadaan satamasta." },
+      { "otsikko": "Valomuutokset, rekisteröintikatsastus ja luovutus", "viikot": "1–2", "teksti": "Valot muutetaan Suomen vaatimusten mukaisiksi, auto katsastetaan ja rekisteröidään. Lopuksi saat avaimet käteen." }
     ]
   },
   "tarinat": {
