@@ -1049,13 +1049,12 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
     var B = A && A.carb; if (!B || !(B.save > 0)) return "";
     return '<br><span class="carb">CARB-päästötodistuksella (tarkista konepellin tarra): laskennallinen CO₂ n. ' + fmt(B.co2) + " g/km (vero " + String(B.p).replace(".", ",") + " %) – arvioitu verosäästö n. " + eur(B.save) + ".</span>";
   }
-  /* Ennen 1.1.2008 käyttöön otetun auton korkean veroprosentin selite (Patrik 16.12.2026): vain teksti, ei vaikuta veroon eikä hintaan.
-     Näytetään, kun prosentti tulee ikäluokkataulukosta (calc-vero.js oldRate) ja on vähintään OLD_TAX_NOTE_P. */
-  var OLD_TAX_NOTE_P = 35;
+  /* Ennen 1.1.2008 käyttöön otetun auton veroprosentin selite (Patrik 16.12. ja 25.12.2026): vain teksti, ei vaikuta veroon eikä hintaan.
+     Näytetään, kun prosentti tulee ikäluokkataulukosta (calc-vero.js oldRate). */
   function oldTaxNote(A) {
-    if (!A || !(+A.p >= OLD_TAX_NOTE_P)) return "";
+    if (!A || !(+A.p > 0)) return "";
     if (!/ikäluokkataulukko/i.test(String(A.pSrc || "")) && !/^ennen 2008/i.test(String(A.co2src || ""))) return "";
-    return '<br><span class="xold">Miksi veroprosentti on korkea? Ennen 1.1.2008 käyttöön otetun auton autoveroa ei lasketa CO₂-päästöistä, koska päästöihin perustuva vero tuli voimaan vasta 1.1.2008. Veroprosentti arvioidaan auton käyttöönottovuoden ikäluokkataulukosta, ja siksi se on usein uusia autoja korkeampi. Veroprosentti on enintään 50 %.</span>';
+    return '<br><span class="xold">Miten veroprosentti määräytyy? Ennen 1.1.2008 käyttöön otetun auton autoveroa ei lasketa CO₂-päästöistä, koska päästöihin perustuva vero tuli voimaan vasta 1.1.2008. Veroprosentti arvioidaan Verohallinnon toteutuneiden päätösten perusteella auton käyttöönottovuoden ja moottorin koon mukaan. Yksittäisen auton vero voi olla arviota suurempi tai pienempi.</span>';
   }
   /* USA-alkuperätulli 0 % vähennetty hinnasta (Patrik 11.12.2026, rows.usZero / dutyStd / dutyStdPct, scripts/price.mjs) */
   function usZeroNote(c) {

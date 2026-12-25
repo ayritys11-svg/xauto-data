@@ -49,7 +49,7 @@ const USA = [
   ["Chevrolet Tahoe 2006 (pre-2008)", "1GNEK13Z36R000013", "PA", 2006, "CHEVROLET", "TAHOE", "LT 5.3L V8", 9000, 239, 330, "B", "", {}],
   ["Ford Mustang GT 1999 (pre-2001)", "1FAFP42X3XF000014", "NJ", 1999, "FORD", "MUSTANG", "GT 4.6L V8", 9000, 194, 300, "B", "", {}],
   ["Tesla Model 3 (BEV)", "5YJ3E1EA6PF000015", "CA", 2023, "TESLA", "MODEL 3", "Long Range AWD", 30000, 324, 0, "E", "", {}],
-  // Vanhat autot (14.12.2026): Verohallinnon ikäluokkataulukko (<= 1992 38 %, 1993–1997 35 %), ikäpolynomin rajaus, yläraja 50 %
+  // Vanhat autot (14.12.2026): Verohallinnon ikäluokkataulukko (vähintään 4 l / koko tuntematon: <= 1992 25 %, 1993–1997 26 %), ikäpolynomin rajaus, yläraja 50 %
   ["Land Rover Defender 1979 (ikäluokka <= 1992)", "SALLDVAD7XA000016", "NJ", 1979, "LAND ROVER", "DEFENDER", "", 35000, 57, 0, "B", "", {}],
   ["Land Rover Defender 90 1994 (ikäluokka 1993–1997)", "SALLDVAD9RA000017", "NJ", 1994, "LAND ROVER", "DEFENDER 90", "", 55000, 83, 0, "D", "", {}],
   ["Land Rover Defender 1997 (ikäluokka 1993–1997)", "SALLDVAD1VA000018", "NJ", 1997, "LAND ROVER", "DEFENDER", "", 45000, 83, 0, "D", "", {}],
@@ -500,10 +500,14 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
 // Vanhat autot (Patrik 14.12.2026): ikäluokkataulukko, 50 % yläraja ja verotusarvon räjähdyssuoja (ikäpolynomi ei ekstrapoloi aineiston yli)
 { const fail = (m, x) => { console.error("VIRHE (vanhat autot):", m, JSON.stringify(x)); process.exit(1); };
   const pOf = (reg, my) => M.estimate({ reg, co2: 0, wltp: false, ev: false, make: "FORD", model: "MUSTANG", kw: 150, km: 100000, fu: "B", my }).p;
-  for (const [reg, my, ex] of [["1978-10-01", 1979, 38], ["1991-06-01", 0, 38], ["1992-12-31", 0, 38], ["1993-01-01", 0, 35], ["1997-12-31", 0, 35], ["1998-01-01", 0, 32], ["2002-12-31", 0, 32], ["2003-01-01", 0, 29], ["2007-12-31", 0, 29], ["1992-10-01", 1993, 35], ["1997-10-01", 1998, 32], ["2002-10-01", 2003, 29]])
+  for (const [reg, my, ex] of [["1978-10-01", 1979, 25], ["1991-06-01", 0, 25], ["1992-12-31", 0, 25], ["1993-01-01", 0, 26], ["1997-12-31", 0, 26], ["1998-01-01", 0, 29], ["2002-12-31", 0, 29], ["2003-01-01", 0, 27], ["2007-12-31", 0, 27], ["1992-10-01", 1993, 26], ["1997-10-01", 1998, 29], ["2002-10-01", 2003, 27]])
     if (pOf(reg, my) !== ex) fail("ikäluokka " + reg + " my " + my, [pOf(reg, my), ex]);
+  // Alle 4 l: omat prosentit (Patrik 25.12.2026); 4000 cm³ on jo iso moottori
+  for (const [reg, cc, ex] of [["1990-06-01", 2000, 24], ["1995-06-01", 3999, 24], ["2000-06-01", 3000, 24], ["2005-06-01", 3500, 25], ["1990-06-01", 4000, 25], ["2000-06-01", 5700, 29]]) {
+    const p = M.estimate({ reg, co2: 0, wltp: false, ev: false, make: "FORD", model: "MUSTANG", kw: 150, km: 100000, fu: "B", cc }).p;
+    if (p !== ex) fail("ikäluokka + moottori " + reg + " " + cc, [p, ex]); }
   // 2008 ja myöhemmin: CO2-taulukko, ei ikäluokkataulukkoa
-  if (M.rate("2008-01-01", 150, false, false).p === 29) fail("2008 käyttää CO2-taulukkoa", M.rate("2008-01-01", 150, false, false));
+  if (M.rate("2008-01-01", 150, false, false).p === 27) fail("2008 käyttää CO2-taulukkoa", M.rate("2008-01-01", 150, false, false));
   // Yläraja 50 %: mikään CO2-arvo eikä pOv-ohitus ylitä
   for (const reg of ["2008-01-01", "2009-06-01", "2013-01-01", "2017-01-01", "2019-06-01"]) for (const W of [false, true]) for (let c = 0; c <= 400; c += 5) { const r = M.rate(reg, c, W, false); if (r && r.p != null && r.p > 50) fail("p > 50 %", [reg, W, c, r.p]); }
   if (M.estimate({ reg: "1990-01-01", co2: 0, wltp: false, ev: false, make: "FORD", model: "MUSTANG", kw: 150, km: 1000, fu: "B", price: 10000, pOv: 80, pSrc: "testi" }).p !== 50) fail("pOv > 50 ei rajattu", 0);
@@ -515,23 +519,23 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   // Hintaerittely: autovero = verotusarvo x p <= 50 % verotusarvosta, loppuhinta järkevä (< 1 M€) neljälle autolle
   const OLD = price.slice(-4);
   for (const x of OLD) { if (x.p > 50 || !(x.total[2] < 1e6) || !(x.autovero[1] <= x.V[2] * 0.5 + 1)) fail("vanhan auton hinta", x); }
-  if (OLD.map((x) => x.p).join() !== "38,35,35,35") fail("vanhojen autojen veroprosentit", OLD.map((x) => x.p)); }
+  if (OLD.map((x) => x.p).join() !== "25,26,26,26") fail("vanhojen autojen veroprosentit", OLD.map((x) => x.p)); }
 // Ennen 1.1.2008 autojen korkean autoveroprosentin selite (Patrik 16.12.2026): vain teksti, vero ja golden eivät muutu
 { const fail = (m, x) => { console.error("VIRHE (vanhan auton veroselite):", m, JSON.stringify(x)); process.exit(1); };
   const LJ3 = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8"), CJ3 = fs.readFileSync(path.join(ROOT, "calc.js"), "utf8");
-  const i0 = LJ3.indexOf("var OLD_TAX_NOTE_P"), i1 = LJ3.indexOf("/* USA-alkuperätulli 0 %");
+  const i0 = LJ3.indexOf("function oldTaxNote"), i1 = LJ3.indexOf("/* USA-alkuperätulli 0 %");
   if (i0 < 0 || i1 < i0) fail("listings.js: oldTaxNote puuttuu", 0);
   const note = new Function(LJ3.slice(i0, i1) + "; return oldTaxNote;")();
   const est = (reg, my) => M.estimate({ reg, co2: 0, wltp: false, ev: false, make: "FORD", model: "MUSTANG", kw: 150, km: 100000, fu: "B", my });
-  for (const [reg, my, show] of [["1994-06-01", 0, true], ["1990-06-01", 0, true], ["1992-10-01", 1993, true], ["2000-06-01", 0, false], ["2005-06-01", 0, false]]) {
+  for (const [reg, my, show] of [["1994-06-01", 0, true], ["1990-06-01", 0, true], ["2000-06-01", 0, true], ["2005-06-01", 0, true]]) {
     const e = est(reg, my), h = note({ p: e.p, pSrc: e.pSource });
     if (!!h !== show) fail("selite " + reg + " my " + my + " p " + e.p, h); }
   if (note({ p: 44, pSrc: "verotaulukko 1, laki 1316/2011" })) fail("2008+ CO2-taulukon auto ei saa selitettä", 0);
   if (!note({ p: 38, pSrc: "vertailuvero (ennen 2008)", co2src: "ennen 2008 käyttöön otettu: vertailuvero" })) fail("vanha tallennettu data (co2src) ei näytä selitettä", 0);
   if (!/carbNote\(A\) \+ oldTaxNote\(A\)/.test(LJ3)) fail("listings.js: selite autoverorivillä", 0);
-  if (!/r\.p>=35&&\/ikäluokkataulukko\/i\.test/.test(CJ3)) fail("calc.js: selite laskurissa", 0);
+  if (!/\/ikäluokkataulukko\/i\.test\(String\(r\.pSource/.test(CJ3)) fail("calc.js: selite laskurissa", 0);
   if (/massan/.test(LJ3.slice(i0, i1))) fail("selite ei saa väittää massaperustetta (ikäluokkataulukko ei käytä massaa)", 0);
-  console.log("OK: ennen 2008 autojen veroselite (>= 35 %, ikäluokkataulukko, listings.js + calc.js)");
+  console.log("OK: ennen 2008 autojen veroselite (ikäluokkataulukko, listings.js + calc.js)");
 }
 // Traficom-kappalemäärät kahdella tasolla + puuttuva mittarilukema (Patrik 14.12.2026, scripts/traficom-malli.mjs, mittarilukema.mjs, listings.js).
 // Lukee Traficomin kannan (data/fleet.json, fleet_detail.json); tarkistaa vain säännöt (ei kappalemääriä), joten puolivuosittainen päivitys ei riko testiä.
