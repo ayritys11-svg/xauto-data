@@ -280,6 +280,7 @@ const MAP = [
   { t: "Verotusarvon 5-tasoinen ketju", tag: "verotusarvo.mjs", b: `
     <ol>
       <li><b>Verohallinnon päätökset</b> (viimeiset 12 kk, mallinimet normalisoitu, esim. F-150 / F150). Jos tuoreita päätöksiä on vähintään 5, ne käytetään sellaisinaan (25.12.2026, tarkkuus mitattu todellisia päätöksiä vastaan).</li>
+      <li><b>Sarja- ja luokkanimet (25.12.2026):</b> "3-Series" tai "C-Class" muunnetaan Veron mallinimeksi (320, C300). Käytetään vain, kun päätöksiä on vähintään 5.</li>
       <li><b>Nettiauto-mediaani</b> saman mallin ja vuosimallin autoista – yleiset mallit (Suomessa vähintään {{s.verotusarvo.yleinenMalliRaja|num}} kpl). <b>Harvinaiset mallit (15.12.2026):</b> kun Veron päätöksiä on vähän tai ei lainkaan, saman mallin, käyttövoiman ja tehon Nettiauto-ilmoitukset yhdistetään arvioon (esim. Lamborghini Urus). Mukana myös Nettiauton <b>ulkomailla myytävät</b> (esim. Tallinna) ja <b>verottamattomat</b> autot: niiden hinta muunnetaan Suomen verolliseksi takaisinmaksukaavalla (maan ALV, Suomessa verottamaton ALV {{s.alv|pct}}).</li>
       <li><b>Ennen 2008 käyttöön otetut autot (25.12.2026):</b> verotusarvo tulee vain Veron toteutuneista päätöksistä (laskentamoottori, tarvittaessa vanhojen autojen päätöksistä sovitettu arvio). Tuontihintaa ja takaisinmaksumenetelmää ei käytetä. Huom: USA-tuontien todellista verotusta ei ole todennettu, joten kalliissa autoissa näytetään ennakkoratkaisuvaroitus.</li>
       <li><b>Saksa, eBay.de</b> – takaisinmaksumenetelmä, Saksan ALV {{e.alv.DE|pct}}.</li>
