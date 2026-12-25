@@ -11,6 +11,9 @@ Toimii näin: asiakas painaa autosivulla "Osta historiaraportti" -> Stripe-maksu
 
 Testi ilman maksua: `<worker>/demo` näyttää esimerkkiraportin.
 
+## Tilannekuva (`/tilanne`, 25.12.2026)
+`GET <worker>/tilanne` palauttaa julkisen repon `TILANNE.md`:n tekstinä (5 min välimuisti, ei parametreja, ei salaisuuksia). Reitti tulee voimaan vasta, kun Raporttipalvelin-työnkulku ajetaan.
+
 ## Wayke-haku (`/wayke`, 16.12.2026)
 EU-verrokkien Ruotsin hinnat haetaan Waykesta Workerin kautta (Cloudflaren IP, ei GitHub Actionsin datakeskus-IP). Reitti `GET /wayke?path=<merkki>/<malli>/<vuosi>` vaatii otsakkeen `x-wayke-secret`; hakee vain julkisen `/sok/...`-sivun, noudattaa robots.txt:ää, käyttää tunnistautuvaa User-Agentia (ei selaimeksi tekeytymistä) ja välimuistittaa tuloksen 24 h. 403/429 välitetään sellaisenaan, estoa ei kierretä.
 Patrik tekee: (1) GitHub Secrets `WAYKE_SECRET` (pitkä satunnaisteksti) ja `WAYKE_WORKER_URL` (Workerin osoite, esim. `https://velo-raportti.<tili>.workers.dev`), (2) aja Actions -> Raporttipalvelin uudelleen, jotta Worker saa reitin ja salaisuuden. Ilman näitä yöajo hakee suoraan kuten ennen.

@@ -1,0 +1,40 @@
+name: Julkaise WordPress-sivut
+# Patrik 25.12.2026: wordpress/sivut/*.html päivitetään WordPressiin REST API:lla (scripts/wp-publish.mjs), kun pohja muuttuu mainissa.
+# Secrets: WP_URL, WP_USERNAME, WP_APP_PASSWORD. Ilman niitä ajo ohitetaan siististi (vihreä). Puuttuva sivu luodaan vain luonnoksena.
+# Vain main-haara: käsiajo muusta haarasta ei saa tunnuksia käyttöönsä.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "wordpress/sivut/**.html"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Vain näytä, mitä muuttuisi (ei kirjoita)"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: julkaise-wp-sivut
+  cancel-in-progress: false
+jobs:
+  julkaise:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Itsetesti (ei verkkoa)
+        run: node scripts/wp-publish.mjs --selftest
+      - name: Päivitä sivut
+        env:
+          WP_URL: ${{ secrets.WP_URL }}
+          WP_USERNAME: ${{ secrets.WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY" = "true" ]; then node scripts/wp-publish.mjs --dry-run; else node scripts/wp-publish.mjs; fi

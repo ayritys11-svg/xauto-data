@@ -103,6 +103,12 @@ mode = "allfail"; calls.length = 0; kv.m.clear();
 const nh = globalThis.fetch; globalThis.fetch = async (u, i) => (String(u).includes("api.nhtsa.gov") ? new Response("{}", { status: 500 }) : nh(u, i));
 const rf = await worker.fetch(new Request("https://w.example/done?session_id=cs_1"), env);
 ok(rf.status === 502 && calls.some((u) => u.includes("refunds")), "kaikki kaatuu -> hyvitys + 502");
+// /tilanne: vain kiinteä TILANNE.md, tekstinä; virheessä 502
+const tu = []; globalThis.fetch = async (u) => { tu.push(String(u)); return new Response("# Xauto-data tilanne", { status: 200 }); };
+const rt = await worker.fetch(new Request("https://w.example/tilanne?x=../salaisuus"), env);
+ok(rt.status === 200 && (await rt.text()).startsWith("# Xauto") && rt.headers.get("content-type").startsWith("text/plain") && tu.join() === "https://raw.example/TILANNE.md", "/tilanne palauttaa TILANNE.md:n");
+globalThis.fetch = async () => new Response("", { status: 404 });
+ok((await worker.fetch(new Request("https://w.example/tilanne"), env)).status === 502, "/tilanne virhe -> 502");
 // koodin staattiset tarkistukset: ei avaimia koodissa
 const src = fs.readFileSync(new URL("../report-worker/worker.js", import.meta.url), "utf8");
 ok(!/sk_live|whsec_|Bearer [A-Za-z0-9]{20,}/.test(src), "ei avaimia koodissa");
