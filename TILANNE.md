@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 25.12.2026 klo 17.32 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **25.12.2026 klo 17.31** (2ddc886).
+Päivitetty: 25.12.2026 klo 18.48 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **25.12.2026 klo 18.47** (f1e02ad).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,10 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 25.12.2026 klo 18.47 f1e02ad Merge pull request #121 from ayritys11-svg/wp-julkaisu-429
+- 25.12.2026 klo 18.47 d1a3e54 WP-julkaisu: uudelleenyritys HTTP 429:ään
+- 25.12.2026 klo 18.10 6b13b01 Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
+- 25.12.2026 klo 17.44 f33bf13 Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
 - 25.12.2026 klo 17.31 2ddc886 Ilmoitukset päivitetty 2026-12-25
 - 25.12.2026 klo 17.28 0803969 Merge pull request #120 from ayritys11-svg/vanhat-autot-verotusarvo-vero
 - 25.12.2026 klo 17.28 72a61cf Ennen 2008 autojen verotusarvo Veron päätösten tasolle
@@ -47,10 +51,6 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - 25.12.2026 klo 16.47 c08aaa1 Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
 - 25.12.2026 klo 16.44 ec9ce69 Merge pull request #118 from ayritys11-svg/tarkkuus-tuoreet-paatokset
 - 25.12.2026 klo 16.43 5a5fbc2 Tarkkuus: tuoreet Veron päätökset ensin + takaisintesti
-- 25.12.2026 klo 16.15 4e9afb6 Kuvien rajaukset päivitetty 2026-12-25 [skip ci]
-- 25.12.2026 klo 15.57 51b2c2e Ilmoitukset päivitetty 2026-12-25
-- 25.12.2026 klo 15.52 097bfeb Ilmoitukset päivitetty 2026-12-25
-- 25.12.2026 klo 15.49 cc76851 Merge pull request #117 from ayritys11-svg/automaatiot-wp-julkaisu
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 25.12.2026 klo 14.28. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 25.12.2026 klo 17.31 Ajon epäonnistumisen hälytys: ohitettu (7 s)
-- 25.12.2026 klo 17.31 Hintavahti: onnistui (22 s)
-- 25.12.2026 klo 17.31 Kuvien rajaus: pending (1 s)
-- 25.12.2026 klo 17.31 Tilannekuva: käynnissä (8 s)
-- 25.12.2026 klo 17.31 pages build and deployment: käynnissä (8 s)
-- 25.12.2026 klo 17.31 Ajon epäonnistumisen hälytys: ohitettu (10 s)
-- 25.12.2026 klo 17.29 pages build and deployment: onnistui (1 min 28 s)
-- 25.12.2026 klo 17.28 Autoilmoitukset: onnistui (2 min 59 s)
-- 25.12.2026 klo 17.28 jsDelivr @main -päivitys: onnistui (2 min 12 s)
-- 25.12.2026 klo 17.28 CodeQL: onnistui (1 min 29 s)
+- 25.12.2026 klo 18.47 Tilannekuva: käynnissä (7 s)
+- 25.12.2026 klo 18.47 CodeQL: käynnissä (7 s)
+- 25.12.2026 klo 18.47 Autoilmoitukset: käynnissä (9 s)
+- 25.12.2026 klo 18.47 pages build and deployment: käynnissä (8 s)
+- 25.12.2026 klo 18.47 PR-testit: onnistui (28 s)
+- 25.12.2026 klo 18.47 CodeQL: käynnissä (8 s)
+- 25.12.2026 klo 18.10 pages build and deployment: onnistui (58 s)
+- 25.12.2026 klo 17.44 pages build and deployment: onnistui (1 min 4 s)
+- 25.12.2026 klo 17.32 pages build and deployment: onnistui (1 min 13 s)
+- 25.12.2026 klo 17.32 Ajon epäonnistumisen hälytys: ohitettu (1 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
