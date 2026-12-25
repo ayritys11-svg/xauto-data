@@ -11,7 +11,7 @@ import { eiRekisteroitava } from "./rekisterointi.mjs";
 import { onMopo } from "./mopo.mjs";
 import { mittarilukema } from "./mittarilukema.mjs";
 import { OLETUS as KM_OLETUS, onVin, alusta, matala, lisaaLukema, kmRatkaisu, haeLukemat } from "./km-tarkistus.mjs";
-import { perusMalliKanta, kokoMalliKpl, osuuMalliin, kantaAvain, versioTunnus, samaMalliKpl } from "./traficom-malli.mjs";
+import { perusMalliKanta, kokoMalliKpl, osuuMalliin, kantaAvain, versioPaate, versioTunnus, samaMalliKpl } from "./traficom-malli.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -186,7 +186,7 @@ function fleetDetail(c, base) {
   for (const [m, b] of tfMakes(mk, base)) for (const [md, r] of Object.entries(FD[m] || {})) if (osuuMalliin(md, b, m)) pairs.push([md, r, b, m]);
   // varustetaso / versio Traficomin nimessä (esim. Defender "110", Mustang "GT"): mukaan versiomerkityt + nimet ilman versiota
   const ver = pairs.length ? versioTunnus(String(c.model || "") + " " + String(c.trim || ""), pairs[0][2], pairs[0][3], pairs.filter((x) => x[3] === pairs[0][3]).map((x) => x[0])) : "";
-  if (ver) pairs = pairs.filter(([md, , b, m]) => { const sf = kantaAvain(md, m).slice(b.replace(/[\s\-\.\/]/g, "").length); return !sf || sf.indexOf(ver) === 0; });
+  if (ver) pairs = pairs.filter(([md, , b, m]) => { const sf = versioPaate(md, b, m); return !sf || sf.indexOf(ver) === 0; });
   let rows = [];
   for (const x of pairs) rows = rows.concat(x[1]);
   // [vuosi, kW, korityyppi, käyttövoima, hybridi, kpl]
