@@ -12,7 +12,8 @@
   "MCLAREN AUTOMOTIVE SENNA": "2026-12-24",
   "MCLAREN AUTOMOTIVE": "2026-12-24",
   "Mercedes-Benz G63 AMG": "2026-12-25",
-  "Mercedes-Benz G63": "2026-12-25"
+  "Mercedes-Benz G63": "2026-12-25",
+  "Mercedes-Benz SL-Class": "2026-12-26"
  },
  "tried": {
   "Porsche 911": "2026-12-23",
@@ -23,11 +24,14 @@
   "MCLAREN AUTOMOTIVE SENNA": "2026-12-24",
   "Ferrari Purosangue": "2026-12-25",
   "Mercedes-Benz G63 AMG": "2026-12-25",
-  "Bentley Flying Spur": "2026-12-25"
+  "Bentley Flying Spur": "2026-12-25",
+  "Mercedes-Benz SL-Class": "2026-12-26",
+  "McLaren 600LT": "2026-12-26",
+  "Ferrari F430": "2026-12-26"
  },
  "usd": {
   "2026-12": {
-   "pika": 0.1376,
+   "pika": 0.1576,
    "taysi": 0.1262
   }
  }
