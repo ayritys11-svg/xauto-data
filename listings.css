@@ -1498,6 +1498,8 @@ html body .xl.xl.xl .bar label.tg input{flex:none}
 .xold{display:block;margin-top:4px;font-size:.92em;line-height:1.45;color:#3d4a5c;overflow-wrap:anywhere}
 .xl .ukk-link{margin:14px 0 0;font-size:15px;line-height:1.45}
 .xl .ukk-link a{font-weight:600}
+.xl .xl-autodev{margin:18px 0 0;min-height:20px}
+.xl .xl-autodev img{height:20px;width:auto;display:inline-block}
 
 /* Näkyvä UKK-haitari (16.12.2026): sama sisältö kuin FAQPage-skeemassa; oma luokka, koska lohko on listan / laskurin sisarelementti (ei .xl / .xac -muuttujia) */
 .velo-faq{max-width:1100px;margin:28px auto 0;padding:0 12px;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#15181C}

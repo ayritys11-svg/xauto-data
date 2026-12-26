@@ -108,7 +108,7 @@
   "_fbMinSavingPct": "Facebook-auto näytetään vain, jos kokonaishinta Suomeen on vähintään näin monta prosenttia alle Suomen hintatason (0 = halvempi kuin Suomessa).",
   "autodevMaxPerRun": 35,
   "marketcheckExtraPerRun": 2,
-  "marketcheckMaxPerMonth": 450,
+  "marketcheckMaxPerMonth": 490,
   "rekisterointiluokkaLisakulu": { "N1_REDUCED": 400, "N2": 0 },
   "_rekisterointiluokkaLisakulu": "Pickupin luokkamuutoksen lisäkulu: N1 = takapenkkien poisto ja muutoskatsastus, N2 = 0, koska 89 km/h nopeudenrajoitin ja todistus ovat omalla rivillään (muutoskulut.rajoitin).",
   "ebay": { "kaytossa": true, "marketplace": "EBAY_MOTORS_US", "kategoriat": [6001, 6737, 6727], "hakuKutsujaMaxAjo": 600, "tiedotKutsujaMaxAjo": 100, "hakuKutsujaMaxVrk": 4500, "tiedotKutsujaMaxVrk": 4500, "ostotavat": ["FIXED_PRICE", "BEST_OFFER", "CLASSIFIED_AD"], "vainPuhdasTitle": false, "osavaltiot": [], "hintaRajat": [0, 5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000], "muistiPaivaa": 30, "yksittaisetMaxAjo": 1500, "taydennysMaxAjo": 800 },

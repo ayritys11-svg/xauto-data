@@ -122,6 +122,8 @@
 - **Dokumentaatio:** uudet projektin `.md`-tiedostot tallennetaan repon juureen ja `node scripts/build-tilannekuva.mjs` lisää ne `tilannekuva.html`:n lukulistalle (kohta 7); aja skripti jokaisen `.md`-muutoksen jälkeen.
 - Testit: `node scripts/engine-test.mjs` (uuden mallin lohko: uusiMalli, lähteet, EPA live mockilla ja välimuistilla, valot, CoC, vPIC-kentät, johdotus), `node scripts/eu-market.mjs --mock` (prio-jono), `node scripts/audit-bot.mjs --selftest` (`B-oletus`).
 
+- **Lähdekiintiöt (Patrik 26.12.2026):** `listings.yml` asettaa push-ajolle `EI_LAHDEHAKUJA=1`, jolloin auto.deviä ja MarketCheckiä ei kutsuta ja edellisen ajon autot säilyvät (yöajo ja käsiajo hakevat). `marketcheckMaxPerMonth` 490 (ilmaisraja 500). Auto.devin ilmaistaso vaatii `listings.js`:n Powered by Auto.dev -merkin (`autodevBadge`), älä poista sitä.
+
 ## 4. HISTORIARAPORTTI (5,90 € SUPER-RAPORTTI)
 - **Asiakashinta:** **5,90 €** sis. ALV (kertamaksu, ei tilausansaa; Patrik 25.12.2026, korvaa 12,90 € / 4,90 € / 2,00 €). Malli: Vehicle Databases **Vehicle History API**, 1 krediitti / raportti, 4,00 $ (100 krediittiä 400 $ ennakkoon). `data/report-config.json` `hinta` (näyttö) ja `report-worker/wrangler.toml` `PRICE_EUR` (veloitus) pidetään samoina. `paalla: false`, kunnes sopimus ja testikrediitit on saatu **ja Worker on vaihdettu käyttämään Vehicle History API:a** (nyt se kutsuu Auction History-, Sales History- ja Stolen Check -päätepisteitä, joiden krediittikulu voi ylittää hinnan). Ilmaiset NHTSA vPIC, Recalls, Safety Ratings ja EPA.
 - **Ei etukäteishakuja:** Maksullinen API kutsutaan vasta onnistuneen maksun jälkeen (*on-demand*), ja tulos tallennetaan tietokantaan VIN-numerolla (uudelleenostot 0 € API-kululla).
