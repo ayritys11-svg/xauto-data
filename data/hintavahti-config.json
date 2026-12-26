@@ -1,8 +1,0 @@
-{
-  "_ohje": "Hintavahti (S-08). paalla=true kun Worker on julkaistu uusilla reiteillä ja salaisuudet RESEND_API_KEY, MAIL_FROM, VAHTI_SECRET on asetettu (vaatii oman domainin sähköpostin lähettäjäksi). api = Workerin osoite. Ilmoitukset lähettää .github/workflows/hintavahti.yml yöajon jälkeen.",
-  "paalla": false,
-  "api": "https://velo-raportti.ayritys11.workers.dev",
-  "sivusto": "https://delicious-phantom-amphisbaena.wpcomstaging.com",
-  "maxAutotViesti": 5,
-  "maxViestitAjo": 200
-}
