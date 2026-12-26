@@ -842,6 +842,9 @@ const fxT = await customsRate({ ROOT, today, bank: fx, fallback: S.usdEurFallbac
 });
 console.log("Valuuttakurssit: pankki " + fx.rate + " (" + fx.src + " " + fx.date + "), Tulli " + fxT.rate + " (" + fxT.src + ", " + fxT.kk + ")");
 const RECOMPUTE = process.argv.includes("--recompute");
+// Koodimuutoksen käynnistämä ajo (push) ei kuluta auto.devin eikä MarketCheckin kuukausikiintiötä (Patrik 26.12.2026): edellisen ajon autot säilyvät.
+const EI_LAHDEHAKUJA = process.env.EI_LAHDEHAKUJA === "1";
+if (EI_LAHDEHAKUJA) console.log("Push-ajo: auto.dev- ja MarketCheck-kutsut ohitetaan, edellisen ajon autot säilyvät");
 let raw = [];
 const counts = {};
 const MK = (q) => (q.make + "|" + q.model).toUpperCase(), ZIPS = S.marketcheckZips && S.marketcheckZips.length ? S.marketcheckZips : [S.marketcheckZip || "10001"];
@@ -877,7 +880,7 @@ if (MOCK) {
   // --all hakee kaiken kerralla. New Yorkin ja New Jerseyn alue päivittyy useammin kuin muut.
   const ALL = process.argv.includes("--all"), dayN = Math.floor(Date.now() / 864e5);
   const due = (i, G) => ALL || G <= 1 || dayN % G === i % G;
-  if (!RECOMPUTE) {
+  if (!RECOMPUTE && !EI_LAHDEHAKUJA) {
     for (const i of QORD) {
       const q = Q[i];
       if (!due(i, DISCOVER ? 1 : (S.autodevRyhmat || 3))) continue;
@@ -889,7 +892,7 @@ if (MOCK) {
       if (!FAILED.has(q.make + "|" + q.model)) doneAD.add(MK(q));
     }
   }
-  if (!RECOMPUTE && MCKEY && !DISCOVER) {
+  if (!RECOMPUTE && !EI_LAHDEHAKUJA && MCKEY && !DISCOVER) {
     for (const i of QORD) {
       const q = Q[i];
       for (let zi = 0; zi < ZIPS.length; zi++) {
@@ -1010,7 +1013,7 @@ if (KMT.kaytossa && !DISCOVER) try {
   ehd.sort((a, b) => epaily(a) - epaily(b) || a.year - b.year || a.priceUsd - b.priceUsd);
   if (!MOCK && !EBAY_SAMPLE && !RECOMPUTE) {
     const n = await haeLukemat({ ehdokkaat: ehd, tila: KM_TILA, today, cfg: KMT, mcKey: MCKEY, braveKey: process.env.BRAVE_API_KEY || "",
-      mcSaa: () => { if (mcUsage.calls >= MC_MONTH_MAX || (mcUsage.km || 0) >= KMT.mcKutsujaKk) return false; mcUsage.calls++; mcUsage.km = (mcUsage.km || 0) + 1; return true; } });
+      mcSaa: () => { if (EI_LAHDEHAKUJA || mcUsage.calls >= MC_MONTH_MAX || (mcUsage.km || 0) >= KMT.mcKutsujaKk) return false; mcUsage.calls++; mcUsage.km = (mcUsage.km || 0) + 1; return true; } });
     fs.writeFileSync(mcUsagePath, JSON.stringify(mcUsage));
     console.log(`Mittaritarkistus: ${ehd.length} autoa alle ${KMT.rajaKm} km, MarketCheck-historia ${n.mc}, verkkohaku ${n.web}${process.env.BRAVE_API_KEY ? "" : " (BRAVE_API_KEY puuttuu)"}, virheet ${n.virhe}`);
   }
@@ -1256,7 +1259,7 @@ if (DISCOVER) {
 // ensin Suomea halvimmat autot ja muistetaan tulos (data/mc_extra.json), ettei samaa autoa haeta uudestaan.
 const extraPath = path.join(ROOT, "data/mc_extra.json");
 let EX = {}; try { EX = JSON.parse(fs.readFileSync(extraPath, "utf8")); } catch (e) {}
-if (!MOCK && !DISCOVER && !RECOMPUTE && MCKEY) {
+if (!MOCK && !DISCOVER && !RECOMPUTE && !EI_LAHDEHAKUJA && MCKEY) {
   const per = S.marketcheckExtraPerRun || 20;
   // Ensin autot ilman lisätietoja, sitten ne, joilta puuttuu vielä myyjän kommentti (s, lisätty 15.12.2026); sama kutsukatto / ajo (ei lisäkuluja)
   const bySave = (a, b) => (b.saving ?? -1e9) - (a.saving ?? -1e9);

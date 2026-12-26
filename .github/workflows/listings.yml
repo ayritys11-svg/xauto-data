@@ -31,6 +31,7 @@ jobs:
         run: node tools/fetch-nettiauto.mjs --uudet
       - name: Hae ja laske ilmoitukset
         env:
+          EI_LAHDEHAKUJA: ${{ github.event_name == 'push' && '1' || '' }}   # push-ajo ei kuluta auto.dev/MarketCheck-kiintiötä
           AUTODEV_KEY: ${{ secrets.AUTODEV_KEY }}
           MARKETCHECK_KEY: ${{ secrets.MARKETCHECK_KEY }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}

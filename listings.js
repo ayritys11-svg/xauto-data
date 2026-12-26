@@ -54,10 +54,17 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Lista ja ilmoitus omissa paneeleissaan: paluu ilmoituksesta listaan näyttää valmiin listan heti (ei uudelleenpiirtoa, ei kuvien välkkymistä) */
   var HOST = root, LP = null, DP = null, LDATA = null, LSIG = "";
   function pane(w) {
-    if (!LP) { HOST.innerHTML = ""; LP = document.createElement("div"); DP = document.createElement("div"); LP.className = "xl-lp"; DP.className = "xl-dp"; HOST.appendChild(LP); HOST.appendChild(DP); }
+    if (!LP) { HOST.innerHTML = ""; LP = document.createElement("div"); DP = document.createElement("div"); LP.className = "xl-lp"; DP.className = "xl-dp"; HOST.appendChild(LP); HOST.appendChild(DP); HOST.appendChild(autodevBadge()); }
     LP.hidden = w !== "l"; DP.hidden = w !== "d"; root = w === "l" ? LP : DP;
     /* Etusivulla ilmoitus avautuu samalle sivulle: muu etusivun sisältö piiloon ilmoituksen ajaksi */
     if (MODE === "featured") document.documentElement.classList.toggle("xl-hdet", w === "d");
+  }
+  /* Auto.devin ilmaistason ehto (käyttöehdot 4.6): näkyvä merkki kerran jokaisessa näkymässä, linkki ilman nofollow'ta */
+  function autodevBadge() {
+    var p = document.createElement("p"), a = document.createElement("a"), i = document.createElement("img");
+    p.className = "xl-autodev"; a.className = "autodev-badge"; a.href = "https://auto.dev"; a.target = "_blank"; a.rel = "noopener";
+    i.src = "https://auto.dev/badge/powered-by-light.svg"; i.alt = "Powered by Auto.dev"; i.height = 20; i.loading = "lazy";
+    a.appendChild(i); p.appendChild(a); return p;
   }
   var MODE = root.dataset.mode || "", LISTURL = root.dataset.list || "", LIMIT = +root.dataset.limit || 12;
   var base = root.dataset.base || "", tarjous = root.dataset.offer || "/kysy-lisatietoa/";
