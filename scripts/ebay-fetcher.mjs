@@ -27,7 +27,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { onMopo } from "./mopo.mjs";
-import { provinssi, satamaAlue, kanadaMittari, vaurioTeksti } from "./kanada.mjs";
+import { provinssi, satamaAlue, alueKirjain, kanadaMittari, vaurioTeksti } from "./kanada.mjs";
 import { poistaEmojit, poistaEmojitKaikki, onEmoji, siivoaKuvaus, htmlTeksti, lueMailit, milesFromValue, luokitteleVarusteet } from "./teksti.mjs";
 
 const DEF = {
@@ -153,7 +153,7 @@ export function toRow(id, d, sum, es) {
     ebayUrl: ebayUrl(id), priceAt: new Date().toISOString(), // eBayn käyttöehdot: alkuperäinen kohdelinkki ja hinnan päivitysaika näkyviin
     vehicle: { vin: d.vin, year: d.year, make: d.make, model: d.model, trim: d.trim, engine: d.engine, fuel: d.fuel,
       drivetrain: d.drivetrain, transmission: d.transmission, exteriorColor: d.color, interiorColor: d.interior },
-    retailListing: { price: num(sum.price && sum.price.value), ...(CA && P.convertedFromCurrency === "CAD" && num(P.convertedFromValue) > 0 ? { priceCad: num(P.convertedFromValue) } : {}), ...(d.mr ? { kmRaaka: d.mr } : {}), miles: d.miles ?? null, ...(d.mOk ? { milesOk: true } : {}), city: loc.city || d.city, state: st,
+    retailListing: { price: num(sum.price && sum.price.value), ...(CA && P.convertedFromCurrency === "CAD" && num(P.convertedFromValue) > 0 ? { priceCad: num(P.convertedFromValue) } : {}), ...(CA && alueKirjain(loc.postalCode) ? { alue: alueKirjain(loc.postalCode) } : {}), ...(d.mr ? { kmRaaka: d.mr } : {}), miles: d.miles ?? null, ...(d.mOk ? { milesOk: true } : {}), city: loc.city || d.city, state: st,
       primaryImage: d.photos[0] || "", photoCount: d.photos.length, photoList: d.photos },
     ...(d.body ? { mx: { body: d.body } } : {}),
   };

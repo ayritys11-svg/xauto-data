@@ -11,6 +11,9 @@ export function satamaAlue(postinumero, K) {
   const f = fsaOf(postinumero); if (!f || !K) return false;
   return (K.postinumerot || []).some((p) => f.startsWith(p)) && !(K.postinumerotPois || []).some((p) => f.startsWith(p));
 }
+// Rekkakuljetus kaukaisemmalta alueelta Montrealin satamaan (settings.json → kanada.rekkaCad, CAD, ARVIO): postinumeron ensimmäinen kirjain (Toronto M, ympäristö L, Lounais-Ontario N)
+export const alueKirjain = (postinumero) => fsaOf(postinumero).charAt(0);
+export const rekkaCad = (alue, K) => +((K && K.rekkaCad) || {})[String(alue || "").toUpperCase()] || 0;
 // Näytetäänkö Kanadan auto (yöajon toinen tarkistus, provinssi tallennetulta riviltä)
 export const provinssiOk = (st, K) => !!(K && K.kaytossa !== false && (K.provinssit || []).includes(String(st || "").toUpperCase()));
 
