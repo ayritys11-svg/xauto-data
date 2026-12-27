@@ -727,6 +727,238 @@
      "value": "Clean"
     }
    ]
+  },
+  {
+   "itemId": "v1|110000000101|0",
+   "cat": 6001,
+   "make": "Dodge",
+   "title": "Dodge: Challenger",
+   "price": {
+    "value": "12534.82",
+    "currency": "USD",
+    "convertedFromValue": "18000.00",
+    "convertedFromCurrency": "CAD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE",
+    "BEST_OFFER"
+   ],
+   "itemLocation": {
+    "postalCode": "H9J***",
+    "country": "CA",
+    "city": "TEST"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/ca1/s-l1600.jpg"
+   },
+   "itemCreationDate": "2026-12-20T10:00:00.000Z",
+   "description": "Clean car, 89,900 km, no accidents",
+   "localizedAspects": [
+    {
+     "name": "VIN",
+     "value": "2C3CDYAG3EH253347"
+    },
+    {
+     "name": "Year",
+     "value": "2014"
+    },
+    {
+     "name": "Make",
+     "value": "Dodge"
+    },
+    {
+     "name": "Model",
+     "value": "Challenger"
+    },
+    {
+     "name": "Mileage",
+     "value": "89900"
+    },
+    {
+     "name": "Fuel Type",
+     "value": "Gasoline"
+    }
+   ],
+   "vpic": {
+    "Make": "DODGE",
+    "Model": "Challenger",
+    "ModelYear": "2014",
+    "BodyClass": "Coupe",
+    "FuelTypePrimary": "Gasoline",
+    "EngineKW": "227",
+    "DisplacementCC": "3600",
+    "GVWR": "Class 1D: 5,001 - 6,000 lb (2,268 - 2,722 kg)",
+    "PlantCountry": "CANADA",
+    "VehicleType": "PASSENGER CAR"
+   }
+  },
+  {
+   "itemId": "v1|110000000102|0",
+   "cat": 6001,
+   "make": "Ford",
+   "title": "Ford: Mustang",
+   "price": {
+    "value": "17409.47",
+    "currency": "USD",
+    "convertedFromValue": "25000.00",
+    "convertedFromCurrency": "CAD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE",
+    "BEST_OFFER"
+   ],
+   "itemLocation": {
+    "postalCode": "B3H***",
+    "country": "CA",
+    "city": "TEST"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/ca2/s-l1600.jpg"
+   },
+   "itemCreationDate": "2026-12-20T10:00:00.000Z",
+   "description": "Nice car",
+   "localizedAspects": [
+    {
+     "name": "VIN",
+     "value": "1FA6P8CF0J5000002"
+    },
+    {
+     "name": "Year",
+     "value": "2018"
+    },
+    {
+     "name": "Make",
+     "value": "Ford"
+    },
+    {
+     "name": "Model",
+     "value": "Mustang"
+    },
+    {
+     "name": "Mileage",
+     "value": "50000"
+    },
+    {
+     "name": "Fuel Type",
+     "value": "Gasoline"
+    }
+   ],
+   "vpic": {
+    "Make": "FORD",
+    "Model": "Mustang",
+    "ModelYear": "2018",
+    "BodyClass": "Coupe",
+    "FuelTypePrimary": "Gasoline",
+    "EngineKW": "343",
+    "DisplacementCC": "5000",
+    "GVWR": "Class 1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)",
+    "PlantCountry": "UNITED STATES (USA)",
+    "VehicleType": "PASSENGER CAR"
+   }
+  },
+  {
+   "itemId": "v1|110000000103|0",
+   "cat": 6001,
+   "make": "Ford",
+   "title": "Ford: F-150",
+   "price": {
+    "value": "20891.36",
+    "currency": "USD",
+    "convertedFromValue": "30000.00",
+    "convertedFromCurrency": "CAD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE",
+    "BEST_OFFER"
+   ],
+   "itemLocation": {
+    "postalCode": "M5V***",
+    "country": "CA",
+    "city": "TEST"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/ca3/s-l1600.jpg"
+   },
+   "itemCreationDate": "2026-12-20T10:00:00.000Z",
+   "description": "50,000 km",
+   "localizedAspects": [
+    {
+     "name": "VIN",
+     "value": "1FTEW1E53KFA00009"
+    },
+    {
+     "name": "Year",
+     "value": "2019"
+    },
+    {
+     "name": "Make",
+     "value": "Ford"
+    },
+    {
+     "name": "Model",
+     "value": "F-150"
+    },
+    {
+     "name": "Mileage",
+     "value": "50000"
+    },
+    {
+     "name": "Fuel Type",
+     "value": "Gasoline"
+    }
+   ]
+  },
+  {
+   "itemId": "v1|110000000104|0",
+   "cat": 6001,
+   "make": "Audi",
+   "title": "Audi door",
+   "price": {
+    "value": "139.28",
+    "currency": "USD",
+    "convertedFromValue": "200.00",
+    "convertedFromCurrency": "CAD"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE",
+    "BEST_OFFER"
+   ],
+   "itemLocation": {
+    "postalCode": "J7J***",
+    "country": "CA",
+    "city": "TEST"
+   },
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/ca4/s-l1600.jpg"
+   },
+   "itemCreationDate": "2026-12-20T10:00:00.000Z",
+   "description": "",
+   "localizedAspects": [
+    {
+     "name": "VIN",
+     "value": "WA1WFCFP0CA102809"
+    },
+    {
+     "name": "Year",
+     "value": "2012"
+    },
+    {
+     "name": "Make",
+     "value": "Audi"
+    },
+    {
+     "name": "Model",
+     "value": "Q5"
+    },
+    {
+     "name": "Mileage",
+     "value": "0"
+    },
+    {
+     "name": "Fuel Type",
+     "value": "Gasoline"
+    }
+   ]
   }
  ],
  "getItems403": true

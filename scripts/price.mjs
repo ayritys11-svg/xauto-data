@@ -35,7 +35,7 @@ export function madeIn(vin, plant) {
 // Palauttaa { ship (EUR), muoto: "kontti" | "roro", roro: tunnistus | null, roroUsd }. Ilman asetuksia (kuljetus.roro) aina kontti.
 export function kuljetusRahti({ S, state, usdPerEur, make, model, trim, year, text, mx, VF, TBL, vp, bc }) {
   const K = S.kuljetus || {}, st = String(state || "").toUpperCase();
-  const base = (S.lansiosavaltiot || []).includes(st) ? K.lansi : K.ita;
+  const base = /^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) && K.kanada > 0 ? K.kanada : (S.lansiosavaltiot || []).includes(st) ? K.lansi : K.ita; // Kanada 27.12.2026: oma rahti
   if (!K.roro || !K.konttiMax) return { ship: base, muoto: "kontti", roro: null, roroUsd: 0 };
   const T = roroTarkista({ make, model, trim, year, text, mx, VF, K: K.konttiMax, TBL, vp, bc });
   if (!T) return { ship: base, muoto: "kontti", roro: null, roroUsd: 0 };
@@ -87,9 +87,11 @@ export function priceBreakdown({ S, VF, vin, state, car, carC, ship, year, make,
   // hinnasta. Oletus: auto saa alkuperätodistuksen ja kuljetetaan suoraan USA:sta (EU 2026/1455). dutyStd = normaali tulli ilman todistusta,
   // usSave = säästö (normaali tulli + sen ALV). Pois päältä: settings.json → usAlkuperaEtuus false (palauttaa vanhan huomautusmallin).
   const dutyStd = (cv + docFeeC + ship) * DU.rate;
-  const usZero = usOrigin && S.usAlkuperaEtuus !== false;
+  // Kanadasta lähtevä auto (27.12.2026): ei USA-etua (tullikoodeksin täytäntöönpanoasetuksen 59 a art. vaatii näytön suorasta kuljetuksesta USA:sta) eikä CETA-0 %:a
+  // (vaatii viejän alkuperäselvityksen, jota käytetylle autolle ei yleensä saa) → aina normaali tulli, usSave 0.
+  const usZero = usOrigin && cntry === "US" && S.usAlkuperaEtuus !== false;
   const dutyLo = usZero ? 0 : dutyStd, dutyHi = dutyLo;
-  const usSave = usOrigin ? Math.round(dutyStd * (1 + S.alv)) : 0;
+  const usSave = usOrigin && cntry === "US" ? Math.round(dutyStd * (1 + S.alv)) : 0;
   const vatLo = (cv + docFeeC + ship + dutyLo + S.huolinta) * S.alv, vatHi = (cv + docFeeC + ship * S.kuljetusYlarajaKerroin + dutyHi + S.huolinta) * S.alv;
   // Luokkakohtainen autovero ja muutoskulu. N1: veroprosentista vähennetään taulukon 2 A prosenttiyksiköt (lattia 0 %). N2: ei autoveroa.
   const XK = S.rekisterointiluokkaLisakulu || { N1_REDUCED: 400, N2: 650 };
