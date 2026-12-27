@@ -33,10 +33,10 @@ export function ruleDate(kk) {
   return m === 1 ? penultimateWednesday(y - 1, 12) : penultimateWednesday(y, m - 1);
 }
 // EKP:n historiatiedosto (eurofxref-hist-90d.xml) → { "VVVV-KK-PP": USD-kurssi }
-export function parseEcbHist(xml) {
+export function parseEcbHist(xml, cur = "USD") {
   const out = {};
   for (const m of String(xml || "").matchAll(/time=['"](\d{4}-\d{2}-\d{2})['"]\s*>([\s\S]*?)<\/Cube>/g)) {
-    const u = m[2].match(/currency=['"]USD['"]\s+rate=['"]([\d.]+)['"]/);
+    const u = m[2].match(new RegExp("currency=['\"]" + cur + "['\"]\\s+rate=['\"]([\\d.]+)['\"]"));
     if (u) out[m[1]] = +u[1];
   }
   return out;
@@ -50,9 +50,9 @@ export function ecbRule(hist, kk) {
   return { rate: hist[d], date: d };
 }
 // Tullin valuuttakurssisivu (HTML) → USD-kurssi tai null. Sivun voimassaolojaksosta tarkistetaan kuukausi, jos jakso näkyy.
-export function parseTulli(html, kk) {
+export function parseTulli(html, kk, cur = "USD") {
   const t = String(html || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
-  const m = t.match(/\bUSD\b\s+(\d+[.,]\d{2,6})\b/);
+  const m = t.match(new RegExp("\\b" + cur + "\\b\\s+(\\d+[.,]\\d{2,6})\\b"));
   if (!m) return null;
   const rate = +m[1].replace(",", ".");
   if (!(rate > 0.5 && rate < 2)) return null;
@@ -108,6 +108,29 @@ export async function customsRate({ ROOT, today, bank, fallback, mock }) {
     const keep = Object.keys(K).sort().slice(-24); // 2 vuotta talteen
     file.kuukaudet = Object.fromEntries(keep.map((k) => [k, K[k]]));
     try { fs.writeFileSync(fp, JSON.stringify(file, null, 1) + "\n"); } catch (e) { console.error("rates.json ei tallentunut:", e.message); }
+  }
+  return R;
+}
+
+// Kanadan dollari (27.12.2026): sama sääntö ja varajärjestys kuin USD:llä. Kurssit config/rates.json → kuukaudetCad / kasinCad (1 EUR = x CAD).
+// Palauttaa null, jos mitään kurssia ei saada (silloin käytetään eBayn USD-muunnosta, ei arvattua CAD-kurssia).
+export async function customsRateCad({ ROOT, today, bank }) {
+  const kk = kkOf(today || new Date()), fp = path.join(ROOT, RATES);
+  let file = {}; try { file = JSON.parse(fs.readFileSync(fp, "utf8")); } catch (e) {}
+  const K = file.kuukaudetCad || {}, F = { kasin: file.kasinCad || {}, kuukaudet: Object.fromEntries(Object.entries(K).map(([k, v]) => [k, { usd: v.cad, src: v.src }])) };
+  const cached = +F.kasin[kk] > 0 || (K[kk] && K[kk].src === "Tulli");
+  let rule = null, tulli = null;
+  if (!cached) {
+    rule = ecbRule(parseEcbHist(await get("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"), "CAD"), kk);
+    tulli = parseTulli(await get(tulliUrl(kk)), kk, "CAD");
+  }
+  const R = pickCustomsRate({ kk, file: F, tulli, rule, bank, fallback: null });
+  if (!(R.rate > 0)) return null;
+  const srcN = R.src.startsWith("Tulli") ? "Tulli" : "EKP-sääntö";
+  if (!cached && R.kk === kk && /^(Tulli|EKP)/.test(R.src) && !(K[kk] && K[kk].src === srcN && K[kk].cad === R.rate)) {
+    K[kk] = { cad: R.rate, src: srcN, ...(rule ? { ekpPaiva: rule.date, ekp: rule.rate } : {}), haettu: new Date().toISOString().slice(0, 10) };
+    file.kuukaudetCad = Object.fromEntries(Object.keys(K).sort().slice(-24).map((k) => [k, K[k]]));
+    try { fs.writeFileSync(fp, JSON.stringify(file, null, 1) + "\n"); } catch (e) { console.error("rates.json (CAD) ei tallentunut:", e.message); }
   }
   return R;
 }

@@ -984,3 +984,41 @@ console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price
   t(["Mustang", "Mustang", "GT"], []);
 }
 
+
+// Kanadan ilmoitukset (Patrik 27.12.2026): satama-alue, mittarin yksikkö, vauriotekstit, rahti, tulli, CAD-kurssi, eBay-haku mockilla, näyttö
+{ const KN = await import("./kanada.mjs"), CR = await import("./customs-rate.mjs"), EF = await import("./ebay-fetcher.mjs"), PR = await import("./price.mjs");
+  const fail = (m, x) => { console.error("VIRHE (Kanada):", m, JSON.stringify(x)); process.exit(1); };
+  const K = S.kanada;
+  for (const [pc, st, ok] of [["H7M***", "QC", true], ["B0E***", "NS", true], ["E1J***", "NB", true], ["C1A***", "PE", true], ["K2C***", "ON", true], ["M5V***", "ON", false], ["L4N***", "ON", false], ["V3V***", "BC", false], ["T2P***", "AB", false], ["A1L***", "NL", false], ["G4R***", "QC", false], ["J9X***", "QC", false], ["**", "", false], ["98***", "", false], ["", "", false]]) {
+    if (KN.provinssi(pc) !== st || KN.satamaAlue(pc, K) !== ok) fail("satama-alue " + pc, [KN.provinssi(pc), KN.satamaAlue(pc, K)]);
+  }
+  if (!KN.provinssiOk("QC", K) || KN.provinssiOk("BC", K) || KN.provinssiOk("QC", { ...K, kaytossa: false })) fail("provinssiOk", 0);
+  // Yksikkö: teksti vahvistaa (km, mailit, muunnettu pari); muuten tyhjä + raaka luku
+  for (const [m, t, miles, yks] of [["134000", "only 134,000 km", 83264, "km"], ["55700", "With a mileage of 55700 Miles", 55700, "mi"], ["18827", "just 30,394 kilometers", 18827, "mi"], ["142 000", "manual 142 000km", 88235, "km"], ["97000", "97,000 KM (60,000 miles)", 60273, "km"],
+    ["36000", "these past 36,000 kms", 22369, "km"], ["141000", "", null, undefined], ["50995", "Odometer: 52,412 km", null, undefined], ["85831", "Range 614 km Total", null, undefined], ["0", "0 km", null, undefined]]) {
+    const r = KN.kanadaMittari(m, t); if (r.miles !== miles || r.yks !== yks) fail("mittari " + m + " / " + t, r);
+  }
+  for (const [t, w] of [["never salvage, clean", null], ["Salvage title", "Salvage (myyjän teksti)"], ["Rebuilt status", "Rebuilt (myyjän teksti)"], ["engine rebuilt at 290000km", null], ["véhicule VGA reconstruit", "Rebuilt (myyjän teksti)"], ["irrécupérable", "x"], ["", null]]) if (KN.vaurioTeksti(t) !== w) fail("vauriot " + t, KN.vaurioTeksti(t));
+  // CAD-kurssin jäsennys (EKP, Tulli)
+  if (CR.parseEcbHist("<Cube time='2026-11-18'><Cube currency='USD' rate='1.0968'/><Cube currency='CAD' rate='1.5512'/></Cube>", "CAD")["2026-11-18"] !== 1.5512) fail("EKP CAD", 0);
+  if (CR.parseTulli("<td>CAD</td><td>1.5512</td><td>USD</td><td>1.0968</td>", "2026-12", "CAD") !== 1.5512) fail("Tulli CAD", 0);
+  // Rahti ja tulli: Kanadan oma rahti, USA:n rahti ennallaan; USA-valmisteinen Kanadasta = normaali tulli ilman säästölupausta
+  const ship = (st) => PR.kuljetusRahti({ S, state: st, usdPerEur: 1.1, make: "Ford", model: "Mustang", trim: "", year: 2018, text: "", VF: {} }).ship;
+  if (ship("QC") !== S.kuljetus.kanada || ship("NS") !== S.kuljetus.kanada || ship("NY") !== S.kuljetus.ita || ship("CA") !== S.kuljetus.lansi) fail("rahti", [ship("QC"), ship("NY"), ship("CA")]);
+  const VFk = vehicleFacts({}, { make: "FORD", model: "MUSTANG" });
+  const pb = (state) => PR.priceBreakdown({ S, VF: VFk, vin: "1FA6P8CF0J5000002", state, car: 20000, ship: 2300, year: 2018, make: "FORD", model: "MUSTANG", trim: "GT", text: "", p: 20, pLo: 20, pHi: 20, V: 40000, VLo: 38000, VHi: 42000, taxLo: 8000, taxHi: 8000, tax: 8000, fxRate: 1.1 });
+  const q = pb("QC"), u = pb("NY");
+  if (q.usZero || q.usSave !== 0 || Math.abs(q.dutyLo - 2230) > 1e-6 || q.aes !== null || q.docFee !== 0) fail("Kanadasta tuotu USA-auto: tulli 10 %", [q.usZero, q.usSave, q.dutyLo]);
+  if (!u.usZero || u.dutyLo !== 0 || !(u.usSave > 0)) fail("USA:sta tuotu ennallaan", [u.usZero, u.dutyLo]);
+  // eBay-haku mockilla: Montrealin ja Halifaxin autot mukaan, Toronto ja osat pois, USA:n rivit eivät muutu
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), hae = (S1) => EF.fetchEbay({ root, S: S1, mock: true, log: () => {} });
+  const A = await hae(S), B = await hae({ ...S, kanada: { ...K, kaytossa: false } }), ca = A.rows.filter((r) => r.origin_country === "CA"), us = (R) => JSON.stringify(R.rows.filter((r) => r.origin_country === "US").map((r) => [r.vin, r.retailListing.price, r.retailListing.miles, r.retailListing.state, r.es]));
+  if (us(A) !== us(B) || B.rows.some((r) => r.origin_country === "CA")) fail("USA:n rivit muuttuivat tai kytkin ei toimi", 0);
+  const by = Object.fromEntries(ca.map((r) => [r.vin, r])), ch = by["2C3CDYAG3EH253347"], mu = by["1FA6P8CF0J5000002"];
+  if (ca.length !== 2 || !ch || !mu) fail("Kanadan rivit", Object.keys(by));
+  if (ch.retailListing.priceCad !== 18000 || ch.retailListing.state !== "QC" || ch.retailListing.miles !== 55861 || ch.es !== "CA|6001" || !A.done.has("CA|6001")) fail("Challenger QC", ch.retailListing);
+  if (mu.retailListing.miles !== null || mu.retailListing.kmRaaka !== 50000 || mu.retailListing.state !== "NS") fail("Mustang NS: yksikkö epäselvä", mu.retailListing);
+  const LJ = fs.readFileSync(path.join(root, "listings.js"), "utf8");
+  for (const w of ["CETA-sopimuksen 0 % tulli edellyttää", "Hinta Kanadassa ", "kilometrejä vai maileja", "kanadalaisen myyjän", "eikä sitä ole laskettu mukaan"]) if (!LJ.includes(w)) fail("listings.js", w);
+  console.log("OK: Kanadan ilmoitukset (satama-alue, km/mailit, rahti, tulli, CAD, eBay-mock)");
+}

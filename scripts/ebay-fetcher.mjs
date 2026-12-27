@@ -27,6 +27,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { onMopo } from "./mopo.mjs";
+import { provinssi, satamaAlue, kanadaMittari, vaurioTeksti } from "./kanada.mjs";
 import { poistaEmojit, poistaEmojitKaikki, onEmoji, siivoaKuvaus, htmlTeksti, lueMailit, milesFromValue, luokitteleVarusteet } from "./teksti.mjs";
 
 const DEF = {
@@ -111,9 +112,16 @@ export function mapDetail(it, cfg, S) {
   if (!year || year < (S.minVuosi || 0)) return { x: "vuosi" };
   // Myyjän kuvaus (HTML siivottuna, emojit pois, enintään 1 500 merkkiä) ja mittarilukema kaikista kentistä (Patrik 15.12.2026)
   const descRaw = htmlTeksti(it.description || it.shortDescription || ""), desc = siivoaKuvaus(it.description || it.shortDescription || "");
-  const ML = ebayMailit(it, descRaw), miles = ML.miles; // puuttuva = null (ei 0), vahvistettu 0 = 0 (Patrik 14.12.2026); tekstistä ei koskaan 0
+  // Kanada (27.12.2026): "Mileage"-kentän yksikkö (km / mailia) vahvistetaan tekstistä, muuten lukema jää tyhjäksi (raaka luku talteen, ei arvausta)
+  const CA = (it.itemLocation || {}).country === "CA", caKentta = CA ? asp(it, "Mileage", "Odometer", "Odometer Reading", "Kilometers", "Kilometres") : "";
+  const CM = caKentta && !/km|mi/i.test(caKentta) ? kanadaMittari(caKentta, (it.title || "") + " \n " + descRaw) : null;
+  if (CM && CM.raaka && S.maxMailit && CM.raaka / 1.609344 > S.maxMailit) return { x: "mailit" }; // liikaa kummallakin yksiköllä
+  const ML = CM && (CM.miles != null || CM.raaka) ? { miles: CM.miles, text: false } : ebayMailit(it, descRaw);
+  if (CA && ML.miles === 0) ML.miles = null; // tyhjäksi jätetty kenttä
+  const miles = ML.miles; // puuttuva = null (ei 0), vahvistettu 0 = 0 (Patrik 14.12.2026); tekstistä ei koskaan 0
   if (S.maxMailit && miles > S.maxMailit) return { x: "mailit" };
-  const titleSt = asp(it, "Vehicle Title", "Title Status");
+  const titleSt = asp(it, "Vehicle Title", "Title Status") || (CA && vaurioTeksti((it.title || "") + " \n " + descRaw)) || "";
+  if (titleSt === "x") return { x: "romu-title" };
   if (cfg.vainPuhdasTitle && BAD_TITLE.test(titleSt)) return { x: "title" };
   if (SCRAP_TITLE.test(titleSt)) return { x: "romu-title" };
   if (onMopo({ make: asp(it, "Make"), model: asp(it, "Model"), trim: asp(it, "Trim", "Sub Model"), title: it.title, body: asp(it, "Body Type") })) return { x: "mopo" }; // Patrik 15.12.2026
@@ -123,12 +131,12 @@ export function mapDetail(it, cfg, S) {
   let engine = asp(it, "Engine", "Engine Size");
   if (cyl && engine && !/V\d|I\d|cyl/i.test(engine)) engine += " " + cyl + " cyl";
   return {
-    k: MUISTI_VERSIO, vin, year, miles, mOk: miles !== null, ...(ML.text ? { ms: 1 } : {}), ot: poistaEmojit(String(it.title || "")).slice(0, 120),
+    k: MUISTI_VERSIO, vin, year, miles, mOk: miles !== null, ...(CA ? { maa: "CA", ...(CM && CM.raaka ? { mr: CM.raaka } : {}) } : {}), ...(ML.text ? { ms: 1 } : {}), ot: poistaEmojit(String(it.title || "")).slice(0, 120),
     ...(desc ? { desc } : {}), ft: luokitteleVarusteet(ebayVarusteet(it), "").t, fv: luokitteleVarusteet(ebayVarusteet(it), "").v,
     make: asp(it, "Make"), model: asp(it, "Model"), trim: asp(it, "Trim", "Sub Model"),
     engine, fuel: fuelEb(asp(it, "Fuel Type"), it.title || ""), drivetrain: asp(it, "Drive Type"), transmission: asp(it, "Transmission"),
     body: asp(it, "Body Type"), color: asp(it, "Exterior Color"), interior: asp(it, "Interior Color"), title: titleSt,
-    city: loc.city || "", state: String(loc.stateOrProvince || "").toUpperCase().slice(0, 2) || zipState(loc.postalCode),
+    city: loc.city || "", state: CA ? provinssi(loc.postalCode) : String(loc.stateOrProvince || "").toUpperCase().slice(0, 2) || zipState(loc.postalCode),
     photos: photos.slice(0, 40), created: it.itemCreationDate || "", end: it.itemEndDate || "",
   };
 }
@@ -137,15 +145,15 @@ export function mapDetail(it, cfg, S) {
 export function ebayUrl(id) { const m = String(id || "").match(/^v1\|(\d+)\|/); return m ? "https://www.ebay.com/itm/" + m[1] : ""; }
 // Muistin rivi + tuore hakutulos → yöajon raakarivi (sama muoto kuin auto.dev / MarketCheck)
 export function toRow(id, d, sum, es) {
-  const loc = sum.itemLocation || {};
-  const st = String(loc.stateOrProvince || "").toUpperCase().slice(0, 2) || zipState(loc.postalCode) || d.state;
+  const loc = sum.itemLocation || {}, CA = d.maa === "CA", P = sum.price || {};
+  const st = CA ? provinssi(loc.postalCode) || d.state : String(loc.stateOrProvince || "").toUpperCase().slice(0, 2) || zipState(loc.postalCode) || d.state;
   return {
-    vin: d.vin, src: "ebay", ebayId: id, es, origin_country: "US", createdAt: d.created || null, ...(d.title ? { titleStatus: d.title } : {}), // title-tila näkyviin (Clean / Rebuilt / Salvage)
+    vin: d.vin, src: "ebay", ebayId: id, es, origin_country: CA ? "CA" : "US", createdAt: d.created || null, ...(d.title ? { titleStatus: d.title } : {}), // title-tila näkyviin (Clean / Rebuilt / Salvage)
     ...(d.ot ? { otsikko: d.ot } : {}), ...(d.desc ? { kuvaus: d.desc } : {}), ...((d.ft && d.ft.length) || (d.fv && d.fv.length) ? { varusteet: { t: d.ft || [], v: d.fv || [] } } : {}), ...(d.ms ? { kmTeksti: true } : {}),
     ebayUrl: ebayUrl(id), priceAt: new Date().toISOString(), // eBayn käyttöehdot: alkuperäinen kohdelinkki ja hinnan päivitysaika näkyviin
     vehicle: { vin: d.vin, year: d.year, make: d.make, model: d.model, trim: d.trim, engine: d.engine, fuel: d.fuel,
       drivetrain: d.drivetrain, transmission: d.transmission, exteriorColor: d.color, interiorColor: d.interior },
-    retailListing: { price: num(sum.price && sum.price.value), miles: d.miles ?? null, ...(d.mOk ? { milesOk: true } : {}), city: loc.city || d.city, state: st,
+    retailListing: { price: num(sum.price && sum.price.value), ...(CA && P.convertedFromCurrency === "CAD" && num(P.convertedFromValue) > 0 ? { priceCad: num(P.convertedFromValue) } : {}), ...(d.mr ? { kmRaaka: d.mr } : {}), miles: d.miles ?? null, ...(d.mOk ? { milesOk: true } : {}), city: loc.city || d.city, state: st,
       primaryImage: d.photos[0] || "", photoCount: d.photos.length, photoList: d.photos },
     ...(d.body ? { mx: { body: d.body } } : {}),
   };
@@ -168,7 +176,8 @@ function mockApi(root) {
     const cat = +u.searchParams.get("category_ids"), f = u.searchParams.get("filter") || "", af = u.searchParams.get("aspect_filter") || "";
     const mk = (af.match(/Make:\{([^}]*)\}/) || [])[1];
     const pr = f.match(/price:\[([\d.]*)\.\.([\d.]*)\]/);
-    let L = F.items.filter((x) => x.cat === cat && (!mk || x.make === mk) && (!pr || (+x.price.value >= +(pr[1] || 0) && (pr[2] === "" || +x.price.value <= +pr[2]))));
+    const maa = (f.match(/itemLocationCountry:([A-Z]{2})/) || [])[1] || "US";
+    let L = F.items.filter((x) => x.cat === cat && ((x.itemLocation || {}).country || "US") === maa && (!mk || x.make === mk) && (!pr || (+x.price.value >= +(pr[1] || 0) && (pr[2] === "" || +x.price.value <= +pr[2]))));
     if (/ASPECT_REFINEMENTS/.test(u.searchParams.get("fieldgroups") || "")) {
       const c = {}; for (const x of L) c[x.make] = (c[x.make] || 0) + 1;
       for (const [k, v] of Object.entries(F.fakeCounts[cat] || {})) c[k] = v;
@@ -193,7 +202,7 @@ export async function token(id, sec) {
   return j.access_token;
 }
 
-export async function fetchEbay({ root, S, mock = false, sample = 0, log = console.log } = {}) {
+export async function fetchEbay({ root, S, mock = false, sample = 0, sampleMaa = "US", log = console.log } = {}) {
   const cfg = Object.assign({}, DEF, S.ebay || {});
   if (process.env.KEVYT_AJO === "1") cfg.taydennysMaxAjo = 0; // kevyt päiväajo: vain haku + uudet ilmoitukset, täydennys yöajossa
   const res = { rows: [], done: new Set(), pending: new Set(), ok: false, calls: { search: 0, items: 0, item: 0 }, stats: { found: 0, dup: 0, filtered: {}, cached: 0, gone: 0, slices: 0, truncated: 0, notDone: 0 } };
@@ -238,7 +247,7 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
   const BASE = "https://api.ebay.com/buy/browse/v1/";
   const esc = (v) => String(v).replace(/([|{},\\])/g, "\\$1");
   const q = (o) => BASE + "item_summary/search?" + new URLSearchParams(o).toString();
-  const filt = (lo, hi) => ["itemLocationCountry:US", ...(lo != null ? ["price:[" + lo + ".." + (hi ?? "") + "]", "priceCurrency:USD"] : [])].join(",");
+  const filt = (lo, hi, maa = "US") => ["itemLocationCountry:" + maa, ...(lo != null ? ["price:[" + lo + ".." + (hi ?? "") + "]", "priceCurrency:USD"] : [])].join(",");
 
   // Ilmoitusten tietomuisti
   const memP = path.join(root, "data/ebay_items.json");
@@ -248,6 +257,7 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
   for (const k of Object.keys(MEM)) if (MEM[k] && MEM[k].d && onEmoji(JSON.stringify(MEM[k].d))) MEM[k].d = poistaEmojitKaikki(MEM[k].d);
 
   const allowSt = (S.osavaltiot && S.osavaltiot.length) ? new Set([...S.osavaltiot, ...(S.marketcheckOsavaltiot || []), ...(cfg.osavaltiot || [])]) : null;
+  const KA = S.kanada && S.kanada.kaytossa !== false ? S.kanada : null;
   const buyOk = new Set(cfg.ostotavat);
   const seen = new Map(); // itemId → { sum, es }
   const drop = (why) => { res.stats.filtered[why] = (res.stats.filtered[why] || 0) + 1; };
@@ -259,9 +269,9 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
   }
 
   // Yksi haku (kategoria + merkki + hintaväli) sivuittain. Palauttaa "full" jos tuloksia yli rajan (pitää pilkkoa), muuten true/false = valmis/kesken.
-  async function runSlice(cat, make, lo, hi, es) {
+  async function runSlice(cat, make, lo, hi, es, maa) {
     for (let off = 0; off < 10000; off += PAGE) {
-      const p = { category_ids: String(cat), filter: filt(lo, hi), fieldgroups: "MATCHING_ITEMS,EXTENDED", limit: String(PAGE), offset: String(off) };
+      const p = { category_ids: String(cat), filter: filt(lo, hi, maa), fieldgroups: "MATCHING_ITEMS,EXTENDED", limit: String(PAGE), offset: String(off) };
       if (make) p.aspect_filter = "categoryId:" + cat + ",Make:{" + esc(make) + "}";
       const j = await call("search", q(p));
       if (!j) return false;
@@ -293,7 +303,7 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
     if (sample) {
       // Pieni testierä: yksi kategoria (6001), ei pilkontaa eikä poistoja
       for (let off = 0; off < 2000 && seen.size < sample * 20; off += PAGE) {
-        const j = await call("search", q({ category_ids: "6001", filter: filt(), fieldgroups: "MATCHING_ITEMS,EXTENDED", limit: String(PAGE), offset: String(off) }));
+        const j = await call("search", q({ category_ids: "6001", filter: filt(null, null, sampleMaa), fieldgroups: "MATCHING_ITEMS,EXTENDED", limit: String(PAGE), offset: String(off) }));
         if (!j) break;
         for (const s of j.itemSummaries || []) take(s, "sample");
         if (!j.next) break;
@@ -318,6 +328,12 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
         const ok = (await runBand(sl.cat, sl.make, null, null, es)) === true;
         if (ok && !stop) res.done.add(es); else res.stats.notDone++;
       }
+      // Kanada (27.12.2026, settings.json → kanada): koko maa mahtuu yhteen hakuun / kategoria (572 autoa 27.12.), USA:n jälkeen samasta kiintiöstä
+      if (KA) for (const cat of KA.kategoriat || [6001, 6737]) {
+        const es = "CA|" + cat; res.stats.slices++;
+        if (stop) { res.stats.notDone++; continue; }
+        if ((await runSlice(cat, null, null, null, es, "CA")) === true && !stop) res.done.add(es); else res.stats.notDone++;
+      }
     }
 
     // Esisuodatus hakutuloksesta (ei kuluta tietokutsuja): ostotapa, hinta, osavaltio, vuosi otsikosta, päättyneet
@@ -327,7 +343,13 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
       if (!(sum.buyingOptions || []).some((b) => buyOk.has(b))) { drop("vain huutokauppa"); continue; }
       if (!(num(sum.price && sum.price.value) > 0) || (sum.price.currency && sum.price.currency !== "USD")) { drop("hinta"); continue; }
       if (sum.itemEndDate && Date.parse(sum.itemEndDate) < now) { drop("päättynyt"); continue; }
-      const st = String((sum.itemLocation || {}).stateOrProvince || "").toUpperCase().slice(0, 2) || zipState((sum.itemLocation || {}).postalCode);
+      const onCA = (sum.itemLocation || {}).country === "CA";
+      if (onCA) {
+        if (!satamaAlue((sum.itemLocation || {}).postalCode, KA)) { drop("Kanada: kaukana satamista"); continue; }
+        const cad = sum.price.convertedFromCurrency === "CAD" ? num(sum.price.convertedFromValue) : num(sum.price.value);
+        if (cad < (KA.minCad || 0)) { drop("Kanada: osa tai käsiraha"); continue; }
+      }
+      const st = onCA ? "" : String((sum.itemLocation || {}).stateOrProvince || "").toUpperCase().slice(0, 2) || zipState((sum.itemLocation || {}).postalCode);
       if (allowSt && st && !allowSt.has(st)) { drop("osavaltio"); continue; }
       const ty = +((String(sum.title || "").match(/\b(19[5-9]\d|20[0-4]\d)\b/) || [])[0] || 0);
       if (ty && ty < (S.minVuosi || 0)) { drop("vuosi"); continue; }
@@ -347,7 +369,7 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
       if (!it) { res.stats.gone++; return; } // poistunut haun ja tietokutsun välillä
       const d = mapDetail(it, cfg, S);
       if (d.x) { MEM[iid] = { t: day, x: d.x }; drop(d.x); return; }
-      if (allowSt && d.state && !allowSt.has(d.state)) { MEM[iid] = { t: day, x: "osavaltio" }; drop("osavaltio"); return; }
+      if (allowSt && d.maa !== "CA" && d.state && !allowSt.has(d.state)) { MEM[iid] = { t: day, x: "osavaltio" }; drop("osavaltio"); return; }
       MEM[iid] = { t: day, d };
       res.rows.push(toRow(iid, d, seen.get(iid).sum, seen.get(iid).es));
     };
@@ -379,7 +401,7 @@ export async function fetchEbay({ root, S, mock = false, sample = 0, log = conso
         if (!it) { if (stop) break; continue; }
         const d = mapDetail(it, cfg, S);
         if (d.x) { MEM[iid] = { t: day, x: d.x }; drop(d.x); res.rows[idx] = null; res.stats.taydennetty = (res.stats.taydennetty || 0) + 1; continue; }
-        if (allowSt && d.state && !allowSt.has(d.state)) { MEM[iid] = { t: day, x: "osavaltio" }; drop("osavaltio"); res.rows[idx] = null; continue; }
+        if (allowSt && d.maa !== "CA" && d.state && !allowSt.has(d.state)) { MEM[iid] = { t: day, x: "osavaltio" }; drop("osavaltio"); res.rows[idx] = null; continue; }
         MEM[iid] = { t: day, d }; res.rows[idx] = toRow(iid, d, seen.get(iid).sum, seen.get(iid).es); res.stats.taydennetty = (res.stats.taydennetty || 0) + 1;
       }
       res.rows = res.rows.filter(Boolean);
