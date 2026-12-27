@@ -291,6 +291,7 @@ let mcUsage = { month: today.toISOString().slice(0, 7), calls: 0 };
 try { const u = JSON.parse(fs.readFileSync(mcUsagePath, "utf8")); if (u.month === mcUsage.month) mcUsage = u; } catch (e) {}
 // Mittaritarkistus (Patrik 23.12.2026): osa MarketCheckin kuukausirajasta varataan VIN-historiahauille, joten hakujen katto on raja − käyttämätön varaus.
 const KMT = { ...KM_OLETUS, ...(S.kmTarkistus || {}) };
+if (process.env.KEVYT_AJO === "1") KMT.webKutsujaAjo = 0; // kevyt päiväajo: Braven kuukausiraja säästetään yöajolle
 const mcHakuKatto = () => MC_MONTH_MAX - (KMT.kaytossa ? Math.max(0, KMT.mcKutsujaKk - (mcUsage.km || 0)) : 0);
 const kmTilaPath = path.join(ROOT, "data/km_tarkistus.json");
 let KM_TILA = { v: {} };
@@ -844,7 +845,7 @@ console.log("Valuuttakurssit: pankki " + fx.rate + " (" + fx.src + " " + fx.date
 const RECOMPUTE = process.argv.includes("--recompute");
 // Koodimuutoksen käynnistämä ajo (push) ei kuluta auto.devin eikä MarketCheckin kuukausikiintiötä (Patrik 26.12.2026): edellisen ajon autot säilyvät.
 const EI_LAHDEHAKUJA = process.env.EI_LAHDEHAKUJA === "1";
-if (EI_LAHDEHAKUJA) console.log("Push-ajo: auto.dev- ja MarketCheck-kutsut ohitetaan, edellisen ajon autot säilyvät");
+if (EI_LAHDEHAKUJA) console.log("Push- tai kevyt ajo: auto.dev- ja MarketCheck-kutsut ohitetaan, edellisen ajon autot säilyvät");
 let raw = [];
 const counts = {};
 const MK = (q) => (q.make + "|" + q.model).toUpperCase(), ZIPS = S.marketcheckZips && S.marketcheckZips.length ? S.marketcheckZips : [S.marketcheckZip || "10001"];

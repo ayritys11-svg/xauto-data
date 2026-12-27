@@ -2,6 +2,7 @@ name: Autoilmoitukset
 on:
   schedule:
     - cron: "17 2 * * *"         # joka yö klo 4.17: pieni osa malleista kerrallaan (ks. config/settings.json: ryhmät), kuukaudessa auto.dev ~800 ja MarketCheck ~420 kutsua
+    - cron: "17 8,14,20 * * *"   # Patrik 27.12.2026: kevyt eBay-ajo 3 x lisää (yhteensä 6 h välein): ei auto.dev-, MarketCheck-, Nettiauto- eikä Brave-kutsuja
   workflow_dispatch: {}      # käsin: Actions -> Autoilmoitukset -> Run workflow
   push:                      # ajetaan myös kun hakuja, kuluja tai laskentaa muutetaan
     branches: [main]
@@ -25,13 +26,14 @@ jobs:
       - name: Uusien mallien Nettiauto-pikahaku (tiukka budjetti, ks. config/nettiauto.json → uudetMallit)
         continue-on-error: true      # Apifyn virhe ei saa estää yöajoa; vanha Nettiauto-data säilyy
         timeout-minutes: 30
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && github.event.schedule != '17 8,14,20 * * *'
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN_2 || secrets.APIFY_TOKEN }}
         run: node tools/fetch-nettiauto.mjs --uudet
       - name: Hae ja laske ilmoitukset
         env:
-          EI_LAHDEHAKUJA: ${{ github.event_name == 'push' && '1' || '' }}   # push-ajo ei kuluta auto.dev/MarketCheck-kiintiötä
+          EI_LAHDEHAKUJA: ${{ (github.event_name == 'push' || github.event.schedule == '17 8,14,20 * * *') && '1' || '' }}   # push- ja kevyt ajo eivät kuluta auto.dev/MarketCheck-kiintiötä
+          KEVYT_AJO: ${{ github.event.schedule == '17 8,14,20 * * *' && '1' || '' }}   # ei eBay-muistin täydennystä eikä Brave-hakuja (eBayn 5 000 / vrk ja Braven kuukausiraja)
           AUTODEV_KEY: ${{ secrets.AUTODEV_KEY }}
           MARKETCHECK_KEY: ${{ secrets.MARKETCHECK_KEY }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
