@@ -1150,8 +1150,9 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
   /* Kuljetusrivi: tavallinen konttirahti tai RoRo (Patrik 15.12.2026). RoRo, kun auto ei mahdu standardikonttiin (scripts/roro.mjs):
      selkokielinen rivinimi, syyt ja huomautus ajokuntoisuudesta. Tiedot: rows.kuljetusMuoto, rows.roro. */
   function shipRow(c, R) {
+    var rek = R.rekka ? " Summassa on rekkakuljetus Ontariosta Montrealin satamaan, arviolta " + fmt(R.rekka.cad) + " CAD (n. " + eur(R.rekka.eur) + ")." : "";
     var where = c.city || c.state ? esc([c.city, c.state].filter(Boolean).join(", ")) : (origin(c).indexOf("KANADA") === 0 ? "Kanada" : "USA");
-    if (R.kuljetusMuoto !== "roro" && onCa(c)) return line("Kuljetus " + where + " → Vantaa, arvio " + QL, '<span class="qht" hidden>Kuljetus Halifaxin tai Montrealin satamasta Suomeen. Summa on arvio, kunnes huolintaliike vahvistaa sen. Kanadan vientiselvitys kuuluu huolitsijan työhön. Kanadan myyntivero (13–15 %) ei ole hinnassa: sitä ei makseta, kun autoliike luovuttaa auton suoraan kuljetusliikkeelle vientiä varten.</span>', rng(R.ship, R.shipHi));
+    if (R.kuljetusMuoto !== "roro" && onCa(c)) return line("Kuljetus " + where + " → Vantaa, arvio " + QL, '<span class="qht" hidden>Kuljetus Halifaxin tai Montrealin satamasta Suomeen.' + rek + ' Summa on arvio, kunnes huolintaliike vahvistaa sen. Kanadan vientiselvitys kuuluu huolitsijan työhön. Kanadan myyntivero (13–15 %) ei ole hinnassa: sitä ei makseta, kun autoliike luovuttaa auton suoraan kuljetusliikkeelle vientiä varten.</span>', rng(R.ship, R.shipHi));
     if (R.kuljetusMuoto !== "roro") return line("Kuljetus " + where + " → Vantaa", "", rng(R.ship, R.shipHi));
     var Z = R.roro || {}, why = (Z.syyt || []).map(esc).join("; "), M = c.roroMitat, dim = "";
     /* Käytetyt mitat ja kuutiot (Patrik 15.12.2026): lähde valmistaja / vPIC / mitattu / arvio. Pilkku desimaalierottimena. */
@@ -1160,7 +1161,7 @@ if (!window.__veloMenuOut) { window.__veloMenuOut = 1; document.addEventListener
       dim = " Mitat: " + f1(M.pituusM) + " × " + f1(M.leveysM) + " × " + f1(M.korkeusM) + " m = " + f1(M.cbm) + " m³ (" + esc(SRC[M.lahde] || M.lahde) + ").";
     }
     return line("Merirahti Suomeen (RoRo-kuljetus – ei mahdu standardikonttiin, arvio)",
-      "Lähtö: " + where + " → Vantaa." + (why ? " Syy: " + why + "." : "") + dim +
+      "Lähtö: " + where + " → Vantaa." + (why ? " Syy: " + why + "." : "") + dim + rek +
       '<span class="xroro-n">RoRo-kuljetus edellyttää ajokuntoista autoa ilman irtotavaraa.</span>', rng(R.ship, R.shipHi));
   }
 

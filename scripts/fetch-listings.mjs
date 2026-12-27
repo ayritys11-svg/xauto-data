@@ -33,7 +33,7 @@ import { uusiMalli, epaKokoluokka, tietolahde } from "./uusi-malli.mjs";
 import { extract as carFeatures } from "../tools/features.mjs";
 import { customsRate, customsRateCad } from "./customs-rate.mjs";
 import { fetchEbay } from "./ebay-fetcher.mjs";
-import { provinssiOk } from "./kanada.mjs";
+import { rekkaCad, provinssiOk } from "./kanada.mjs";
 import { poistaEmojit, poistaEmojitKaikki, siivoaKuvaus, lueMailit, milesFromValue, luokitteleVarusteet, varusteListat } from "./teksti.mjs";
 import { vehicleFacts, getEligibleVehicleClasses, dutyFor, n1Deduction, LABELS } from "./vehicle-class.mjs";
 
@@ -618,7 +618,8 @@ function calc(L, fx) {
   const stEarly = String(rl.state || "").toUpperCase();
   // Rahti: kontti tai RoRo (ylisuuret, scripts/roro.mjs + price.mjs kuljetusRahti, Patrik 15.12.2026)
   const ROTX = [v.make, v.model, v.trim, L.title, L.heading, rl.heading, L.mx && L.mx.otsikko, L.fbx && L.fbx.d, L.kuvaus, rl.description].filter(Boolean).join(" ");
-  const SH = kuljetusRahti({ S, state: stEarly, usdPerEur: fx.rate, make: v.make, model: v.model, trim: v.trim, year, text: ROTX, mx: L.mx, VF, TBL: RORO_MITAT, bc: vd.BodyClass, vp: { len: vd.OverallLengthIN, wid: vd.OverallWidthIN, hgt: vd.OverallHeightIN } });
+  const rCad = L.origin_country === "CA" && fxCad ? rekkaCad(rl.alue, S.kanada) : 0, rEur = rCad ? rCad / fxCad.rate : 0; // Toronton seutu: rekka Montrealin satamaan (arvio)
+  const SH = kuljetusRahti({ S, lisaEur: rEur, state: stEarly, usdPerEur: fx.rate, make: v.make, model: v.model, trim: v.trim, year, text: ROTX, mx: L.mx, VF, TBL: RORO_MITAT, bc: vd.BodyClass, vp: { len: vd.OverallLengthIN, wid: vd.OverallWidthIN, hgt: vd.OverallHeightIN } });
   const carE = priceCad ? priceCad / fxCad.rate : priceUsd / fx.rate, shipE = SH.ship;
   const { Vfb, VI, SI } = tuontiArvo({ S, carE, shipE, p }); // scripts/verotusarvo.mjs (kaava ennallaan)
   let noCompare = false, euKey = null;
@@ -799,12 +800,12 @@ function calc(L, fx) {
     ...(L.titleStatus ? { titleStatus: String(L.titleStatus).slice(0, 40) } : {}), // eBay: USA:n title-tila (Clean / Rebuilt / Salvage), näkyy ilmoitussivulla
     manufactured_in_us: PB.made.us, // EU:n USA-alkuperäetuus (asetus EU 2026/1455) mahdollinen vain USA:ssa valmistetuille
     origin_country: L.origin_country || (/^(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)$/.test(st) ? "CA" : "US"), // lähtömaa (CLAUDE.md 5: maakohtaiset tulli-/verosäännöt)
-    ...(+rl.priceCad > 0 ? { priceCad: +rl.priceCad } : {}), ...(priceCad ? { fxCad: fxCad.rate, fxTCad: { rate: fxTCad.rate, kk: fxTCad.kk, src: fxTCad.src } } : {}), ...(rl.kmRaaka ? { kmRaaka: rl.kmRaaka } : {}),
+    ...(+rl.priceCad > 0 ? { priceCad: +rl.priceCad } : {}), ...(priceCad ? { fxCad: fxCad.rate, fxTCad: { rate: fxTCad.rate, kk: fxTCad.kk, src: fxTCad.src } } : {}), ...(rl.kmRaaka ? { kmRaaka: rl.kmRaaka } : {}), ...(rl.alue ? { alue: rl.alue } : {}),
     priceUsd, fx: fx.rate, fxDate: fx.date, fxT: { rate: fxT.rate, kk: fxT.kk, src: fxT.src }, // fxT = Tullin kuukausikurssi (tulli + ALV)
     tietolahde: tietolahde({ massaSrc: TC && TC.mass && TC.mass.src, dimSrc: SH.roro && SH.roro.dimSrc, vd, valot: PB.eu && PB.eu.lightSrc, coc: PB.eu && PB.eu.cocSrc && (PB.eu.cocSrc === "oletus" ? "oletus" : PB.eu.cocSrc), uusi: NEWM.has(mk + "|" + up(v.model) + "|" + year) }), // lähteiden läpinäkyvyys (siirtyy data/x:ään, listaan vain od/um)
     ...(SH.roro ? { roroMitat: { pituusM: SH.roro.dims.l, leveysM: SH.roro.dims.w, korkeusM: SH.roro.dims.h, cbm: SH.roro.cbm, lahde: SH.roro.dimSrc, ...(SH.roro.rivi ? { rivi: SH.roro.rivi } : {}) } } : {}), // RoRo: käytetyt mitat ja kuutiot
     rows: {
-      car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin), kuljetusMuoto: SH.muoto,
+      car: r0(car), ship: r0(ship), shipHi: r0(ship * S.kuljetusYlarajaKerroin), kuljetusMuoto: SH.muoto, ...(rCad ? { rekka: { cad: rCad, eur: r0(rEur) } } : {}),
       ...(SH.roro ? { roro: { syyt: SH.roro.syyt, luokitus: SH.roro.luokitus, dims: SH.roro.dims, dimSrc: SH.roro.dimSrc, cbm: SH.roro.cbm, usd: SH.roro.usd, perusUsd: SH.roro.perusUsd, baf: SH.roro.baf, kontti: r0(SH.roro.kontti), ...(SH.roro.rivi ? { rivi: SH.roro.rivi } : {}) } } : {}),
       duty: [r0(dutyLo), r0(dutyHi)], usOrigin, dutyPct: Math.round(DU.rate * 100), made: PB.made.fi, madeSrc: PB.made.src, usSave: PB.usSave, ...(PB.usZero ? { usZero: true, dutyStd: r0(PB.dutyStd), dutyStdPct: Math.round(DU.rate * 100) } : {}), huolinta: S.huolinta,
       ...(PB.aes ? { aes: PB.aes.map(r0), aesUsd: PB.aesUsd, aesEst: true } : {}), ...(PB.docFee ? { docFee: r0(PB.docFee), docFeeUsd: PB.docFeeUsd, ...(PB.docFeeEst ? { docFeeEst: true } : {}) } : {}),
@@ -954,7 +955,7 @@ if (!MOCK && !DISCOVER && !EBAY_SAMPLE) {
       have.add(c.vin); kept++;
       const X1 = readX(c.vin);
       raw.push({ ...(X1.d ? { kuvaus: X1.d } : {}), ...(X1.t || X1.v ? { varusteet: { t: X1.t || [], v: X1.v || [] } } : {}), ...(c.kmTeksti ? { kmTeksti: true } : {}), vin: c.vin, createdAt: c.listedAt, seen: c.seen, mz: c.mz, vehicle: { vin: c.vin, year: c.year, make: c.make, model: c.model, trim: c.trim, engine: c.engine, fuel: c.fuel === "Sähkö" ? "Electric" : c.fuel === "Hybridi" ? "Hybrid" : c.fuel === "Lataushybridi" ? "Plug-In Hybrid" : c.fuel === "Diesel" ? "Diesel" : "Gasoline", drivetrain: c.drivetrain, transmission: c.transmission, exteriorColor: c.color, interiorColor: c.interior },
-        retailListing: { price: c.priceUsd, ...(c.priceCad ? { priceCad: c.priceCad } : {}), ...(c.kmRaaka ? { kmRaaka: c.kmRaaka } : {}), miles: c.kmt ? c.kmt.m : c.kmPuuttuu ? null : c.miles, ...(c.kmVahvistettu || (c.kmt && c.kmt.m === 0) ? { milesOk: true } : {}), state: c.state, city: c.city, primaryImage: c.img, photoCount: c.photos, photoList: c.photoList || readX(c.vin).p } , src: c.src, mcId: c.mcId, ...(c.ebayId ? { ebayId: c.ebayId, es: c.es, origin_country: c.origin_country, ebayUrl: c.ebayUrl, priceAt: c.priceAt } : {}), ...(c.ver ? { mx: { ver: c.ver } } : {}) });
+        retailListing: { price: c.priceUsd, ...(c.priceCad ? { priceCad: c.priceCad } : {}), ...(c.kmRaaka ? { kmRaaka: c.kmRaaka } : {}), ...(c.alue ? { alue: c.alue } : {}), miles: c.kmt ? c.kmt.m : c.kmPuuttuu ? null : c.miles, ...(c.kmVahvistettu || (c.kmt && c.kmt.m === 0) ? { milesOk: true } : {}), state: c.state, city: c.city, primaryImage: c.img, photoCount: c.photos, photoList: c.photoList || readX(c.vin).p } , src: c.src, mcId: c.mcId, ...(c.ebayId ? { ebayId: c.ebayId, es: c.es, origin_country: c.origin_country, ebayUrl: c.ebayUrl, priceAt: c.priceAt } : {}), ...(c.ver ? { mx: { ver: c.ver } } : {}) });
     }
     console.log(`Edellisestä ajosta säilytetty ${kept}, poistettu myytynä ${gone}`);
   } catch (e) { console.error("Edelliset autot", e.message); }

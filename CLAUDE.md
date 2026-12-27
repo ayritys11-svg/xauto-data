@@ -140,7 +140,7 @@
 
 ## 4 b1. KANADAN ILMOITUKSET (Patrik 27.12.2026, `scripts/kanada.mjs`)
 - **Lähde:** sama eBay Browse API kuin USA:lla (`itemLocationCountry:CA`, samat avaimet, yhteinen vuorokausikiintiö). USA:n haut ajetaan ensin. Kijijiä ei haeta: ehdot kieltävät automaattihaun. Älä lisää Kanadan sivustoja ilman ehtojen tarkistusta.
-- **Alue:** `settings.json` → `kanada`: vain Halifaxin ja Montrealin (halvimmat satamat) lähialueet postinumeron alun mukaan (`postinumerot`, `postinumerotPois`). Toronto (L, M, N) ja länsi eivät ole mukana. `kaytossa: false` poistaa Kanadan autot.
+- **Alue:** `settings.json` → `kanada`: vain Halifaxin ja Montrealin (halvimmat satamat) lähialueet postinumeron alun mukaan (`postinumerot`, `postinumerotPois`). Toronton seutu ja Lounais-Ontario (M, L, N) ovat mukana 27.12.2026 alkaen (Patrik: ilmoituksia paljon), ja niiden rahtiin lisätään rekka Montrealin satamaan (`rekkaCad` 600 / 875 / 1 000 CAD, **arvio**, `rows.rekka`). Länsi ei ole mukana (rahti Vancouverista selvästi kalliimpi). `kaytossa: false` poistaa Kanadan autot.
 - **Hinta:** ostohinta myyjän CAD-hinnasta EKP:n kurssilla (`fxCad`), tullausarvo Tullin CAD-kuukausikurssilla (`customsRateCad`, `rates.json` → `kuukaudetCad`, käsin `kasinCad`). Rahti `kuljetus.kanada` on **arvio** kunnes huolintaliike vahvistaa hinnan Suomeen.
 - **Tulli:** aina 10 / 22 %, myös USA:ssa tai Kanadassa valmistetulle. 0 % (USA-alkuperä tai CETA) vaatisi todistuksen ja suoran kuljetuksen, joten sitä ei vähennetä.
 - **Ei mukana hinnassa:** Kanadan myyntivero (HST/GST/QST 13–15 %) tulee maksettavaksi, jos auto luovutetaan ostajalle Kanadassa. Vienti on verotonta, kun kauppias luovuttaa auton rahdinkuljettajalle. Vientiselvityksen hinta kuuluu rahtiarvioon, ei omana rivinään.
