@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 27.12.2026 klo 19.23 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 27.12.2026 klo 19.30 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **27.12.2026 klo 19.23** (200224f).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
@@ -74,16 +74,16 @@ Raportti päivitetty: 27.12.2026 klo 13.57. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
+- 27.12.2026 klo 19.30 Tilannekuva: käynnissä (8 s)
+- 27.12.2026 klo 19.30 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 27.12.2026 klo 19.29 AutoVelo 24/7 -syväskanneri: onnistui (1 min 6 s)
+- 27.12.2026 klo 19.23 pages build and deployment: onnistui (1 min 13 s)
 - 27.12.2026 klo 19.23 Autoilmoitukset: käynnissä (9 s)
-- 27.12.2026 klo 19.23 Tilannekuva: käynnissä (7 s)
-- 27.12.2026 klo 19.23 CodeQL: käynnissä (19 s)
-- 27.12.2026 klo 19.23 pages build and deployment: käynnissä (9 s)
+- 27.12.2026 klo 19.23 Tilannekuva: onnistui (29 s)
+- 27.12.2026 klo 19.23 CodeQL: onnistui (1 min 39 s)
+- 27.12.2026 klo 19.23 pages build and deployment: peruttu (34 s)
 - 27.12.2026 klo 19.21 CodeQL: onnistui (1 min 42 s)
 - 27.12.2026 klo 19.21 PR-testit: onnistui (27 s)
-- 27.12.2026 klo 19.20 PR-testit: EPÄONNISTUI (31 s) ← kartta-tarkistus: Onko järjestelmäkartta ajan tasalla
-- 27.12.2026 klo 19.20 CodeQL: peruttu (1 min 10 s)
-- 27.12.2026 klo 14.00 pages build and deployment: onnistui (7 min 27 s)
-- 27.12.2026 klo 13.59 Ajon epäonnistumisen hälytys: ohitettu (9 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
