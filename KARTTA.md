@@ -134,3 +134,4 @@ Jokaisen vaiheen jälkeen: `node scripts/engine-test.mjs` + `node scripts/fetch-
 - **`tilannekuva.html`:** koko dokumentaation lukulista; uudet projektin `.md`-tiedostot juureen tai `build-tilannekuva.mjs`:n `MUUT_MD`-listaan, jotta ne tulevat sille.
 - **`tools/sokkotesti.mjs` (25.12.2026):** sokkotesti: arpoo Veron päätöksistä auton, piilottaa arvon, prosentin ja veron, laskee ne aiemmilla tiedoilla ja vertaa; yhteenveto koko kuukaudesta.
 - **`tools/backtest-tarkkuus.mjs` (25.12.2026):** mittaa laskurin virheen todellisia Veron päätöksiä vastaan (moottori, tuoreet päätökset, yhdistelmä, ennen 2008 veroprosentti). Vain luku.
+- **eBay 4 x / vrk (27.12.2026, Patrik):** `listings.yml` ajaa yöajon (02:17 UTC) lisäksi kevyet ajot 08:17, 14:17 ja 20:17 UTC: `EI_LAHDEHAKUJA=1` (ei auto.dev/MarketCheck), Nettiauto-vaihe ohitetaan, `KEVYT_AJO=1` = ei eBay-muistin täydennystä eikä Brave-hakuja. eBayn 5 000 / vrk -raja yhteinen (`data/ebay_usage.json`).
