@@ -195,6 +195,7 @@ export async function token(id, sec) {
 
 export async function fetchEbay({ root, S, mock = false, sample = 0, log = console.log } = {}) {
   const cfg = Object.assign({}, DEF, S.ebay || {});
+  if (process.env.KEVYT_AJO === "1") cfg.taydennysMaxAjo = 0; // kevyt päiväajo: vain haku + uudet ilmoitukset, täydennys yöajossa
   const res = { rows: [], done: new Set(), pending: new Set(), ok: false, calls: { search: 0, items: 0, item: 0 }, stats: { found: 0, dup: 0, filtered: {}, cached: 0, gone: 0, slices: 0, truncated: 0, notDone: 0 } };
   if (!cfg.kaytossa && !mock && !sample) { log("eBay: pois käytöstä (settings.json ebay.kaytossa)"); return res; }
   const id = (process.env.EBAY_CLIENT_ID || "").trim(), sec = (process.env.EBAY_CLIENT_SECRET || "").trim();
