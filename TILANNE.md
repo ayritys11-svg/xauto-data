@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 27.12.2026 klo 13.24 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 27.12.2026 klo 14.00 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **27.12.2026 klo 11.39** (80478da).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
@@ -65,8 +65,8 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
 
 ## 24/7 Tuomioistuin-raportti (Issue #44)
-Raportti päivitetty: 27.12.2026 klo 00.55. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
-- 0 kriittistä · 4 varoitusta · 4 164 autoa sivulla
+Raportti päivitetty: 27.12.2026 klo 13.57. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
+- 0 kriittistä · 4 varoitusta · 4 173 autoa sivulla
 - A. Sivusto, nopeus ja mobiili: kunnossa
 - B. Autokannan poikkeamavahti: 3 varoitusta
 - C. Viranomais- ja lähdevahti: 1 varoitusta
@@ -74,16 +74,16 @@ Raportti päivitetty: 27.12.2026 klo 00.55. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
+- 27.12.2026 klo 13.59 Ajon epäonnistumisen hälytys: ohitettu (9 s)
+- 27.12.2026 klo 13.59 Tilannekuva: käynnissä (8 s)
+- 27.12.2026 klo 13.56 AutoVelo 24/7 -syväskanneri: onnistui (3 min 17 s)
+- 27.12.2026 klo 13.24 pages build and deployment: onnistui (56 s)
 - 27.12.2026 klo 13.24 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 27.12.2026 klo 13.24 Tilannekuva: käynnissä (6 s)
+- 27.12.2026 klo 13.24 Tilannekuva: onnistui (28 s)
 - 27.12.2026 klo 13.23 AutoVelo 24/7 -syväskanneri: onnistui (1 min 20 s)
 - 27.12.2026 klo 11.39 pages build and deployment: onnistui (59 s)
 - 27.12.2026 klo 11.11 pages build and deployment: onnistui (57 s)
 - 27.12.2026 klo 11.11 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 27.12.2026 klo 11.11 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 27.12.2026 klo 11.11 Hintavahti: onnistui (20 s)
-- 27.12.2026 klo 11.11 Kuvien rajaus: onnistui (27 min 51 s)
-- 27.12.2026 klo 11.11 Tilannekuva: onnistui (39 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
