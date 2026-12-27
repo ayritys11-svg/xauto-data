@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 27.12.2026 klo 14.00 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **27.12.2026 klo 11.39** (80478da).
+Päivitetty: 27.12.2026 klo 19.23 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **27.12.2026 klo 19.23** (200224f).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,9 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 27.12.2026 klo 19.23 200224f Merge pull request #124 from ayritys11-svg/claude/ebay-4x-vrk
+- 27.12.2026 klo 19.21 cc96a1f KARTTA: eBay 4 x vrk
+- 27.12.2026 klo 19.20 11288b2 eBay-haku 4 kertaa vuorokaudessa (kevyet päiväajot ilman muita kiintiöitä)
 - 27.12.2026 klo 11.39 80478da Kuvien rajaukset päivitetty 2026-12-27 [skip ci]
 - 27.12.2026 klo 11.11 3bef23e Ilmoitukset päivitetty 2026-12-27
 - 26.12.2026 klo 20.29 24e792c Kuvien rajaukset päivitetty 2026-12-26 [skip ci]
@@ -48,9 +51,6 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - 25.12.2026 klo 20.47 f6ed7ac Ilmoitukset päivitetty 2026-12-25
 - 25.12.2026 klo 20.44 11a9fe2 Merge pull request #122 from ayritys11-svg/claude/sarjamallit-vero
 - 25.12.2026 klo 20.43 3f07d6d Dokumentoi sarja- ja luokkanimien muunnos
-- 25.12.2026 klo 20.43 670862b Merge remote-tracking branch 'origin/main' into claude/sarjamallit-vero
-- 25.12.2026 klo 20.25 5e0e6be Sarjanimen ehdokas vaatii vähintään 5 päätöstä
-- 25.12.2026 klo 20.21 eab634a Sarja- ja luokkanimet Veron mallinimiksi (3-Series -> 320)
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 27.12.2026 klo 13.57. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
+- 27.12.2026 klo 19.23 Autoilmoitukset: käynnissä (9 s)
+- 27.12.2026 klo 19.23 Tilannekuva: käynnissä (7 s)
+- 27.12.2026 klo 19.23 CodeQL: käynnissä (19 s)
+- 27.12.2026 klo 19.23 pages build and deployment: käynnissä (9 s)
+- 27.12.2026 klo 19.21 CodeQL: onnistui (1 min 42 s)
+- 27.12.2026 klo 19.21 PR-testit: onnistui (27 s)
+- 27.12.2026 klo 19.20 PR-testit: EPÄONNISTUI (31 s) ← kartta-tarkistus: Onko järjestelmäkartta ajan tasalla
+- 27.12.2026 klo 19.20 CodeQL: peruttu (1 min 10 s)
+- 27.12.2026 klo 14.00 pages build and deployment: onnistui (7 min 27 s)
 - 27.12.2026 klo 13.59 Ajon epäonnistumisen hälytys: ohitettu (9 s)
-- 27.12.2026 klo 13.59 Tilannekuva: käynnissä (8 s)
-- 27.12.2026 klo 13.56 AutoVelo 24/7 -syväskanneri: onnistui (3 min 17 s)
-- 27.12.2026 klo 13.24 pages build and deployment: onnistui (56 s)
-- 27.12.2026 klo 13.24 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 27.12.2026 klo 13.24 Tilannekuva: onnistui (28 s)
-- 27.12.2026 klo 13.23 AutoVelo 24/7 -syväskanneri: onnistui (1 min 20 s)
-- 27.12.2026 klo 11.39 pages build and deployment: onnistui (59 s)
-- 27.12.2026 klo 11.11 pages build and deployment: onnistui (57 s)
-- 27.12.2026 klo 11.11 Ajon epäonnistumisen hälytys: ohitettu (1 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
