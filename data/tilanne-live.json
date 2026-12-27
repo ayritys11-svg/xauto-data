@@ -1,5 +1,5 @@
 {
- "haettu": "2026-12-27T22:37:26.770Z",
+ "haettu": "2026-12-27T22:51:15.650Z",
  "repo": "ayritys11-svg/xauto-data",
  "issue": {
   "numero": 44,
@@ -12,15 +12,43 @@
  },
  "ajot": [
   {
+   "id": 52183831470,
+   "nimi": "Tilannekuva",
+   "tapahtuma": "schedule",
+   "haara": "main",
+   "tila": "in_progress",
+   "tulos": null,
+   "alkoi": "2026-12-27T22:50:44Z",
+   "paivitetty": "2026-12-27T22:50:52Z",
+   "kestoS": 8,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/52183831470",
+   "viesti": "Tilannekuva",
+   "vaiheet": []
+  },
+  {
+   "id": 52182315203,
+   "nimi": "pages build and deployment",
+   "tapahtuma": "dynamic",
+   "haara": "main",
+   "tila": "completed",
+   "tulos": "success",
+   "alkoi": "2026-12-27T22:37:32Z",
+   "paivitetty": "2026-12-27T22:38:38Z",
+   "kestoS": 66,
+   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/52182315203",
+   "viesti": "pages build and deployment",
+   "vaiheet": []
+  },
+  {
    "id": 52182225603,
    "nimi": "Tilannekuva",
    "tapahtuma": "workflow_run",
    "haara": "main",
-   "tila": "in_progress",
-   "tulos": null,
+   "tila": "completed",
+   "tulos": "success",
    "alkoi": "2026-12-27T22:36:45Z",
-   "paivitetty": "2026-12-27T22:37:01Z",
-   "kestoS": 16,
+   "paivitetty": "2026-12-27T22:37:35Z",
+   "kestoS": 50,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/52182225603",
    "viesti": "Tilannekuva",
    "vaiheet": []
@@ -191,34 +219,6 @@
    "kestoS": 1,
    "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/52152941747",
    "viesti": "Ajon epäonnistumisen hälytys",
-   "vaiheet": []
-  },
-  {
-   "id": 52152873552,
-   "nimi": "pages build and deployment",
-   "tapahtuma": "dynamic",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "success",
-   "alkoi": "2026-12-27T18:31:24Z",
-   "paivitetty": "2026-12-27T18:32:43Z",
-   "kestoS": 79,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/52152873552",
-   "viesti": "pages build and deployment",
-   "vaiheet": []
-  },
-  {
-   "id": 52152804102,
-   "nimi": "jsDelivr @main -päivitys",
-   "tapahtuma": "push",
-   "haara": "main",
-   "tila": "completed",
-   "tulos": "success",
-   "alkoi": "2026-12-27T18:30:52Z",
-   "paivitetty": "2026-12-27T18:31:43Z",
-   "kestoS": 51,
-   "url": "https://github.com/ayritys11-svg/xauto-data/actions/runs/52152804102",
-   "viesti": "Merge pull request #126 from ayritys11-svg/kanada-lisaa",
    "vaiheet": []
   }
  ],
