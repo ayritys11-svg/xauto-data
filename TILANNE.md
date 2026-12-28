@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 28.12.2026 klo 16.44 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **28.12.2026 klo 16.09** (d5ac29b).
+Päivitetty: 28.12.2026 klo 21.25 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **28.12.2026 klo 21.24** (8851865).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,7 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 28.12.2026 klo 21.24 8851865 Ilmoitukset päivitetty 2026-12-28
 - 28.12.2026 klo 16.09 d5ac29b Facebook Marketplace -autot 2026-12-28 [skip ci]
 - 28.12.2026 klo 12.35 8df752e Kuvien rajaukset päivitetty 2026-12-28 [skip ci]
 - 28.12.2026 klo 12.05 bd2c5aa Ilmoitukset päivitetty 2026-12-28
@@ -50,7 +51,6 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - 27.12.2026 klo 20.09 3cdaea8 Ilmoitukset päivitetty 2026-12-27
 - 27.12.2026 klo 20.00 ec71cad Kuvien rajaukset päivitetty 2026-12-27 [skip ci]
 - 27.12.2026 klo 20.00 9df96d3 Ilmoitukset päivitetty 2026-12-27
-- 27.12.2026 klo 19.51 d67bb25 Merge pull request #125 from ayritys11-svg/kanada-ilmoitukset
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 28.12.2026 klo 16.41. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 28.12.2026 klo 16.43 Tilannekuva: käynnissä (8 s)
+- 28.12.2026 klo 21.25 Hintavahti: käynnissä (9 s)
+- 28.12.2026 klo 21.25 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 28.12.2026 klo 21.25 Kuvien rajaus: käynnissä (7 s)
+- 28.12.2026 klo 21.25 Tilannekuva: käynnissä (8 s)
+- 28.12.2026 klo 21.24 pages build and deployment: käynnissä (9 s)
+- 28.12.2026 klo 21.12 Autoilmoitukset: onnistui (12 min 4 s)
+- 28.12.2026 klo 16.44 pages build and deployment: onnistui (1 min 25 s)
+- 28.12.2026 klo 16.43 Tilannekuva: onnistui (38 s)
 - 28.12.2026 klo 16.43 Ajon epäonnistumisen hälytys: ohitettu (1 s)
 - 28.12.2026 klo 16.40 AutoVelo 24/7 -syväskanneri: onnistui (3 min 24 s)
-- 28.12.2026 klo 16.10 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 28.12.2026 klo 16.09 pages build and deployment: onnistui (1 min 1 s)
-- 28.12.2026 klo 16.05 Facebook Marketplace -autot: onnistui (4 min 48 s)
-- 28.12.2026 klo 15.37 pages build and deployment: onnistui (1 min 5 s)
-- 28.12.2026 klo 15.37 Ajon epäonnistumisen hälytys: ohitettu (0 s)
-- 28.12.2026 klo 15.37 Tilannekuva: onnistui (36 s)
-- 28.12.2026 klo 15.36 AutoVelo 24/7 -syväskanneri: onnistui (1 min 0 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
