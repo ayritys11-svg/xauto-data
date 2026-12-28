@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 28.12.2026 klo 12.06 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **28.12.2026 klo 12.05** (bd2c5aa).
+Päivitetty: 28.12.2026 klo 15.37 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **28.12.2026 klo 12.35** (8df752e).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,7 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 28.12.2026 klo 12.35 8df752e Kuvien rajaukset päivitetty 2026-12-28 [skip ci]
 - 28.12.2026 klo 12.05 bd2c5aa Ilmoitukset päivitetty 2026-12-28
 - 28.12.2026 klo 2.36 7286a01 Kuvien rajaukset päivitetty 2026-12-28 [skip ci]
 - 28.12.2026 klo 2.09 c9d7983 Ilmoitukset päivitetty 2026-12-28
@@ -50,7 +51,6 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - 27.12.2026 klo 20.00 9df96d3 Ilmoitukset päivitetty 2026-12-27
 - 27.12.2026 klo 19.51 d67bb25 Merge pull request #125 from ayritys11-svg/kanada-ilmoitukset
 - 27.12.2026 klo 19.50 49a494b Kanadan ilmoitukset Halifaxin ja Montrealin lähialueilta (eBay)
-- 27.12.2026 klo 19.33 ace2d14 Ilmoitukset päivitetty 2026-12-27
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 28.12.2026 klo 01.04. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
+- 28.12.2026 klo 15.37 Ajon epäonnistumisen hälytys: ohitettu (0 s)
+- 28.12.2026 klo 15.37 Tilannekuva: käynnissä (7 s)
+- 28.12.2026 klo 15.36 AutoVelo 24/7 -syväskanneri: onnistui (1 min 0 s)
+- 28.12.2026 klo 12.35 pages build and deployment: onnistui (1 min 10 s)
 - 28.12.2026 klo 12.06 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 28.12.2026 klo 12.06 Kuvien rajaus: käynnissä (6 s)
-- 28.12.2026 klo 12.06 Hintavahti: käynnissä (11 s)
-- 28.12.2026 klo 12.05 Tilannekuva: käynnissä (8 s)
-- 28.12.2026 klo 12.05 pages build and deployment: käynnissä (9 s)
-- 28.12.2026 klo 11.53 Autoilmoitukset: onnistui (12 min 18 s)
-- 28.12.2026 klo 11.48 github_actions in /. - Update #1829701530: onnistui (57 s)
-- 28.12.2026 klo 11.48 npm_and_yarn in /. - Update #1829701570: onnistui (47 s)
-- 28.12.2026 klo 7.25 CodeQL: onnistui (1 min 21 s)
-- 28.12.2026 klo 2.36 pages build and deployment: onnistui (1 min 7 s)
+- 28.12.2026 klo 12.06 pages build and deployment: onnistui (59 s)
+- 28.12.2026 klo 12.06 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 28.12.2026 klo 12.06 Kuvien rajaus: onnistui (29 min 10 s)
+- 28.12.2026 klo 12.06 Hintavahti: onnistui (28 s)
+- 28.12.2026 klo 12.05 Tilannekuva: onnistui (34 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
