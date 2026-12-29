@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 29.12.2026 klo 15.51 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **29.12.2026 klo 12.22** (c41a716).
+Päivitetty: 29.12.2026 klo 18.48 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **29.12.2026 klo 18.47** (03fe69e).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,7 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 29.12.2026 klo 18.47 03fe69e Ilmoitukset päivitetty 2026-12-29
 - 29.12.2026 klo 12.22 c41a716 Kuvien rajaukset päivitetty 2026-12-29 [skip ci]
 - 29.12.2026 klo 11.54 013b25b Ilmoitukset päivitetty 2026-12-29
 - 29.12.2026 klo 5.48 1fe665e Kuvien rajaukset päivitetty 2026-12-29 [skip ci]
@@ -50,7 +51,6 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - 27.12.2026 klo 21.26 80a44fe Kuvien rajaukset päivitetty 2026-12-27 [skip ci]
 - 27.12.2026 klo 20.59 08c24b5 Kuvien rajaukset päivitetty 2026-12-27 [skip ci]
 - 27.12.2026 klo 20.40 798cbc6 Ilmoitukset päivitetty 2026-12-27
-- 27.12.2026 klo 20.30 5a43bcb Merge pull request #126 from ayritys11-svg/kanada-lisaa
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 29.12.2026 klo 15.48. Koko raportti: tilannekuva.html (osi
 - F. Järjestelmä, kiintiöt ja välimuistit: kunnossa
 
 ## Viimeisimmät ajot
-- 29.12.2026 klo 15.51 Tilannekuva: käynnissä (15 s)
+- 29.12.2026 klo 18.47 Hintavahti: käynnissä (9 s)
+- 29.12.2026 klo 18.47 Kuvien rajaus: käynnissä (7 s)
+- 29.12.2026 klo 18.47 Ajon epäonnistumisen hälytys: ohitettu (2 s)
+- 29.12.2026 klo 18.47 Tilannekuva: käynnissä (7 s)
+- 29.12.2026 klo 18.47 pages build and deployment: käynnissä (10 s)
+- 29.12.2026 klo 18.37 Autoilmoitukset: onnistui (10 min 11 s)
+- 29.12.2026 klo 15.51 pages build and deployment: onnistui (1 min 4 s)
+- 29.12.2026 klo 15.51 Tilannekuva: onnistui (48 s)
 - 29.12.2026 klo 15.51 Ajon epäonnistumisen hälytys: ohitettu (1 s)
 - 29.12.2026 klo 15.47 AutoVelo 24/7 -syväskanneri: onnistui (3 min 29 s)
-- 29.12.2026 klo 14.59 pages build and deployment: onnistui (59 s)
-- 29.12.2026 klo 14.58 Ajon epäonnistumisen hälytys: ohitettu (8 s)
-- 29.12.2026 klo 14.58 Tilannekuva: onnistui (44 s)
-- 29.12.2026 klo 14.57 AutoVelo 24/7 -syväskanneri: onnistui (1 min 0 s)
-- 29.12.2026 klo 12.22 pages build and deployment: onnistui (1 min 5 s)
-- 29.12.2026 klo 11.55 pages build and deployment: onnistui (1 min 2 s)
-- 29.12.2026 klo 11.54 Ajon epäonnistumisen hälytys: ohitettu (1 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
