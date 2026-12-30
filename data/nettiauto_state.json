@@ -15,7 +15,9 @@
   "Mercedes-Benz G63": "2026-12-25",
   "Mercedes-Benz SL-Class": "2026-12-26",
   "Mercedes-Benz S-Class": "2026-12-27",
-  "Mercedes-Benz G-Class": "2026-12-28"
+  "Mercedes-Benz G-Class": "2026-12-28",
+  "Mercedes-Benz Maybach GLS600": "2026-12-30",
+  "Mercedes-Benz Maybach": "2026-12-30"
  },
  "tried": {
   "Porsche 911": "2026-12-23",
@@ -38,11 +40,14 @@
   "Nissan GT-R": "2026-12-28",
   "BMW Z8": "2026-12-29",
   "Rolls-Royce Phantom": "2026-12-29",
-  "Porsche Boxster": "2026-12-29"
+  "Porsche Boxster": "2026-12-29",
+  "Mercedes-Benz Maybach GLS600": "2026-12-30",
+  "Rolls-Royce Dawn": "2026-12-30",
+  "BMW M3": "2026-12-30"
  },
  "usd": {
   "2026-12": {
-   "pika": 0.2076,
+   "pika": 0.2401,
    "taysi": 0.1262
   }
  }
