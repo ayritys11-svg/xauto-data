@@ -43,11 +43,14 @@
   "Porsche Boxster": "2026-12-29",
   "Mercedes-Benz Maybach GLS600": "2026-12-30",
   "Rolls-Royce Dawn": "2026-12-30",
-  "BMW M3": "2026-12-30"
+  "BMW M3": "2026-12-30",
+  "Mercedes-Benz SLS AMG": "2026-12-31",
+  "Chevrolet Blazer": "2026-12-31",
+  "Hyundai Santa Fe": "2026-12-31"
  },
  "usd": {
   "2026-12": {
-   "pika": 0.2401,
+   "pika": 0.2996,
    "taysi": 0.1262
   }
  }
