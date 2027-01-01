@@ -169,6 +169,7 @@ const MAP = [
     <ul>
       <li><b>auto.dev</b>: osavaltiot {{s.osavaltiot|list}}.</li>
       <li><b>MarketCheck</b>: {{x.mcN|num}} osavaltiota ({{s.marketcheckOsavaltiot|list}}), {{s.marketcheckRadius|num}} mailin säde satamien lähellä ({{s.marketcheckZips|count}} hakupistettä).</li>
+      <li><b>MarketCheck Kanada</b>: {{s.kanada.marketcheck.haut|count}} mallia itäisestä Kanadasta, enintään {{s.kanada.marketcheck.kutsujaKk|num}} hakua kuussa samasta ilmaiskiintiöstä, 50 halvinta autoa per haku. Hinta Kanadan dollareina.</li>
       <li><b>eBay Motors US</b>: sama osavaltiorajaus kuin muilla.</li>
       <li><b>Facebook Marketplace</b>: New York / New Jersey, enintään {{s.fbMax|num}} autoa sivulla (tavoite 300–400). Haku: {{f.queriesPerRun|num}} hakua / ajo, enintään {{f.maxAutotAjo|num}} ilmoitusta ja {{f.maxUsdAjo|usd}} / ajo, aikaraja {{f.maxMinuutit|num}} min, satunnainen 2–4 s tauko hakujen välillä, autot säilyvät {{f.keepDays|num}} päivää. Ei esto- tai tunnistuksen kiertoa: jos Facebook estää, haku ohitetaan. Rebuilt- ja Salvage-autot sallitaan (korostettu vauriovaroitus, ei Suomen vertailuhintaa); romut (Junk, Parts Only, Certificate of Destruction, Non-Repairable) ja ajokelvottomat jäävät pois.</li>
     </ul>

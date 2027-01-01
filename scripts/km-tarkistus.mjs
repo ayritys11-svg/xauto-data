@@ -82,7 +82,7 @@ export async function haeLukemat({ ehdokkaat, tila, today, cfg = OLETUS, mcKey =
     if (!onVin(c.vin)) continue;
     const e = tila.v[c.vin] || (tila.v[c.vin] = {});
     const loytyi = () => { const r = kmRatkaisu({ ...c, lukemat: e.h, today, cfg }); return r && (r.t === "p" || r.t === "ok"); };
-    if (!mcSeis && !loytyi() && vanha(e.mc) && n.mc < cfg.mcKutsujaAjo && mcSaa()) {
+    if (c.maa !== "CA" && !mcSeis && !loytyi() && vanha(e.mc) && n.mc < cfg.mcKutsujaAjo && mcSaa()) {
       n.mc++; tila.mc++;
       try {
         await odota(400);

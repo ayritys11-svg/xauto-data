@@ -1023,5 +1023,18 @@ console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price
   if (mu.retailListing.miles !== null || mu.retailListing.kmRaaka !== 50000 || mu.retailListing.state !== "NS") fail("Mustang NS: yksikkö epäselvä", mu.retailListing);
   const LJ = fs.readFileSync(path.join(root, "listings.js"), "utf8");
   for (const w of ["CETA-sopimuksen 0 % tulli edellyttää", "Hinta Kanadassa ", "kilometrejä vai maileja", "kanadalaisen myyjän", "eikä sitä ole laskettu mukaan", "rekkakuljetus Ontariosta Montrealin satamaan"]) if (!LJ.includes(w)) fail("listings.js", w);
+  // MarketCheck Kanada (27.12.2026): CAD-hinta, sijainti postinumerosta, msrp/Carfax pois, hakujono, tahti, myydyn auton raja
+  { const M = K.marketcheck, x = (zip, o) => ({ price: 40000, heading: "2021 Ford F-150", dealer: { zip, country: "CA" }, ...o }), riv = { src: "mc", mz: "q", mx: { msrp: 42000, c1: false, ct: false, ver: "XLT" }, retailListing: { price: 40000, miles: 69312, state: "QC" } };
+    const a = KN.mcKanadaan(riv, x("M5V 3C1"), K, 0.75);
+    if (!a || a.origin_country !== "CA" || a.retailListing.priceCad !== 40000 || a.retailListing.price !== 30000 || a.retailListing.state !== "ON" || a.retailListing.alue !== "M" || a.retailListing.miles !== 69312 || a.mx.msrp !== null || a.mx.ct !== undefined || a.mx.ver !== "XLT") fail("MC-rivi", a);
+    if (KN.mcKanadaan(riv, x("P3A 1A1"), K, 0.75) || KN.mcKanadaan(riv, x("V5K 0A1"), K, 0.75) || KN.mcKanadaan(riv, x(""), K, 0.75) || KN.mcKanadaan(riv, x("H3C 0L5"), K, 0) || KN.mcKanadaan(riv, x("H3C 0L5", { heading: "F-150 irrécupérable" }), K, 0.75)) fail("MC-rivi: väärä alue / kurssi / romu", 1);
+    if (!/Rebuilt/.test(KN.mcKanadaan(riv, x("H3C 0L5", { heading: "F-150 rebuilt title" }), K, 0.75).titleStatus)) fail("MC-rivi: rebuilt", 1);
+    const J = KN.mcKanadaHaut(M, {}), teh = Object.fromEntries(J.map((h, i) => [h.id, i === 5 ? "2026-12-01" : "2027-01-01"])), D = (d) => new Date(d + "T02:00:00Z");
+    if (J.length !== M.haut.length * M.alueet.length || new Set(J.map((h) => h.id)).size !== J.length || KN.mcKanadaHaut(M, teh)[0].id !== J[5].id) fail("MC-jono", J.length);
+    if (KN.mcKanadaTahti(M, {}, D("2027-01-01")) !== J.length || KN.mcKanadaTahti(M, { ca: 50, caHaku: teh }, D("2027-01-22")) !== 5 || KN.mcKanadaTahti(M, { ca: M.kutsujaKk, caHaku: {} }, D("2027-01-22")) !== 0) fail("MC-tahti", 1);
+    const P50 = Array.from({ length: 50 }, (_, i) => ({ price: 20000 + i * 100 }));
+    if (KN.mcHaettuRaja(P50) !== 24900 || KN.mcHaettuRaja(P50.slice(0, 9)) !== Infinity || KN.mcHaettuRaja([...P50.slice(1), P50[0]]) !== 0) fail("MC-raja", 1);
+    const FL = fs.readFileSync(new URL("./fetch-listings.mjs", import.meta.url), "utf8");
+    if (!FL.includes("c.priceCad < (rajaCA.get(z) ?? 0)") || !FL.includes("MCCA.kutsujaKk - (mcUsage.ca || 0)")) fail("MC-johdotus", 1); }
   console.log("OK: Kanadan ilmoitukset (satama-alue, km/mailit, rahti, tulli, CAD, eBay-mock)");
 }
