@@ -17,4 +17,4 @@ jobs:
       - name: Koe
         env:
           MARKETCHECK_KEY: ${{ secrets.MARKETCHECK_KEY }}
-        run: node scripts/koe-mc.mjs
+        run: node scripts/fetch-listings.mjs --ebay-sample 8 --mc-kanada && cat data/ebay-test.json
