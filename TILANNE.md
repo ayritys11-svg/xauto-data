@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 1.1.2027 klo 3.42 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **1.1.2027 klo 3.41** (2cc783b).
+Päivitetty: 1.1.2027 klo 3.50 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **1.1.2027 klo 3.49** (ad7083d).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,7 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 1.1.2027 klo 3.49 ad7083d Ilmoitukset päivitetty 2027-01-01
 - 1.1.2027 klo 3.41 2cc783b Ilmoitukset päivitetty 2027-01-01
 - 31.12.2026 klo 19.08 8bdae4d Kuvien rajaukset päivitetty 2026-12-31 [skip ci]
 - 31.12.2026 klo 18.41 f3e642f Ilmoitukset päivitetty 2026-12-31
@@ -50,7 +51,6 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - 30.12.2026 klo 11.39 c7da7e0 Ilmoitukset päivitetty 2026-12-30
 - 30.12.2026 klo 4.03 d0e3d13 Kuvien rajaukset päivitetty 2026-12-30 [skip ci]
 - 30.12.2026 klo 3.35 823466d Ilmoitukset päivitetty 2026-12-30
-- 29.12.2026 klo 19.15 3d74879 Kuvien rajaukset päivitetty 2026-12-29 [skip ci]
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 1.1.2027 klo 02.51. Koko raportti: tilannekuva.html (osio 
 - F. Järjestelmä, kiintiöt ja välimuistit: 2 varoitusta
 
 ## Viimeisimmät ajot
+- 1.1.2027 klo 3.49 Hintavahti: käynnissä (7 s)
+- 1.1.2027 klo 3.49 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 1.1.2027 klo 3.49 Kuvien rajaus: pending (1 s)
+- 1.1.2027 klo 3.49 Tilannekuva: käynnissä (3 s)
+- 1.1.2027 klo 3.49 pages build and deployment: käynnissä (4 s)
+- 1.1.2027 klo 3.42 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 1.1.2027 klo 3.42 pages build and deployment: onnistui (1 min 8 s)
 - 1.1.2027 klo 3.41 Kuvien rajaus: käynnissä (3 s)
 - 1.1.2027 klo 3.41 Ajon epäonnistumisen hälytys: ohitettu (8 s)
-- 1.1.2027 klo 3.41 Hintavahti: käynnissä (19 s)
-- 1.1.2027 klo 3.41 CodeQL: käynnissä (11 s)
-- 1.1.2027 klo 3.41 Autoilmoitukset: käynnissä (4 s)
-- 1.1.2027 klo 3.41 Tilannekuva: käynnissä (16 s)
-- 1.1.2027 klo 3.41 pages build and deployment: käynnissä (4 s)
-- 1.1.2027 klo 3.27 Autoilmoitukset: onnistui (14 min 3 s)
-- 1.1.2027 klo 2.54 pages build and deployment: onnistui (1 min 0 s)
-- 1.1.2027 klo 2.54 Tilannekuva: onnistui (32 s)
+- 1.1.2027 klo 3.41 Hintavahti: onnistui (40 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
