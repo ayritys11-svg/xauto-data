@@ -1,10 +1,10 @@
 # Xauto-data tilanne
 
-Päivitetty: 1.1.2027 klo 3.50 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **1.1.2027 klo 3.49** (ad7083d).
+Päivitetty: 1.1.2027 klo 10.07 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **1.1.2027 klo 10.06** (3502c10).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
-Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
+Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
 
 ### Valittu historiaraporttien toimittaja: Vehicle Databases (Patrik 23.12.2026)
 - Vehicle History API: NMVTIS-tiedot (salvage, junk / total loss, title-merkinnät) saatavuuden mukaan sekä huutokauppatiedot ja -kuvat.
@@ -16,10 +16,10 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 ### Meiltä odotetut toimet
 - **Vehicle Databases:** odotetaan testikrediittejä ja sopimusluonnosta (pyydetty 23.12.). Tarkista sopimuksen jälleenmyynti- ja tallennusehdot ennen 400 $ ostoa.
 - **Koodi:** Worker hakee nyt Auction History -päätepistettä, ei Vehicle History Reportia. Vaihdettava ennen myynnin avaamista.
-- **VINData:** muistutus lähetetty 23.12.; ei uutta vastausta. Ei enää ensisijainen.
+- **VINData (vastaus 28.12.):** antoi hinnaston ja kysyy, käännetäänkö raportti ja myydäänkö sitä muiden palvelujen osana. Täysi raportti NMVTIS-tiedoilla vain, jos se kuuluu muuhun palveluun (esim. tarkastus tai rekisteröinti). Hinnat ovat sähköpostissa (viesti merkitty luottamukselliseksi). Vastattava.
 - **West Coast Shipping:** B2B-rahtihinnaston pyyntö lähetetty 23.12., ei vastausta.
 - **Valopajat ja katsastuskumppanit:** yhteistyötarjous lähetetty 23.12., ei vastauksia.
-- **Rahti- ja huolintaliikkeet (Suomi ja ulkomaat):** yhteistyökyselyt lähetetty 23.12., ei vastauksia.
+- **Rahti- ja huolintaliikkeet (Suomi ja ulkomaat):** yhteistyökyselyt lähetetty 23.12. Yksi USA:n vientiliike vastasi 28.12. ja pyytää soittamaan WhatsAppissa; hintoja ei vielä ole.
 - **Apify:** ilmainen 5 $ -kuukausikiintiö uusiutui 23.12., joten Facebook- ja Nettiauto-haut voivat taas hakea autoja.
 - **Puhelinnumero (Twilio):** viranomaisasiakirjat hyväksytty 23.12.; liitä hyväksytty nippu numeroon.
 - **API-avaimet ja tunnukset:** vain GitHub Secretsiin, ei sähköpostiin eikä tiedostoihin.
@@ -36,6 +36,11 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 1.1.2027 klo 10.06 3502c10 Merge pull request #128 from ayritys11-svg/kanada-marketcheck
+- 1.1.2027 klo 10.06 f8ae594 Kanadan autot myös MarketCheckistä (ilmaiskiintiö, 100 kutsua/kk)
+- 1.1.2027 klo 4.36 336e317 Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
+- 1.1.2027 klo 4.13 c9e1d15 Nettiauto-hinnat 2027-01-01 [skip ci]
+- 1.1.2027 klo 4.09 25f3a00 Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
 - 1.1.2027 klo 3.49 ad7083d Ilmoitukset päivitetty 2027-01-01
 - 1.1.2027 klo 3.41 2cc783b Ilmoitukset päivitetty 2027-01-01
 - 31.12.2026 klo 19.08 8bdae4d Kuvien rajaukset päivitetty 2026-12-31 [skip ci]
@@ -46,11 +51,6 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - 31.12.2026 klo 3.53 d24e14f Kuvien rajaukset päivitetty 2026-12-31 [skip ci]
 - 31.12.2026 klo 3.22 9fa29d6 Ilmoitukset päivitetty 2026-12-31
 - 30.12.2026 klo 18.57 d17644f Kuvien rajaukset päivitetty 2026-12-30 [skip ci]
-- 30.12.2026 klo 18.27 ddd86dd Ilmoitukset päivitetty 2026-12-30
-- 30.12.2026 klo 12.08 abc2260 Kuvien rajaukset päivitetty 2026-12-30 [skip ci]
-- 30.12.2026 klo 11.39 c7da7e0 Ilmoitukset päivitetty 2026-12-30
-- 30.12.2026 klo 4.03 d0e3d13 Kuvien rajaukset päivitetty 2026-12-30 [skip ci]
-- 30.12.2026 klo 3.35 823466d Ilmoitukset päivitetty 2026-12-30
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 1.1.2027 klo 02.51. Koko raportti: tilannekuva.html (osio 
 - F. Järjestelmä, kiintiöt ja välimuistit: 2 varoitusta
 
 ## Viimeisimmät ajot
-- 1.1.2027 klo 3.49 Hintavahti: käynnissä (7 s)
-- 1.1.2027 klo 3.49 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 1.1.2027 klo 3.49 Kuvien rajaus: pending (1 s)
-- 1.1.2027 klo 3.49 Tilannekuva: käynnissä (3 s)
-- 1.1.2027 klo 3.49 pages build and deployment: käynnissä (4 s)
-- 1.1.2027 klo 3.42 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 1.1.2027 klo 3.42 pages build and deployment: onnistui (1 min 8 s)
-- 1.1.2027 klo 3.41 Kuvien rajaus: käynnissä (3 s)
-- 1.1.2027 klo 3.41 Ajon epäonnistumisen hälytys: ohitettu (8 s)
-- 1.1.2027 klo 3.41 Hintavahti: onnistui (40 s)
+- 1.1.2027 klo 10.06 CodeQL: käynnissä (4 s)
+- 1.1.2027 klo 10.06 Tilannekuva: käynnissä (20 s)
+- 1.1.2027 klo 10.06 Julkaise sivustolle: käynnissä (3 s)
+- 1.1.2027 klo 10.06 jsDelivr @main -päivitys: käynnissä (3 s)
+- 1.1.2027 klo 10.06 Autoilmoitukset: käynnissä (3 s)
+- 1.1.2027 klo 10.06 pages build and deployment: queued (46 s)
+- 1.1.2027 klo 10.06 PR-testit: onnistui (38 s)
+- 1.1.2027 klo 10.06 CodeQL: onnistui (1 min 10 s)
+- 1.1.2027 klo 10.03 eBay-testihaku: onnistui (1 min 5 s)
+- 1.1.2027 klo 10.01 eBay-testihaku: onnistui (15 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
