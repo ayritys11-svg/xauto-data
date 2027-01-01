@@ -2,33 +2,19 @@ name: eBay-testihaku
 on:
   workflow_dispatch: {}
   push:
-    branches: [main]
+    branches: [koe-mc-ca]
     paths: [.github/workflows/ebay-test.yml]
 permissions:
-  contents: write
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          ssh-key: ${{ secrets.DEPLOY_KEY }}   # deploy key ohittaa mainin rulesetin (tyhjä → tavallinen GITHUB_TOKEN)
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      # 20 auton testierä oikeasta eBay Motors -rajapinnasta koko laskentaputken läpi (VIN-dekoodaus, autovero, hintaerittely).
-      # Kirjoittaa vain data/ebay-test.json (+ VIN-välimuisti); listings.json ja sivusto eivät muutu.
-      - name: Testierä (20 autoa)
+      - name: Koe
         env:
-          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
-          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
-        run: node scripts/fetch-listings.mjs --ebay-sample 20
-      - name: Tallenna
-        run: |
-          git config user.name "xauto-bot"
-          git config user.email "xauto-bot@users.noreply.github.com"
-          git add data/ebay-test.json data/vin_cache.json
-          git diff --cached --quiet || git commit -m "eBay-testihaku $(date -u +%F) [skip ci]"
-          # Ajo voi olla PR-haarassa: tallennetaan samaan haaraan, josta ajettiin (ei main-haaraa)
-          git pull --rebase -q origin "$GITHUB_REF_NAME" || true
-          git push origin HEAD:"$GITHUB_REF_NAME"
+          MARKETCHECK_KEY: ${{ secrets.MARKETCHECK_KEY }}
+        run: node scripts/koe-mc.mjs
