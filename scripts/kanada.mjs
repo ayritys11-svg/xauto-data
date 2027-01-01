@@ -44,3 +44,29 @@ export function vaurioTeksti(t) {
   if (/\brebuilt[ -]+(?:title|status|brand)|\bbranded\b|\bVGA\b|gravement accident|v[ée]hicule reconstruit|titre reconstruit/i.test(s)) return "Rebuilt (myyjän teksti)";
   return null;
 }
+
+// MarketCheck-rivi (fetch-listings.mjs mcRivi) Kanadan autoksi: ostohinta CAD, sijainti postinumerosta, vauriot tekstistä. null = ei satama-alueella tai ei rekisteröitävissä.
+// Pois jätetään MarketCheckin Kanadan rivien msrp (myyjän edellinen pyyntihinta, ei uushinta) ja Carfax-merkinnät (aina false, vaikka autolla on puhdas raportti).
+export function mcKanadaan(rivi, x, K, usdPerCad) {
+  const zip = x.dealer && x.dealer.zip, st = provinssi(zip), cad = +x.price || 0;
+  if (!(cad >= (K.minCad || 0)) || !(usdPerCad > 0) || !satamaAlue(zip, K) || !provinssiOk(st, K) || (x.dealer.country && x.dealer.country !== "CA")) return null;
+  const v = vaurioTeksti([x.heading, rivi.kuvaus].filter(Boolean).join(" \n "));
+  if (v === "x") return null;
+  return { ...rivi, origin_country: "CA", ...(v ? { titleStatus: v } : {}), mx: { ...rivi.mx, msrp: null, c1: undefined, ct: undefined },
+    retailListing: { ...rivi.retailListing, price: Math.round(cad * usdPerCad), priceCad: cad, state: st, alue: alueKirjain(zip) } };
+}
+// Hakujono: malli × alue, tekemättömät ensin, sitten vanhin haku ensin. id tallennetaan autolle (mz), jotta myyty auto tunnistetaan seuraavasta hausta.
+export const mcKanadaHaut = (M, haettu) => !M ? [] : (M.haut || []).flatMap((haku) => (M.alueet || []).map((alue) => ({ haku, alue, id: "CA " + alue + " " + haku.make + " " + haku.model })))
+  .sort((a, b) => String(haettu[a.id] || "").localeCompare(String(haettu[b.id] || "")));
+// Montako hakua tänään: tekemättömät kaikki, muuten kuukauden jäljellä oleva osuus tasan jäljellä oleville päiville
+export function mcKanadaTahti(M, kaytto, today) {
+  const jaljella = Math.max(0, M.kutsujaKk - (kaytto.ca || 0)), uudet = mcKanadaHaut(M, {}).filter((h) => !(kaytto.caHaku || {})[h.id]).length;
+  const paivia = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0)).getUTCDate() - today.getUTCDate() + 1;
+  return Math.min(jaljella, Math.max(uudet, Math.ceil(jaljella / paivia)));
+}
+// Hinnan mukaan nousevasta hausta: kaikki tätä halvemmat ilmoitukset olivat vastauksessa (vajaa sivu = kaikki). 0 = järjestys ei pidä, mitään ei päätellä.
+export function mcHaettuRaja(rivit, sivu = 50) {
+  if (rivit.length < sivu) return Infinity;
+  for (let i = 1; i < rivit.length; i++) if (!(rivit[i].price >= rivit[i - 1].price)) return 0;
+  return +rivit[rivit.length - 1].price || 0;
+}
