@@ -52,7 +52,9 @@ export function mcKanadaan(rivi, x, K, usdPerCad) {
   if (!(cad >= (K.minCad || 0)) || !(usdPerCad > 0) || !satamaAlue(zip, K) || !provinssiOk(st, K) || (x.dealer.country && x.dealer.country !== "CA")) return null;
   const v = vaurioTeksti([x.heading, rivi.kuvaus].filter(Boolean).join(" \n "));
   if (v === "x") return null;
-  return { ...rivi, origin_country: "CA", ...(v ? { titleStatus: v } : {}), mx: { ...rivi.mx, msrp: null, c1: undefined, ct: undefined },
+  // MarketCheckin "Ram 1500" on sivustolla merkki Ram, malli 1500 (sama muoto kuin muissa lähteissä)
+  const a = rivi.vehicle, et = a && a.make ? a.make.toLowerCase() + " " : null, ve = et && String(a.model).toLowerCase().startsWith(et) ? { vehicle: { ...a, model: String(a.model).slice(et.length) } } : {};
+  return { ...rivi, ...ve, origin_country: "CA", ...(v ? { titleStatus: v } : {}), mx: { ...rivi.mx, msrp: null, c1: undefined, ct: undefined },
     retailListing: { ...rivi.retailListing, price: Math.round(cad * usdPerCad), priceCad: cad, state: st, alue: alueKirjain(zip) } };
 }
 // Hakujono: malli × alue, tekemättömät ensin, sitten vanhin haku ensin. id tallennetaan autolle (mz), jotta myyty auto tunnistetaan seuraavasta hausta.
