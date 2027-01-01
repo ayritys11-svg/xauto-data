@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 1.1.2027 klo 2.54 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **31.12.2026 klo 19.08** (8bdae4d).
+Päivitetty: 1.1.2027 klo 3.42 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **1.1.2027 klo 3.41** (2cc783b).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23.12. jälkeen). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,7 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 1.1.2027 klo 3.41 2cc783b Ilmoitukset päivitetty 2027-01-01
 - 31.12.2026 klo 19.08 8bdae4d Kuvien rajaukset päivitetty 2026-12-31 [skip ci]
 - 31.12.2026 klo 18.41 f3e642f Ilmoitukset päivitetty 2026-12-31
 - 31.12.2026 klo 15.03 04561b5 Facebook Marketplace -autot 2026-12-31 [skip ci]
@@ -50,13 +51,12 @@ Tarkistettu 25.12.2026 iltapäivä, kaikki lähettäjät (ei uusia vastauksia 23
 - 30.12.2026 klo 4.03 d0e3d13 Kuvien rajaukset päivitetty 2026-12-30 [skip ci]
 - 30.12.2026 klo 3.35 823466d Ilmoitukset päivitetty 2026-12-30
 - 29.12.2026 klo 19.15 3d74879 Kuvien rajaukset päivitetty 2026-12-29 [skip ci]
-- 29.12.2026 klo 18.47 03fe69e Ilmoitukset päivitetty 2026-12-29
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
 - Julkaisusääntö: hinta <= vertailu × 1.15 tai alle 2000 kpl Suomessa; näytäKaikki POIS
 - USA-tulli 0 % alkuperätodistuksella: PÄÄLLÄ; varakurssi USD→EUR 1.0979
-- Tullin kuukausikurssi: 2026-12 = 1.0968
+- Tullin kuukausikurssi: 2027-01 = 1.0678
 - Historiaraportti: hinta 5.9 €, palvelin POIS; hintavahti POIS
 - CarSpecsAPI-haku POIS; sivusto julkaistu (audit-botti) POIS
 
@@ -74,16 +74,16 @@ Raportti päivitetty: 1.1.2027 klo 02.51. Koko raportti: tilannekuva.html (osio 
 - F. Järjestelmä, kiintiöt ja välimuistit: 2 varoitusta
 
 ## Viimeisimmät ajot
-- 1.1.2027 klo 2.54 Tilannekuva: käynnissä (2 s)
-- 1.1.2027 klo 2.54 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 1.1.2027 klo 2.50 AutoVelo 24/7 -syväskanneri: onnistui (3 min 21 s)
-- 1.1.2027 klo 2.26 pages build and deployment: onnistui (1 min 11 s)
-- 1.1.2027 klo 2.26 Tilannekuva: onnistui (36 s)
-- 1.1.2027 klo 1.51 pages build and deployment: onnistui (1 min 15 s)
-- 1.1.2027 klo 1.51 Ajon epäonnistumisen hälytys: ohitettu (9 s)
-- 1.1.2027 klo 1.51 Tilannekuva: onnistui (35 s)
-- 1.1.2027 klo 1.50 AutoVelo 24/7 -syväskanneri: onnistui (59 s)
-- 31.12.2026 klo 19.08 pages build and deployment: onnistui (1 min 1 s)
+- 1.1.2027 klo 3.41 Kuvien rajaus: käynnissä (3 s)
+- 1.1.2027 klo 3.41 Ajon epäonnistumisen hälytys: ohitettu (8 s)
+- 1.1.2027 klo 3.41 Hintavahti: käynnissä (19 s)
+- 1.1.2027 klo 3.41 CodeQL: käynnissä (11 s)
+- 1.1.2027 klo 3.41 Autoilmoitukset: käynnissä (4 s)
+- 1.1.2027 klo 3.41 Tilannekuva: käynnissä (16 s)
+- 1.1.2027 klo 3.41 pages build and deployment: käynnissä (4 s)
+- 1.1.2027 klo 3.27 Autoilmoitukset: onnistui (14 min 3 s)
+- 1.1.2027 klo 2.54 pages build and deployment: onnistui (1 min 0 s)
+- 1.1.2027 klo 2.54 Tilannekuva: onnistui (32 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
