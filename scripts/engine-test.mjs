@@ -1028,6 +1028,8 @@ console.log("OK: moottori laskee", out.length, "tulosta ja hintaerittely", price
     const a = KN.mcKanadaan(riv, x("M5V 3C1"), K, 0.75);
     if (!a || a.origin_country !== "CA" || a.retailListing.priceCad !== 40000 || a.retailListing.price !== 30000 || a.retailListing.state !== "ON" || a.retailListing.alue !== "M" || a.retailListing.miles !== 69312 || a.mx.msrp !== null || a.mx.ct !== undefined || a.mx.ver !== "XLT") fail("MC-rivi", a);
     if (KN.mcKanadaan(riv, x("P3A 1A1"), K, 0.75) || KN.mcKanadaan(riv, x("V5K 0A1"), K, 0.75) || KN.mcKanadaan(riv, x(""), K, 0.75) || KN.mcKanadaan(riv, x("H3C 0L5"), K, 0) || KN.mcKanadaan(riv, x("H3C 0L5", { heading: "F-150 irrécupérable" }), K, 0.75)) fail("MC-rivi: väärä alue / kurssi / romu", 1);
+    const ram = (model) => KN.mcKanadaan({ ...riv, vehicle: { make: "Ram", model, trim: "Big Horn" } }, x("M5V 3C1"), K, 0.75).vehicle;
+    if (ram("Ram 1500").model !== "1500" || ram("Ram 1500").trim !== "Big Horn" || ram("Ram 1500 Classic").model !== "1500 Classic" || ram("ProMaster").model !== "ProMaster" || M.haut.some((h) => h.make === "Ram" && !/^Ram /.test(h.model))) fail("MC-rivi: Ram-mallinimi", ram("Ram 1500"));
     if (!/Rebuilt/.test(KN.mcKanadaan(riv, x("H3C 0L5", { heading: "F-150 rebuilt title" }), K, 0.75).titleStatus)) fail("MC-rivi: rebuilt", 1);
     const J = KN.mcKanadaHaut(M, {}), teh = Object.fromEntries(J.map((h, i) => [h.id, i === 5 ? "2026-12-01" : "2027-01-01"])), D = (d) => new Date(d + "T02:00:00Z");
     if (J.length !== M.haut.length * M.alueet.length || new Set(J.map((h) => h.id)).size !== J.length || KN.mcKanadaHaut(M, teh)[0].id !== J[5].id) fail("MC-jono", J.length);
