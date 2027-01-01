@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 1.1.2027 klo 12.27 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **1.1.2027 klo 12.26** (0054855).
+Päivitetty: 1.1.2027 klo 15.07 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **1.1.2027 klo 13.06** (d26064b).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,8 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 1.1.2027 klo 13.06 d26064b Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
+- 1.1.2027 klo 12.38 175469b Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
 - 1.1.2027 klo 12.26 0054855 Ilmoitukset päivitetty 2027-01-01
 - 1.1.2027 klo 12.17 64f30ea Merge pull request #129 from ayritys11-svg/kanada-ram
 - 1.1.2027 klo 12.17 500c3f4 MarketCheck Kanada: Ram-haut oikealla mallinimellä (Ram 1500 / Ram 2500)
@@ -49,8 +51,6 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - 1.1.2027 klo 4.09 25f3a00 Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
 - 1.1.2027 klo 3.49 ad7083d Ilmoitukset päivitetty 2027-01-01
 - 1.1.2027 klo 3.41 2cc783b Ilmoitukset päivitetty 2027-01-01
-- 31.12.2026 klo 19.08 8bdae4d Kuvien rajaukset päivitetty 2026-12-31 [skip ci]
-- 31.12.2026 klo 18.41 f3e642f Ilmoitukset päivitetty 2026-12-31
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 1.1.2027 klo 02.51. Koko raportti: tilannekuva.html (osio 
 - F. Järjestelmä, kiintiöt ja välimuistit: 2 varoitusta
 
 ## Viimeisimmät ajot
-- 1.1.2027 klo 12.26 Kuvien rajaus: pending (1 s)
+- 1.1.2027 klo 15.07 Tilannekuva: käynnissä (3 s)
+- 1.1.2027 klo 15.07 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 1.1.2027 klo 15.05 AutoVelo 24/7 -syväskanneri: onnistui (1 min 12 s)
+- 1.1.2027 klo 13.06 pages build and deployment: onnistui (1 min 3 s)
+- 1.1.2027 klo 12.38 pages build and deployment: onnistui (1 min 3 s)
+- 1.1.2027 klo 12.27 pages build and deployment: onnistui (1 min 10 s)
+- 1.1.2027 klo 12.27 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 1.1.2027 klo 12.26 Kuvien rajaus: onnistui (39 min 44 s)
 - 1.1.2027 klo 12.26 Ajon epäonnistumisen hälytys: ohitettu (0 s)
-- 1.1.2027 klo 12.26 Hintavahti: käynnissä (3 s)
-- 1.1.2027 klo 12.26 Tilannekuva: käynnissä (3 s)
-- 1.1.2027 klo 12.26 pages build and deployment: käynnissä (4 s)
-- 1.1.2027 klo 12.18 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 1.1.2027 klo 12.18 pages build and deployment: onnistui (57 s)
-- 1.1.2027 klo 12.17 Tilannekuva: onnistui (40 s)
-- 1.1.2027 klo 12.17 pages build and deployment: peruttu (40 s)
-- 1.1.2027 klo 12.17 jsDelivr @main -päivitys: onnistui (58 s)
+- 1.1.2027 klo 12.26 Hintavahti: onnistui (20 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
