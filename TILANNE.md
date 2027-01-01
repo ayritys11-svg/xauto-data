@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 1.1.2027 klo 15.07 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **1.1.2027 klo 13.06** (d26064b).
+Päivitetty: 1.1.2027 klo 15.55 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **1.1.2027 klo 15.39** (6de2fca).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,7 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 1.1.2027 klo 15.39 6de2fca Facebook Marketplace -autot 2027-01-01 [skip ci]
 - 1.1.2027 klo 13.06 d26064b Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
 - 1.1.2027 klo 12.38 175469b Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
 - 1.1.2027 klo 12.26 0054855 Ilmoitukset päivitetty 2027-01-01
@@ -50,7 +51,6 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - 1.1.2027 klo 4.13 c9e1d15 Nettiauto-hinnat 2027-01-01 [skip ci]
 - 1.1.2027 klo 4.09 25f3a00 Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
 - 1.1.2027 klo 3.49 ad7083d Ilmoitukset päivitetty 2027-01-01
-- 1.1.2027 klo 3.41 2cc783b Ilmoitukset päivitetty 2027-01-01
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -65,25 +65,25 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - RoRo-mitat (config/roro-mitat.json): 54 riviä, tarkistettu: kyllä
 
 ## 24/7 Tuomioistuin-raportti (Issue #44)
-Raportti päivitetty: 1.1.2027 klo 02.51. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
-- 0 kriittistä · 7 varoitusta · 4 311 autoa sivulla
+Raportti päivitetty: 1.1.2027 klo 15.52. Koko raportti: tilannekuva.html (osio "24/7 Tuomioistuin-raportti") ja https://github.com/ayritys11-svg/xauto-data/issues/44
+- 1 kriittistä · 7 varoitusta · 6 161 autoa sivulla
 - A. Sivusto, nopeus ja mobiili: kunnossa
-- B. Autokannan poikkeamavahti: 3 varoitusta
-- C. Viranomais- ja lähdevahti: 2 varoitusta
+- B. Autokannan poikkeamavahti: 6 varoitusta
+- C. Viranomais- ja lähdevahti: 1 kriittistä
 - D. Hakukoneet, luottamus ja laki: kunnossa
-- F. Järjestelmä, kiintiöt ja välimuistit: 2 varoitusta
+- F. Järjestelmä, kiintiöt ja välimuistit: 1 varoitusta
 
 ## Viimeisimmät ajot
-- 1.1.2027 klo 15.07 Tilannekuva: käynnissä (3 s)
+- 1.1.2027 klo 15.54 Tilannekuva: käynnissä (3 s)
+- 1.1.2027 klo 15.54 Ajon epäonnistumisen hälytys: ohitettu (9 s)
+- 1.1.2027 klo 15.51 AutoVelo 24/7 -syväskanneri: onnistui (3 min 34 s)
+- 1.1.2027 klo 15.39 Ajon epäonnistumisen hälytys: ohitettu (8 s)
+- 1.1.2027 klo 15.39 pages build and deployment: onnistui (58 s)
+- 1.1.2027 klo 15.32 Facebook Marketplace -autot: onnistui (6 min 15 s)
+- 1.1.2027 klo 15.07 pages build and deployment: onnistui (1 min 11 s)
+- 1.1.2027 klo 15.07 Tilannekuva: onnistui (33 s)
 - 1.1.2027 klo 15.07 Ajon epäonnistumisen hälytys: ohitettu (1 s)
 - 1.1.2027 klo 15.05 AutoVelo 24/7 -syväskanneri: onnistui (1 min 12 s)
-- 1.1.2027 klo 13.06 pages build and deployment: onnistui (1 min 3 s)
-- 1.1.2027 klo 12.38 pages build and deployment: onnistui (1 min 3 s)
-- 1.1.2027 klo 12.27 pages build and deployment: onnistui (1 min 10 s)
-- 1.1.2027 klo 12.27 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 1.1.2027 klo 12.26 Kuvien rajaus: onnistui (39 min 44 s)
-- 1.1.2027 klo 12.26 Ajon epäonnistumisen hälytys: ohitettu (0 s)
-- 1.1.2027 klo 12.26 Hintavahti: onnistui (20 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
