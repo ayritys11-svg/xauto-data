@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 1.1.2027 klo 10.07 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **1.1.2027 klo 10.06** (3502c10).
+Päivitetty: 1.1.2027 klo 10.20 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **1.1.2027 klo 10.19** (4ecf776).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,7 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 1.1.2027 klo 10.19 4ecf776 Ilmoitukset päivitetty 2027-01-01
 - 1.1.2027 klo 10.06 3502c10 Merge pull request #128 from ayritys11-svg/kanada-marketcheck
 - 1.1.2027 klo 10.06 f8ae594 Kanadan autot myös MarketCheckistä (ilmaiskiintiö, 100 kutsua/kk)
 - 1.1.2027 klo 4.36 336e317 Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
@@ -50,7 +51,6 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - 31.12.2026 klo 11.46 550e8e2 Ilmoitukset päivitetty 2026-12-31
 - 31.12.2026 klo 3.53 d24e14f Kuvien rajaukset päivitetty 2026-12-31 [skip ci]
 - 31.12.2026 klo 3.22 9fa29d6 Ilmoitukset päivitetty 2026-12-31
-- 30.12.2026 klo 18.57 d17644f Kuvien rajaukset päivitetty 2026-12-30 [skip ci]
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 1.1.2027 klo 02.51. Koko raportti: tilannekuva.html (osio 
 - F. Järjestelmä, kiintiöt ja välimuistit: 2 varoitusta
 
 ## Viimeisimmät ajot
-- 1.1.2027 klo 10.06 CodeQL: käynnissä (4 s)
-- 1.1.2027 klo 10.06 Tilannekuva: käynnissä (20 s)
-- 1.1.2027 klo 10.06 Julkaise sivustolle: käynnissä (3 s)
-- 1.1.2027 klo 10.06 jsDelivr @main -päivitys: käynnissä (3 s)
-- 1.1.2027 klo 10.06 Autoilmoitukset: käynnissä (3 s)
-- 1.1.2027 klo 10.06 pages build and deployment: queued (46 s)
-- 1.1.2027 klo 10.06 PR-testit: onnistui (38 s)
-- 1.1.2027 klo 10.06 CodeQL: onnistui (1 min 10 s)
-- 1.1.2027 klo 10.03 eBay-testihaku: onnistui (1 min 5 s)
-- 1.1.2027 klo 10.01 eBay-testihaku: onnistui (15 s)
+- 1.1.2027 klo 10.20 Ajon epäonnistumisen hälytys: käynnissä (1 s)
+- 1.1.2027 klo 10.20 Hintavahti: onnistui (17 s)
+- 1.1.2027 klo 10.20 Ajon epäonnistumisen hälytys: ohitettu (8 s)
+- 1.1.2027 klo 10.20 Kuvien rajaus: käynnissä (3 s)
+- 1.1.2027 klo 10.20 Tilannekuva: käynnissä (3 s)
+- 1.1.2027 klo 10.20 pages build and deployment: käynnissä (4 s)
+- 1.1.2027 klo 10.07 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 1.1.2027 klo 10.07 pages build and deployment: onnistui (56 s)
+- 1.1.2027 klo 10.06 CodeQL: onnistui (1 min 42 s)
+- 1.1.2027 klo 10.06 Tilannekuva: onnistui (55 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
