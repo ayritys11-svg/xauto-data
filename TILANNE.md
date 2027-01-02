@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 2.1.2027 klo 11.31 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **2.1.2027 klo 11.30** (416f4ef).
+Päivitetty: 2.1.2027 klo 12.47 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **2.1.2027 klo 12.47** (9af32e0).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,9 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 2.1.2027 klo 12.47 9af32e0 Merge pull request #130 from ayritys11-svg/merkki-ram
+- 2.1.2027 klo 12.46 14059e1 Merkin kirjoitusasu yhtenäiseksi (RAM / Ram kahdesti merkkivalikossa)
+- 2.1.2027 klo 12.02 bc934ad Kuvien rajaukset päivitetty 2027-01-02 [skip ci]
 - 2.1.2027 klo 11.30 416f4ef Ilmoitukset päivitetty 2027-01-02
 - 2.1.2027 klo 3.56 060b707 Kuvien rajaukset päivitetty 2027-01-02 [skip ci]
 - 2.1.2027 klo 3.27 1cebb67 Ilmoitukset päivitetty 2027-01-02
@@ -48,9 +51,6 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - 1.1.2027 klo 12.17 64f30ea Merge pull request #129 from ayritys11-svg/kanada-ram
 - 1.1.2027 klo 12.17 500c3f4 MarketCheck Kanada: Ram-haut oikealla mallinimellä (Ram 1500 / Ram 2500)
 - 1.1.2027 klo 12.05 aa641f5 Ilmoitukset päivitetty 2027-01-01
-- 1.1.2027 klo 10.46 c49732f Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
-- 1.1.2027 klo 10.19 4ecf776 Ilmoitukset päivitetty 2027-01-01
-- 1.1.2027 klo 10.06 3502c10 Merge pull request #128 from ayritys11-svg/kanada-marketcheck
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 2.1.2027 klo 02.52. Koko raportti: tilannekuva.html (osio 
 - F. Järjestelmä, kiintiöt ja välimuistit: 1 varoitusta
 
 ## Viimeisimmät ajot
+- 2.1.2027 klo 12.47 CodeQL: käynnissä (3 s)
+- 2.1.2027 klo 12.47 Autoilmoitukset: käynnissä (3 s)
+- 2.1.2027 klo 12.47 Julkaise sivustolle: käynnissä (3 s)
+- 2.1.2027 klo 12.47 Tilannekuva: käynnissä (3 s)
+- 2.1.2027 klo 12.47 pages build and deployment: käynnissä (5 s)
+- 2.1.2027 klo 12.46 PR-testit: onnistui (43 s)
+- 2.1.2027 klo 12.46 CodeQL: käynnissä (9 s)
+- 2.1.2027 klo 12.02 pages build and deployment: onnistui (1 min 7 s)
+- 2.1.2027 klo 11.31 pages build and deployment: onnistui (1 min 4 s)
 - 2.1.2027 klo 11.31 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 2.1.2027 klo 11.30 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 2.1.2027 klo 11.30 Kuvien rajaus: käynnissä (3 s)
-- 2.1.2027 klo 11.30 Hintavahti: onnistui (20 s)
-- 2.1.2027 klo 11.30 Tilannekuva: käynnissä (3 s)
-- 2.1.2027 klo 11.30 pages build and deployment: käynnissä (12 s)
-- 2.1.2027 klo 11.15 Autoilmoitukset: onnistui (15 min 24 s)
-- 2.1.2027 klo 3.56 pages build and deployment: onnistui (1 min 12 s)
-- 2.1.2027 klo 3.28 pages build and deployment: onnistui (1 min 4 s)
-- 2.1.2027 klo 3.28 Ajon epäonnistumisen hälytys: ohitettu (1 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
