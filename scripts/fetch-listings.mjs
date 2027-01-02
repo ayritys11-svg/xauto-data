@@ -34,7 +34,7 @@ import { extract as carFeatures } from "../tools/features.mjs";
 import { customsRate, customsRateCad } from "./customs-rate.mjs";
 import { fetchEbay } from "./ebay-fetcher.mjs";
 import { rekkaCad, provinssiOk, mcKanadaan, mcKanadaHaut, mcKanadaTahti, mcHaettuRaja } from "./kanada.mjs";
-import { poistaEmojit, poistaEmojitKaikki, siivoaKuvaus, lueMailit, milesFromValue, luokitteleVarusteet, varusteListat } from "./teksti.mjs";
+import { poistaEmojit, poistaEmojitKaikki, siivoaKuvaus, lueMailit, milesFromValue, luokitteleVarusteet, varusteListat, yhtenaistaMerkit } from "./teksti.mjs";
 import { vehicleFacts, getEligibleVehicleClasses, dutyFor, n1Deduction, LABELS } from "./vehicle-class.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -1266,6 +1266,7 @@ if (!DISCOVER) {
   const all = cars.length; for (let i = cars.length - 1; i >= 0; i--) if (cars[i].src === "fb" && !keep.has(cars[i])) cars.splice(i, 1);
   const kk = [...keep]; if (fb.length) console.log(`Facebook-autoja sivulle ${keep.size}: Suomea halvempia ${kk.filter(good).length}, clean title ${kk.filter((c) => c.fb && c.fb.title === "CLEAN").length}; pois ${all - cars.length}`);
 }
+{ const n = yhtenaistaMerkit(cars); if (n) console.log("Merkin kirjoitusasu yhtenäistetty:", n, "autoa"); }
 const ebayInfo = EB ? { rows: EB.rows.length, shown: cars.filter((c) => c.src === "ebay").length, calls: EB.calls, done: EB.done.size, slices: EB.stats.slices, pending: EB.pending.size, stop: EB.stop || "", filtered: EB.stats.filtered } : null;
 // Piilotus (Patrik 23.12.2026, scripts/piilota.mjs): karanteeni ja pääkuvaton. Ikä ei piilota. Vasta data/x-kirjoituksen jälkeen, jotta lisätiedot säilyvät.
 if (!DISCOVER && !EBAY_SAMPLE) {

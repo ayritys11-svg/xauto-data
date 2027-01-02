@@ -641,6 +641,8 @@ for (const [name, vin, st, year, mk, md, trim, usd, kw, co2, fu, txt, vp] of USA
   if (NEST.a !== "x" || NEST.b[0] !== "y" || NEST.b[1].c !== "z" || NEST.n !== 5) fail("syvä emojisuodatus", NEST);
   // 2) Selain: listings.js käyttää samaa suodatinta ja puhdistaa datan, HTML-tulosteen ja käännöksen
   const LJ2 = fs.readFileSync(path.join(ROOT, "listings.js"), "utf8");
+  { const M = [["Ram", "2020 Ram 1500"], ["Ram", "x"], ["RAM", "2018 RAM 1500 SLT"], ["GMC", "2020 GMC Sierra"], ["Ford", "2020 Ford F-150"]].map(([make, title]) => ({ make, title }));
+    if (TX.yhtenaistaMerkit(M) !== 1 || M[2].make !== "Ram" || M[2].title !== "2018 Ram 1500 SLT" || M[3].make !== "GMC" || TX.yhtenaistaMerkit(M) !== 0) fail("merkin kirjoitusasu", M); }
   if (!LJ2.includes(JSON.stringify(TX.EMOJI_SRC))) fail("listings.js: emojisuodattimen lähde poikkeaa scripts/teksti.mjs:stä", 0);
   { const blk = (LJ2.match(/if \(!window\.veloNoEmoji\) \{[\s\S]*?\n\}\n/) || [])[0]; if (!blk) fail("listings.js: veloNoEmoji puuttuu", 0);
     const w = {}; new Function("window", blk)(w);
