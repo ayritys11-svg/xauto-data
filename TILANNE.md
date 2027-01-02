@@ -1,6 +1,6 @@
 # Xauto-data tilanne
 
-Päivitetty: 2.1.2027 klo 2.00 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Päivitetty: 2.1.2027 klo 2.40 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
 Viimeisin commit: **1.1.2027 klo 19.28** (084fef7).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
@@ -74,7 +74,9 @@ Raportti päivitetty: 1.1.2027 klo 15.52. Koko raportti: tilannekuva.html (osio 
 - F. Järjestelmä, kiintiöt ja välimuistit: 1 varoitusta
 
 ## Viimeisimmät ajot
-- 2.1.2027 klo 1.59 Tilannekuva: käynnissä (14 s)
+- 2.1.2027 klo 2.40 Tilannekuva: käynnissä (4 s)
+- 2.1.2027 klo 2.00 pages build and deployment: onnistui (1 min 22 s)
+- 2.1.2027 klo 1.59 Tilannekuva: onnistui (46 s)
 - 2.1.2027 klo 1.59 Ajon epäonnistumisen hälytys: ohitettu (11 s)
 - 2.1.2027 klo 1.58 AutoVelo 24/7 -syväskanneri: onnistui (1 min 3 s)
 - 1.1.2027 klo 19.28 pages build and deployment: onnistui (1 min 7 s)
@@ -82,8 +84,6 @@ Raportti päivitetty: 1.1.2027 klo 15.52. Koko raportti: tilannekuva.html (osio 
 - 1.1.2027 klo 18.59 Ajon epäonnistumisen hälytys: ohitettu (1 s)
 - 1.1.2027 klo 18.58 Kuvien rajaus: onnistui (29 min 59 s)
 - 1.1.2027 klo 18.58 Ajon epäonnistumisen hälytys: ohitettu (0 s)
-- 1.1.2027 klo 18.58 Hintavahti: onnistui (20 s)
-- 1.1.2027 klo 18.58 Tilannekuva: onnistui (40 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
