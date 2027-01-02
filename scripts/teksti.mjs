@@ -225,3 +225,17 @@ export function varusteListat({ vpic, valmis, items, text, maxT = 24, maxV = 40 
   const P = vpicListat(vpic), T = luokitteleVarusteet(items, text), W = valmis || {};
   return { t: yhdista(P.t, W.t, T.t).slice(0, maxT), v: yhdista(P.v, W.v, T.v).slice(0, maxV) };
 }
+// Merkin yksi kirjoitusasu (2.1.2027): "RAM" ja "Ram" olivat merkkivalikossa kaksi eri merkkiä. Sama merkki eri kirjainkoolla -> aineiston yleisin muoto.
+// Muuttaa vain näytettävän merkin ja otsikon, ei laskentaa. Palauttaa muutettujen autojen määrän.
+export function yhtenaistaMerkit(cars) {
+  const g = new Map(); let n = 0;
+  for (const c of cars) if (c.make) { const u = c.make.toUpperCase(), m = g.get(u) || g.set(u, new Map()).get(u); m.set(c.make, (m.get(c.make) || 0) + 1); }
+  for (const c of cars) {
+    const m = c.make && g.get(c.make.toUpperCase()); if (!m || m.size < 2) continue;
+    const [nimi] = [...m].sort((a, b) => b[1] - a[1])[0];
+    if (nimi === c.make) continue;
+    if (c.title) c.title = c.title.replace(c.make, () => nimi);
+    c.make = nimi; n++;
+  }
+  return n;
+}
