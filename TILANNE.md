@@ -1,7 +1,7 @@
 # Xauto-data tilanne
 
-Päivitetty: 2.1.2027 klo 3.28 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
-Viimeisin commit: **2.1.2027 klo 3.27** (1cebb67).
+Päivitetty: 2.1.2027 klo 11.31 (Suomen aika). Generoitu: `node scripts/build-tilannekuva.mjs`, älä muokkaa käsin.
+Viimeisin commit: **2.1.2027 klo 11.30** (416f4ef).
 
 ## Sähköpostiseuranta ja kumppanivastaukset
 Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julkinen repo: ei henkilöitä, osoitteita, tilinumeroita, avaimia eikä laskutietoja. `build-tilannekuva.mjs` liittää tämän tiedoston TILANNE.md:hen.
@@ -36,6 +36,8 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - Koodin lisähaut (Sales History, Stolen Check) voivat kuluttaa lisäkrediittejä ja syödä katteen.
 
 ## 15 tuoreinta committia
+- 2.1.2027 klo 11.30 416f4ef Ilmoitukset päivitetty 2027-01-02
+- 2.1.2027 klo 3.56 060b707 Kuvien rajaukset päivitetty 2027-01-02 [skip ci]
 - 2.1.2027 klo 3.27 1cebb67 Ilmoitukset päivitetty 2027-01-02
 - 1.1.2027 klo 19.28 084fef7 Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
 - 1.1.2027 klo 18.58 97d9707 Ilmoitukset päivitetty 2027-01-01
@@ -49,8 +51,6 @@ Tarkistettu 1.1.2027, kaikki lähettäjät (kaksi uutta vastausta 28.12.). Julki
 - 1.1.2027 klo 10.46 c49732f Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
 - 1.1.2027 klo 10.19 4ecf776 Ilmoitukset päivitetty 2027-01-01
 - 1.1.2027 klo 10.06 3502c10 Merge pull request #128 from ayritys11-svg/kanada-marketcheck
-- 1.1.2027 klo 10.06 f8ae594 Kanadan autot myös MarketCheckistä (ilmaiskiintiö, 100 kutsua/kk)
-- 1.1.2027 klo 4.36 336e317 Kuvien rajaukset päivitetty 2027-01-01 [skip ci]
 
 ## Asetukset
 - Palvelumaksu 1500 €, huolinta 150 €, katsastus ja rekisteröinti 450 €, ALV 25.5 %
@@ -74,16 +74,16 @@ Raportti päivitetty: 2.1.2027 klo 02.52. Koko raportti: tilannekuva.html (osio 
 - F. Järjestelmä, kiintiöt ja välimuistit: 1 varoitusta
 
 ## Viimeisimmät ajot
-- 2.1.2027 klo 3.28 Kuvien rajaus: käynnissä (3 s)
-- 2.1.2027 klo 3.28 Ajon epäonnistumisen hälytys: ohitettu (2 s)
-- 2.1.2027 klo 3.28 Hintavahti: käynnissä (3 s)
-- 2.1.2027 klo 3.27 Tilannekuva: käynnissä (3 s)
-- 2.1.2027 klo 3.27 pages build and deployment: käynnissä (4 s)
-- 2.1.2027 klo 3.16 Autoilmoitukset: onnistui (11 min 32 s)
-- 2.1.2027 klo 2.55 pages build and deployment: onnistui (1 min 18 s)
-- 2.1.2027 klo 2.54 Tilannekuva: onnistui (30 s)
-- 2.1.2027 klo 2.54 Ajon epäonnistumisen hälytys: ohitettu (1 s)
-- 2.1.2027 klo 2.51 AutoVelo 24/7 -syväskanneri: onnistui (3 min 40 s)
+- 2.1.2027 klo 11.31 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 2.1.2027 klo 11.30 Ajon epäonnistumisen hälytys: ohitettu (1 s)
+- 2.1.2027 klo 11.30 Kuvien rajaus: käynnissä (3 s)
+- 2.1.2027 klo 11.30 Hintavahti: onnistui (20 s)
+- 2.1.2027 klo 11.30 Tilannekuva: käynnissä (3 s)
+- 2.1.2027 klo 11.30 pages build and deployment: käynnissä (12 s)
+- 2.1.2027 klo 11.15 Autoilmoitukset: onnistui (15 min 24 s)
+- 2.1.2027 klo 3.56 pages build and deployment: onnistui (1 min 12 s)
+- 2.1.2027 klo 3.28 pages build and deployment: onnistui (1 min 4 s)
+- 2.1.2027 klo 3.28 Ajon epäonnistumisen hälytys: ohitettu (1 s)
 
 ## Avoimet asiat
 - Kokonaismassa: kaikki rivit vahvistettu.
